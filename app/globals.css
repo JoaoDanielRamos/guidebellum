@@ -1,26 +1,36 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-xolonium), "Eurostile", "Arial Narrow", sans-serif;
+  --font-sans: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
+
+  /* Surfaces, darkest to lightest */
+  --color-void: #0b0d13;
+  --color-hull: #131419;
+  --color-panel: #17203a;
+  --color-row-dim: #1a2136;
+  --color-row: #28324f;
+  --color-chip: #2b3c54;
+  --color-steel: #2e4274;
+
+  /* Accents */
+  --color-signal-deep: #29497c;
+  --color-signal: #3869b1;
+  --color-edge: #4d5c80;
+  --color-edge-bright: #88b0ec;
+  --color-ice: #9fb3f2;
+  --color-sky: #a8c8fd;
+  --color-credit: #fd8b20;
+  --color-credit-soft: #ebaf5a;
+
+  /* Text */
+  --color-text: #c2c2c2;
+  --color-text-dim: #9aa9d1;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-sky);
+    outline-offset: 2px;
   }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
 }
