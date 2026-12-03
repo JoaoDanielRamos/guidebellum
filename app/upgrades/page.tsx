@@ -1,0 +1,87 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { UpgradeCard } from "@/components/upgrade-card";
+import { UpgradeList } from "@/components/upgrade-list";
+import { units, type Unit } from "@/lib/units";
+import { CATEGORIES, upgrades, type Upgrade } from "@/lib/upgrades";
+
+export const metadata: Metadata = {
+  title: "Powers & upgrades",
+  description:
+    "Every Battlefield Power, upgrade and item a Mechabellum match can offer between rounds, with what it does and what it costs.",
+};
+
+function UnitHeading({ unit }: { unit: Unit }) {
+  return (
+    <h3 className="self-start">
+      <Link
+        href={`/units/${unit.slug}`}
+        className="group flex items-center gap-3 text-xl text-text transition-colors hover:text-white"
+      >
+        <Image
+          src={unit.thumbnail}
+          alt=""
+          width={174}
+          height={174}
+          sizes="3rem"
+          quality={90}
+          className="size-12 border border-edge bg-void object-cover transition-colors group-hover:border-edge-bright"
+        />
+        {unit.name}
+      </Link>
+    </h3>
+  );
+}
+
+function toEntry(upgrade: Upgrade, heading?: "h4") {
+  return {
+    id: upgrade.id,
+    category: upgrade.category,
+    cost: upgrade.cost,
+    card: <UpgradeCard upgrade={upgrade} heading={heading} />,
+  };
+}
+
+const sections = CATEGORIES.map((category) => {
+  const listed = upgrades.filter((upgrade) => upgrade.category === category.id);
+
+  return {
+    ...category,
+    groups:
+      category.id === "unit"
+        ? // One group for each unit that has upgrades, in the unit order.
+          units.flatMap((unit) => {
+            const own = listed.filter((upgrade) => upgrade.unit === unit.slug);
+            if (own.length === 0) return [];
+
+            return {
+              id: unit.slug,
+              heading: <UnitHeading unit={unit} />,
+              entries: own.map((upgrade) => toEntry(upgrade, "h4")),
+            };
+          })
+        : [
+            {
+              id: category.id,
+              entries: listed.map((upgrade) => toEntry(upgrade)),
+            },
+          ],
+  };
+});
+
+export default function UpgradesPage() {
+  return (
+    <>
+      {/* The header's lit tab is the title people see. */}
+      <h1 className="sr-only">Powers & upgrades</h1>
+      <p className="max-w-prose text-xl text-text">
+        Between rounds the game offers both players the same reinforcements,
+        and each picks one. These are all the cards that can come up in a 1v1
+        or 2v2 match.
+      </p>
+
+      <UpgradeList sections={sections} />
+    </>
+  );
+}
