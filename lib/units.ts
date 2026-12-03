@@ -1,4 +1,5 @@
 import levelsData from "@/data/levels.json";
+import matchupsData from "@/data/matchups.json";
 import tagsData from "@/data/tags.json";
 import unitsData from "@/data/units.json";
 
@@ -103,6 +104,10 @@ export const levels = levelsData as Level[];
 const unitsBySlug = new Map(units.map((unit) => [unit.slug, unit]));
 const tagsById = new Map((tagsData as Tag[]).map((tag) => [tag.id, tag]));
 
+// Unit slug -> the units it is strong against. Stored one way round only: the
+// weak-against lists are read off the same pairs, so the two can never disagree.
+const strongAgainstBySlug: Record<string, string[] | undefined> = matchupsData;
+
 export function getUnit(slug: string): Unit | undefined {
   return unitsBySlug.get(slug);
 }
@@ -124,5 +129,16 @@ export function getAdjacentUnits(unit: Unit): { previous: Unit; next: Unit } {
   return {
     previous: units[(index - 1 + units.length) % units.length],
     next: units[(index + 1) % units.length],
+  };
+}
+
+export function getMatchups(unit: Unit): { strongAgainst: Unit[]; weakAgainst: Unit[] } {
+  const beaten = strongAgainstBySlug[unit.slug] ?? [];
+
+  return {
+    strongAgainst: beaten.flatMap((slug) => getUnit(slug) ?? []),
+    weakAgainst: units.filter((other) =>
+      strongAgainstBySlug[other.slug]?.includes(unit.slug),
+    ),
   };
 }
