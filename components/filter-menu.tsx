@@ -7,7 +7,7 @@ import { CheckIcon, ChevronDownIcon } from "@/components/icons";
 export type FilterOption = {
   id: string;
   label: string;
-  icon: ReactNode;
+  icon?: ReactNode;
   checked: boolean;
   /** How many results there would be with this option on. */
   count: number;
@@ -118,7 +118,9 @@ export function FilterMenu({ groups, onToggle }: FilterMenuProps) {
                     <span className="grid size-4 shrink-0 place-items-center border border-edge text-transparent peer-checked:border-edge-bright peer-checked:bg-signal peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sky">
                       <CheckIcon className="size-3" />
                     </span>
-                    <span className="flex text-sky">{option.icon}</span>
+                    {option.icon && (
+                      <span className="flex text-sky">{option.icon}</span>
+                    )}
                     <span className="flex-1">{option.label}</span>
                     <span className="text-sm text-text-dim tabular-nums">
                       {option.count}

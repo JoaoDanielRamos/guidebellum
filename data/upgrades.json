@@ -1,0 +1,1312 @@
+[
+  {
+    "id": "mobile-beacon",
+    "name": "Mobile Beacon",
+    "description": "Designates the selected unit's movement path",
+    "category": "power",
+    "cost": 0,
+    "icon": "/upgrades/powers/mobile-beacon.png",
+    "glyph": true
+  },
+  {
+    "id": "redeployment",
+    "name": "Redeployment",
+    "description": "Grants the designated squad an additional chance to move during the deployment phase of this round",
+    "category": "power",
+    "cost": 0,
+    "icon": "/upgrades/powers/redeployment.png",
+    "glyph": true
+  },
+  {
+    "id": "electromagnetic-impact",
+    "name": "Electromagnetic Impact",
+    "description": "Launches an electromagnetic impact shot that deals 20000 damage to Energy Shields, temporarily disables Tech on hit, and decreases movement speed by 40% for 25s",
+    "category": "power",
+    "cost": 50,
+    "icon": "/upgrades/powers/electromagnetic-impact.png",
+    "glyph": true
+  },
+  {
+    "id": "intensive-training",
+    "name": "Intensive Training",
+    "description": "Instantly increases the EXP of the designated squad to the maximum value",
+    "category": "power",
+    "cost": 50,
+    "icon": "/upgrades/powers/intensive-training.png",
+    "glyph": true
+  },
+  {
+    "id": "missile-strike",
+    "name": "Missile Strike",
+    "description": "Launches 1 guided missiles that deal 3000 damage",
+    "category": "power",
+    "cost": 50,
+    "icon": "/upgrades/powers/missile-strike.png",
+    "glyph": true
+  },
+  {
+    "id": "rhino-assault",
+    "name": "Rhino Assault",
+    "description": "Airdrop 1 Rhinos to attack your enemies",
+    "category": "power",
+    "cost": 50,
+    "icon": "/upgrades/powers/rhino-assault.png",
+    "glyph": true
+  },
+  {
+    "id": "shield-airdrop",
+    "name": "Shield Airdrop",
+    "description": "Airdrops an Energy Shield with 50000 HP to protect allied units within it.",
+    "category": "power",
+    "cost": 50,
+    "icon": "/upgrades/powers/shield-airdrop.png",
+    "glyph": true
+  },
+  {
+    "id": "underground-threat",
+    "name": "Underground Threat",
+    "description": "Crawlers will continuously emerge from the designated area",
+    "category": "power",
+    "cost": 50,
+    "icon": "/upgrades/powers/underground-threat.png",
+    "glyph": true,
+    "rounds": {
+      "from": 3
+    }
+  },
+  {
+    "id": "wasp-swarm",
+    "name": "Wasp Swarm",
+    "description": "Summons an army of Wasps to attack your enemies",
+    "category": "power",
+    "cost": 50,
+    "icon": "/upgrades/powers/wasp-swarm.png",
+    "glyph": true
+  },
+  {
+    "id": "acid-blast",
+    "name": "Acid Blast",
+    "description": "Sprays Acid in a straight line. Units affected lose 3% HP per second and will take 250% damage when attacked. The Acid remains on the field for 1 rounds.",
+    "category": "power",
+    "cost": 100,
+    "icon": "/upgrades/powers/acid-blast.png",
+    "glyph": true
+  },
+  {
+    "id": "incendiary-bomb",
+    "name": "Incendiary Bomb",
+    "description": "Fires multiple incendiary bombs in a straight line to form a wall of fire that deals 270 damage per second",
+    "category": "power",
+    "cost": 100,
+    "icon": "/upgrades/powers/incendiary-bomb.png",
+    "glyph": true
+  },
+  {
+    "id": "photon-emission",
+    "name": "Photon Emission",
+    "description": "Emits a photon coating on all allied forces within a designated area, decreasing damage received by 30% for 20s and grants immunity to Electromagnetic, Ignited, Acid, and Degeneration Beam effects",
+    "category": "power",
+    "cost": 100,
+    "icon": "/upgrades/powers/photon-emission.png",
+    "glyph": true
+  },
+  {
+    "id": "smoke-bomb",
+    "name": "Smoke Bomb",
+    "description": "Releases smoke in a straight line, decreasing the range of units within it by 35%. The smoke lasts for 1 rounds",
+    "category": "power",
+    "cost": 100,
+    "icon": "/upgrades/powers/smoke-bomb.png",
+    "glyph": true
+  },
+  {
+    "id": "orbital-bombardment",
+    "name": "Orbital Bombardment",
+    "description": "Launches 15 guided missiles at the target area, dealing 2500 damage per missile",
+    "category": "power",
+    "cost": 150,
+    "icon": "/upgrades/powers/orbital-bombardment.png",
+    "glyph": true
+  },
+  {
+    "id": "electromagnetic-blast",
+    "name": "Electromagnetic Blast",
+    "description": "Creates a large-scale electromagnetic blast that deals 30000 damage to Energy Shields, temporarily disables Tech on hit, and decreases movement speed by 40% for 25s. Available after 1 turns of research.",
+    "category": "power",
+    "cost": 200,
+    "icon": "/upgrades/powers/electromagnetic-blast.png",
+    "glyph": true
+  },
+  {
+    "id": "ion-blast",
+    "name": "Ion Blast",
+    "description": "Fires an ion beam that slowly moves along the ground, continuously dealing 2400 damage to units hit by the beam. Can be used after 1 turns of research.",
+    "category": "power",
+    "cost": 200,
+    "icon": "/upgrades/powers/ion-blast.png",
+    "glyph": true
+  },
+  {
+    "id": "nuke",
+    "name": "Nuke",
+    "description": "Launch 1 tactical nukes, which arrive on the battlefield after 15 seconds, dealing 70000 damage. Can be used after 1 turns of research.",
+    "category": "power",
+    "cost": 200,
+    "icon": "/upgrades/powers/nuke.png",
+    "glyph": true
+  },
+  {
+    "id": "orbital-javelin",
+    "name": "Orbital Javelin",
+    "description": "A high-speed tungsten rod launched from orbit, dealing 70000 damage to targets within 30m. Tungsten rods cannot be stopped by Energy Shields.",
+    "category": "power",
+    "cost": 200,
+    "icon": "/upgrades/powers/orbital-javelin.png",
+    "glyph": true
+  },
+  {
+    "id": "vulcan-s-descent",
+    "name": "Vulcan's Descent",
+    "description": "Airdrop 1 Vulcans to attack your enemies",
+    "category": "power",
+    "cost": 200,
+    "icon": "/upgrades/powers/vulcan-s-descent.png",
+    "glyph": true
+  },
+  {
+    "id": "lightning-storm",
+    "name": "Lightning Storm",
+    "description": "Use weather manipulation technology to create a lightning storm at the designated location. Units struck by lightning take 2000 damage and are slowed by 65% for 20 seconds. Available after 1 turns of research.",
+    "category": "power",
+    "cost": 250,
+    "icon": "/upgrades/powers/lightning-storm.png",
+    "glyph": true
+  },
+  {
+    "id": "mobilize-battleship",
+    "name": "Mobilize Battleship",
+    "description": "Summon 1 Overlord(s) to attack your enemies",
+    "category": "power",
+    "cost": 250,
+    "icon": "/upgrades/powers/mobilize-battleship.png",
+    "glyph": true
+  },
+  {
+    "id": "advanced-power-system",
+    "name": "Advanced Power System",
+    "description": "Increases the movement speed of all units by 3",
+    "category": "army",
+    "cost": 100,
+    "icon": "/upgrades/cards/advanced-power-system.png",
+    "glyph": false
+  },
+  {
+    "id": "efficient-giant-manufacturing",
+    "name": "Efficient Giant Manufacturing",
+    "description": "Decreases the recruitment cost of giant units by 50",
+    "category": "army",
+    "cost": 100,
+    "icon": "/upgrades/cards/efficient-giant-manufacturing.png",
+    "glyph": false
+  },
+  {
+    "id": "efficient-tech-research",
+    "name": "Efficient Tech Research",
+    "description": "Decreases the Tech upgrade cost of all units by 50",
+    "category": "army",
+    "cost": 100,
+    "icon": "/upgrades/cards/efficient-tech-research.png",
+    "glyph": false
+  },
+  {
+    "id": "equipment-expansion",
+    "name": "Equipment Expansion",
+    "description": "Increases the maximum Equipment per unit to 2.",
+    "category": "army",
+    "cost": 100,
+    "icon": "/upgrades/cards/equipment-expansion.png",
+    "glyph": false
+  },
+  {
+    "id": "advanced-defensive-tactics",
+    "name": "Advanced Defensive Tactics",
+    "description": "Increases the HP of all units by 30%",
+    "category": "army",
+    "cost": 300,
+    "icon": "/upgrades/cards/advanced-defensive-tactics.png",
+    "glyph": false
+  },
+  {
+    "id": "efficient-light-manufacturing",
+    "name": "Efficient Light Manufacturing",
+    "description": "Decreases the recruitment cost of non-giant units by 50",
+    "category": "army",
+    "cost": 300,
+    "icon": "/upgrades/cards/efficient-light-manufacturing.png",
+    "glyph": false
+  },
+  {
+    "id": "advanced-offensive-tactics",
+    "name": "Advanced Offensive Tactics",
+    "description": "Increases the attack of all units by 30%",
+    "category": "army",
+    "cost": 350,
+    "icon": "/upgrades/cards/advanced-offensive-tactics.png",
+    "glyph": false
+  },
+  {
+    "id": "advanced-targeting-system",
+    "name": "Advanced Targeting System",
+    "description": "Increases the range of all ranged units by 10",
+    "category": "army",
+    "cost": 400,
+    "icon": "/upgrades/cards/advanced-targeting-system.png",
+    "glyph": false
+  },
+  {
+    "id": "subsidized-crawler",
+    "name": "Subsidized Crawler",
+    "description": "Decreases the upgrade cost of Crawler by 50",
+    "category": "unit",
+    "cost": 100,
+    "icon": "/upgrades/kinds/subsidized.png",
+    "glyph": true,
+    "unit": "crawler",
+    "rounds": {
+      "until": 5
+    }
+  },
+  {
+    "id": "elite-crawler",
+    "name": "Elite Crawler",
+    "description": "Able to immediately recruit Rank 5 Crawler",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/elite.png",
+    "glyph": true,
+    "unit": "crawler",
+    "rounds": {
+      "from": 4
+    }
+  },
+  {
+    "id": "elite-fang",
+    "name": "Elite Fang",
+    "description": "Able to immediately recruit Rank 2 Fang",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/elite.png",
+    "glyph": true,
+    "unit": "fang"
+  },
+  {
+    "id": "assault-fang",
+    "name": "Assault Fang",
+    "description": "Increases Fang's ATK by 50% and movement speed by 3 but decreases range by 15",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/assault.png",
+    "glyph": true,
+    "unit": "fang"
+  },
+  {
+    "id": "strike-hound",
+    "name": "Strike Hound",
+    "description": "Increases Hound's ATK 270%, but increases ATK interval by 2.6s",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/overstrike.png",
+    "glyph": true,
+    "unit": "hound"
+  },
+  {
+    "id": "improved-void-eye",
+    "name": "Improved Void Eye",
+    "description": "Increases Void Eye's ATK by 40%, HP by 40%, and range by 5 but increases recruitment cost by 50.",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/prototype.png",
+    "glyph": true,
+    "unit": "void-eye"
+  },
+  {
+    "id": "subsidized-arclight",
+    "name": "Subsidized Arclight",
+    "description": "Decreases the recruitment cost of Arclight by 50",
+    "category": "unit",
+    "cost": 100,
+    "icon": "/upgrades/kinds/subsidized.png",
+    "glyph": true,
+    "unit": "arclight",
+    "rounds": {
+      "until": 5
+    }
+  },
+  {
+    "id": "smart-arclight",
+    "name": "Smart Arclight",
+    "description": "Increases Arclight's EXP Rate by 75%",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/iterate.png",
+    "glyph": true,
+    "unit": "arclight",
+    "rounds": {
+      "until": 4
+    }
+  },
+  {
+    "id": "fortified-arclight",
+    "name": "Fortified Arclight",
+    "description": "Increases Arclight's HP by 180% but decreases range by 15",
+    "category": "unit",
+    "cost": 100,
+    "icon": "/upgrades/kinds/defender.png",
+    "glyph": true,
+    "unit": "arclight"
+  },
+  {
+    "id": "extended-range-arclight",
+    "name": "Extended Range Arclight",
+    "description": "Increases Arclight's range by 20 but decreases ATK by 20%",
+    "category": "unit",
+    "cost": 50,
+    "icon": "/upgrades/kinds/sniper.png",
+    "glyph": true,
+    "unit": "arclight",
+    "rounds": {
+      "until": 4
+    }
+  },
+  {
+    "id": "elite-arclight",
+    "name": "Elite Arclight",
+    "description": "Able to immediately recruit Rank 2 Arclight",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/elite.png",
+    "glyph": true,
+    "unit": "arclight",
+    "rounds": {
+      "from": 4
+    }
+  },
+  {
+    "id": "extended-range-marksman",
+    "name": "Extended Range Marksman",
+    "description": "Increases Marksman's range by 30 but decreases HP by 20% and ATK by 20%",
+    "category": "unit",
+    "cost": 50,
+    "icon": "/upgrades/kinds/sniper.png",
+    "glyph": true,
+    "unit": "marksman",
+    "rounds": {
+      "until": 4
+    }
+  },
+  {
+    "id": "smart-marksman",
+    "name": "Smart Marksman",
+    "description": "Increases Marksman's EXP Growth Rate by 75%",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/iterate.png",
+    "glyph": true,
+    "unit": "marksman",
+    "rounds": {
+      "until": 4
+    }
+  },
+  {
+    "id": "subsidized-marksman",
+    "name": "Subsidized Marksman",
+    "description": "Decreases the recruitment cost of Marksman by 50",
+    "category": "unit",
+    "cost": 100,
+    "icon": "/upgrades/kinds/subsidized.png",
+    "glyph": true,
+    "unit": "marksman",
+    "rounds": {
+      "until": 5
+    }
+  },
+  {
+    "id": "elite-marksman",
+    "name": "Elite Marksman",
+    "description": "Able to immediately recruit Rank 2 Marksman",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/elite.png",
+    "glyph": true,
+    "unit": "marksman",
+    "rounds": {
+      "from": 5
+    }
+  },
+  {
+    "id": "subsidized-mustang",
+    "name": "Subsidized Mustang",
+    "description": "Decreases the recruitment cost of Mustang by 50",
+    "category": "unit",
+    "cost": 100,
+    "icon": "/upgrades/kinds/subsidized.png",
+    "glyph": true,
+    "unit": "mustang",
+    "rounds": {
+      "until": 5
+    }
+  },
+  {
+    "id": "fortified-mustang",
+    "name": "Fortified Mustang",
+    "description": "Increases Mustang's HP by 200% but decreases range by 20",
+    "category": "unit",
+    "cost": 50,
+    "icon": "/upgrades/kinds/defender.png",
+    "glyph": true,
+    "unit": "mustang"
+  },
+  {
+    "id": "elite-mustang",
+    "name": "Elite Mustang",
+    "description": "Able to immediately recruit Rank 2 Mustang",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/elite.png",
+    "glyph": true,
+    "unit": "mustang"
+  },
+  {
+    "id": "mass-produced-sledgehammer",
+    "name": "Mass-Produced Sledgehammer",
+    "description": "Decreases the recruitment cost of Sledgehammer by 100 but decreases Sledgehammer's ATK by 30% and HP by 30%",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/manufacture.png",
+    "glyph": true,
+    "unit": "sledgehammer"
+  },
+  {
+    "id": "extended-range-sledgehammer",
+    "name": "Extended Range Sledgehammer",
+    "description": "Increases Sledgehammer's range by 30 but decreases HP by 20% and ATK by 20%",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/sniper.png",
+    "glyph": true,
+    "unit": "sledgehammer"
+  },
+  {
+    "id": "improved-sledgehammer",
+    "name": "Improved Sledgehammer",
+    "description": "Increases Sledgehammer's ATK by 100% and movement speed by 3 but increases recruitment cost by 50",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/prototype.png",
+    "glyph": true,
+    "unit": "sledgehammer"
+  },
+  {
+    "id": "elite-sledgehammer",
+    "name": "Elite Sledgehammer",
+    "description": "Able to immediately recruit Rank 2 Sledgehammer",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/elite.png",
+    "glyph": true,
+    "unit": "sledgehammer"
+  },
+  {
+    "id": "assault-stormcaller",
+    "name": "Assault Stormcaller",
+    "description": "Increases Stormcaller's HP by 300% and movement speed by 5 but decreases range by 30",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/assault.png",
+    "glyph": true,
+    "unit": "stormcaller"
+  },
+  {
+    "id": "extended-range-stormcaller",
+    "name": "Extended Range Stormcaller",
+    "description": "Increases Stormcaller's range by 35 but decreases ATK by 30%",
+    "category": "unit",
+    "cost": 50,
+    "icon": "/upgrades/kinds/sniper.png",
+    "glyph": true,
+    "unit": "stormcaller"
+  },
+  {
+    "id": "subsidized-stormcaller",
+    "name": "Subsidized Stormcaller",
+    "description": "Decreases the recruitment cost of Stormcaller by 50",
+    "category": "unit",
+    "cost": 50,
+    "icon": "/upgrades/kinds/subsidized.png",
+    "glyph": true,
+    "unit": "stormcaller",
+    "rounds": {
+      "until": 5
+    }
+  },
+  {
+    "id": "elite-stormcaller",
+    "name": "Elite Stormcaller",
+    "description": "Able to immediately recruit Rank 2 Stormcaller",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/elite.png",
+    "glyph": true,
+    "unit": "stormcaller"
+  },
+  {
+    "id": "subsidized-steel-ball",
+    "name": "Subsidized Steel Ball",
+    "description": "Decreases the recruitment cost of Steel Ball by 50",
+    "category": "unit",
+    "cost": 100,
+    "icon": "/upgrades/kinds/subsidized.png",
+    "glyph": true,
+    "unit": "steel-ball",
+    "rounds": {
+      "until": 5
+    }
+  },
+  {
+    "id": "improved-steel-ball",
+    "name": "Improved Steel Ball",
+    "description": "Increases Steel Ball's ATK by 50%, HP by 30%, movement speed by 3, and the range by 10, but increases recruitment cost by 50",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/prototype.png",
+    "glyph": true,
+    "unit": "steel-ball"
+  },
+  {
+    "id": "elite-steel-ball",
+    "name": "Elite Steel Ball",
+    "description": "Able to immediately recruit Rank 2 Steel Ball",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/elite.png",
+    "glyph": true,
+    "unit": "steel-ball"
+  },
+  {
+    "id": "extended-range-sabertooth",
+    "name": "Extended Range Sabertooth",
+    "description": "Increases Sabertooth's range by 30 but decreases HP by 40% and ATK by 20%",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/sniper.png",
+    "glyph": true,
+    "unit": "sabertooth"
+  },
+  {
+    "id": "mass-produced-sabertooth",
+    "name": "Mass-Produced Sabertooth",
+    "description": "Decreases the recruitment cost of Sabertooth by 100, but decreases Sabertooth's ATK by 40% and HP by 40%.",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/manufacture.png",
+    "glyph": true,
+    "unit": "sabertooth"
+  },
+  {
+    "id": "improved-sabertooth",
+    "name": "Improved Sabertooth",
+    "description": "Increases Sabertooth's HP by 20%,  and decreases attack interval by 0.9s, but increases recruitment cost by 50.",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/prototype.png",
+    "glyph": true,
+    "unit": "sabertooth"
+  },
+  {
+    "id": "improved-tarantula",
+    "name": "Improved Tarantula",
+    "description": "Increases Tarantula's movement speed by 3 and splash range by 4, but increases recruitment cost by 50",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/prototype.png",
+    "glyph": true,
+    "unit": "tarantula"
+  },
+  {
+    "id": "elite-tarantula",
+    "name": "Elite Tarantula",
+    "description": "Able to immediately recruit Rank 2 Tarantula",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/elite.png",
+    "glyph": true,
+    "unit": "tarantula"
+  },
+  {
+    "id": "mass-produced-rhino",
+    "name": "Mass-Produced Rhino",
+    "description": "Decreases the recruitment cost of Rhino by 100 but decreases Rhino's ATK by 20% and HP by 20%",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/manufacture.png",
+    "glyph": true,
+    "unit": "rhino"
+  },
+  {
+    "id": "berserk-rhino",
+    "name": "Berserk Rhino",
+    "description": "Every unit Rhino kills increases its ATK by 10% for the current round",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/intelligent.png",
+    "glyph": true,
+    "unit": "rhino"
+  },
+  {
+    "id": "elite-rhino",
+    "name": "Elite Rhino",
+    "description": "Able to immediately recruit Rank 2 Rhino",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/elite.png",
+    "glyph": true,
+    "unit": "rhino"
+  },
+  {
+    "id": "fortified-hacker",
+    "name": "Fortified Hacker",
+    "description": "Increases Hacker's HP by 500%, movement speed by 5, and ATK by 20%, but decreases range by 35",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/defender.png",
+    "glyph": true,
+    "unit": "hacker"
+  },
+  {
+    "id": "elite-hacker",
+    "name": "Elite Hacker",
+    "description": "Able to immediately recruit Rank 2 Hacker",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/elite.png",
+    "glyph": true,
+    "unit": "hacker"
+  },
+  {
+    "id": "mass-produced-wasp",
+    "name": "Mass-Produced Wasp",
+    "description": "Decreases the recruitment cost of Wasp by 100 but decreases Wasp's ATK by 35% and HP by 35%",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/manufacture.png",
+    "glyph": true,
+    "unit": "wasp"
+  },
+  {
+    "id": "improved-wasp",
+    "name": "Improved Wasp",
+    "description": "Increases Wasp's ATK by 60%, HP by 60%, and range by 10 but increases recruitment cost by 100",
+    "category": "unit",
+    "cost": 50,
+    "icon": "/upgrades/kinds/prototype.png",
+    "glyph": true,
+    "unit": "wasp"
+  },
+  {
+    "id": "elite-wasp",
+    "name": "Elite Wasp",
+    "description": "Able to immediately recruit Rank 2 Wasp",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/elite.png",
+    "glyph": true,
+    "unit": "wasp",
+    "rounds": {
+      "from": 4
+    }
+  },
+  {
+    "id": "mass-produced-phoenix",
+    "name": "Mass-Produced Phoenix",
+    "description": "Decreases the recruitment cost of Phoenix by 100, but decreases Phoenix's ATK by 30% and HP by 30%",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/manufacture.png",
+    "glyph": true,
+    "unit": "phoenix"
+  },
+  {
+    "id": "extended-range-phoenix",
+    "name": "Extended Range Phoenix",
+    "description": "Increases Phoenix's range by 20 but decreases ATK by 20%",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/sniper.png",
+    "glyph": true,
+    "unit": "phoenix"
+  },
+  {
+    "id": "improved-phoenix",
+    "name": "Improved Phoenix",
+    "description": "Increases Phoenix's ATK by 20% and HP by 250% but increases recruitment cost by 100",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/prototype.png",
+    "glyph": true,
+    "unit": "phoenix"
+  },
+  {
+    "id": "elite-phoenix",
+    "name": "Elite Phoenix",
+    "description": "Able to immediately recruit Rank 2 Phoenix",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/elite.png",
+    "glyph": true,
+    "unit": "phoenix"
+  },
+  {
+    "id": "extended-range-phantom-ray",
+    "name": "Extended Range Phantom Ray",
+    "description": "Increases Phantom Ray's range by 30 but decreases HP by 40%",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/sniper.png",
+    "glyph": true,
+    "unit": "phantom-ray"
+  },
+  {
+    "id": "mass-produced-wraith",
+    "name": "Mass-Produced Wraith",
+    "description": "Decreases the recruitment cost of Wraith by 100, but decreases Wraith's ATK by 20% and HP by 20%",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/manufacture.png",
+    "glyph": true,
+    "unit": "wraith"
+  },
+  {
+    "id": "improved-wraith",
+    "name": "Improved Wraith",
+    "description": "Increases Wraith's ATK by 30% and range by 5 but increases recruitment cost by 50.",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/prototype.png",
+    "glyph": true,
+    "unit": "wraith"
+  },
+  {
+    "id": "mass-produced-farseer",
+    "name": "Mass-Produced Farseer",
+    "description": "Decreases the recruitment cost of Farseer by 100, but decreases Farseer's ATK by 40% and range by 20",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/manufacture.png",
+    "glyph": true,
+    "unit": "farseer"
+  },
+  {
+    "id": "fortified-farseer",
+    "name": "Fortified Farseer",
+    "description": "Increases Farseer's HP by 80% but decreases ATK by 30%",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/defender.png",
+    "glyph": true,
+    "unit": "farseer"
+  },
+  {
+    "id": "assault-scorpion",
+    "name": "Assault Scorpion",
+    "description": "Increases Scorpion's HP by 20%, movement speed by 3, and decreases attack interval by 1.5s, but decreases range by 30.",
+    "category": "unit",
+    "cost": 50,
+    "icon": "/upgrades/kinds/assault.png",
+    "glyph": true,
+    "unit": "scorpion"
+  },
+  {
+    "id": "mass-produced-scorpion",
+    "name": "Mass-Produced Scorpion",
+    "description": "Decreases the recruitment cost of Scorpion by 100, but decreases Scorpion's ATK by 20%, HP by 20% and range by 10",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/manufacture.png",
+    "glyph": true,
+    "unit": "scorpion"
+  },
+  {
+    "id": "improved-scorpion",
+    "name": "Improved Scorpion",
+    "description": "Increases Scorpion's ATK by 15%, HP by 15%, and range by 10 but increases recruitment cost by 50.",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/prototype.png",
+    "glyph": true,
+    "unit": "scorpion"
+  },
+  {
+    "id": "extended-range-vulcan",
+    "name": "Extended Range Vulcan",
+    "description": "Increases Vulcan's range by 20 but decreases HP by 35%",
+    "category": "unit",
+    "cost": 50,
+    "icon": "/upgrades/kinds/sniper.png",
+    "glyph": true,
+    "unit": "vulcan"
+  },
+  {
+    "id": "assault-vulcan",
+    "name": "Assault Vulcan",
+    "description": "Increases Vulcan's HP by 40% and movement speed by 3 but decreases range by 10",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/assault.png",
+    "glyph": true,
+    "unit": "vulcan"
+  },
+  {
+    "id": "assault-melting-point",
+    "name": "Assault Melting Point",
+    "description": "Increases Melting Point's HP by 70% and movement speed by 5 but decreases range by 15",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/assault.png",
+    "glyph": true,
+    "unit": "melting-point"
+  },
+  {
+    "id": "improved-melting-point",
+    "name": "Improved Melting Point",
+    "description": "Increases Melting Point's HP by 20%, and range by 10 but increases recruitment cost by 100",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/prototype.png",
+    "glyph": true,
+    "unit": "melting-point"
+  },
+  {
+    "id": "mass-produced-melting-point",
+    "name": "Mass-Produced Melting Point",
+    "description": "Decreases the recruitment cost of Melting Point by 100, but decreases Melting Point's range by 10, ATK by 20%, and HP by 20%.",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/manufacture.png",
+    "glyph": true,
+    "unit": "melting-point"
+  },
+  {
+    "id": "mass-produced-fortress",
+    "name": "Mass-Produced Fortress",
+    "description": "Decreases the recruitment cost of Fortress by 100 but decreases Fortress' ATK by 35% and HP by 35%",
+    "category": "unit",
+    "cost": 50,
+    "icon": "/upgrades/kinds/manufacture.png",
+    "glyph": true,
+    "unit": "fortress"
+  },
+  {
+    "id": "assault-fortress",
+    "name": "Assault Fortress",
+    "description": "Increases Fortress' ATK by 20%, HP by 20%, and movement speed by 3, but decreases range by 10",
+    "category": "unit",
+    "cost": 50,
+    "icon": "/upgrades/kinds/defender.png",
+    "glyph": true,
+    "unit": "fortress"
+  },
+  {
+    "id": "improved-fortress",
+    "name": "Improved Fortress",
+    "description": "Increases Fortress' HP by 50%, movement speed by 3, ATK by 30% but increases recruitment cost by 100",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/prototype.png",
+    "glyph": true,
+    "unit": "fortress"
+  },
+  {
+    "id": "extended-range-fortress",
+    "name": "Extended Range Fortress",
+    "description": "Increases Fortress' range by 20 but decreases HP by 30%",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/sniper.png",
+    "glyph": true,
+    "unit": "fortress"
+  },
+  {
+    "id": "improved-sandworm",
+    "name": "Improved Sandworm",
+    "description": "Increases Sandworm's movement speed by 3, ATK by 40% and splash range by 5, but increases recruitment cost by 100",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/prototype.png",
+    "glyph": true,
+    "unit": "sandworm"
+  },
+  {
+    "id": "mass-produced-sandworm",
+    "name": "Mass-Produced Sandworm",
+    "description": "Decreases the recruitment cost of Sandworm by 100, but decreases Sandworm's ATK by 30% and HP by 30%",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/manufacture.png",
+    "glyph": true,
+    "unit": "sandworm"
+  },
+  {
+    "id": "assault-raiden",
+    "name": "Assault Raiden",
+    "description": "Increases Raiden's HP by 80% and movement speed by 3 but decreases range by 20",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/assault.png",
+    "glyph": true,
+    "unit": "raiden"
+  },
+  {
+    "id": "fortified-overlord",
+    "name": "Fortified Overlord",
+    "description": "Increases Overlord's HP by 75% but decreases ATK by 25%",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/defender.png",
+    "glyph": true,
+    "unit": "overlord"
+  },
+  {
+    "id": "mass-produced-overlord",
+    "name": "Mass-Produced Overlord",
+    "description": "Decreases the recruitment cost of Overlord by 100 but decreases Overlord's range by 10, ATK by 15%, and HP by 15%",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/manufacture.png",
+    "glyph": true,
+    "unit": "overlord"
+  },
+  {
+    "id": "improved-overlord",
+    "name": "Improved Overlord",
+    "description": "Increases Overlord's ATK by 20%, HP by 20%, and splash range by 5 but increases recruitment cost by 100",
+    "category": "unit",
+    "cost": 50,
+    "icon": "/upgrades/kinds/prototype.png",
+    "glyph": true,
+    "unit": "overlord"
+  },
+  {
+    "id": "extended-range-war-factory",
+    "name": "Extended Range War Factory",
+    "description": "Increases War Factory's range by 20, but decreases HP by 40% and ATK by 20%.",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/sniper.png",
+    "glyph": true,
+    "unit": "war-factory"
+  },
+  {
+    "id": "improved-war-factory",
+    "name": "Improved War Factory",
+    "description": "Increases War Factory's HP by 40%, ATK by 15%, range by 10, and decreases attack interval by 0.2, but increases recruitment cost by 200.",
+    "category": "unit",
+    "cost": 0,
+    "icon": "/upgrades/kinds/prototype.png",
+    "glyph": true,
+    "unit": "war-factory"
+  },
+  {
+    "id": "advanced-missile-device",
+    "name": "Advanced Missile Device",
+    "description": "Increases the damage of Sentry Missile devices by 200%",
+    "category": "support",
+    "cost": 0,
+    "icon": "/upgrades/cards/advanced-missile-device.png",
+    "glyph": false
+  },
+  {
+    "id": "advanced-shield-device",
+    "name": "Advanced Shield Device",
+    "description": "Increases the Shield of Energy Shield devices by 40%",
+    "category": "support",
+    "cost": 0,
+    "icon": "/upgrades/cards/advanced-shield-device.png",
+    "glyph": false
+  },
+  {
+    "id": "quick-teleport",
+    "name": "Quick Teleport",
+    "description": "Decreases the teleportation time required for strike units deployed at the enemy's rear by 50%",
+    "category": "support",
+    "cost": 0,
+    "icon": "/upgrades/cards/quick-teleport.png",
+    "glyph": false
+  },
+  {
+    "id": "additional-deployment-slot",
+    "name": "Additional Deployment Slot",
+    "description": "The number of units that can be deployed increases by 1 each round.",
+    "category": "support",
+    "cost": 100,
+    "icon": "/upgrades/cards/additional-deployment-slot.png",
+    "glyph": false
+  },
+  {
+    "id": "supply-enhancement",
+    "name": "Supply Enhancement",
+    "description": "Obtain 50 additional supplies per round",
+    "category": "support",
+    "cost": 100,
+    "icon": "/upgrades/cards/supply-enhancement.png",
+    "glyph": false,
+    "rounds": {
+      "until": 5
+    }
+  },
+  {
+    "id": "super-supply-enhancement",
+    "name": "Super Supply Enhancement",
+    "description": "Starting from the next round, obtain 150 additional supplies per round",
+    "category": "support",
+    "cost": 250,
+    "icon": "/upgrades/cards/super-supply-enhancement.png",
+    "glyph": false,
+    "rounds": {
+      "until": 8
+    }
+  },
+  {
+    "id": "anti-interference-module",
+    "name": "Anti-Interference Module",
+    "description": "[Equipment] Grants immunity to EMP, Hacker control, and paralysis from Core Building destruction.",
+    "category": "equipment",
+    "cost": 0,
+    "icon": "/items/anti-interference-module.png",
+    "glyph": true
+  },
+  {
+    "id": "deployment-module",
+    "name": "Deployment Module",
+    "description": "[Equipment] Allows the unit to move freely during the deployment phase each round.",
+    "category": "equipment",
+    "cost": 0,
+    "icon": "/items/deployment-module.png",
+    "glyph": true
+  },
+  {
+    "id": "haste-module",
+    "name": "Haste Module",
+    "description": "[Equipment] Increases movement speed by 5 and ATK by 35%.",
+    "category": "equipment",
+    "cost": 0,
+    "icon": "/items/haste-module.png",
+    "glyph": true
+  },
+  {
+    "id": "photon-coating",
+    "name": "Photon Coating",
+    "description": "[Equipment] For 30s after battle starts, reduces damage taken by 30% and grants immunity to EMP, Ignite, Acid, and Degeneration Beam effects.",
+    "category": "equipment",
+    "cost": 0,
+    "icon": "/items/photon-coating.png",
+    "glyph": true
+  },
+  {
+    "id": "dominion-core",
+    "name": "Dominion Core",
+    "description": "[Equipment] Increases ATK by 50% and HP by 100%, and generates 50 Supplies at the start of each round. If this unit is destroyed in battle, all friendly units are destroyed immediately.",
+    "category": "equipment",
+    "cost": 50,
+    "icon": "/items/dominion-core.png",
+    "glyph": true
+  },
+  {
+    "id": "heavy-armor",
+    "name": "Heavy Armor",
+    "description": "[Equipment] Increases HP by 75%.",
+    "category": "equipment",
+    "cost": 50,
+    "icon": "/items/heavy-armor.png",
+    "glyph": true,
+    "rounds": {
+      "from": 3
+    }
+  },
+  {
+    "id": "improved-firepower-control-system",
+    "name": "Improved Firepower Control System",
+    "description": "[Equipment] Increases ATK by 65%.",
+    "category": "equipment",
+    "cost": 50,
+    "icon": "/items/improved-firepower-control-system.png",
+    "glyph": true,
+    "rounds": {
+      "from": 3
+    }
+  },
+  {
+    "id": "laser-sights",
+    "name": "Laser Sights",
+    "description": "[Equipment] Increases range by 20m.",
+    "category": "equipment",
+    "cost": 50,
+    "icon": "/items/laser-sights.png",
+    "glyph": true,
+    "rounds": {
+      "from": 3
+    }
+  },
+  {
+    "id": "absorption-module",
+    "name": "Absorption Module",
+    "description": "[Equipment] Increases HP by 30% and converts 90% of damage dealt into HP.",
+    "category": "equipment",
+    "cost": 100,
+    "icon": "/items/absorption-module.png",
+    "glyph": true
+  },
+  {
+    "id": "barrier",
+    "name": "Barrier",
+    "description": "[Equipment - Ground Giant Units Only] Deploys a barrier with 60000 HP to protect nearby allies.",
+    "category": "equipment",
+    "cost": 100,
+    "icon": "/items/barrier.png",
+    "glyph": true
+  },
+  {
+    "id": "explosive-ammo",
+    "name": "Explosive Ammo",
+    "description": "[Equipment] Increases attack splash radius by 5m.",
+    "category": "equipment",
+    "cost": 100,
+    "icon": "/items/explosive-ammo.png",
+    "glyph": true
+  },
+  {
+    "id": "mass-produced-fire-control-system",
+    "name": "Mass-Produced Fire Control System",
+    "description": "[Equipment] Gain 3 Basic Fire Control System(s) (Increases ATK by 25%).",
+    "category": "equipment",
+    "cost": 100,
+    "icon": "/upgrades/cards/mass-produced-fire-control-system.png",
+    "glyph": true
+  },
+  {
+    "id": "mass-produced-heavy-armor",
+    "name": "Mass-Produced Heavy Armor",
+    "description": "[Equipment] Gain 3 Basic Heavy Armor (Increases HP by 30%).",
+    "category": "equipment",
+    "cost": 100,
+    "icon": "/upgrades/cards/mass-produced-heavy-armor.png",
+    "glyph": true
+  },
+  {
+    "id": "mass-produced-laser-sight",
+    "name": "Mass-Produced Laser Sight",
+    "description": "[Equipment] Gain 3 Basic Laser Sight(s) (Increases range by 8m).",
+    "category": "equipment",
+    "cost": 100,
+    "icon": "/upgrades/cards/mass-produced-laser-sight.png",
+    "glyph": true
+  },
+  {
+    "id": "nano-repair-kit",
+    "name": "Nano Repair Kit",
+    "description": "[Equipment] Continuously repairs damage with nanobots, recovering 4.5% Max HP per second.",
+    "category": "equipment",
+    "cost": 100,
+    "icon": "/items/nano-repair-kit.png",
+    "glyph": true
+  },
+  {
+    "id": "amplifying-core",
+    "name": "Amplifying Core",
+    "description": "[Equipment] Increases ATK by 50% and HP by 50%.",
+    "category": "equipment",
+    "cost": 150,
+    "icon": "/items/amplifying-core.png",
+    "glyph": true
+  },
+  {
+    "id": "portable-shield",
+    "name": "Portable Shield",
+    "description": "[Equipment] Grants an Energy Shield equal to the unit's HP that blocks at least one instance of damage.",
+    "category": "equipment",
+    "cost": 150,
+    "icon": "/items/portable-shield.png",
+    "glyph": true
+  },
+  {
+    "id": "enhancement-module",
+    "name": "Enhancement Module",
+    "description": "[Equipment] Increases ATK by 25% and HP by 25%, and reduces unit upgrade cost by 100 Supplies.",
+    "category": "equipment",
+    "cost": 200,
+    "icon": "/items/enhancement-module.png",
+    "glyph": true
+  },
+  {
+    "id": "mustang-production-line",
+    "name": "Mustang Production Line",
+    "description": "[Equipment - Giant Units Only] Produces 4 Mustangs every 11s, up to 8 times.",
+    "category": "equipment",
+    "cost": 200,
+    "icon": "/items/mustang-production-line.png",
+    "glyph": true
+  },
+  {
+    "id": "steel-ball-production-line",
+    "name": "Steel Ball Production Line",
+    "description": "[Equipment - Giant Units Only] Produces 2 Steel Balls every 16s, up to 6 times.",
+    "category": "equipment",
+    "cost": 200,
+    "icon": "/items/steel-ball-production-line.png",
+    "glyph": true
+  },
+  {
+    "id": "super-heavy-armor",
+    "name": "Super Heavy Armor",
+    "description": "[Equipment] Increases HP by 150%.",
+    "category": "equipment",
+    "cost": 200,
+    "icon": "/items/super-heavy-armor.png",
+    "glyph": true
+  },
+  {
+    "id": "tank-production-line",
+    "name": "Tank Production Line",
+    "description": "[Equipment - Giant Units Only] Produces 2 Sledgehammers every 13s, up to 7 times.",
+    "category": "equipment",
+    "cost": 200,
+    "icon": "/items/tank-production-line.png",
+    "glyph": true
+  },
+  {
+    "id": "anti-air-radar",
+    "name": "Anti-Air Radar",
+    "description": "[Equipment - Ranged Units Only] Allows the unit to attack aerial targets.",
+    "category": "equipment",
+    "cost": 300,
+    "icon": "/items/anti-air-radar.png",
+    "glyph": true
+  },
+  {
+    "id": "nullifier-armor",
+    "name": "Nullifier Armor",
+    "description": "[Equipment] Increases ATK by 50% and HP by 50%, and grants immunity to all negative effects.",
+    "category": "equipment",
+    "cost": 300,
+    "icon": "/items/nullifier-armor.png",
+    "glyph": true
+  },
+  {
+    "id": "regeneration-barrier",
+    "name": "Regeneration Barrier",
+    "description": "[Equipment - Ground Giant Units Only] Deploys a barrier with 80000 HP to protect nearby allies. Reactivates 20s after being destroyed.",
+    "category": "equipment",
+    "cost": 450,
+    "icon": "/items/regeneration-barrier.png",
+    "glyph": true
+  }
+]

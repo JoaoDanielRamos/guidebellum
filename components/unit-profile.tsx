@@ -7,9 +7,11 @@ import { MatchupList } from "@/components/matchup-list";
 import { SectionTab } from "@/components/section-tab";
 import { TechList } from "@/components/tech-list";
 import { UnitArt } from "@/components/unit-art";
+import { UpgradeCard } from "@/components/upgrade-card";
 import { UnitStats } from "@/components/unit-stats";
 import { UnitTags } from "@/components/unit-tags";
 import { getUnitItems } from "@/lib/items";
+import { getUnitUpgrades } from "@/lib/upgrades";
 import {
   getAdjacentUnits,
   getMatchups,
@@ -22,6 +24,7 @@ export function UnitProfile({ unit }: { unit: Unit }) {
   const { previous, next } = getAdjacentUnits(unit);
   const { strongAgainst, weakAgainst } = getMatchups(unit);
   const items = getUnitItems(unit);
+  const upgrades = getUnitUpgrades(unit);
 
   return (
     <article>
@@ -116,6 +119,28 @@ export function UnitProfile({ unit }: { unit: Unit }) {
           </Frame>
         </section>
       </div>
+
+      {upgrades.length > 0 && (
+        <section aria-label="Reinforcements" className="mt-10">
+          <SectionTab>Reinforcements</SectionTab>
+          <p className="mt-3 text-text-dim">
+            Cards for {unit.name} that can be offered between rounds.{" "}
+            <Link
+              href="/upgrades"
+              className="text-sky underline-offset-4 hover:underline"
+            >
+              All powers and upgrades
+            </Link>
+          </p>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {upgrades.map((upgrade) => (
+              <li key={upgrade.id}>
+                <UpgradeCard upgrade={upgrade} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </article>
   );
 }
