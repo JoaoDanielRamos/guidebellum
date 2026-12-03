@@ -17,7 +17,7 @@ Because you see the other army after every round, most of the game is about answ
 Mechabellum is quick to pick up and slow to understand. The rules fit in a paragraph. What takes time is everything you are expected to know while you play:
 
 - 33 units, each with its own stats and tags and between five and ten techs, 241 techs in all
-- 41 items a unit can mount, with rules about which units can carry which
+- 26 items a unit can mount, with rules about which units can carry which
 - 131 reinforcement cards that can be offered between rounds
 - 16 specialists and 29 starting lineups a match can open with
 
@@ -78,6 +78,8 @@ The strong against and weak against lists are still empty. The game has no count
 ## Where the data comes from
 
 Stats, techs, tags, items, powers, upgrades, specialists, lineups and all artwork are taken from the game's own files, version 2.1.0.3, instead of being typed in by hand. The game is patched often, so check that version against yours before trusting a number.
+
+Fifteen items in those files are left out. The game allows them in 1v1 and 2v2, yet nothing in such a match gives them, neither a card nor a specialist. They are most likely the items of the Experimental Equipment rule in Rift mode, a link the files do not spell out.
 
 Two numbers are worked out from those files instead of read off them. A reinforcement card with no price of its own is priced by its level, using the game's price table. The starting HP adds the specialist's change and the lineup's change to the base HP of the mode.
 
