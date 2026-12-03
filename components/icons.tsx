@@ -1,4 +1,5 @@
 import Image from "next/image";
+import type { Stat } from "@/lib/stats";
 
 type IconProps = {
   className?: string;
@@ -30,6 +31,15 @@ export function GameIcon({ src, className = "" }: IconProps & { src: string }) {
       style={{ maskImage: `url(${src})` }}
       className={`inline-block shrink-0 bg-current mask-contain mask-center mask-no-repeat ${className}`}
     />
+  );
+}
+
+/** A stat's icon: the supply emblem for cost, the game's tinted sprite for the rest. */
+export function StatIcon({ stat, className }: IconProps & { stat: Stat }) {
+  return stat.key === "cost" ? (
+    <CostIcon className={className} />
+  ) : (
+    <GameIcon src={stat.icon} className={className} />
   );
 }
 
