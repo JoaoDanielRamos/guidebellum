@@ -1,0 +1,86 @@
+[
+  {
+    "id": "air",
+    "name": "Air",
+    "description": "Aerial units that can only be attacked by anti-air units.",
+    "icon": "/tags/air.png"
+  },
+  {
+    "id": "anti-aerial",
+    "name": "Anti-Aerial",
+    "description": "Capable of attacking aerial units.",
+    "icon": "/tags/anti-aerial.png"
+  },
+  {
+    "id": "swarm",
+    "name": "Swarm",
+    "description": "A squad consisting of a large number of small units.",
+    "icon": "/tags/swarm.png"
+  },
+  {
+    "id": "giant",
+    "name": "Giant",
+    "description": "Giant units, capable of equipping Giant exclusive equipment.",
+    "icon": "/tags/giant.png"
+  },
+  {
+    "id": "titan",
+    "name": "Titan",
+    "description": "Titan-class units with more Tech slots, but cannot mount equipment.",
+    "icon": "/tags/titan.png"
+  },
+  {
+    "id": "high-hp",
+    "name": "High HP",
+    "description": "Has high HP and can withstand significant damage.",
+    "icon": "/tags/high-hp.png"
+  },
+  {
+    "id": "high-speed",
+    "name": "High Speed",
+    "description": "Moves quickly, can close in on enemies fast.",
+    "icon": "/tags/high-speed.png"
+  },
+  {
+    "id": "high-damage",
+    "name": "High Damage",
+    "description": "High single-shot damage; effective against high-HP units.",
+    "icon": "/tags/high-damage.png"
+  },
+  {
+    "id": "aoe",
+    "name": "AOE",
+    "description": "Large attack coverage; effective against dense unit clusters.",
+    "icon": "/tags/aoe.png"
+  },
+  {
+    "id": "rapid-fire",
+    "name": "Rapid Fire",
+    "description": "Attacks very frequently; capable of quickly eliminating low-HP units.",
+    "icon": "/tags/rapid-fire.png"
+  },
+  {
+    "id": "melee",
+    "name": "Melee",
+    "description": "Attacks at close range; attacks cannot be blocked by large-scale barriers.",
+    "icon": "/tags/melee.png"
+  },
+  {
+    "id": "long-range",
+    "name": "Long Range",
+    "description": "Possesses a long attack range.",
+    "icon": "/tags/long-range.png"
+  },
+  {
+    "id": "emp",
+    "name": "EMP",
+    "description": "Applies electromagnetic interference, disabling enemy Tech.",
+    "icon": "/tags/emp.png"
+  },
+  {
+    "id": "missile-interceptor",
+    "name": "Missile Interceptor",
+    "description": "Can intercept enemy missiles.",
+    "icon": "/tags/missile-interceptor.png"
+  }
+]
