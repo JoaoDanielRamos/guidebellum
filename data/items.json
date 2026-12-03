@@ -1,0 +1,350 @@
+[
+  {
+    "id": "anti-interference-module",
+    "name": "Anti-Interference Module",
+    "description": "[Equipment] Grants immunity to EMP, Hacker control, and paralysis from Core Building destruction.",
+    "icon": "/items/anti-interference-module.png",
+    "tier": 1,
+    "requires": []
+  },
+  {
+    "id": "deployment-module",
+    "name": "Deployment Module",
+    "description": "[Equipment] Allows the unit to move freely during the deployment phase each round.",
+    "icon": "/items/deployment-module.png",
+    "tier": 1,
+    "requires": []
+  },
+  {
+    "id": "haste-module",
+    "name": "Haste Module",
+    "description": "[Equipment] Increases movement speed by 5 and ATK by 35%.",
+    "icon": "/items/haste-module.png",
+    "tier": 1,
+    "requires": []
+  },
+  {
+    "id": "photon-coating",
+    "name": "Photon Coating",
+    "description": "[Equipment] For 30s after battle starts, reduces damage taken by 30% and grants immunity to EMP, Ignite, Acid, and Degeneration Beam effects.",
+    "icon": "/items/photon-coating.png",
+    "tier": 1,
+    "requires": []
+  },
+  {
+    "id": "dominion-core",
+    "name": "Dominion Core",
+    "description": "[Equipment] Increases ATK by 50% and HP by 100%, and generates 50 Supplies at the start of each round. If this unit is destroyed in battle, all friendly units are destroyed immediately.",
+    "icon": "/items/dominion-core.png",
+    "tier": 2,
+    "requires": []
+  },
+  {
+    "id": "heavy-armor",
+    "name": "Heavy Armor",
+    "description": "[Equipment] Increases HP by 75%.",
+    "icon": "/items/heavy-armor.png",
+    "tier": 2,
+    "requires": []
+  },
+  {
+    "id": "improved-firepower-control-system",
+    "name": "Improved Firepower Control System",
+    "description": "[Equipment] Increases ATK by 65%.",
+    "icon": "/items/improved-firepower-control-system.png",
+    "tier": 2,
+    "requires": []
+  },
+  {
+    "id": "laser-sights",
+    "name": "Laser Sights",
+    "description": "[Equipment] Increases range by 20m.",
+    "icon": "/items/laser-sights.png",
+    "tier": 2,
+    "requires": [
+      "ranged"
+    ]
+  },
+  {
+    "id": "absorption-module",
+    "name": "Absorption Module",
+    "description": "[Equipment] Increases HP by 30% and converts 90% of damage dealt into HP.",
+    "icon": "/items/absorption-module.png",
+    "tier": 3,
+    "requires": []
+  },
+  {
+    "id": "amplifying-core",
+    "name": "Amplifying Core",
+    "description": "[Equipment] Increases ATK by 50% and HP by 50%.",
+    "icon": "/items/amplifying-core.png",
+    "tier": 3,
+    "requires": []
+  },
+  {
+    "id": "barrier",
+    "name": "Barrier",
+    "description": "[Equipment - Ground Giant Units Only] Deploys a barrier with 60000 HP to protect nearby allies.",
+    "icon": "/items/barrier.png",
+    "tier": 3,
+    "requires": [
+      "giant",
+      "ground"
+    ]
+  },
+  {
+    "id": "basic-amplifying-core",
+    "name": "Basic Amplifying Core",
+    "description": "[Equipment] Increases ATK by 15% and HP by 15%.",
+    "icon": "/items/basic-amplifying-core.png",
+    "tier": 3,
+    "requires": []
+  },
+  {
+    "id": "basic-fire-control-system",
+    "name": "Basic Fire Control System",
+    "description": "[Equipment] Increases ATK by 25%.",
+    "icon": "/items/basic-fire-control-system.png",
+    "tier": 3,
+    "requires": []
+  },
+  {
+    "id": "basic-heavy-armor",
+    "name": "Basic Heavy Armor",
+    "description": "[Equipment] Increases HP by 30%.",
+    "icon": "/items/basic-heavy-armor.png",
+    "tier": 3,
+    "requires": []
+  },
+  {
+    "id": "basic-laser-sight",
+    "name": "Basic Laser Sight",
+    "description": "[Equipment] Increases range by 8m.",
+    "icon": "/items/basic-laser-sight.png",
+    "tier": 3,
+    "requires": [
+      "ranged"
+    ]
+  },
+  {
+    "id": "charged-ammo",
+    "name": "Charged Ammo",
+    "description": "[Equipment] Attacks apply EMP, reducing the target's movement speed by 40% and temporarily disabling its Tech.",
+    "icon": "/items/charged-ammo.png",
+    "tier": 3,
+    "requires": []
+  },
+  {
+    "id": "explosive-ammo",
+    "name": "Explosive Ammo",
+    "description": "[Equipment] Increases attack splash radius by 5m.",
+    "icon": "/items/explosive-ammo.png",
+    "tier": 3,
+    "requires": []
+  },
+  {
+    "id": "nano-repair-kit",
+    "name": "Nano Repair Kit",
+    "description": "[Equipment] Continuously repairs damage with nanobots, recovering 4.5% Max HP per second.",
+    "icon": "/items/nano-repair-kit.png",
+    "tier": 3,
+    "requires": []
+  },
+  {
+    "id": "optical-camouflage",
+    "name": "Optical Camouflage",
+    "description": "[Equipment] Cloaks the unit. Cloaked units cannot be targeted, but are revealed when attacking.",
+    "icon": "/items/optical-camouflage.png",
+    "tier": 3,
+    "requires": []
+  },
+  {
+    "id": "portable-shield",
+    "name": "Portable Shield",
+    "description": "[Equipment] Grants an Energy Shield equal to the unit's HP that blocks at least one instance of damage.",
+    "icon": "/items/portable-shield.png",
+    "tier": 3,
+    "requires": []
+  },
+  {
+    "id": "advanced-firepower-control-system",
+    "name": "Advanced Firepower Control System",
+    "description": "[Equipment] Increases ATK by 200%.",
+    "icon": "/items/advanced-firepower-control-system.png",
+    "tier": 4,
+    "requires": []
+  },
+  {
+    "id": "anti-air-radar",
+    "name": "Anti-Air Radar",
+    "description": "[Equipment - Ranged Units Only] Allows the unit to attack aerial targets.",
+    "icon": "/items/anti-air-radar.png",
+    "tier": 4,
+    "requires": [
+      "ranged"
+    ]
+  },
+  {
+    "id": "charge-autoloader",
+    "name": "Charge Autoloader",
+    "description": "[Equipment] Completes a charge every 3s, causing the next attack to deal +250% massive bonus damage.",
+    "icon": "/items/charge-autoloader.png",
+    "tier": 4,
+    "requires": []
+  },
+  {
+    "id": "elite-core",
+    "name": "Elite Core",
+    "description": "[Equipment] Scales with unit Rank, granting +30% HP, +10% ATK, and +5m range per Rank.",
+    "icon": "/items/elite-core.png",
+    "tier": 4,
+    "requires": []
+  },
+  {
+    "id": "emergency-armor",
+    "name": "Emergency Armor",
+    "description": "[Equipment] Increases HP by 80%. When HP first drops below 50%, activates Emergency Armor, becoming immune to all damage and untargetable for 4s.",
+    "icon": "/items/emergency-armor.png",
+    "tier": 4,
+    "requires": []
+  },
+  {
+    "id": "enhancement-module",
+    "name": "Enhancement Module",
+    "description": "[Equipment] Increases ATK by 25% and HP by 25%, and reduces unit upgrade cost by 100 Supplies.",
+    "icon": "/items/enhancement-module.png",
+    "tier": 4,
+    "requires": []
+  },
+  {
+    "id": "ghost-camouflage",
+    "name": "Ghost Camouflage",
+    "description": "[Equipment] Cloaks the unit. While cloaked, it cannot be targeted, recovers 9% Max HP per second, and deals +200% attack damage, but is revealed after attacking.",
+    "icon": "/items/ghost-camouflage.png",
+    "tier": 4,
+    "requires": []
+  },
+  {
+    "id": "high-incendiary-ammo",
+    "name": "High-Incendiary Ammo",
+    "description": "[Equipment] Attacks ignite targets, causing them to lose 6% HP per second and preventing healing for 4s.",
+    "icon": "/items/high-incendiary-ammo.png",
+    "tier": 4,
+    "requires": []
+  },
+  {
+    "id": "kinetic-core",
+    "name": "Kinetic Core",
+    "description": "[Equipment] For every 10m moved, increases range by 1m, ATK by 2%, and HP by 10%.",
+    "icon": "/items/kinetic-core.png",
+    "tier": 4,
+    "requires": []
+  },
+  {
+    "id": "mustang-production-line",
+    "name": "Mustang Production Line",
+    "description": "[Equipment - Giant Units Only] Produces 4 Mustangs every 11s, up to 8 times.",
+    "icon": "/items/mustang-production-line.png",
+    "tier": 4,
+    "requires": [
+      "giant"
+    ]
+  },
+  {
+    "id": "nullifier-armor",
+    "name": "Nullifier Armor",
+    "description": "[Equipment] Increases ATK by 50% and HP by 50%, and grants immunity to all negative effects.",
+    "icon": "/items/nullifier-armor.png",
+    "tier": 4,
+    "requires": []
+  },
+  {
+    "id": "parasitic-ammo",
+    "name": "Parasitic Ammo",
+    "description": "[Equipment] When this unit destroys an enemy ground unit, spawns friendly Crawlers on its wreckage.",
+    "icon": "/items/parasitic-ammo.png",
+    "tier": 4,
+    "requires": []
+  },
+  {
+    "id": "rapid-autoloader",
+    "name": "Rapid Autoloader",
+    "description": "[Equipment] Reduces attack interval by 50%.",
+    "icon": "/items/rapid-autoloader.png",
+    "tier": 4,
+    "requires": []
+  },
+  {
+    "id": "regeneration-barrier",
+    "name": "Regeneration Barrier",
+    "description": "[Equipment - Ground Giant Units Only] Deploys a barrier with 80000 HP to protect nearby allies. Reactivates 20s after being destroyed.",
+    "icon": "/items/regeneration-barrier.png",
+    "tier": 4,
+    "requires": [
+      "giant",
+      "ground"
+    ]
+  },
+  {
+    "id": "satellite-sight",
+    "name": "Satellite Sight",
+    "description": "[Equipment] Increases range by 60m.",
+    "icon": "/items/satellite-sight.png",
+    "tier": 4,
+    "requires": [
+      "ranged"
+    ]
+  },
+  {
+    "id": "siphon-armor",
+    "name": "Siphon Armor",
+    "description": "[Equipment] Increases HP by 60% and converts damage dealt into HP. Increases ATK by 3% whenever taking damage.",
+    "icon": "/items/siphon-armor.png",
+    "tier": 4,
+    "requires": []
+  },
+  {
+    "id": "spread-ammo",
+    "name": "Spread Ammo",
+    "description": "[Equipment] Increases attack splash radius by 15m.",
+    "icon": "/items/spread-ammo.png",
+    "tier": 4,
+    "requires": []
+  },
+  {
+    "id": "steel-ball-production-line",
+    "name": "Steel Ball Production Line",
+    "description": "[Equipment - Giant Units Only] Produces 2 Steel Balls every 16s, up to 6 times.",
+    "icon": "/items/steel-ball-production-line.png",
+    "tier": 4,
+    "requires": [
+      "giant"
+    ]
+  },
+  {
+    "id": "super-heavy-armor",
+    "name": "Super Heavy Armor",
+    "description": "[Equipment] Increases HP by 150%.",
+    "icon": "/items/super-heavy-armor.png",
+    "tier": 4,
+    "requires": []
+  },
+  {
+    "id": "suppression-armor",
+    "name": "Suppression Armor",
+    "description": "[Equipment] Increases HP by 60%. Enemies that attack this unit have their range reduced by 30% for 5s.",
+    "icon": "/items/suppression-armor.png",
+    "tier": 4,
+    "requires": []
+  },
+  {
+    "id": "tank-production-line",
+    "name": "Tank Production Line",
+    "description": "[Equipment - Giant Units Only] Produces 2 Sledgehammers every 13s, up to 7 times.",
+    "icon": "/items/tank-production-line.png",
+    "tier": 4,
+    "requires": [
+      "giant"
+    ]
+  }
+]

@@ -1,0 +1,3662 @@
+[
+  {
+    "slug": "crawler",
+    "name": "Crawler",
+    "subname": "Light Melee Robot",
+    "description": "High-speed melee units that fight in a group. They can be a source of terrifying damage while their group remains intact.",
+    "size": "small",
+    "flying": false,
+    "canEquipItems": true,
+    "image": "/units/crawler.png",
+    "thumbnail": "/units/square/crawler.png",
+    "formation": {
+      "image": "/formations/crawler.png",
+      "width": 293,
+      "height": 116,
+      "footprint": {
+        "columns": 5,
+        "rows": 2
+      }
+    },
+    "tags": [
+      {
+        "id": "swarm"
+      },
+      {
+        "id": "high-speed"
+      },
+      {
+        "id": "melee"
+      },
+      {
+        "id": "rapid-fire"
+      }
+    ],
+    "stats": {
+      "cost": 100,
+      "hp": 250,
+      "speed": 16,
+      "attack": 79,
+      "splashRange": 0,
+      "attackInterval": 0.6,
+      "range": "melee",
+      "target": "ground",
+      "unitCount": 24
+    },
+    "techs": [
+      {
+        "id": "mechanical-rage",
+        "name": "Mechanical Rage",
+        "cost": 100,
+        "description": "Increases the units' movement speed by 5 and reduces attack interval by 0.2s",
+        "icon": "/tech/mechanical-rage.png",
+        "default": true
+      },
+      {
+        "id": "replicate",
+        "name": "Replicate",
+        "cost": 200,
+        "description": "Uses destroyed enemies to create more Crawlers",
+        "icon": "/tech/replicate--remains-copy.png",
+        "default": true
+      },
+      {
+        "id": "subterranean-blitz",
+        "name": "Subterranean Blitz",
+        "cost": 350,
+        "description": "Increases movement speed by 3. Tunnels underground when there are no enemies within 50 meters and nullify 35% of damage received, and emerge from beneath the ground and attack upon arriving near an enemy",
+        "icon": "/tech/subterranean-blitz.png",
+        "default": true
+      },
+      {
+        "id": "acidic-explosion",
+        "name": "Acidic Explosion",
+        "cost": 100,
+        "description": "Destroyed Crawlers leave Acid liquid on the ground in a radius of 9m. Units within the Acid liquid lose 3% HP per second and will take 250% damage when attacked.",
+        "icon": "/tech/acidic-explosion.png",
+        "default": true
+      },
+      {
+        "id": "impact-drill",
+        "name": "Impact Drill",
+        "cost": 150,
+        "description": "Increases ATK by 125%",
+        "icon": "/tech/impact-drill.png",
+        "default": false
+      },
+      {
+        "id": "loose-formation",
+        "name": "Loose Formation",
+        "cost": 250,
+        "description": "Decreases HP by 40%, Crawlers will move in a looser formation.",
+        "icon": "/tech/loose-formation.png",
+        "default": false
+      }
+    ]
+  },
+  {
+    "slug": "fang",
+    "name": "Fang",
+    "subname": "Light All-Purpose Bot",
+    "description": "Low cost and available in large quantities. It excels at dealing considerable damage at medium and long range to all types of units.",
+    "size": "small",
+    "flying": false,
+    "canEquipItems": true,
+    "image": "/units/fang.png",
+    "thumbnail": "/units/square/fang.png",
+    "formation": {
+      "image": "/formations/fang.png",
+      "width": 293,
+      "height": 116,
+      "footprint": {
+        "columns": 5,
+        "rows": 2
+      }
+    },
+    "tags": [
+      {
+        "id": "swarm"
+      },
+      {
+        "id": "high-speed",
+        "tech": "Mechanical Rage"
+      },
+      {
+        "id": "rapid-fire",
+        "tech": "Mechanical Rage"
+      },
+      {
+        "id": "high-damage",
+        "tech": "Armor-Piercing Bullets"
+      },
+      {
+        "id": "anti-aerial"
+      }
+    ],
+    "stats": {
+      "cost": 100,
+      "hp": 117,
+      "speed": 6,
+      "attack": 63,
+      "splashRange": 0,
+      "attackInterval": 1.5,
+      "range": 75,
+      "target": "all",
+      "unitCount": 18
+    },
+    "techs": [
+      {
+        "id": "ignite",
+        "name": "Ignite",
+        "cost": 100,
+        "description": "Attacks have a chance to ignite the target unit. For 2s, ignited units lose 6% HP per second and cannot restore HP.",
+        "icon": "/tech/ignite.png",
+        "default": true
+      },
+      {
+        "id": "range-enhancement",
+        "name": "Range Enhancement",
+        "cost": 300,
+        "description": "Increases range by 40",
+        "icon": "/tech/range-enhancement.png",
+        "default": true
+      },
+      {
+        "id": "mechanical-rage",
+        "name": "Mechanical Rage",
+        "cost": 250,
+        "description": "Increases the units' movement speed by 5 and reduces attack interval by 0.5s",
+        "icon": "/tech/mechanical-rage.png",
+        "default": true
+      },
+      {
+        "id": "portable-shield",
+        "name": "Portable Shield",
+        "cost": 450,
+        "description": "Every Fang obtains an Energy Shield that absorbs damage equal to the unit's HP and can block at least one instance of damage.",
+        "icon": "/tech/portable-shield.png",
+        "default": true
+      },
+      {
+        "id": "armor-piercing-bullets",
+        "name": "Armor-Piercing Bullets",
+        "cost": 100,
+        "description": "Increases ATK by 50%",
+        "icon": "/tech/armor-piercing-bullets.png",
+        "default": false
+      },
+      {
+        "id": "grenade-launcher",
+        "name": "Grenade Launcher",
+        "cost": 100,
+        "description": "Fangs switch to grenade launchers. Increases Range by 10. Attacks deal splash damage in a 7m radius, but cannot target air units.",
+        "icon": "/tech/grenade-launcher.png",
+        "default": false
+      }
+    ]
+  },
+  {
+    "slug": "hound",
+    "name": "Hound",
+    "subname": "Light Anti-Swarm Mech",
+    "description": "Mechanical dogs that move in packs, specializing in fighting other light units at medium range.",
+    "size": "small",
+    "flying": false,
+    "canEquipItems": true,
+    "image": "/units/hound.png",
+    "thumbnail": "/units/square/hound.png",
+    "formation": {
+      "image": "/formations/hound.png",
+      "width": 234,
+      "height": 116,
+      "footprint": {
+        "columns": 4,
+        "rows": 2
+      }
+    },
+    "tags": [
+      {
+        "id": "swarm"
+      },
+      {
+        "id": "high-speed",
+        "tech": "Mechanical Rage"
+      },
+      {
+        "id": "aoe"
+      }
+    ],
+    "stats": {
+      "cost": 100,
+      "hp": 879,
+      "speed": 10,
+      "attack": 246,
+      "splashRange": 6,
+      "attackInterval": 2.4,
+      "range": 70,
+      "target": "ground",
+      "unitCount": 5
+    },
+    "techs": [
+      {
+        "id": "mechanical-rage",
+        "name": "Mechanical Rage",
+        "cost": 300,
+        "description": "Increases the units' movement speed by 4 and reduces attack interval by 0.8s",
+        "icon": "/tech/mechanical-rage.png",
+        "default": true
+      },
+      {
+        "id": "range-enhancement",
+        "name": "Range Enhancement",
+        "cost": 300,
+        "description": "Increases range by 40",
+        "icon": "/tech/range-enhancement.png",
+        "default": true
+      },
+      {
+        "id": "fire-extinguisher",
+        "name": "Fire Extinguisher",
+        "cost": 200,
+        "description": "Hound will clear fire, acid and smoke effects on the ground within 40m",
+        "icon": "/tech/fire-extinguisher.png",
+        "default": true
+      },
+      {
+        "id": "incendiary-bomb",
+        "name": "Incendiary Bomb",
+        "cost": 300,
+        "description": "Launches 1 Incendiary Bombs every 16s to ignite the ground beneath the enemy's feet. Incendiary Bombs have a max range of 160m and a minimum range of 40m.",
+        "icon": "/tech/incendiary-bomb--fire-rocket.png",
+        "default": true
+      },
+      {
+        "id": "armor-enhancement",
+        "name": "Armor Enhancement",
+        "cost": 250,
+        "description": "Increases HP by 20%, and blocks 60 damage when attacked. The damage blocking effect increases with the Rank. And for each Rank, blocks an additional 60 damage.",
+        "icon": "/tech/armor-enhancement.png",
+        "default": false
+      },
+      {
+        "id": "chamber-compression",
+        "name": "Chamber Compression",
+        "cost": 250,
+        "description": "Increases Hound's attack interval by 0.6 seconds. During battle, Hound's ATK increases by 65% per second. This bonus resets after attacking.",
+        "icon": "/tech/chamber-compression.png",
+        "default": false
+      }
+    ]
+  },
+  {
+    "slug": "void-eye",
+    "name": "Void Eye",
+    "subname": "Light High Damage Unit",
+    "description": "Light units that can deal high damage to heavy units at medium ranges. They can transform into flying units with the corresponding Tech.",
+    "size": "small",
+    "flying": false,
+    "canEquipItems": true,
+    "image": "/units/void-eye.png",
+    "thumbnail": "/units/square/void-eye.png",
+    "formation": {
+      "image": "/formations/void-eye.png",
+      "width": 234,
+      "height": 116,
+      "footprint": {
+        "columns": 4,
+        "rows": 2
+      }
+    },
+    "tags": [
+      {
+        "id": "air",
+        "tech": "Aerial Mode"
+      },
+      {
+        "id": "high-speed",
+        "tech": "Aerial Mode"
+      },
+      {
+        "id": "high-hp"
+      },
+      {
+        "id": "long-range",
+        "tech": "Suppression Shots"
+      },
+      {
+        "id": "high-damage"
+      },
+      {
+        "id": "anti-aerial",
+        "tech": "Aerial Mode"
+      },
+      {
+        "id": "emp",
+        "tech": "Electromagnetic Armor"
+      }
+    ],
+    "stats": {
+      "cost": 100,
+      "hp": 1370,
+      "speed": 8,
+      "attack": 1087,
+      "splashRange": 0,
+      "attackInterval": 3.3,
+      "range": 100,
+      "target": "ground",
+      "unitCount": 3
+    },
+    "techs": [
+      {
+        "id": "range-enhancement",
+        "name": "Range Enhancement",
+        "cost": 300,
+        "description": "Increases range by 40",
+        "icon": "/tech/range-enhancement.png",
+        "default": true
+      },
+      {
+        "id": "energy-shield",
+        "name": "Energy Shield",
+        "cost": 200,
+        "description": "Obtain an Energy Shield that absorbs damage equal to the unit's HP and can block at least one instance of damage.",
+        "icon": "/tech/energy-shield.png",
+        "default": true
+      },
+      {
+        "id": "charged-shot",
+        "name": "Charged Shot",
+        "cost": 100,
+        "description": "Increases ATK by 120% but increases attack interval by 25%",
+        "icon": "/tech/charged-shot.png",
+        "default": true
+      },
+      {
+        "id": "aerial-mode",
+        "name": "Aerial Mode",
+        "cost": 150,
+        "description": "Void Eye transforms into a flying unit that can attack air and its movement speed is increased by 3, but its range is reduced by 15.",
+        "icon": "/tech/aerial-mode.png",
+        "default": true
+      },
+      {
+        "id": "energy-absorption",
+        "name": "Energy Absorption",
+        "cost": 50,
+        "description": "Increases HP by 60% and converts damage dealt to HP",
+        "icon": "/tech/energy-absorption--life-steal.png",
+        "default": false
+      },
+      {
+        "id": "suppression-shots",
+        "name": "Suppression Shots",
+        "cost": 150,
+        "description": "Increases Void Eye's range by 10,  and its attacks reduce target's range by 30% for 3.5 seconds",
+        "icon": "/tech/suppression-shots.png",
+        "default": false
+      },
+      {
+        "id": "electromagnetic-armor",
+        "name": "Electromagnetic Armor",
+        "cost": 300,
+        "description": "Void Eye causes electromagnetic interference on enemies attacking it, temporarily disabling their Tech and reducing their movement speed by 40% for 3 seconds.",
+        "icon": "/tech/electromagnetic-armor.png",
+        "default": false
+      }
+    ]
+  },
+  {
+    "slug": "arclight",
+    "name": "Arclight",
+    "subname": "Medium Anti-Swarm Bot",
+    "description": "Fires an energy beam that can make short work of light units.",
+    "size": "medium",
+    "flying": false,
+    "canEquipItems": true,
+    "image": "/units/arclight.png",
+    "thumbnail": "/units/square/arclight.png",
+    "formation": {
+      "image": "/formations/arclight.png",
+      "width": 116,
+      "height": 116,
+      "footprint": {
+        "columns": 2,
+        "rows": 2
+      }
+    },
+    "tags": [
+      {
+        "id": "high-hp",
+        "tech": "Armor Enhancement"
+      },
+      {
+        "id": "long-range",
+        "tech": "Elite Marksman"
+      },
+      {
+        "id": "rapid-fire"
+      },
+      {
+        "id": "aoe"
+      },
+      {
+        "id": "anti-aerial",
+        "tech": "Anti-Aircraft Ammunition"
+      },
+      {
+        "id": "emp",
+        "tech": "Electromagnetic Shot"
+      }
+    ],
+    "stats": {
+      "cost": 100,
+      "hp": 4813,
+      "speed": 7,
+      "attack": 365,
+      "splashRange": 7,
+      "attackInterval": 0.9,
+      "range": 95,
+      "target": "ground",
+      "unitCount": 1
+    },
+    "techs": [
+      {
+        "id": "range-enhancement",
+        "name": "Range Enhancement",
+        "cost": 300,
+        "description": "Increases range by 40",
+        "icon": "/tech/range-enhancement.png",
+        "default": true
+      },
+      {
+        "id": "electromagnetic-shot",
+        "name": "Electromagnetic Shot",
+        "cost": 400,
+        "description": "Causes electromagnetic interference on hit, temporarily disabling the target unit's Tech and decreasing its movement speed by 40%",
+        "icon": "/tech/electromagnetic-shot--emp.png",
+        "default": true
+      },
+      {
+        "id": "charged-shot",
+        "name": "Charged Shot",
+        "cost": 100,
+        "description": "Increases ATK by 300% but increases attack interval by 35%",
+        "icon": "/tech/charged-shot.png",
+        "default": true
+      },
+      {
+        "id": "armor-enhancement",
+        "name": "Armor Enhancement",
+        "cost": 100,
+        "description": "Increases HP by 50%, and blocks 60 damage when attacked. The damage blocking effect increases with the Rank. And for each Rank, blocks an additional 60 damage.",
+        "icon": "/tech/armor-enhancement.png",
+        "default": true
+      },
+      {
+        "id": "anti-aircraft-ammunition",
+        "name": "Anti-Aircraft Ammunition",
+        "cost": 300,
+        "description": "Can be used against aerial units",
+        "icon": "/tech/anti-aircraft-ammunition.png",
+        "default": false
+      },
+      {
+        "id": "elite-marksman",
+        "name": "Elite Marksman",
+        "cost": 400,
+        "description": "Effect increases with unit Rank, increasing range by 5 and ATK by 17% per Rank increased",
+        "icon": "/tech/elite-marksman.png",
+        "default": false
+      },
+      {
+        "id": "shockwave",
+        "name": "Shockwave",
+        "cost": 250,
+        "description": "Decreases Arclight's Attack Range by 5. Attacks generate a shockwave, dealing 75 damage to enemies within 30m of the target.",
+        "icon": "/tech/shockwave.png",
+        "default": false
+      }
+    ]
+  },
+  {
+    "slug": "marksman",
+    "name": "Marksman",
+    "subname": "Long-Range Anti-Unit Bot",
+    "description": "Great attack range, astounding single-target damage, and excels at sniping from afar.",
+    "size": "medium",
+    "flying": false,
+    "canEquipItems": true,
+    "image": "/units/marksman.png",
+    "thumbnail": "/units/square/marksman.png",
+    "formation": {
+      "image": "/formations/marksman.png",
+      "width": 116,
+      "height": 116,
+      "footprint": {
+        "columns": 2,
+        "rows": 2
+      }
+    },
+    "tags": [
+      {
+        "id": "high-hp",
+        "tech": "Assault Mode"
+      },
+      {
+        "id": "long-range"
+      },
+      {
+        "id": "high-damage"
+      },
+      {
+        "id": "aoe",
+        "tech": "Assault Mode"
+      },
+      {
+        "id": "anti-aerial"
+      },
+      {
+        "id": "emp",
+        "tech": "Electromagnetic Shot"
+      }
+    ],
+    "stats": {
+      "cost": 100,
+      "hp": 1622,
+      "speed": 8,
+      "attack": 2329,
+      "splashRange": 0,
+      "attackInterval": 3.1,
+      "range": 140,
+      "target": "all",
+      "unitCount": 1
+    },
+    "techs": [
+      {
+        "id": "doubleshot",
+        "name": "Doubleshot",
+        "cost": 250,
+        "description": "Each attack fires 2 bullets in succession but increases reload time by 15%",
+        "icon": "/tech/doubleshot.png",
+        "default": true
+      },
+      {
+        "id": "range-enhancement",
+        "name": "Range Enhancement",
+        "cost": 300,
+        "description": "Increases attack range by 40",
+        "icon": "/tech/range-enhancement.png",
+        "default": true
+      },
+      {
+        "id": "quick-reload",
+        "name": "Quick Reload",
+        "cost": 150,
+        "description": "Decreases attack interval by 50% but ATK by 60%",
+        "icon": "/tech/quick-reload.png",
+        "default": true
+      },
+      {
+        "id": "electromagnetic-shot",
+        "name": "Electromagnetic Shot",
+        "cost": 250,
+        "description": "Causes electromagnetic interference on hit, temporarily disabling the target unit's Tech and decreasing its movement speed by 40%",
+        "icon": "/tech/electromagnetic-shot--emp.png",
+        "default": true
+      },
+      {
+        "id": "elite-marksman",
+        "name": "Elite Marksman",
+        "cost": 400,
+        "description": "Effect increases with unit Rank, increasing range by 5 and ATK by 17% per Rank increased",
+        "icon": "/tech/elite-marksman.png",
+        "default": false
+      },
+      {
+        "id": "shooting-squad",
+        "name": "Shooting Squad",
+        "cost": 300,
+        "description": "At the beginning of the combat, summon 4 Fangs at the same Rank as Marksman to fight with you",
+        "icon": "/tech/shooting-squad.png",
+        "default": false
+      },
+      {
+        "id": "assault-mode",
+        "name": "Assault Mode",
+        "cost": 200,
+        "description": "Marksman's HP is increased by 500%, movement speed is increased by 3, ATK is increased by 60%, and attacks have an area damage within 9m, but range is reduced by 70.",
+        "icon": "/tech/assault-mode.png",
+        "default": false
+      },
+      {
+        "id": "aerial-specialization",
+        "name": "Aerial Specialization",
+        "cost": 250,
+        "description": "Increases ATK against aerial units by 90% and increases range by 30 when attacking aerial units",
+        "icon": "/tech/aerial-specialization.png",
+        "default": false
+      }
+    ]
+  },
+  {
+    "slug": "vortex",
+    "name": "Vortex",
+    "subname": "Medium Mech",
+    "description": "A robust, low-cost frontline unit specialized in destroying medium enemy units at mid-range.",
+    "size": "medium",
+    "flying": false,
+    "canEquipItems": true,
+    "image": "/units/vortex.png",
+    "thumbnail": "/units/square/vortex.png",
+    "formation": {
+      "image": "/formations/vortex.png",
+      "width": 116,
+      "height": 116,
+      "footprint": {
+        "columns": 2,
+        "rows": 2
+      }
+    },
+    "tags": [
+      {
+        "id": "high-hp"
+      },
+      {
+        "id": "high-damage"
+      },
+      {
+        "id": "emp",
+        "tech": "Electromagnetic Cloud"
+      }
+    ],
+    "stats": {
+      "cost": 100,
+      "hp": 8538,
+      "speed": 8,
+      "attack": 1633,
+      "splashRange": 0,
+      "attackInterval": 1.8,
+      "range": 85,
+      "target": "ground",
+      "unitCount": 1
+    },
+    "techs": [
+      {
+        "id": "range-enhancement",
+        "name": "Range Enhancement",
+        "cost": 300,
+        "description": "Increases range by 40",
+        "icon": "/tech/range-enhancement.png",
+        "default": true
+      },
+      {
+        "id": "mobile-power-station",
+        "name": "Mobile Power Station",
+        "cost": 200,
+        "description": "Increases Vortex's range by 10. Increases ATK of ground friendly units within 100m by 30% (Does not stack).",
+        "icon": "/tech/mobile-power-station.png",
+        "default": true
+      },
+      {
+        "id": "electromagnetic-cloud",
+        "name": "Electromagnetic Cloud",
+        "cost": 400,
+        "description": "Attacks inflict Electromagnetic interference on the target and enemies within a 10m radius.",
+        "icon": "/tech/electromagnetic-cloud.png",
+        "default": true
+      },
+      {
+        "id": "electromagnetic-twin",
+        "name": "Electromagnetic Twin",
+        "cost": 300,
+        "description": "At the start of battle, spawns 1 Level 1 Vortex Mirage behind itself. The Mirage has 1 HP and 30% of a standard Vortex's ATK.",
+        "icon": "/tech/electromagnetic-twin.png",
+        "default": true
+      },
+      {
+        "id": "accumulator-shield",
+        "name": "Accumulator Shield",
+        "cost": 250,
+        "description": "Accumulates energy while attacking. Every 5 attacks, deploys a shield with a radius of 40 at the current location , and increases the required attacks for the next shield by 5. The shield has a base HP of 2500, increasing by an additional 2500 HP per Vortex level.",
+        "icon": "/tech/accumulator-shield.png",
+        "default": false
+      },
+      {
+        "id": "grid-integration",
+        "name": "Grid Integration",
+        "cost": 300,
+        "description": "Links with other Vortex within 35m. Increases ATK by 35% for each additional linked unit, up to a maximum of 105%.",
+        "icon": "/tech/grid-integration.png",
+        "default": false
+      },
+      {
+        "id": "emergency-armor",
+        "name": "Emergency Armor",
+        "cost": 150,
+        "description": "When HP first falls below 50%, activates Emergency Armor, resisting all damage and becoming untargetable for 4 seconds. Emergency Armor will not activate if HP reaches 0.",
+        "icon": "/tech/emergency-armor.png",
+        "default": false
+      },
+      {
+        "id": "field-maintenance",
+        "name": "Field Maintenance",
+        "cost": 150,
+        "description": "Increases HP by 30% and automatically restores 4.5% of Max HP per second upon taking damage",
+        "icon": "/tech/field-maintenance.png",
+        "default": false
+      },
+      {
+        "id": "machine-learning",
+        "name": "Machine Learning",
+        "cost": 50,
+        "description": "Experience gain speed increased by 100%",
+        "icon": "/tech/machine-learning.png",
+        "default": false
+      }
+    ]
+  },
+  {
+    "slug": "mustang",
+    "name": "Mustang",
+    "subname": "High-Speed All-Purpose Tank",
+    "description": "High speed, long-range, yet fragile. It excels at fighting other low HP units.",
+    "size": "small",
+    "flying": false,
+    "canEquipItems": true,
+    "image": "/units/mustang.png",
+    "thumbnail": "/units/square/mustang.png",
+    "formation": {
+      "image": "/formations/mustang.png",
+      "width": 293,
+      "height": 116,
+      "footprint": {
+        "columns": 5,
+        "rows": 2
+      }
+    },
+    "tags": [
+      {
+        "id": "swarm"
+      },
+      {
+        "id": "high-speed"
+      },
+      {
+        "id": "rapid-fire"
+      },
+      {
+        "id": "aoe",
+        "tech": "High-Explosive Ammo"
+      },
+      {
+        "id": "anti-aerial"
+      },
+      {
+        "id": "missile-interceptor",
+        "tech": "Missile Interceptor"
+      }
+    ],
+    "stats": {
+      "cost": 200,
+      "hp": 343,
+      "speed": 16,
+      "attack": 36,
+      "splashRange": 0,
+      "attackInterval": 0.4,
+      "range": 95,
+      "target": "all",
+      "unitCount": 12
+    },
+    "techs": [
+      {
+        "id": "missile-interceptor",
+        "name": "Missile Interceptor",
+        "cost": 200,
+        "description": "Try to intercept enemy missiles within 150m (Battlefield Powers cannot be intercepted), continuous interception for a long time will lead to a decrease in interception efficiency. Interception efficiency is independent of Mustang's ATK and Rank.",
+        "icon": "/tech/missile-interceptor.png",
+        "default": true
+      },
+      {
+        "id": "range-enhancement",
+        "name": "Range Enhancement",
+        "cost": 300,
+        "description": "Increases range by 40",
+        "icon": "/tech/range-enhancement.png",
+        "default": true
+      },
+      {
+        "id": "high-explosive-ammo",
+        "name": "High-Explosive Ammo",
+        "cost": 50,
+        "description": "Increases splash damage range by 7m but decreases ATK by 35%",
+        "icon": "/tech/high-explosive-ammo.png",
+        "default": true
+      },
+      {
+        "id": "aerial-specialization",
+        "name": "Aerial Specialization",
+        "cost": 300,
+        "description": "Increases ATK against aerial units by 90% and increases range by 30 when attacking aerial units",
+        "icon": "/tech/aerial-specialization.png",
+        "default": true
+      },
+      {
+        "id": "armor-piercing-bullets",
+        "name": "Armor-Piercing Bullets",
+        "cost": 250,
+        "description": "Increases ATK by 50%",
+        "icon": "/tech/armor-piercing-bullets.png",
+        "default": false
+      },
+      {
+        "id": "culling-rounds",
+        "name": "Culling Rounds",
+        "cost": 250,
+        "description": "Attacks instantly destroy targets with current HP below 320 (+200 per additional Rank). Decreases ATK by 35%.",
+        "icon": "/tech/culling-rounds.png",
+        "default": false
+      }
+    ]
+  },
+  {
+    "slug": "sledgehammer",
+    "name": "Sledgehammer",
+    "subname": "Heavy Tank",
+    "description": "A fairly sturdy, heavy tank. It can deal splash damage in a small area at medium and long range.",
+    "size": "medium",
+    "flying": false,
+    "canEquipItems": true,
+    "image": "/units/sledgehammer.png",
+    "thumbnail": "/units/square/sledgehammer.png",
+    "formation": {
+      "image": "/formations/sledgehammer.png",
+      "width": 293,
+      "height": 116,
+      "footprint": {
+        "columns": 5,
+        "rows": 2
+      }
+    },
+    "tags": [
+      {
+        "id": "swarm"
+      },
+      {
+        "id": "high-speed",
+        "tech": "Mechanical Rage"
+      },
+      {
+        "id": "high-hp"
+      },
+      {
+        "id": "emp",
+        "tech": "Electromagnetic Shot"
+      }
+    ],
+    "stats": {
+      "cost": 200,
+      "hp": 3478,
+      "speed": 7,
+      "attack": 608,
+      "splashRange": 5,
+      "attackInterval": 4.5,
+      "range": 95,
+      "target": "ground",
+      "unitCount": 5
+    },
+    "techs": [
+      {
+        "id": "field-maintenance",
+        "name": "Field Maintenance",
+        "cost": 200,
+        "description": "Increases HP by 30% and automatically restores 4.5% of Max HP per second upon taking damage",
+        "icon": "/tech/field-maintenance.png",
+        "default": true
+      },
+      {
+        "id": "damage-sharing",
+        "name": "Damage Sharing",
+        "cost": 200,
+        "description": "Chains adjacent Sledgehammers together, increasing HP by 120% and sharing damage received equally between them",
+        "icon": "/tech/damage-sharing.png",
+        "default": true
+      },
+      {
+        "id": "mechanical-rage",
+        "name": "Mechanical Rage",
+        "cost": 150,
+        "description": "Increases the units' movement speed by 6 and reduces attack interval by 1s",
+        "icon": "/tech/mechanical-rage.png",
+        "default": true
+      },
+      {
+        "id": "range-enhancement",
+        "name": "Range Enhancement",
+        "cost": 300,
+        "description": "Increases range by 40",
+        "icon": "/tech/range-enhancement.png",
+        "default": true
+      },
+      {
+        "id": "electromagnetic-shot",
+        "name": "Electromagnetic Shot",
+        "cost": 350,
+        "description": "Causes electromagnetic interference on hit, temporarily disabling the target unit's Tech and decreasing its movement speed by 40%",
+        "icon": "/tech/electromagnetic-shot--emp.png",
+        "default": false
+      },
+      {
+        "id": "armor-piercing-bullets",
+        "name": "Armor-Piercing Bullets",
+        "cost": 150,
+        "description": "Increases ATK by 250% but increases attack interval by 30%",
+        "icon": "/tech/armor-piercing-bullets.png",
+        "default": false
+      },
+      {
+        "id": "armor-enhancement",
+        "name": "Armor Enhancement",
+        "cost": 250,
+        "description": "Increases HP by 35%, and blocks 60 damage when attacked. The damage blocking effect increases with the Rank. And for each Rank, blocks an additional 60 damage.",
+        "icon": "/tech/armor-enhancement.png",
+        "default": false
+      }
+    ]
+  },
+  {
+    "slug": "stormcaller",
+    "name": "Stormcaller",
+    "subname": "Heavy Rocket Launcher",
+    "description": "A very fragile unit that excels at super long-range splash damage in a large area. It is unable to attack units that are in close range of it.",
+    "size": "medium",
+    "flying": false,
+    "canEquipItems": true,
+    "image": "/units/stormcaller.png",
+    "thumbnail": "/units/square/stormcaller.png",
+    "formation": {
+      "image": "/formations/stormcaller.png",
+      "width": 293,
+      "height": 116,
+      "footprint": {
+        "columns": 5,
+        "rows": 2
+      }
+    },
+    "tags": [
+      {
+        "id": "high-speed",
+        "tech": "Launcher Overload"
+      },
+      {
+        "id": "long-range"
+      },
+      {
+        "id": "high-damage"
+      },
+      {
+        "id": "aoe"
+      },
+      {
+        "id": "emp",
+        "tech": "Electromagnetic Explosion"
+      }
+    ],
+    "stats": {
+      "cost": 200,
+      "hp": 1149,
+      "speed": 6,
+      "attack": 772,
+      "splashRange": 5.5,
+      "attackInterval": 6.6,
+      "range": 180,
+      "target": "ground",
+      "unitCount": 4
+    },
+    "techs": [
+      {
+        "id": "incendiary-bomb",
+        "name": "Incendiary Bomb",
+        "cost": 300,
+        "description": "Decreases range by 15, the unit's attacks will ignite an area of 5.5m for 15s, dealing 270 damage per second. Allied forces are vulnerable to this damage.",
+        "icon": "/tech/incendiary-bomb--fire.png",
+        "default": true
+      },
+      {
+        "id": "range-enhancement",
+        "name": "Range Enhancement",
+        "cost": 300,
+        "description": "Increases range by 40",
+        "icon": "/tech/range-enhancement.png",
+        "default": true
+      },
+      {
+        "id": "launcher-overload",
+        "name": "Launcher Overload",
+        "cost": 250,
+        "description": "The attack interval of the Stormcaller is reduced by 50%, the range is reduced by 30m, and the movement speed is increased by 5",
+        "icon": "/tech/launcher-overload.png",
+        "default": true
+      },
+      {
+        "id": "high-explosive-ammo",
+        "name": "High-Explosive Ammo",
+        "cost": 150,
+        "description": "Increases splash damage range by 5m but decreases ATK by 50%",
+        "icon": "/tech/high-explosive-ammo.png",
+        "default": true
+      },
+      {
+        "id": "electromagnetic-explosion",
+        "name": "Electromagnetic Explosion",
+        "cost": 300,
+        "description": "Causes electromagnetic interference on hit, temporarily disabling the target unit's Tech and decreasing its movement speed by 40%",
+        "icon": "/tech/electromagnetic-explosion.png",
+        "default": false
+      },
+      {
+        "id": "heavy-missile",
+        "name": "Heavy Missile",
+        "cost": 200,
+        "description": "Increases ATK by 80%, increases Missile HP by 200%, but increases Attack Interval by 25%",
+        "icon": "/tech/heavy-missile.png",
+        "default": false
+      }
+    ]
+  },
+  {
+    "slug": "steel-ball",
+    "name": "Steel Ball",
+    "subname": "High-Speed Anti-Unit Bot",
+    "description": "A high-speed and high HP unit that attacks enemies at close range with a laser beam that gradually grows in size. The bane of all high HP units.",
+    "size": "medium",
+    "flying": false,
+    "canEquipItems": true,
+    "image": "/units/steel-ball.png",
+    "thumbnail": "/units/square/steel-ball.png",
+    "formation": {
+      "image": "/formations/steel-ball.png",
+      "width": 293,
+      "height": 116,
+      "footprint": {
+        "columns": 5,
+        "rows": 2
+      }
+    },
+    "tags": [
+      {
+        "id": "high-speed"
+      },
+      {
+        "id": "high-hp"
+      },
+      {
+        "id": "long-range",
+        "tech": "Kinetic Charge"
+      },
+      {
+        "id": "rapid-fire"
+      },
+      {
+        "id": "high-damage"
+      }
+    ],
+    "stats": {
+      "cost": 200,
+      "hp": 4571,
+      "speed": 16,
+      "attack": 55,
+      "splashRange": 0,
+      "attackInterval": 0.2,
+      "range": 45,
+      "target": "ground",
+      "unitCount": 4
+    },
+    "techs": [
+      {
+        "id": "energy-absorption",
+        "name": "Energy Absorption",
+        "cost": 200,
+        "description": "Increases HP by 40% and converts damage dealt to HP",
+        "icon": "/tech/energy-absorption--life-steal.png",
+        "default": true
+      },
+      {
+        "id": "damage-sharing",
+        "name": "Damage Sharing",
+        "cost": 250,
+        "description": "Chains adjacent Steel Balls together, increasing HP by 120% and sharing damage received equally between them",
+        "icon": "/tech/damage-sharing.png",
+        "default": true
+      },
+      {
+        "id": "range-enhancement",
+        "name": "Range Enhancement",
+        "cost": 300,
+        "description": "Increases range by 40",
+        "icon": "/tech/range-enhancement.png",
+        "default": true
+      },
+      {
+        "id": "mechanical-division",
+        "name": "Mechanical Division",
+        "cost": 300,
+        "description": "Destroyed Steel Balls create 5 Rank 1 Crawlers to continue fighting",
+        "icon": "/tech/mechanical-division.png",
+        "default": true
+      },
+      {
+        "id": "armor-enhancement",
+        "name": "Armor Enhancement",
+        "cost": 300,
+        "description": "Increases HP by 35%, and blocks 60 damage when attacked. The damage blocking effect increases with the Rank. And for each Rank, blocks an additional 60 damage.",
+        "icon": "/tech/armor-enhancement.png",
+        "default": false
+      },
+      {
+        "id": "fortified-target-lock",
+        "name": "Fortified Target Lock",
+        "cost": 200,
+        "description": "When it switches the target, lock-on priority is given to the enemy unit with the highest HP in range",
+        "icon": "/tech/fortified-target-lock.png",
+        "default": false
+      },
+      {
+        "id": "kinetic-charge",
+        "name": "Kinetic Charge",
+        "cost": 150,
+        "description": "The Steel Ball gains 1m extra range for every 7m it moves, up to a maximum of 100m.",
+        "icon": "/tech/kinetic-charge.png",
+        "default": false
+      }
+    ]
+  },
+  {
+    "slug": "fire-badger",
+    "name": "Fire Badger",
+    "subname": "Medium Anti-Swarm Tank",
+    "description": "A medium tank with a short-range flamethrower, effective against light units.",
+    "size": "medium",
+    "flying": false,
+    "canEquipItems": true,
+    "image": "/units/fire-badger.png",
+    "thumbnail": "/units/square/fire-badger.png",
+    "formation": {
+      "image": "/formations/fire-badger.png",
+      "width": 256,
+      "height": 101,
+      "footprint": {
+        "columns": 5,
+        "rows": 2
+      }
+    },
+    "tags": [
+      {
+        "id": "high-hp"
+      },
+      {
+        "id": "rapid-fire"
+      },
+      {
+        "id": "aoe"
+      }
+    ],
+    "stats": {
+      "cost": 200,
+      "hp": 4222,
+      "speed": 9,
+      "attack": 27,
+      "splashRange": 7,
+      "attackInterval": 0.1,
+      "range": 75,
+      "target": "ground",
+      "unitCount": 3
+    },
+    "techs": [
+      {
+        "id": "range-enhancement",
+        "name": "Range Enhancement",
+        "cost": 300,
+        "description": "Increases range by 40",
+        "icon": "/tech/range-enhancement.png",
+        "default": true
+      },
+      {
+        "id": "napalm",
+        "name": "Napalm",
+        "cost": 250,
+        "description": "Decreases HP by 30%, attacks will ignite an area of 12m around the target. The area burns for 8s, dealing 270 damage per second.",
+        "icon": "/tech/napalm.png",
+        "default": true
+      },
+      {
+        "id": "ignite",
+        "name": "Ignite",
+        "cost": 100,
+        "description": "Attacks have a chance to ignite the target unit. For 2s, ignited units lose 6% HP per second and cannot restore HP.",
+        "icon": "/tech/ignite.png",
+        "default": true
+      },
+      {
+        "id": "field-maintenance",
+        "name": "Field Maintenance",
+        "cost": 150,
+        "description": "Increases HP by 30% and automatically restores 4.5% of Max HP per second upon taking damage",
+        "icon": "/tech/field-maintenance.png",
+        "default": true
+      },
+      {
+        "id": "scorching-fire",
+        "name": "Scorching Fire",
+        "cost": 300,
+        "description": "Increases Fire Badger’s ATK by 85%",
+        "icon": "/tech/scorching-fire.png",
+        "default": false
+      },
+      {
+        "id": "scorching-charge",
+        "name": "Scorching Charge",
+        "cost": 200,
+        "description": "Increases the Fire Badger's HP by 80%. When its HP drops below 50%, it charges an enemy and detonates, dealing damage equal to its remaining HP to all units in a 40m radius and igniting the ground at the impact site.",
+        "icon": "/tech/scorching-charge.png",
+        "default": false
+      },
+      {
+        "id": "counter-fire",
+        "name": "Counter-Fire",
+        "cost": 200,
+        "description": "Increases HP by 50%. Taking damage increases the Fire Badger's Range by 70 for 20s.",
+        "icon": "/tech/counter-fire.png",
+        "default": false
+      }
+    ]
+  },
+  {
+    "slug": "sabertooth",
+    "name": "Sabertooth",
+    "subname": "Heavy Tank",
+    "description": "A heavy tank with two high-damage artillery, effective against medium units.",
+    "size": "medium",
+    "flying": false,
+    "canEquipItems": true,
+    "image": "/units/sabertooth.png",
+    "thumbnail": "/units/square/sabertooth.png",
+    "formation": {
+      "image": "/formations/sabertooth.png",
+      "width": 175,
+      "height": 175,
+      "footprint": {
+        "columns": 3,
+        "rows": 3
+      }
+    },
+    "tags": [
+      {
+        "id": "high-hp"
+      },
+      {
+        "id": "high-damage"
+      },
+      {
+        "id": "missile-interceptor",
+        "tech": "Missile Interceptor"
+      }
+    ],
+    "stats": {
+      "cost": 200,
+      "hp": 14142,
+      "speed": 8,
+      "attack": 6537,
+      "splashRange": 5,
+      "attackInterval": 3.2,
+      "range": 95,
+      "target": "ground",
+      "unitCount": 1
+    },
+    "techs": [
+      {
+        "id": "range-enhancement",
+        "name": "Range Enhancement",
+        "cost": 300,
+        "description": "Increases range by 40",
+        "icon": "/tech/range-enhancement.png",
+        "default": true
+      },
+      {
+        "id": "field-maintenance",
+        "name": "Field Maintenance",
+        "cost": 200,
+        "description": "Increases HP by 30% and automatically restores 4.5% of Max HP per second upon taking damage",
+        "icon": "/tech/field-maintenance.png",
+        "default": true
+      },
+      {
+        "id": "missile-interceptor",
+        "name": "Missile Interceptor",
+        "cost": 100,
+        "description": "Try to intercept enemy missiles within 150m (Battlefield Powers cannot be intercepted). Continuous interception for a long time will lead to a decrease in interception efficiency. Interception efficiency is independent of Sabertooth's ATK and Rank.",
+        "icon": "/tech/missile-interceptor.png",
+        "default": true
+      },
+      {
+        "id": "doubleshot",
+        "name": "Doubleshot",
+        "cost": 150,
+        "description": "Each attack fires 2 shells in succession but increases reload time by 12%",
+        "icon": "/tech/doubleshot.png",
+        "default": true
+      },
+      {
+        "id": "secondary-armament",
+        "name": "Secondary Armament",
+        "cost": 300,
+        "description": "Add 1 secondary gun to each of the left and right sides of Sabertooth, attacking once every 4 seconds and dealing 2000 damage; damage increases with unit level, increasing by 2000 damage per level.",
+        "icon": "/tech/secondary-armament.png",
+        "default": false
+      },
+      {
+        "id": "field-entrenchment",
+        "name": "Field Entrenchment ",
+        "cost": 200,
+        "description": "Deploys a trench at the start of battle. While entrenched, Sabertooth cannot move, HP increases by 50%, Range increases by 30, and Attack Interval decreases by 20%. If no enemies are in range for 7 seconds, Sabertooth will leave and destroy the trench.",
+        "icon": "/tech/field-entrenchment.png",
+        "default": false
+      },
+      {
+        "id": "anti-air-missile",
+        "name": "Anti-Air Missile",
+        "cost": 100,
+        "description": "Fires 1 anti-air missiles at aerial enemies every 3s, sharing the unit's attack range. Each missile deals 2000 damage, increasing by 2000 per unit Rank.",
+        "icon": "/tech/anti-air-missile.png",
+        "default": false
+      }
+    ]
+  },
+  {
+    "slug": "tarantula",
+    "name": "Tarantula",
+    "subname": "Heavy Mech",
+    "description": "Heavy unit, equipped with two rapid-fire cannons that can fight various enemies at medium range.",
+    "size": "medium",
+    "flying": false,
+    "canEquipItems": true,
+    "image": "/units/tarantula.png",
+    "thumbnail": "/units/square/tarantula.png",
+    "formation": {
+      "image": "/formations/tarantula.png",
+      "width": 128,
+      "height": 128,
+      "footprint": {
+        "columns": 3,
+        "rows": 3
+      }
+    },
+    "tags": [
+      {
+        "id": "high-speed",
+        "tech": "Mechanical Rage"
+      },
+      {
+        "id": "high-hp"
+      },
+      {
+        "id": "rapid-fire"
+      },
+      {
+        "id": "aoe",
+        "tech": "High-Explosive Ammo"
+      },
+      {
+        "id": "anti-aerial",
+        "tech": "Anti-Aircraft Ammunition"
+      }
+    ],
+    "stats": {
+      "cost": 200,
+      "hp": 14034,
+      "speed": 8,
+      "attack": 496,
+      "splashRange": 5,
+      "attackInterval": 0.6,
+      "range": 80,
+      "target": "ground",
+      "unitCount": 1
+    },
+    "techs": [
+      {
+        "id": "spider-mine",
+        "name": "Spider Mine",
+        "cost": 150,
+        "description": "Fires 2 Spider Mines with 750 HP every 15 seconds. The Spider Mines will charge at the enemy and self-destruct, dealing 2500 damage to all units within 12 m. Spider Mine's attributes enhance with Tarantula's level, HP increases by 750 and damage increases by 2500 per unit Rank increased.",
+        "icon": "/tech/spider-mine.png",
+        "default": true
+      },
+      {
+        "id": "range-enhancement",
+        "name": "Range Enhancement",
+        "cost": 300,
+        "description": "Increases range by 40",
+        "icon": "/tech/range-enhancement.png",
+        "default": true
+      },
+      {
+        "id": "mechanical-rage",
+        "name": "Mechanical Rage",
+        "cost": 400,
+        "description": "Increases the units' movement speed by 4 and reduces attack interval by 0.2s",
+        "icon": "/tech/mechanical-rage.png",
+        "default": true
+      },
+      {
+        "id": "armor-piercing-bullets",
+        "name": "Armor-Piercing Bullets",
+        "cost": 150,
+        "description": "Increases ATK by 50%",
+        "icon": "/tech/armor-piercing-bullets.png",
+        "default": true
+      },
+      {
+        "id": "field-maintenance",
+        "name": "Field Maintenance",
+        "cost": 150,
+        "description": "Increases HP by 30% and automatically restores 4.5% of Max HP per second upon taking damage",
+        "icon": "/tech/field-maintenance.png",
+        "default": false
+      },
+      {
+        "id": "armor-enhancement",
+        "name": "Armor Enhancement",
+        "cost": 100,
+        "description": "Increases HP by 50%, and blocks 60 damage when attacked. The damage blocking effect increases with the Rank. And for each Rank, blocks an additional 60 damage.",
+        "icon": "/tech/armor-enhancement.png",
+        "default": false
+      },
+      {
+        "id": "anti-aircraft-ammunition",
+        "name": "Anti-Aircraft Ammunition",
+        "cost": 150,
+        "description": "Can be used against aerial units",
+        "icon": "/tech/anti-aircraft-ammunition.png",
+        "default": false
+      },
+      {
+        "id": "high-explosive-ammo",
+        "name": "High-Explosive Ammo",
+        "cost": 350,
+        "description": "Increases splash damage range by 7m but decreases ATK by 45%",
+        "icon": "/tech/high-explosive-ammo.png",
+        "default": false
+      }
+    ]
+  },
+  {
+    "slug": "rhino",
+    "name": "Rhino",
+    "subname": "Heavy Melee Bot",
+    "description": "High speed, high HP, and capable of causing massive splash damage at close range.",
+    "size": "medium",
+    "flying": false,
+    "canEquipItems": true,
+    "image": "/units/rhino.png",
+    "thumbnail": "/units/square/rhino.png",
+    "formation": {
+      "image": "/formations/rhino.png",
+      "width": 175,
+      "height": 175,
+      "footprint": {
+        "columns": 3,
+        "rows": 3
+      }
+    },
+    "tags": [
+      {
+        "id": "high-speed"
+      },
+      {
+        "id": "high-hp"
+      },
+      {
+        "id": "melee"
+      },
+      {
+        "id": "rapid-fire"
+      },
+      {
+        "id": "high-damage"
+      },
+      {
+        "id": "aoe"
+      }
+    ],
+    "stats": {
+      "cost": 200,
+      "hp": 19297,
+      "speed": 16,
+      "attack": 3560,
+      "splashRange": 6,
+      "attackInterval": 0.9,
+      "range": "melee",
+      "target": "ground",
+      "unitCount": 1
+    },
+    "techs": [
+      {
+        "id": "whirlwind",
+        "name": "Whirlwind",
+        "cost": 150,
+        "description": "When there are multiple enemies nearby, Rhino attacks them with a whirlwind, dealing 1.4 times the damage of Rhino's ATK over a long time.",
+        "icon": "/tech/whirlwind.png",
+        "default": true
+      },
+      {
+        "id": "photon-coating",
+        "name": "Photon Coating",
+        "cost": 300,
+        "description": "Covers the unit with a photon coating, decreasing damage received by 30% within 30s after the start of the battle, and grants immunity to Electromagnetic, Ignited, Acid, and Degeneration Beam effects",
+        "icon": "/tech/photon-coating.png",
+        "default": true
+      },
+      {
+        "id": "field-maintenance",
+        "name": "Field Maintenance",
+        "cost": 200,
+        "description": "Automatically restores 4.5% of Max HP per second upon taking damage",
+        "icon": "/tech/field-maintenance.png",
+        "default": true
+      },
+      {
+        "id": "final-blitz",
+        "name": "Final Blitz",
+        "cost": 250,
+        "description": "Rhinos activate a self-destruct mechanism at 0 HP, dealing damage equivalent to Rhino's Max HP to all units within 48m.",
+        "icon": "/tech/final-blitz.png",
+        "default": true
+      },
+      {
+        "id": "mechanical-rage",
+        "name": "Mechanical Rage",
+        "cost": 100,
+        "description": "Increases the units' movement speed by 5 and reduces attack interval by 0.3s",
+        "icon": "/tech/mechanical-rage.png",
+        "default": false
+      },
+      {
+        "id": "wreckage-recycling",
+        "name": "Wreckage Recycling",
+        "cost": 100,
+        "description": "Increases ATK by 60%, upon destroying an enemy, restores HP equal to the enemy's HP",
+        "icon": "/tech/wreckage-recycling.png",
+        "default": false
+      },
+      {
+        "id": "power-armor",
+        "name": "Power Armor",
+        "cost": 300,
+        "description": "Increases HP by 25% and grants immunity to slow",
+        "icon": "/tech/power-armor.png",
+        "default": false
+      },
+      {
+        "id": "armor-enhancement",
+        "name": "Armor Enhancement",
+        "cost": 200,
+        "description": "Increases HP by 50%, and blocks 60 damage when attacked. The damage blocking effect increases with the Rank. And for each Rank, blocks an additional 60 damage.",
+        "icon": "/tech/armor-enhancement.png",
+        "default": false
+      },
+      {
+        "id": "combat-evolvement",
+        "name": "Combat Evolvement",
+        "cost": 150,
+        "description": "Rhino's HP increases by 2.5% and ATK by 4.5% per second during battle.",
+        "icon": "/tech/combat-evolvement.png",
+        "default": false
+      }
+    ]
+  },
+  {
+    "slug": "hacker",
+    "name": "Hacker",
+    "subname": "Hacker Bot",
+    "description": "Emits light waves to seize control of enemy units. Its long control interval makes it less efficient at controlling light units.",
+    "size": "medium",
+    "flying": false,
+    "canEquipItems": true,
+    "image": "/units/hacker.png",
+    "thumbnail": "/units/square/hacker.png",
+    "formation": {
+      "image": "/formations/hacker.png",
+      "width": 175,
+      "height": 175,
+      "footprint": {
+        "columns": 3,
+        "rows": 3
+      }
+    },
+    "tags": [
+      {
+        "id": "long-range"
+      },
+      {
+        "id": "rapid-fire"
+      },
+      {
+        "id": "emp",
+        "tech": "Electromagnetic Interference"
+      }
+    ],
+    "stats": {
+      "cost": 200,
+      "hp": 3249,
+      "speed": 8,
+      "attack": 600,
+      "splashRange": 0,
+      "attackInterval": 0.3,
+      "range": 110,
+      "target": "ground",
+      "unitCount": 1
+    },
+    "techs": [
+      {
+        "id": "multi-control",
+        "name": "Multi Control",
+        "cost": 250,
+        "description": "Decreases Hacker's range by 25m but allows Hacker to fire 5 Control Beams that each has 17% of their original control efficiency.",
+        "icon": "/tech/multi-control.png",
+        "default": true
+      },
+      {
+        "id": "barrier",
+        "name": "Barrier",
+        "cost": 400,
+        "description": "Generates a Shield Dome that protects all allies within it. Shield HP increases by 16000 per unit Rank increased",
+        "icon": "/tech/barrier.png",
+        "default": true
+      },
+      {
+        "id": "range-enhancement",
+        "name": "Range Enhancement",
+        "cost": 300,
+        "description": "Increases range by 40",
+        "icon": "/tech/range-enhancement.png",
+        "default": true
+      },
+      {
+        "id": "enhanced-control",
+        "name": "Enhanced Control",
+        "cost": 300,
+        "description": "Units under Hacker's control will immediately recover their maximum HP",
+        "icon": "/tech/enhanced-control.png",
+        "default": true
+      },
+      {
+        "id": "electromagnetic-interference",
+        "name": "Electromagnetic Interference",
+        "cost": 100,
+        "description": "Causes electromagnetic interference on hit, temporarily disabling the target unit's Tech and decreasing its movement speed by 40%",
+        "icon": "/tech/electromagnetic-interference.png",
+        "default": false
+      }
+    ]
+  },
+  {
+    "slug": "wasp",
+    "name": "Wasp",
+    "subname": "Light Aircraft",
+    "description": "Swift and fragile aerial units. They can deal horrifying damage while their group remains intact.",
+    "size": "small",
+    "flying": true,
+    "canEquipItems": true,
+    "image": "/units/wasp.png",
+    "thumbnail": "/units/square/wasp.png",
+    "formation": {
+      "image": "/formations/wasp.png",
+      "width": 293,
+      "height": 116,
+      "footprint": {
+        "columns": 5,
+        "rows": 2
+      }
+    },
+    "tags": [
+      {
+        "id": "swarm"
+      },
+      {
+        "id": "air"
+      },
+      {
+        "id": "high-speed"
+      },
+      {
+        "id": "high-damage"
+      },
+      {
+        "id": "aoe",
+        "tech": "High-Explosive Ammo"
+      },
+      {
+        "id": "anti-aerial"
+      },
+      {
+        "id": "emp",
+        "tech": "Electromagnetic Shot"
+      }
+    ],
+    "stats": {
+      "cost": 200,
+      "hp": 311,
+      "speed": 16,
+      "attack": 202,
+      "splashRange": 0,
+      "attackInterval": 1.4,
+      "range": 50,
+      "target": "all",
+      "unitCount": 12
+    },
+    "techs": [
+      {
+        "id": "energy-shield",
+        "name": "Energy Shield",
+        "cost": 300,
+        "description": "Obtain an Energy Shield that absorbs damage equal to the unit's HP and can block at least one instance of damage.",
+        "icon": "/tech/energy-shield.png",
+        "default": true
+      },
+      {
+        "id": "range-enhancement",
+        "name": "Range Enhancement",
+        "cost": 300,
+        "description": "Increases attack range by 40",
+        "icon": "/tech/range-enhancement.png",
+        "default": true
+      },
+      {
+        "id": "jump-drive",
+        "name": "Jump Drive",
+        "cost": 100,
+        "description": "Increases Wasp's movement speed by 5 and allows Wasp to be freely repositioned during the deployment phase of every round",
+        "icon": "/tech/jump-drive.png",
+        "default": true
+      },
+      {
+        "id": "ground-specialization",
+        "name": "Ground Specialization",
+        "cost": 200,
+        "description": "Increases ATK against ground units by 200%",
+        "icon": "/tech/ground-specialization.png",
+        "default": true
+      },
+      {
+        "id": "elite-marksman",
+        "name": "Elite Marksman",
+        "cost": 400,
+        "description": "Effect increases with unit Rank, increasing range by 5 and ATK by 25% per Rank increased",
+        "icon": "/tech/elite-marksman.png",
+        "default": false
+      },
+      {
+        "id": "ignite",
+        "name": "Ignite",
+        "cost": 100,
+        "description": "Attacks have a chance to ignite the target unit. For 2s, ignited units lose 6% HP per second and cannot restore HP.",
+        "icon": "/tech/ignite.png",
+        "default": false
+      },
+      {
+        "id": "electromagnetic-shot",
+        "name": "Electromagnetic Shot",
+        "cost": 100,
+        "description": "Causes electromagnetic interference on hit, temporarily disabling the target unit's Tech and decreasing its movement speed by 40%",
+        "icon": "/tech/electromagnetic-shot--emp.png",
+        "default": false
+      },
+      {
+        "id": "high-explosive-ammo",
+        "name": "High-Explosive Ammo",
+        "cost": 100,
+        "description": "Increases splash damage range by 7m but decreases ATK by 30%",
+        "icon": "/tech/high-explosive-ammo.png",
+        "default": false
+      },
+      {
+        "id": "armor-piercing-bullets",
+        "name": "Armor-Piercing Bullets",
+        "cost": 100,
+        "description": "Increases ATK by 50%",
+        "icon": "/tech/armor-piercing-bullets.png",
+        "default": false
+      },
+      {
+        "id": "aerial-specialization",
+        "name": "Aerial Specialization",
+        "cost": 200,
+        "description": "Increases ATK against aerial units by 90% and increases range by 30 when attacking aerial units",
+        "icon": "/tech/aerial-specialization.png",
+        "default": false
+      }
+    ]
+  },
+  {
+    "slug": "phoenix",
+    "name": "Phoenix",
+    "subname": "Long-Range Strike Aircraft",
+    "description": "Long range, high damage, and excels at striking enemy units with high HP from afar.",
+    "size": "medium",
+    "flying": true,
+    "canEquipItems": true,
+    "image": "/units/phoenix.png",
+    "thumbnail": "/units/square/phoenix.png",
+    "formation": {
+      "image": "/formations/phoenix.png",
+      "width": 234,
+      "height": 116,
+      "footprint": {
+        "columns": 4,
+        "rows": 2
+      }
+    },
+    "tags": [
+      {
+        "id": "air"
+      },
+      {
+        "id": "high-speed"
+      },
+      {
+        "id": "long-range"
+      },
+      {
+        "id": "high-damage"
+      },
+      {
+        "id": "anti-aerial"
+      },
+      {
+        "id": "emp",
+        "tech": "Electromagnetic Shot"
+      }
+    ],
+    "stats": {
+      "cost": 200,
+      "hp": 1491,
+      "speed": 16,
+      "attack": 2814,
+      "splashRange": 0,
+      "attackInterval": 3.4,
+      "range": 120,
+      "target": "all",
+      "unitCount": 2
+    },
+    "techs": [
+      {
+        "id": "quantum-reassembly",
+        "name": "Quantum Reassembly",
+        "cost": 150,
+        "description": "The cockpit of a destroyed Phoenix will follow behind the nearest Phoenix of Our Forces and will be fully restored in 12s. This effect can only be triggered 1 times per battle",
+        "icon": "/tech/quantum-reassembly.png",
+        "default": true
+      },
+      {
+        "id": "range-enhancement",
+        "name": "Range Enhancement",
+        "cost": 300,
+        "description": "Increases range by 40",
+        "icon": "/tech/range-enhancement.png",
+        "default": true
+      },
+      {
+        "id": "launcher-overload",
+        "name": "Launcher Overload",
+        "cost": 200,
+        "description": "Decreases attack interval by 50% and range by 25m",
+        "icon": "/tech/launcher-overload.png",
+        "default": true
+      },
+      {
+        "id": "energy-shield",
+        "name": "Energy Shield",
+        "cost": 200,
+        "description": "Obtain an Energy Shield that absorbs damage equal to the unit's HP and can block at least one instance of damage.",
+        "icon": "/tech/energy-shield.png",
+        "default": true
+      },
+      {
+        "id": "jump-drive",
+        "name": "Jump Drive",
+        "cost": 100,
+        "description": "Increases Phoenix's movement speed by 5 and allows Phoenix to be freely repositioned during the deployment phase of every round",
+        "icon": "/tech/jump-drive.png",
+        "default": false
+      },
+      {
+        "id": "electromagnetic-shot",
+        "name": "Electromagnetic Shot",
+        "cost": 200,
+        "description": "Causes electromagnetic interference on hit, temporarily disabling the target unit's Tech and decreasing its movement speed by 40%",
+        "icon": "/tech/electromagnetic-shot--emp.png",
+        "default": false
+      },
+      {
+        "id": "elite-marksman",
+        "name": "Elite Marksman",
+        "cost": 400,
+        "description": "Effect increases with unit Rank, increasing range by 5 and ATK by 20% per Rank increased",
+        "icon": "/tech/elite-marksman.png",
+        "default": false
+      },
+      {
+        "id": "charged-shot",
+        "name": "Charged Shot",
+        "cost": 200,
+        "description": "Increases ATK by 200% but reduces range by 25",
+        "icon": "/tech/charged-shot.png",
+        "default": false
+      }
+    ]
+  },
+  {
+    "slug": "phantom-ray",
+    "name": "Phantom Ray",
+    "subname": "Medium-sized Aircraft",
+    "description": "A medium-sized aircraft with high HP that excels at striking enemies at close range with high-damage missiles.",
+    "size": "medium",
+    "flying": true,
+    "canEquipItems": true,
+    "image": "/units/phantom-ray.png",
+    "thumbnail": "/units/square/phantom-ray.png",
+    "formation": {
+      "image": "/formations/phantom-ray.png",
+      "width": 293,
+      "height": 116,
+      "footprint": {
+        "columns": 5,
+        "rows": 2
+      }
+    },
+    "tags": [
+      {
+        "id": "air"
+      },
+      {
+        "id": "high-speed"
+      },
+      {
+        "id": "high-hp",
+        "tech": "Armor Enhancement"
+      },
+      {
+        "id": "high-damage"
+      },
+      {
+        "id": "aoe",
+        "tech": "High-Explosive Ammo"
+      },
+      {
+        "id": "anti-aerial"
+      }
+    ],
+    "stats": {
+      "cost": 200,
+      "hp": 3412,
+      "speed": 16,
+      "attack": 1087,
+      "splashRange": 3,
+      "attackInterval": 3,
+      "range": 65,
+      "target": "all",
+      "unitCount": 3
+    },
+    "techs": [
+      {
+        "id": "burst-mode",
+        "name": "Burst Mode",
+        "cost": 200,
+        "description": "Each attack launches 10 missiles, but increases reload time by 150%.",
+        "icon": "/tech/burst-mode.png",
+        "default": true
+      },
+      {
+        "id": "range-enhancement",
+        "name": "Range Enhancement",
+        "cost": 300,
+        "description": "Increases range by 40",
+        "icon": "/tech/range-enhancement.png",
+        "default": true
+      },
+      {
+        "id": "armor-enhancement",
+        "name": "Armor Enhancement",
+        "cost": 250,
+        "description": "Increases HP by 35%, and blocks 60 damage when attacked. The damage blocking effect increases with the Rank. And for each Rank, blocks an additional 60 damage.",
+        "icon": "/tech/armor-enhancement.png",
+        "default": false
+      },
+      {
+        "id": "sticky-oil-bomb",
+        "name": "Sticky Oil Bomb",
+        "cost": 100,
+        "description": "Launches a slowing Sticky Oil Bomb at enemies every 12 seconds. The Sticky Oil Bomb has a range of 180m and can be ignited by fire.",
+        "icon": "/tech/sticky-oil-bomb--oil-bombs.png",
+        "default": true
+      },
+      {
+        "id": "stealth-cloak",
+        "name": "Stealth Cloak",
+        "cost": 150,
+        "description": "Increases Phantom Ray's ATK by 20%, HP by 20%, and it is cloaked by default. Phantom Ray cannot be targeted by the enemy while cloaked, but will reveal itself when attacking.",
+        "icon": "/tech/stealth-cloak.png",
+        "default": true
+      },
+      {
+        "id": "high-explosive-ammo",
+        "name": "High-Explosive Ammo",
+        "cost": 150,
+        "description": "Increases splash damage range by 7m but decreases ATK by 40%",
+        "icon": "/tech/high-explosive-ammo.png",
+        "default": false
+      },
+      {
+        "id": "energy-shield",
+        "name": "Energy Shield",
+        "cost": 400,
+        "description": "Obtain an Energy Shield that absorbs damage equal to the unit's HP and can block at least one instance of damage.",
+        "icon": "/tech/energy-shield.png",
+        "default": false
+      },
+      {
+        "id": "ground-targeting",
+        "name": "Ground Targeting",
+        "cost": 200,
+        "description": "Increases Phantom Ray's Attack Range against ground units by 60.",
+        "icon": "/tech/ground-targeting.png",
+        "default": false
+      }
+    ]
+  },
+  {
+    "slug": "wraith",
+    "name": "Wraith",
+    "subname": "Heavy Aircraft",
+    "description": "A heavy aircraft equipped with multiple floating cannons that can cause a lot of damage at medium to short range.",
+    "size": "medium",
+    "flying": true,
+    "canEquipItems": true,
+    "image": "/units/wraith.png",
+    "thumbnail": "/units/square/wraith.png",
+    "formation": {
+      "image": "/formations/wraith.png",
+      "width": 175,
+      "height": 175,
+      "footprint": {
+        "columns": 3,
+        "rows": 3
+      }
+    },
+    "tags": [
+      {
+        "id": "air"
+      },
+      {
+        "id": "high-hp",
+        "tech": "Armor Enhancement"
+      },
+      {
+        "id": "long-range",
+        "tech": "Land Cruiser"
+      },
+      {
+        "id": "aoe"
+      },
+      {
+        "id": "anti-aerial"
+      }
+    ],
+    "stats": {
+      "cost": 300,
+      "hp": 14115,
+      "speed": 10,
+      "attack": 381,
+      "splashRange": 8,
+      "attackInterval": 1.6,
+      "range": 60,
+      "target": "all",
+      "unitCount": 1
+    },
+    "techs": [
+      {
+        "id": "floating-artillery-array",
+        "name": "Floating Artillery Array",
+        "cost": 400,
+        "description": "Increases the number of Wraith's floating cannons from 4 to 8.",
+        "icon": "/tech/floating-artillery-array.png",
+        "default": true
+      },
+      {
+        "id": "range-enhancement",
+        "name": "Range Enhancement",
+        "cost": 300,
+        "description": "Increases range by 40",
+        "icon": "/tech/range-enhancement.png",
+        "default": true
+      },
+      {
+        "id": "armor-enhancement",
+        "name": "Armor Enhancement",
+        "cost": 200,
+        "description": "Increases HP by 35%, and blocks 60 damage when attacked. The damage blocking effect increases with the Rank. And for each Rank, blocks an additional 60 damage.",
+        "icon": "/tech/armor-enhancement.png",
+        "default": true
+      },
+      {
+        "id": "degeneration-beam",
+        "name": "Degeneration Beam",
+        "cost": 200,
+        "description": "Projects a Degeneration Beam to enemy units within a range of 120m. The affected enemy units' movement speed is reduced by 40%, their ATK is reduced by 20%, and they take an additional 30% damage when attacked.",
+        "icon": "/tech/degeneration-beam.png",
+        "default": true
+      },
+      {
+        "id": "field-maintenance",
+        "name": "Field Maintenance",
+        "cost": 200,
+        "description": "Increases HP by 30% and automatically restores 4.5% of Max HP per second upon taking damage",
+        "icon": "/tech/field-maintenance.png",
+        "default": false
+      },
+      {
+        "id": "high-explosive-ammo",
+        "name": "High-Explosive Ammo",
+        "cost": 150,
+        "description": "Increases the splash damage range of the floating cannon by 7m, but decreases ATK by 30%",
+        "icon": "/tech/high-explosive-ammo.png",
+        "default": false
+      },
+      {
+        "id": "land-cruiser",
+        "name": "Land Cruiser",
+        "cost": 300,
+        "description": "Wraith becomes a ground unit. It can no longer attack air targets, but its Attack Range increases by 50, and its attack interval increases by 0.6 seconds.",
+        "icon": "/tech/land-cruiser.png",
+        "default": false
+      }
+    ]
+  },
+  {
+    "slug": "typhoon",
+    "name": "Typhoon",
+    "subname": "Heavy All-Purpose Mech",
+    "description": "A heavy Mech with two Gatling guns, effective against light ground and aerial units.",
+    "size": "medium",
+    "flying": false,
+    "canEquipItems": true,
+    "image": "/units/typhoon.png",
+    "thumbnail": "/units/square/typhoon.png",
+    "formation": {
+      "image": "/formations/typhoon.png",
+      "width": 234,
+      "height": 116,
+      "footprint": {
+        "columns": 4,
+        "rows": 2
+      }
+    },
+    "tags": [
+      {
+        "id": "high-hp",
+        "tech": "Field Entrenchment "
+      },
+      {
+        "id": "rapid-fire"
+      },
+      {
+        "id": "aoe",
+        "tech": "Wreckage Detonation"
+      },
+      {
+        "id": "anti-aerial"
+      }
+    ],
+    "stats": {
+      "cost": 300,
+      "hp": 9529,
+      "speed": 9,
+      "attack": 93,
+      "splashRange": 5,
+      "attackInterval": 0.2,
+      "range": 100,
+      "target": "all",
+      "unitCount": 2
+    },
+    "techs": [
+      {
+        "id": "range-enhancement",
+        "name": "Range Enhancement",
+        "cost": 300,
+        "description": "Increases range by 40",
+        "icon": "/tech/range-enhancement.png",
+        "default": true
+      },
+      {
+        "id": "air-defense-mark",
+        "name": "Air Defense Mark",
+        "cost": 300,
+        "description": "Every 10 seconds, fires a marker missile with a range of 160 meters, marking enemy air units within a 100-meter radius of the target. Marked units have their range reduced by 20 and take 30% additional damage for 10 seconds.",
+        "icon": "/tech/air-defense-mark.png",
+        "default": true
+      },
+      {
+        "id": "reactive-armor",
+        "name": "Reactive Armor",
+        "cost": 100,
+        "description": "Reduces incoming damage by 80%, up to 5 times.",
+        "icon": "/tech/reactive-armor.png",
+        "default": true
+      },
+      {
+        "id": "maintenance-array",
+        "name": "Maintenance Array",
+        "cost": 200,
+        "description": "Every 3 seconds, restores 500 HP to the Typhoon and friendly units within 100 meters. The healing amount increases by 500 per level.",
+        "icon": "/tech/maintenance-array.png",
+        "default": true
+      },
+      {
+        "id": "field-entrenchment",
+        "name": "Field Entrenchment ",
+        "cost": 200,
+        "description": "At the start of battle, deploys a trench in place. While garrisoned, cannot move. HP increased by 70%, range increased by 30. If no enemies are within range for 7s, the Typhoon leaves and destroys the trench.",
+        "icon": "/tech/field-entrenchment.png",
+        "default": false
+      },
+      {
+        "id": "field-reassembly",
+        "name": "Field Reassembly",
+        "cost": 300,
+        "description": "When destroyed, the Typhoon begins field reassembly and returns to combat in 3 seconds with 100% HP. Limited to 1 activation per round.",
+        "icon": "/tech/field-reassembly.png",
+        "default": false
+      },
+      {
+        "id": "wreckage-detonation",
+        "name": "Wreckage Detonation",
+        "cost": 200,
+        "description": "Units destroyed by the Typhoon explode violently, dealing 115 damage to all units within a 12m radius.",
+        "icon": "/tech/wreckage-detonation.png",
+        "default": false
+      }
+    ]
+  },
+  {
+    "slug": "farseer",
+    "name": "Farseer",
+    "subname": "Large support vehicle",
+    "description": "Large support vehicle, equipped with multiple missile launchers, can provide a variety of tactical support to surrounding units.",
+    "size": "medium",
+    "flying": false,
+    "canEquipItems": true,
+    "image": "/units/farseer.png",
+    "thumbnail": "/units/square/farseer.png",
+    "formation": {
+      "image": "/formations/farseer.png",
+      "width": 175,
+      "height": 175,
+      "footprint": {
+        "columns": 3,
+        "rows": 3
+      }
+    },
+    "tags": [
+      {
+        "id": "high-speed"
+      },
+      {
+        "id": "long-range"
+      },
+      {
+        "id": "high-damage",
+        "tech": "Burst Mode"
+      },
+      {
+        "id": "aoe"
+      },
+      {
+        "id": "anti-aerial"
+      },
+      {
+        "id": "emp",
+        "tech": "Electromagnetic Explosion"
+      },
+      {
+        "id": "missile-interceptor",
+        "tech": "Missile Interceptor"
+      }
+    ],
+    "stats": {
+      "cost": 300,
+      "hp": 11991,
+      "speed": 16,
+      "attack": 1348,
+      "splashRange": 8,
+      "attackInterval": 2,
+      "range": 125,
+      "target": "all",
+      "unitCount": 1
+    },
+    "techs": [
+      {
+        "id": "photon-emission",
+        "name": "Photon Emission",
+        "cost": 400,
+        "description": "After the start of the battle, emits a photon coating on all Ground allied forces (excluding the user) within 100m, decreasing their damage received by 30% for the within 20s and granting immunity to Electromagnetic, Ignited, Acid, and Degeneration Beam effects",
+        "icon": "/tech/photon-emission.png",
+        "default": true
+      },
+      {
+        "id": "scanning-radar",
+        "name": "Scanning Radar",
+        "cost": 200,
+        "description": "Activate Scanning Radar, increases range of allied units within 100m by 10. Effects of multiple Scanning Radars do not stack up.",
+        "icon": "/tech/scanning-radar.png",
+        "default": true
+      },
+      {
+        "id": "missile-interceptor",
+        "name": "Missile Interceptor",
+        "cost": 200,
+        "description": "Try to intercept enemy missiles within 150m (Battlefield Powers cannot be intercepted), continuous interception for a long time will lead to a decrease in interception efficiency. Interception efficiency is independent of Farseer's ATK and Rank.",
+        "icon": "/tech/missile-interceptor.png",
+        "default": true
+      },
+      {
+        "id": "electromagnetic-explosion",
+        "name": "Electromagnetic Explosion",
+        "cost": 100,
+        "description": "Causes electromagnetic interference on hit, temporarily disabling the target unit's Tech and decreasing its movement speed by 40%",
+        "icon": "/tech/electromagnetic-explosion.png",
+        "default": true
+      },
+      {
+        "id": "range-enhancement",
+        "name": "Range Enhancement",
+        "cost": 300,
+        "description": "Increases range by 40",
+        "icon": "/tech/range-enhancement.png",
+        "default": false
+      },
+      {
+        "id": "burst-mode",
+        "name": "Burst Mode",
+        "cost": 150,
+        "description": "Each attack launches 14 missiles, but increases reload time by 200%.",
+        "icon": "/tech/burst-mode.png",
+        "default": false
+      },
+      {
+        "id": "aerial-specialization",
+        "name": "Aerial Specialization",
+        "cost": 200,
+        "description": "Increases ATK against aerial units by 90% and increases range by 30 when attacking aerial units",
+        "icon": "/tech/aerial-specialization.png",
+        "default": false
+      }
+    ]
+  },
+  {
+    "slug": "scorpion",
+    "name": "Scorpion",
+    "subname": "Heavy Anti-Swarm Robot",
+    "description": "A heavy unit equipped with a huge cannon that can cause massive damage to Swarm units.",
+    "size": "medium",
+    "flying": false,
+    "canEquipItems": true,
+    "image": "/units/scorpion.png",
+    "thumbnail": "/units/square/scorpion.png",
+    "formation": {
+      "image": "/formations/scorpion.png",
+      "width": 175,
+      "height": 175,
+      "footprint": {
+        "columns": 3,
+        "rows": 3
+      }
+    },
+    "tags": [
+      {
+        "id": "high-hp"
+      },
+      {
+        "id": "long-range",
+        "tech": "Siege Mode"
+      },
+      {
+        "id": "high-damage"
+      },
+      {
+        "id": "aoe"
+      }
+    ],
+    "stats": {
+      "cost": 300,
+      "hp": 18632,
+      "speed": 7,
+      "attack": 10650,
+      "splashRange": 15,
+      "attackInterval": 4.5,
+      "range": 100,
+      "target": "ground",
+      "unitCount": 1
+    },
+    "techs": [
+      {
+        "id": "acid-attack",
+        "name": "Acid Attack",
+        "cost": 250,
+        "description": "Scorpion's attack will create an Acid area with a radius of 15m at the hit point. The Acid area lasts for 18s, units within the Acid liquid lose 3% HP per second and will take 250% damage when attacked.",
+        "icon": "/tech/acid-attack.png",
+        "default": true
+      },
+      {
+        "id": "siege-mode",
+        "name": "Siege Mode",
+        "cost": 300,
+        "description": "Scorpion enters siege mode, increasing range by 100m, but decreases ATK by 40% and increases attack interval by 1.5s, and it cannot attack enemies within 75m around it.",
+        "icon": "/tech/siege-mode.png",
+        "default": true
+      },
+      {
+        "id": "range-enhancement",
+        "name": "Range Enhancement",
+        "cost": 300,
+        "description": "Increases range by 40",
+        "icon": "/tech/range-enhancement.png",
+        "default": true
+      },
+      {
+        "id": "doubleshot",
+        "name": "Doubleshot",
+        "cost": 100,
+        "description": "Each attack fires 2 shells in succession but increases reload time by 12%",
+        "icon": "/tech/doubleshot.png",
+        "default": true
+      },
+      {
+        "id": "field-maintenance",
+        "name": "Field Maintenance",
+        "cost": 150,
+        "description": "Increases HP by 30% and automatically restores 4.5% of Max HP per second upon taking damage",
+        "icon": "/tech/field-maintenance.png",
+        "default": false
+      },
+      {
+        "id": "armor-enhancement",
+        "name": "Armor Enhancement",
+        "cost": 100,
+        "description": "Increases HP by 50%, and blocks 60 damage when attacked. The damage blocking effect increases with the Rank. And for each Rank, blocks an additional 60 damage.",
+        "icon": "/tech/armor-enhancement.png",
+        "default": false
+      },
+      {
+        "id": "convergent-fire",
+        "name": "Convergent Fire",
+        "cost": 100,
+        "description": "Increases attack range by 30 and reduces attack interval by 1s, but decreases splash range by 8",
+        "icon": "/tech/convergent-fire.png",
+        "default": false
+      }
+    ]
+  },
+  {
+    "slug": "centurion",
+    "name": "Centurion",
+    "subname": "Versatile Heavy Mech",
+    "description": "A versatile mech capable of high-speed charges, equipped with devastating ranged firepower and powerful melee weaponry, adaptable to all engagement ranges.",
+    "size": "medium",
+    "flying": false,
+    "canEquipItems": true,
+    "image": "/units/centurion.png",
+    "thumbnail": "/units/square/centurion.png",
+    "formation": {
+      "image": "/formations/centurion.png",
+      "width": 175,
+      "height": 175,
+      "footprint": {
+        "columns": 3,
+        "rows": 3
+      }
+    },
+    "tags": [
+      {
+        "id": "high-hp",
+        "tech": "Melee Mode"
+      },
+      {
+        "id": "melee",
+        "tech": "Melee Mode"
+      },
+      {
+        "id": "long-range"
+      },
+      {
+        "id": "rapid-fire",
+        "tech": "Dual Wield"
+      },
+      {
+        "id": "anti-aerial"
+      }
+    ],
+    "stats": {
+      "cost": 300,
+      "hp": 16500,
+      "speed": 10,
+      "attack": 1743,
+      "splashRange": 0,
+      "attackInterval": 1,
+      "range": 110,
+      "target": "all",
+      "unitCount": 1
+    },
+    "techs": [
+      {
+        "id": "range-enhancement",
+        "name": "Range Enhancement",
+        "cost": 300,
+        "description": "Increases range by 40",
+        "icon": "/tech/range-enhancement.png",
+        "default": true
+      },
+      {
+        "id": "melee-mode",
+        "name": "Melee Mode",
+        "cost": 100,
+        "description": "Equips powerful melee weaponry, but cannot carry spare ammo. The rifle magazine holds 20 rounds. Upon ammo depletion, the Centurion switches to melee mode and charges at the enemy: Movement Speed increases by 18, HP increase by 300%,  ATK increases by 300%, Attack Interval increases by 0.8 seconds, and attacks deal 9m Splash Damage.",
+        "icon": "/tech/melee-mode.png",
+        "default": true
+      },
+      {
+        "id": "dual-wield",
+        "name": "Dual Wield",
+        "cost": 300,
+        "description": "The Centurion wields a rifle in each hand, capable of attacking two enemies simultaneously, but range decreases by 25.",
+        "icon": "/tech/dual-wield.png",
+        "default": true
+      },
+      {
+        "id": "summon-hounds",
+        "name": "Summon Hounds",
+        "cost": 200,
+        "description": "At the start of battle, summons 2 Hounds of the same level as the Centurion.",
+        "icon": "/tech/summon-hounds.png",
+        "default": true
+      },
+      {
+        "id": "homing-missile",
+        "name": "Homing Missile",
+        "cost": 250,
+        "description": "Fires 2 tracking missiles at distant enemies every 5s. Max range is 160m, min range is 45m. Each deals 2000 damage with an explosion radius of 5m.",
+        "icon": "/tech/homing-missile.png",
+        "default": false
+      },
+      {
+        "id": "reactive-armor",
+        "name": "Reactive Armor",
+        "cost": 150,
+        "description": "Reduces incoming damage by 80%, up to 7 times.",
+        "icon": "/tech/reactive-armor.png",
+        "default": false
+      }
+    ]
+  },
+  {
+    "slug": "vulcan",
+    "name": "Vulcan",
+    "subname": "Giant Anti-Swarm Bot",
+    "description": "A giant unit that sprays fire over a large area. The bane of all light units.",
+    "size": "giant",
+    "flying": false,
+    "canEquipItems": true,
+    "image": "/units/vulcan.png",
+    "thumbnail": "/units/square/vulcan.png",
+    "formation": {
+      "image": "/formations/vulcan.png",
+      "width": 234,
+      "height": 234,
+      "footprint": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    "tags": [
+      {
+        "id": "giant"
+      },
+      {
+        "id": "high-hp"
+      },
+      {
+        "id": "rapid-fire"
+      },
+      {
+        "id": "aoe"
+      }
+    ],
+    "stats": {
+      "cost": 400,
+      "hp": 30279,
+      "speed": 6,
+      "attack": 75,
+      "splashRange": 15,
+      "attackInterval": 0.1,
+      "range": 95,
+      "target": "ground",
+      "unitCount": 1
+    },
+    "techs": [
+      {
+        "id": "ignite",
+        "name": "Ignite",
+        "cost": 300,
+        "description": "Attacks ignite the target unit. For 2s, ignited units lose 6% HP per second and cannot restore HP.",
+        "icon": "/tech/ignite.png",
+        "default": true
+      },
+      {
+        "id": "range-enhancement",
+        "name": "Range Enhancement",
+        "cost": 300,
+        "description": "Increases attack range by 40",
+        "icon": "/tech/range-enhancement.png",
+        "default": true
+      },
+      {
+        "id": "incendiary-bomb",
+        "name": "Incendiary Bomb",
+        "cost": 250,
+        "description": "Launches a barrage of Incendiary Bombs every 16s to ignite the ground beneath the enemy's feet. Incendiary Bombs have a max range of 180m and a minimum range of 40m.",
+        "icon": "/tech/incendiary-bomb--flaming-barrage.png",
+        "default": true
+      },
+      {
+        "id": "scorching-fire",
+        "name": "Scorching Fire",
+        "cost": 300,
+        "description": "Increases Vulcan's ATK by 85%",
+        "icon": "/tech/scorching-fire.png",
+        "default": true
+      },
+      {
+        "id": "best-partner",
+        "name": "Best Partner",
+        "cost": 350,
+        "description": "At the beginning of the combat, summon 1 Marksman at the same Rank as Vulcan to fight with you",
+        "icon": "/tech/best-partner.png",
+        "default": false
+      },
+      {
+        "id": "sticky-oil-bomb",
+        "name": "Sticky Oil Bomb",
+        "cost": 150,
+        "description": "Launches slowing Sticky Oil Bombs at enemies every 16s. Sticky Oil Bombs have a range of 180m and a minimum range of 40m.",
+        "icon": "/tech/sticky-oil-bomb--oil-barrage.png",
+        "default": false
+      },
+      {
+        "id": "armor-enhancement",
+        "name": "Armor Enhancement",
+        "cost": 150,
+        "description": "Increases HP by 50%, and blocks 60 damage when attacked. The damage blocking effect increases with the Rank. And for each Rank, blocks an additional 60 damage.",
+        "icon": "/tech/armor-enhancement.png",
+        "default": false
+      }
+    ]
+  },
+  {
+    "slug": "melting-point",
+    "name": "Melting Point",
+    "subname": "Giant Anti-Unit Bot",
+    "description": "A giant unit that attacks enemies from afar with a laser beam that gradually grows in size. The bane of all high HP units.",
+    "size": "giant",
+    "flying": false,
+    "canEquipItems": true,
+    "image": "/units/melting-point.png",
+    "thumbnail": "/units/square/melting-point.png",
+    "formation": {
+      "image": "/formations/melting-point.png",
+      "width": 234,
+      "height": 234,
+      "footprint": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    "tags": [
+      {
+        "id": "giant"
+      },
+      {
+        "id": "high-hp"
+      },
+      {
+        "id": "long-range"
+      },
+      {
+        "id": "rapid-fire"
+      },
+      {
+        "id": "high-damage"
+      },
+      {
+        "id": "anti-aerial"
+      },
+      {
+        "id": "emp",
+        "tech": "Electromagnetic Barrage"
+      }
+    ],
+    "stats": {
+      "cost": 400,
+      "hp": 30907,
+      "speed": 6,
+      "attack": 168,
+      "splashRange": 3,
+      "attackInterval": 0.2,
+      "range": 115,
+      "target": "all",
+      "unitCount": 1
+    },
+    "techs": [
+      {
+        "id": "energy-absorption",
+        "name": "Energy Absorption",
+        "cost": 200,
+        "description": "Increases HP by 60% and converts damage dealt to HP",
+        "icon": "/tech/energy-absorption--life-steal.png",
+        "default": true
+      },
+      {
+        "id": "range-enhancement",
+        "name": "Range Enhancement",
+        "cost": 300,
+        "description": "Increases attack range by 40",
+        "icon": "/tech/range-enhancement.png",
+        "default": true
+      },
+      {
+        "id": "energy-diffraction",
+        "name": "Energy Diffraction",
+        "cost": 150,
+        "description": "Decreases Melting Point's range by 30 but allows Melting Point to fire 5 rays that each deal 17% of their original damage",
+        "icon": "/tech/energy-diffraction.png",
+        "default": true
+      },
+      {
+        "id": "electromagnetic-barrage",
+        "name": "Electromagnetic Barrage",
+        "cost": 300,
+        "description": "Launches 16 electromagnetic shots at the enemy every 15s. Each electromagnetic shot deals 6000 damage to the Energy Shield, slows all hit units, and disables their Tech for 8s. Electromagnetic shots have a range of 180m",
+        "icon": "/tech/electromagnetic-barrage.png",
+        "default": true
+      },
+      {
+        "id": "crawler-production",
+        "name": "Crawler Production",
+        "cost": 300,
+        "description": "Produces 8 Crawlers to join the battle every 36s for 3 times",
+        "icon": "/tech/crawler-production.png",
+        "default": false
+      },
+      {
+        "id": "armor-enhancement",
+        "name": "Armor Enhancement",
+        "cost": 100,
+        "description": "Increases HP by 50%, and blocks 60 damage when attacked. The damage blocking effect increases with the Rank. And for each Rank, blocks an additional 60 damage.",
+        "icon": "/tech/armor-enhancement.png",
+        "default": false
+      }
+    ]
+  },
+  {
+    "slug": "fortress",
+    "name": "Fortress",
+    "subname": "Giant Guard Robot",
+    "description": "A giant unit that uses high damage artillery against the enemy.",
+    "size": "giant",
+    "flying": false,
+    "canEquipItems": true,
+    "image": "/units/fortress.png",
+    "thumbnail": "/units/square/fortress.png",
+    "formation": {
+      "image": "/formations/fortress.png",
+      "width": 234,
+      "height": 234,
+      "footprint": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    "tags": [
+      {
+        "id": "giant"
+      },
+      {
+        "id": "high-hp"
+      },
+      {
+        "id": "long-range",
+        "tech": "Solid Shot"
+      },
+      {
+        "id": "rapid-fire",
+        "tech": "Launcher Overload"
+      },
+      {
+        "id": "high-damage"
+      },
+      {
+        "id": "anti-aerial",
+        "tech": "Anti-Air Barrage"
+      }
+    ],
+    "stats": {
+      "cost": 400,
+      "hp": 43938,
+      "speed": 6,
+      "attack": 6524,
+      "splashRange": 5,
+      "attackInterval": 1.8,
+      "range": 100,
+      "target": "ground",
+      "unitCount": 1
+    },
+    "techs": [
+      {
+        "id": "barrier",
+        "name": "Barrier",
+        "cost": 500,
+        "description": "Generates a Shield Dome that protects all allies within it. Shield HP increases by 40000 per unit Rank increased",
+        "icon": "/tech/barrier.png",
+        "default": true
+      },
+      {
+        "id": "range-enhancement",
+        "name": "Range Enhancement",
+        "cost": 300,
+        "description": "Increases attack range by 40",
+        "icon": "/tech/range-enhancement.png",
+        "default": true
+      },
+      {
+        "id": "anti-air-barrage",
+        "name": "Anti-Air Barrage",
+        "cost": 200,
+        "description": "Launches 16 anti-air barrages at the enemy every 10s. The barrages only damage aerial units. Each guided missile deals 900 damage and has a range of 170m",
+        "icon": "/tech/anti-air-barrage.png",
+        "default": true
+      },
+      {
+        "id": "fang-production",
+        "name": "Fang Production",
+        "cost": 300,
+        "description": "Produces 8 Fangs to join the battle every 36s for 3 times",
+        "icon": "/tech/fang-production.png",
+        "default": true
+      },
+      {
+        "id": "launcher-overload",
+        "name": "Launcher Overload",
+        "cost": 150,
+        "description": "Decreases Fortress' attack interval by 50% and range by 20m",
+        "icon": "/tech/launcher-overload.png",
+        "default": false
+      },
+      {
+        "id": "elite-marksman",
+        "name": "Elite Marksman",
+        "cost": 150,
+        "description": "Effect increases with unit Rank, increasing range by 5 and ATK by 25% per Rank increased",
+        "icon": "/tech/elite-marksman.png",
+        "default": false
+      },
+      {
+        "id": "doubleshot",
+        "name": "Doubleshot",
+        "cost": 100,
+        "description": "Each attack fires 2 shells in succession but increases reload time by 12%",
+        "icon": "/tech/doubleshot.png",
+        "default": false
+      },
+      {
+        "id": "armor-enhancement",
+        "name": "Armor Enhancement",
+        "cost": 150,
+        "description": "Increases HP by 50%, and blocks 60 damage when attacked. The damage blocking effect increases with the Rank. And for each Rank, blocks an additional 60 damage.",
+        "icon": "/tech/armor-enhancement.png",
+        "default": false
+      },
+      {
+        "id": "rocket-punch",
+        "name": "Rocket Punch",
+        "cost": 300,
+        "description": "Fortress Launches its fists to attack enemies, triggering when Fortress's HP is below 85% and 55% respectively. The Rocket Punch has a range of 180m, dealing 12000 damage to the target and enemies within 25m. The damage of Rocket Punch increases by 12000 per unit Rank increased.",
+        "icon": "/tech/rocket-punch.png",
+        "default": false
+      },
+      {
+        "id": "solid-shot",
+        "name": "Solid Shot",
+        "cost": 200,
+        "description": "Increases Fortress's Attack Range by 60 and Attack Interval by 0.7s, but decreases splash range by 2.",
+        "icon": "/tech/solid-shot.png",
+        "default": false
+      }
+    ]
+  },
+  {
+    "slug": "sandworm",
+    "name": "Sandworm",
+    "subname": "Giant Melee Mech",
+    "description": "Giant melee unit that burrows underground when moving, taking no damage while underground, and emerges from the underground when attacking.",
+    "size": "giant",
+    "flying": false,
+    "canEquipItems": true,
+    "image": "/units/sandworm.png",
+    "thumbnail": "/units/square/sandworm.png",
+    "formation": {
+      "image": "/formations/sandworm.png",
+      "width": 234,
+      "height": 234,
+      "footprint": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    "tags": [
+      {
+        "id": "giant"
+      },
+      {
+        "id": "high-speed"
+      },
+      {
+        "id": "high-hp"
+      },
+      {
+        "id": "melee"
+      },
+      {
+        "id": "high-damage"
+      },
+      {
+        "id": "aoe"
+      },
+      {
+        "id": "anti-aerial",
+        "tech": "Anti-Aerial"
+      }
+    ],
+    "stats": {
+      "cost": 400,
+      "hp": 48645,
+      "speed": 16,
+      "attack": 9726,
+      "splashRange": 12,
+      "attackInterval": 2.5,
+      "range": "melee",
+      "target": "ground",
+      "unitCount": 1
+    },
+    "techs": [
+      {
+        "id": "mechanical-rage",
+        "name": "Mechanical Rage",
+        "cost": 150,
+        "description": "Increases the units' movement speed by 5 and reduces attack interval by 0.8s",
+        "icon": "/tech/mechanical-rage.png",
+        "default": true
+      },
+      {
+        "id": "armor-enhancement",
+        "name": "Armor Enhancement",
+        "cost": 250,
+        "description": "Increases HP by 50%, and blocks 60 damage when attacked. The damage blocking effect increases with the Rank. And for each Rank, blocks an additional 60 damage.",
+        "icon": "/tech/armor-enhancement.png",
+        "default": false
+      },
+      {
+        "id": "mechanical-division",
+        "name": "Mechanical Division",
+        "cost": 200,
+        "description": "Destroyed Sandworm creates 4 Larvas of the same Rank as Sandworm to continue fighting.",
+        "icon": "/tech/mechanical-division.png",
+        "default": true
+      },
+      {
+        "id": "anti-aerial",
+        "name": "Anti-Aerial",
+        "cost": 100,
+        "description": "Increases ATK by 30% and allows the Sandworm to attack aerial targets.",
+        "icon": "/tech/anti-aerial.png",
+        "default": false
+      },
+      {
+        "id": "burrow-maintenance",
+        "name": "Burrow Maintenance",
+        "cost": 150,
+        "description": "Increases Sandworm's HP by 20% and  Sandworm automatically restores 20% of Max HP per second when burrowing.",
+        "icon": "/tech/burrow-maintenance.png",
+        "default": true
+      },
+      {
+        "id": "replicate",
+        "name": "Replicate",
+        "cost": 250,
+        "description": "Each time Sandworm emerges from the ground, creates 1 Larvas of the same Rank as Sandworm to continue fighting.",
+        "icon": "/tech/replicate--fuzhi.png",
+        "default": true
+      },
+      {
+        "id": "sandstorm",
+        "name": "Sandstorm",
+        "cost": 200,
+        "description": "When Sandworm emerges out of the ground, creates a sandstorm with a radius of 120m for 7 seconds. Units in the sandstorm: Range is reduced by 50% and damage taken from ranged attacks is reduced by 30%",
+        "icon": "/tech/sandstorm.png",
+        "default": false
+      },
+      {
+        "id": "strike",
+        "name": "Strike",
+        "cost": 100,
+        "description": "Sandworms emerge from the ground faster, and their first attack after emerging is stronger: ATK increased by 30%, splash range increased by 10m.",
+        "icon": "/tech/strike.png",
+        "default": false
+      }
+    ]
+  },
+  {
+    "slug": "raiden",
+    "name": "Raiden",
+    "subname": "Giant Aircraft",
+    "description": "A giant flying unit, each attack will send out 3 high-damage lightning bolts to hit 3 different targets.",
+    "size": "giant",
+    "flying": true,
+    "canEquipItems": true,
+    "image": "/units/raiden.png",
+    "thumbnail": "/units/square/raiden.png",
+    "formation": {
+      "image": "/formations/raiden.png",
+      "width": 234,
+      "height": 234,
+      "footprint": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    "tags": [
+      {
+        "id": "giant"
+      },
+      {
+        "id": "air"
+      },
+      {
+        "id": "long-range"
+      },
+      {
+        "id": "high-damage"
+      },
+      {
+        "id": "anti-aerial"
+      },
+      {
+        "id": "emp",
+        "tech": "Electromagnetic Shot"
+      }
+    ],
+    "stats": {
+      "cost": 400,
+      "hp": 16065,
+      "speed": 10,
+      "attack": 5027,
+      "splashRange": 0,
+      "attackInterval": 4.6,
+      "range": 110,
+      "target": "all",
+      "unitCount": 1
+    },
+    "techs": [
+      {
+        "id": "fork",
+        "name": "Fork",
+        "cost": 250,
+        "description": "Decreases Raiden's range by 10, but increases the number of lightning bolts fired per attack from 3 to 5.",
+        "icon": "/tech/fork.png",
+        "default": true
+      },
+      {
+        "id": "chain",
+        "name": "Chain",
+        "cost": 200,
+        "description": "Decreases Raiden's range by 20, the lightning bolts it fires will jump to other enemies within 60 radius after hitting the enemy, dealing 25% damage.",
+        "icon": "/tech/chain.png",
+        "default": true
+      },
+      {
+        "id": "ionization",
+        "name": "Ionization",
+        "cost": 100,
+        "description": "Decreases Raiden's ATK by 70%, but attack will cause an additional damage equal to 50% of the target's current HP.",
+        "icon": "/tech/ionization.png",
+        "default": true
+      },
+      {
+        "id": "range-enhancement",
+        "name": "Range Enhancement",
+        "cost": 300,
+        "description": "Increases range by 40",
+        "icon": "/tech/range-enhancement.png",
+        "default": true
+      },
+      {
+        "id": "electromagnetic-shot",
+        "name": "Electromagnetic Shot",
+        "cost": 300,
+        "description": "Causes electromagnetic interference on hit, temporarily disabling the target unit's Tech and decreasing its movement speed by 40%",
+        "icon": "/tech/electromagnetic-shot--emp.png",
+        "default": false
+      },
+      {
+        "id": "energy-shield",
+        "name": "Energy Shield",
+        "cost": 150,
+        "description": "Obtain an Energy Shield that absorbs damage equal to the unit's HP and can block at least one instance of damage.",
+        "icon": "/tech/energy-shield.png",
+        "default": false
+      }
+    ]
+  },
+  {
+    "slug": "overlord",
+    "name": "Overlord",
+    "subname": "Giant Aircraft",
+    "description": "A giant flying unit that excels at dealing massive splash damage at medium and long range.",
+    "size": "giant",
+    "flying": true,
+    "canEquipItems": true,
+    "image": "/units/overlord.png",
+    "thumbnail": "/units/square/overlord.png",
+    "formation": {
+      "image": "/formations/overlord.png",
+      "width": 234,
+      "height": 234,
+      "footprint": {
+        "columns": 5,
+        "rows": 5
+      }
+    },
+    "tags": [
+      {
+        "id": "giant"
+      },
+      {
+        "id": "air"
+      },
+      {
+        "id": "high-speed",
+        "tech": "Jump Drive"
+      },
+      {
+        "id": "long-range"
+      },
+      {
+        "id": "high-damage"
+      },
+      {
+        "id": "aoe"
+      },
+      {
+        "id": "anti-aerial"
+      }
+    ],
+    "stats": {
+      "cost": 500,
+      "hp": 21339,
+      "speed": 10,
+      "attack": 4742,
+      "splashRange": 7,
+      "attackInterval": 4.6,
+      "range": 120,
+      "target": "all",
+      "unitCount": 1
+    },
+    "techs": [
+      {
+        "id": "overlord-artillery",
+        "name": "Overlord Artillery",
+        "cost": 300,
+        "description": "Install two ground-only cannons that have a range of 140 for the Overlord. The cannons attack every 3s to deal 7000 damage. Damage increases by 7000 per unit Rank increased",
+        "icon": "/tech/overlord-artillery.png",
+        "default": true
+      },
+      {
+        "id": "launcher-overload",
+        "name": "Launcher Overload",
+        "cost": 300,
+        "description": "Decreases Overlord's attack interval by 50% and range by 20m",
+        "icon": "/tech/launcher-overload.png",
+        "default": true
+      },
+      {
+        "id": "mothership",
+        "name": "Mothership",
+        "cost": 250,
+        "description": "Produces 5 Wasps to join the battle every 32s for 3 times",
+        "icon": "/tech/mothership.png",
+        "default": true
+      },
+      {
+        "id": "jump-drive",
+        "name": "Jump Drive",
+        "cost": 300,
+        "description": "Increases Overlord's movement speed by 5 and allows Overlord to be freely repositioned during the deployment phase of every round",
+        "icon": "/tech/jump-drive.png",
+        "default": true
+      },
+      {
+        "id": "photon-emission",
+        "name": "Photon Emission",
+        "cost": 300,
+        "description": "After the start of the battle, emits a photon coating on all allied forces (excluding the user) within 100m, decreasing their damage received by 30% for the within 20s and granting immunity to Electromagnetic, Ignited, Acid, and Degeneration Beam effects",
+        "icon": "/tech/photon-emission.png",
+        "default": false
+      },
+      {
+        "id": "range-enhancement",
+        "name": "Range Enhancement",
+        "cost": 300,
+        "description": "Increases range by 40",
+        "icon": "/tech/range-enhancement.png",
+        "default": false
+      },
+      {
+        "id": "armor-enhancement",
+        "name": "Armor Enhancement",
+        "cost": 150,
+        "description": "Increases HP by 35%, and blocks 60 damage when attacked. The damage blocking effect increases with the Rank. And for each Rank, blocks an additional 60 damage.",
+        "icon": "/tech/armor-enhancement.png",
+        "default": false
+      },
+      {
+        "id": "field-maintenance",
+        "name": "Field Maintenance",
+        "cost": 150,
+        "description": "Increases HP by 30% and automatically restores 4.5% of Max HP per second upon taking damage",
+        "icon": "/tech/field-maintenance.png",
+        "default": false
+      },
+      {
+        "id": "high-explosive-ammo",
+        "name": "High-Explosive Ammo",
+        "cost": 200,
+        "description": "Increases the splash damage range of Overlord's missiles by 7m, but decreases ATK by 40%",
+        "icon": "/tech/high-explosive-ammo.png",
+        "default": false
+      }
+    ]
+  },
+  {
+    "slug": "war-factory",
+    "name": "War Factory",
+    "subname": "Titan Mobile Factory",
+    "description": "Titan giant mobile factory, good at manufacturing units and using overwhelming firepower to strike enemies.",
+    "size": "giant",
+    "flying": false,
+    "canEquipItems": false,
+    "image": "/units/war-factory.png",
+    "thumbnail": "/units/square/war-factory.png",
+    "formation": {
+      "image": "/formations/war-factory.png",
+      "width": 234,
+      "height": 234,
+      "footprint": {
+        "columns": 7,
+        "rows": 7
+      }
+    },
+    "tags": [
+      {
+        "id": "titan"
+      },
+      {
+        "id": "high-hp"
+      },
+      {
+        "id": "rapid-fire",
+        "tech": "Launcher Overload"
+      },
+      {
+        "id": "high-damage"
+      },
+      {
+        "id": "aoe",
+        "tech": "High-Explosive Ammo"
+      },
+      {
+        "id": "missile-interceptor",
+        "tech": "Missile Interceptor"
+      }
+    ],
+    "stats": {
+      "cost": 800,
+      "hp": 113593,
+      "speed": 6,
+      "attack": 7520,
+      "splashRange": 4.5,
+      "attackInterval": 1.8,
+      "range": 100,
+      "target": "ground",
+      "unitCount": 1
+    },
+    "techs": [
+      {
+        "id": "range-enhancement",
+        "name": "Range Enhancement",
+        "cost": 500,
+        "description": "Increases range by 40",
+        "icon": "/tech/range-enhancement.png",
+        "default": true
+      },
+      {
+        "id": "phoenix-production",
+        "name": "Phoenix Production",
+        "cost": 500,
+        "description": "Produces 1 Phoenix(es) to join the battle every 17.2s for 6 times",
+        "icon": "/tech/phoenix-production.png",
+        "default": true
+      },
+      {
+        "id": "steel-ball-production",
+        "name": "Steel Ball Production",
+        "cost": 450,
+        "description": "Produces 1 Steel Ball(s) to join the battle every 9.7s for 10 times",
+        "icon": "/tech/steel-ball-production.png",
+        "default": true
+      },
+      {
+        "id": "sledgehammer-production",
+        "name": "Sledgehammer Production",
+        "cost": 400,
+        "description": "Produces 1 Sledgehammer(s) to join the battle every 6.6s for 14 times",
+        "icon": "/tech/sledgehammer-production.png",
+        "default": false
+      },
+      {
+        "id": "missile-interceptor",
+        "name": "Missile Interceptor",
+        "cost": 350,
+        "description": "Try to intercept enemy missiles within 150m (Battlefield Powers cannot be intercepted), continuous interception for a long time will lead to a decrease in interception efficiency. Interception efficiency is independent of War Factory's ATK and Rank.",
+        "icon": "/tech/missile-interceptor.png",
+        "default": true
+      },
+      {
+        "id": "launcher-overload",
+        "name": "Launcher Overload",
+        "cost": 300,
+        "description": "Decreases War Factory's attack interval by 50% and range by 20m",
+        "icon": "/tech/launcher-overload.png",
+        "default": true
+      },
+      {
+        "id": "photon-coating",
+        "name": "Photon Coating",
+        "cost": 200,
+        "description": "Covers the unit with a photon coating, decreasing damage received by 30% within 30s after the start of the battle, and grants immunity to Electromagnetic, Ignited, Acid, and Degeneration Beam effects",
+        "icon": "/tech/photon-coating.png",
+        "default": true
+      },
+      {
+        "id": "armor-enhancement",
+        "name": "Armor Enhancement",
+        "cost": 350,
+        "description": "Increases HP by 50%, and blocks 60 damage when attacked. The damage blocking effect increases with the Rank. And for each Rank, blocks an additional 60 damage.",
+        "icon": "/tech/armor-enhancement.png",
+        "default": false
+      },
+      {
+        "id": "high-explosive-ammo",
+        "name": "High-Explosive Ammo",
+        "cost": 350,
+        "description": "Increases the splash damage range of the main guns by 7m, but decreases ATK by 40%",
+        "icon": "/tech/high-explosive-ammo.png",
+        "default": false
+      }
+    ]
+  },
+  {
+    "slug": "abyss",
+    "name": "Abyss",
+    "subname": "Flying Titan",
+    "description": "Flying Titan, using lasers to sweep the battlefield, deals devastating blows to enemy units within a large area.",
+    "size": "giant",
+    "flying": true,
+    "canEquipItems": false,
+    "image": "/units/abyss.png",
+    "thumbnail": "/units/square/abyss.png",
+    "formation": {
+      "image": "/formations/abyss.png",
+      "width": 234,
+      "height": 234,
+      "footprint": {
+        "columns": 7,
+        "rows": 7
+      }
+    },
+    "tags": [
+      {
+        "id": "titan"
+      },
+      {
+        "id": "air"
+      },
+      {
+        "id": "high-hp"
+      },
+      {
+        "id": "high-damage"
+      },
+      {
+        "id": "aoe"
+      },
+      {
+        "id": "anti-aerial"
+      }
+    ],
+    "stats": {
+      "cost": 800,
+      "hp": 66955,
+      "speed": 10,
+      "attack": 3859,
+      "splashRange": 0,
+      "attackInterval": 4,
+      "range": 100,
+      "target": "all",
+      "unitCount": 1
+    },
+    "techs": [
+      {
+        "id": "range-enhancement",
+        "name": "Range Enhancement",
+        "cost": 500,
+        "description": "Increases range by 40",
+        "icon": "/tech/range-enhancement.png",
+        "default": true
+      },
+      {
+        "id": "dark-companion",
+        "name": "Dark Companion",
+        "cost": 300,
+        "description": "At the beginning of the battle, summon 1 Wraith at the same Rank as Abyss.",
+        "icon": "/tech/dark-companion.png",
+        "default": true
+      },
+      {
+        "id": "photon-coating",
+        "name": "Photon Coating",
+        "cost": 250,
+        "description": "Covers the unit with a photon coating, decreasing damage received by 30% within 30s after the start of the battle, and grants immunity to Electromagnetic, Ignited, Acid, and Degeneration Beam effects",
+        "icon": "/tech/photon-coating.png",
+        "default": true
+      },
+      {
+        "id": "disintegration",
+        "name": "Disintegration",
+        "cost": 350,
+        "description": "Bombards enemy ground units within a 250m radius every 15s, causing them to lose 20% of their current HP and reducing their movement speed by 40% for 5s.",
+        "icon": "/tech/disintegration.png",
+        "default": true
+      },
+      {
+        "id": "swarm-missiles",
+        "name": "Swarm Missiles",
+        "cost": 500,
+        "description": "Launches 46 missiles at nearby ground enemies every 15 seconds. Each missile deals 400 with a range of 200m. Damage increases by 400 per unit Rank increased.",
+        "icon": "/tech/swarm-missiles.png",
+        "default": true
+      },
+      {
+        "id": "wreckage-recycling",
+        "name": "Wreckage Recycling",
+        "cost": 200,
+        "description": "Increases ATK by 35%, upon destroying an enemy, restores HP equal to the enemy's HP",
+        "icon": "/tech/wreckage-recycling.png",
+        "default": false
+      },
+      {
+        "id": "vertical-sweep",
+        "name": "Vertical Sweep",
+        "cost": 350,
+        "description": "Abyss's ATK increased by 50%, and the laser now sweeps vertically.",
+        "icon": "/tech/vertical-sweep.png",
+        "default": true
+      }
+    ]
+  },
+  {
+    "slug": "mountain",
+    "name": "Mountain",
+    "subname": "Titan",
+    "description": "A Titan equipped with very strong armor and huge cannons of extremely long range.",
+    "size": "giant",
+    "flying": false,
+    "canEquipItems": false,
+    "image": "/units/mountain.png",
+    "thumbnail": "/units/square/mountain.png",
+    "formation": {
+      "image": "/formations/mountain.png",
+      "width": 234,
+      "height": 234,
+      "footprint": {
+        "columns": 7,
+        "rows": 7
+      }
+    },
+    "tags": [
+      {
+        "id": "titan"
+      },
+      {
+        "id": "high-hp"
+      },
+      {
+        "id": "long-range",
+        "tech": "Extended Range Ammo"
+      },
+      {
+        "id": "high-damage"
+      },
+      {
+        "id": "aoe",
+        "tech": "Saturation Bombardment"
+      },
+      {
+        "id": "anti-aerial",
+        "tech": "Anti-Aircraft Ammunition"
+      }
+    ],
+    "stats": {
+      "cost": 800,
+      "hp": 136657,
+      "speed": 6,
+      "attack": 5899,
+      "splashRange": 5,
+      "attackInterval": 2,
+      "range": 100,
+      "target": "ground",
+      "unitCount": 1
+    },
+    "techs": [
+      {
+        "id": "gun-launched-missile",
+        "name": "Gun-launched Missile",
+        "cost": 400,
+        "description": "Launches a rocket from its arm cannons every 14 seconds. The rocket has a range of 180, causing 22500 damage to enemies within a 15m radius of the hit point. Damage increases by 22500 per unit Rank increased.",
+        "icon": "/tech/gun-launched-missile.png",
+        "default": true
+      },
+      {
+        "id": "mountain-plating",
+        "name": "Mountain Plating",
+        "cost": 400,
+        "description": "Blocks 700 damage when attacked. The damage blocking effect increases with the Rank. And for each Rank, blocks an additional 700 damage.",
+        "icon": "/tech/mountain-plating.png",
+        "default": true
+      },
+      {
+        "id": "saturation-bombardment",
+        "name": "Saturation Bombardment",
+        "cost": 500,
+        "description": "Increases splash range by 3, and each attack fires 16 shells in succession, and shells spread out over a wide area, but increases attack interval by 120%.",
+        "icon": "/tech/saturation-bombardment.png",
+        "default": true
+      },
+      {
+        "id": "extended-range-ammo",
+        "name": "Extended Range Ammo",
+        "cost": 400,
+        "description": "Increases range by 160, but decreases ATK by 75%.",
+        "icon": "/tech/extended-range-ammo.png",
+        "default": true
+      },
+      {
+        "id": "smoke-bomb",
+        "name": "Smoke Bomb",
+        "cost": 350,
+        "description": "Launches 8 Smoke Bombs towards the enemy every 25s. The Smoke Bombs have a max range of 180m and a minimum range of 80m. The range of units within the smoke is reduced by 35%.",
+        "icon": "/tech/smoke-bomb.png",
+        "default": true
+      },
+      {
+        "id": "photon-loop",
+        "name": "Photon Loop",
+        "cost": 400,
+        "description": "Every 30s, covers the unit with a photon coating, decreasing damage received by 30% within 25s and grants immunity to Electromagnetic, Ignited, Acid, and Degeneration Beam effects",
+        "icon": "/tech/photon-loop.png",
+        "default": true
+      },
+      {
+        "id": "anti-aircraft-ammunition",
+        "name": "Anti-Aircraft Ammunition",
+        "cost": 300,
+        "description": "Decreases ATK by 40%, allowing Mountain to attack aerial targets.",
+        "icon": "/tech/anti-aircraft-ammunition.png",
+        "default": false
+      },
+      {
+        "id": "range-enhancement",
+        "name": "Range Enhancement",
+        "cost": 500,
+        "description": "Increases range by 40",
+        "icon": "/tech/range-enhancement.png",
+        "default": false
+      }
+    ]
+  }
+]
