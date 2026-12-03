@@ -1,0 +1,73 @@
+[
+  {
+    "id": "attack-enhancement",
+    "name": "Attack Enhancement",
+    "description": "Increases the ATK of all units by 12%",
+    "center": "research",
+    "cost": 100,
+    "icon": "/centers/attack-enhancement.png",
+    "effects": {
+      "attack": 0.12
+    }
+  },
+  {
+    "id": "attack-enhancement-ii",
+    "name": "Attack Enhancement II",
+    "description": "Increases the ATK of all units by 24%",
+    "center": "research",
+    "cost": 300,
+    "icon": "/centers/attack-enhancement-ii.png",
+    "after": "attack-enhancement",
+    "effects": {
+      "attack": 0.24
+    }
+  },
+  {
+    "id": "defense-enhancement",
+    "name": "Defense Enhancement",
+    "description": "Increases the HP of all units by 15%",
+    "center": "research",
+    "cost": 100,
+    "icon": "/centers/defense-enhancement.png",
+    "effects": {
+      "hp": 0.15
+    }
+  },
+  {
+    "id": "defense-enhancement-ii",
+    "name": "Defense Enhancement II",
+    "description": "Increases the HP of all units by 30%",
+    "center": "research",
+    "cost": 300,
+    "icon": "/centers/defense-enhancement-ii.png",
+    "after": "defense-enhancement",
+    "effects": {
+      "hp": 0.3
+    }
+  },
+  {
+    "id": "enhanced-range",
+    "name": "Enhanced Range",
+    "description": "Increases the range of all ranged units by 15 for this round",
+    "center": "command",
+    "cost": 100,
+    "icon": "/centers/enhanced-range.png",
+    "requires": [
+      "ranged"
+    ],
+    "effects": {
+      "range": 15
+    }
+  },
+  {
+    "id": "high-mobility",
+    "name": "High Mobility",
+    "description": "Increases the movement speed of all units by 3 for this round",
+    "center": "command",
+    "cost": 50,
+    "icon": "/centers/high-mobility.png",
+    "effects": {
+      "speed": 3
+    }
+  }
+]

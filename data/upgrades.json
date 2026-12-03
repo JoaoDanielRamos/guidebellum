@@ -198,7 +198,10 @@
     "category": "army",
     "cost": 100,
     "icon": "/upgrades/cards/advanced-power-system.png",
-    "glyph": false
+    "glyph": false,
+    "effects": {
+      "speed": 3
+    }
   },
   {
     "id": "efficient-giant-manufacturing",
@@ -207,7 +210,22 @@
     "category": "army",
     "cost": 100,
     "icon": "/upgrades/cards/efficient-giant-manufacturing.png",
-    "glyph": false
+    "glyph": false,
+    "repeatable": true,
+    "units": [
+      "fortress",
+      "vulcan",
+      "melting-point",
+      "overlord",
+      "war-factory",
+      "sandworm",
+      "raiden",
+      "abyss",
+      "mountain"
+    ],
+    "effects": {
+      "recruitCost": -50
+    }
   },
   {
     "id": "efficient-tech-research",
@@ -216,7 +234,11 @@
     "category": "army",
     "cost": 100,
     "icon": "/upgrades/cards/efficient-tech-research.png",
-    "glyph": false
+    "glyph": false,
+    "repeatable": true,
+    "effects": {
+      "techCost": -50
+    }
   },
   {
     "id": "equipment-expansion",
@@ -225,7 +247,10 @@
     "category": "army",
     "cost": 100,
     "icon": "/upgrades/cards/equipment-expansion.png",
-    "glyph": false
+    "glyph": false,
+    "effects": {
+      "itemSlots": 1
+    }
   },
   {
     "id": "advanced-defensive-tactics",
@@ -234,7 +259,11 @@
     "category": "army",
     "cost": 300,
     "icon": "/upgrades/cards/advanced-defensive-tactics.png",
-    "glyph": false
+    "glyph": false,
+    "repeatable": true,
+    "effects": {
+      "hp": 0.3
+    }
   },
   {
     "id": "efficient-light-manufacturing",
@@ -243,7 +272,37 @@
     "category": "army",
     "cost": 300,
     "icon": "/upgrades/cards/efficient-light-manufacturing.png",
-    "glyph": false
+    "glyph": false,
+    "repeatable": true,
+    "units": [
+      "marksman",
+      "rhino",
+      "wasp",
+      "mustang",
+      "steel-ball",
+      "fang",
+      "crawler",
+      "stormcaller",
+      "sledgehammer",
+      "hacker",
+      "arclight",
+      "phoenix",
+      "wraith",
+      "scorpion",
+      "fire-badger",
+      "sabertooth",
+      "typhoon",
+      "tarantula",
+      "farseer",
+      "phantom-ray",
+      "hound",
+      "void-eye",
+      "vortex",
+      "centurion"
+    ],
+    "effects": {
+      "recruitCost": -50
+    }
   },
   {
     "id": "advanced-offensive-tactics",
@@ -252,7 +311,11 @@
     "category": "army",
     "cost": 350,
     "icon": "/upgrades/cards/advanced-offensive-tactics.png",
-    "glyph": false
+    "glyph": false,
+    "repeatable": true,
+    "effects": {
+      "attack": 0.3
+    }
   },
   {
     "id": "advanced-targeting-system",
@@ -261,7 +324,14 @@
     "category": "army",
     "cost": 400,
     "icon": "/upgrades/cards/advanced-targeting-system.png",
-    "glyph": false
+    "glyph": false,
+    "repeatable": true,
+    "requires": [
+      "ranged"
+    ],
+    "effects": {
+      "range": 10
+    }
   },
   {
     "id": "subsidized-crawler",
@@ -272,6 +342,9 @@
     "icon": "/upgrades/kinds/subsidized.png",
     "glyph": true,
     "unit": "crawler",
+    "effects": {
+      "levelCost": -50
+    },
     "rounds": {
       "until": 5
     }
@@ -307,7 +380,12 @@
     "cost": 0,
     "icon": "/upgrades/kinds/assault.png",
     "glyph": true,
-    "unit": "fang"
+    "unit": "fang",
+    "effects": {
+      "attack": 0.5,
+      "speed": 3,
+      "range": -15
+    }
   },
   {
     "id": "strike-hound",
@@ -317,7 +395,11 @@
     "cost": 0,
     "icon": "/upgrades/kinds/overstrike.png",
     "glyph": true,
-    "unit": "hound"
+    "unit": "hound",
+    "effects": {
+      "attack": 2.7,
+      "attackInterval": 2.6
+    }
   },
   {
     "id": "improved-void-eye",
@@ -327,7 +409,13 @@
     "cost": 0,
     "icon": "/upgrades/kinds/prototype.png",
     "glyph": true,
-    "unit": "void-eye"
+    "unit": "void-eye",
+    "effects": {
+      "hp": 0.4,
+      "attack": 0.4,
+      "range": 5,
+      "recruitCost": 50
+    }
   },
   {
     "id": "subsidized-arclight",
@@ -338,6 +426,9 @@
     "icon": "/upgrades/kinds/subsidized.png",
     "glyph": true,
     "unit": "arclight",
+    "effects": {
+      "recruitCost": -50
+    },
     "rounds": {
       "until": 5
     }
@@ -363,7 +454,11 @@
     "cost": 100,
     "icon": "/upgrades/kinds/defender.png",
     "glyph": true,
-    "unit": "arclight"
+    "unit": "arclight",
+    "effects": {
+      "hp": 1.8,
+      "range": -15
+    }
   },
   {
     "id": "extended-range-arclight",
@@ -374,6 +469,10 @@
     "icon": "/upgrades/kinds/sniper.png",
     "glyph": true,
     "unit": "arclight",
+    "effects": {
+      "attack": -0.2,
+      "range": 20
+    },
     "rounds": {
       "until": 4
     }
@@ -400,6 +499,11 @@
     "icon": "/upgrades/kinds/sniper.png",
     "glyph": true,
     "unit": "marksman",
+    "effects": {
+      "hp": -0.2,
+      "attack": -0.2,
+      "range": 30
+    },
     "rounds": {
       "until": 4
     }
@@ -426,6 +530,9 @@
     "icon": "/upgrades/kinds/subsidized.png",
     "glyph": true,
     "unit": "marksman",
+    "effects": {
+      "recruitCost": -50
+    },
     "rounds": {
       "until": 5
     }
@@ -452,6 +559,9 @@
     "icon": "/upgrades/kinds/subsidized.png",
     "glyph": true,
     "unit": "mustang",
+    "effects": {
+      "recruitCost": -50
+    },
     "rounds": {
       "until": 5
     }
@@ -464,7 +574,11 @@
     "cost": 50,
     "icon": "/upgrades/kinds/defender.png",
     "glyph": true,
-    "unit": "mustang"
+    "unit": "mustang",
+    "effects": {
+      "hp": 2,
+      "range": -20
+    }
   },
   {
     "id": "elite-mustang",
@@ -484,7 +598,12 @@
     "cost": 0,
     "icon": "/upgrades/kinds/manufacture.png",
     "glyph": true,
-    "unit": "sledgehammer"
+    "unit": "sledgehammer",
+    "effects": {
+      "hp": -0.3,
+      "attack": -0.3,
+      "recruitCost": -100
+    }
   },
   {
     "id": "extended-range-sledgehammer",
@@ -494,7 +613,12 @@
     "cost": 0,
     "icon": "/upgrades/kinds/sniper.png",
     "glyph": true,
-    "unit": "sledgehammer"
+    "unit": "sledgehammer",
+    "effects": {
+      "hp": -0.2,
+      "attack": -0.2,
+      "range": 30
+    }
   },
   {
     "id": "improved-sledgehammer",
@@ -504,7 +628,12 @@
     "cost": 0,
     "icon": "/upgrades/kinds/prototype.png",
     "glyph": true,
-    "unit": "sledgehammer"
+    "unit": "sledgehammer",
+    "effects": {
+      "attack": 1,
+      "speed": 3,
+      "recruitCost": 50
+    }
   },
   {
     "id": "elite-sledgehammer",
@@ -524,7 +653,12 @@
     "cost": 0,
     "icon": "/upgrades/kinds/assault.png",
     "glyph": true,
-    "unit": "stormcaller"
+    "unit": "stormcaller",
+    "effects": {
+      "hp": 3,
+      "speed": 5,
+      "range": -30
+    }
   },
   {
     "id": "extended-range-stormcaller",
@@ -534,7 +668,11 @@
     "cost": 50,
     "icon": "/upgrades/kinds/sniper.png",
     "glyph": true,
-    "unit": "stormcaller"
+    "unit": "stormcaller",
+    "effects": {
+      "attack": -0.3,
+      "range": 35
+    }
   },
   {
     "id": "subsidized-stormcaller",
@@ -545,6 +683,9 @@
     "icon": "/upgrades/kinds/subsidized.png",
     "glyph": true,
     "unit": "stormcaller",
+    "effects": {
+      "recruitCost": -50
+    },
     "rounds": {
       "until": 5
     }
@@ -568,6 +709,9 @@
     "icon": "/upgrades/kinds/subsidized.png",
     "glyph": true,
     "unit": "steel-ball",
+    "effects": {
+      "recruitCost": -50
+    },
     "rounds": {
       "until": 5
     }
@@ -580,7 +724,14 @@
     "cost": 0,
     "icon": "/upgrades/kinds/prototype.png",
     "glyph": true,
-    "unit": "steel-ball"
+    "unit": "steel-ball",
+    "effects": {
+      "hp": 0.3,
+      "attack": 0.5,
+      "speed": 3,
+      "range": 10,
+      "recruitCost": 50
+    }
   },
   {
     "id": "elite-steel-ball",
@@ -600,7 +751,12 @@
     "cost": 0,
     "icon": "/upgrades/kinds/sniper.png",
     "glyph": true,
-    "unit": "sabertooth"
+    "unit": "sabertooth",
+    "effects": {
+      "hp": -0.4,
+      "attack": -0.2,
+      "range": 30
+    }
   },
   {
     "id": "mass-produced-sabertooth",
@@ -610,7 +766,12 @@
     "cost": 0,
     "icon": "/upgrades/kinds/manufacture.png",
     "glyph": true,
-    "unit": "sabertooth"
+    "unit": "sabertooth",
+    "effects": {
+      "hp": -0.4,
+      "attack": -0.4,
+      "recruitCost": -100
+    }
   },
   {
     "id": "improved-sabertooth",
@@ -620,7 +781,12 @@
     "cost": 0,
     "icon": "/upgrades/kinds/prototype.png",
     "glyph": true,
-    "unit": "sabertooth"
+    "unit": "sabertooth",
+    "effects": {
+      "hp": 0.2,
+      "attackInterval": -0.9,
+      "recruitCost": 50
+    }
   },
   {
     "id": "improved-tarantula",
@@ -630,7 +796,12 @@
     "cost": 0,
     "icon": "/upgrades/kinds/prototype.png",
     "glyph": true,
-    "unit": "tarantula"
+    "unit": "tarantula",
+    "effects": {
+      "speed": 3,
+      "splashRange": 4,
+      "recruitCost": 50
+    }
   },
   {
     "id": "elite-tarantula",
@@ -650,7 +821,12 @@
     "cost": 0,
     "icon": "/upgrades/kinds/manufacture.png",
     "glyph": true,
-    "unit": "rhino"
+    "unit": "rhino",
+    "effects": {
+      "hp": -0.2,
+      "attack": -0.2,
+      "recruitCost": -100
+    }
   },
   {
     "id": "berserk-rhino",
@@ -680,7 +856,13 @@
     "cost": 0,
     "icon": "/upgrades/kinds/defender.png",
     "glyph": true,
-    "unit": "hacker"
+    "unit": "hacker",
+    "effects": {
+      "hp": 5,
+      "attack": 0.2,
+      "speed": 5,
+      "range": -35
+    }
   },
   {
     "id": "elite-hacker",
@@ -700,7 +882,12 @@
     "cost": 0,
     "icon": "/upgrades/kinds/manufacture.png",
     "glyph": true,
-    "unit": "wasp"
+    "unit": "wasp",
+    "effects": {
+      "hp": -0.35,
+      "attack": -0.35,
+      "recruitCost": -100
+    }
   },
   {
     "id": "improved-wasp",
@@ -710,7 +897,13 @@
     "cost": 50,
     "icon": "/upgrades/kinds/prototype.png",
     "glyph": true,
-    "unit": "wasp"
+    "unit": "wasp",
+    "effects": {
+      "hp": 0.6,
+      "attack": 0.6,
+      "range": 10,
+      "recruitCost": 100
+    }
   },
   {
     "id": "elite-wasp",
@@ -733,7 +926,12 @@
     "cost": 0,
     "icon": "/upgrades/kinds/manufacture.png",
     "glyph": true,
-    "unit": "phoenix"
+    "unit": "phoenix",
+    "effects": {
+      "hp": -0.3,
+      "attack": -0.3,
+      "recruitCost": -100
+    }
   },
   {
     "id": "extended-range-phoenix",
@@ -743,7 +941,11 @@
     "cost": 0,
     "icon": "/upgrades/kinds/sniper.png",
     "glyph": true,
-    "unit": "phoenix"
+    "unit": "phoenix",
+    "effects": {
+      "attack": -0.2,
+      "range": 20
+    }
   },
   {
     "id": "improved-phoenix",
@@ -753,7 +955,12 @@
     "cost": 0,
     "icon": "/upgrades/kinds/prototype.png",
     "glyph": true,
-    "unit": "phoenix"
+    "unit": "phoenix",
+    "effects": {
+      "hp": 2.5,
+      "attack": 0.2,
+      "recruitCost": 100
+    }
   },
   {
     "id": "elite-phoenix",
@@ -773,7 +980,11 @@
     "cost": 0,
     "icon": "/upgrades/kinds/sniper.png",
     "glyph": true,
-    "unit": "phantom-ray"
+    "unit": "phantom-ray",
+    "effects": {
+      "hp": -0.4,
+      "range": 30
+    }
   },
   {
     "id": "mass-produced-wraith",
@@ -783,7 +994,12 @@
     "cost": 0,
     "icon": "/upgrades/kinds/manufacture.png",
     "glyph": true,
-    "unit": "wraith"
+    "unit": "wraith",
+    "effects": {
+      "hp": -0.2,
+      "attack": -0.2,
+      "recruitCost": -100
+    }
   },
   {
     "id": "improved-wraith",
@@ -793,7 +1009,12 @@
     "cost": 0,
     "icon": "/upgrades/kinds/prototype.png",
     "glyph": true,
-    "unit": "wraith"
+    "unit": "wraith",
+    "effects": {
+      "attack": 0.3,
+      "range": 5,
+      "recruitCost": 50
+    }
   },
   {
     "id": "mass-produced-farseer",
@@ -803,7 +1024,12 @@
     "cost": 0,
     "icon": "/upgrades/kinds/manufacture.png",
     "glyph": true,
-    "unit": "farseer"
+    "unit": "farseer",
+    "effects": {
+      "attack": -0.4,
+      "range": -20,
+      "recruitCost": -100
+    }
   },
   {
     "id": "fortified-farseer",
@@ -813,7 +1039,11 @@
     "cost": 0,
     "icon": "/upgrades/kinds/defender.png",
     "glyph": true,
-    "unit": "farseer"
+    "unit": "farseer",
+    "effects": {
+      "hp": 0.8,
+      "attack": -0.3
+    }
   },
   {
     "id": "assault-scorpion",
@@ -823,7 +1053,13 @@
     "cost": 50,
     "icon": "/upgrades/kinds/assault.png",
     "glyph": true,
-    "unit": "scorpion"
+    "unit": "scorpion",
+    "effects": {
+      "hp": 0.2,
+      "speed": 3,
+      "range": -30,
+      "attackInterval": -1.5
+    }
   },
   {
     "id": "mass-produced-scorpion",
@@ -833,7 +1069,13 @@
     "cost": 0,
     "icon": "/upgrades/kinds/manufacture.png",
     "glyph": true,
-    "unit": "scorpion"
+    "unit": "scorpion",
+    "effects": {
+      "hp": -0.2,
+      "attack": -0.2,
+      "range": -10,
+      "recruitCost": -100
+    }
   },
   {
     "id": "improved-scorpion",
@@ -843,7 +1085,13 @@
     "cost": 0,
     "icon": "/upgrades/kinds/prototype.png",
     "glyph": true,
-    "unit": "scorpion"
+    "unit": "scorpion",
+    "effects": {
+      "hp": 0.15,
+      "attack": 0.15,
+      "range": 10,
+      "recruitCost": 50
+    }
   },
   {
     "id": "extended-range-vulcan",
@@ -853,7 +1101,11 @@
     "cost": 50,
     "icon": "/upgrades/kinds/sniper.png",
     "glyph": true,
-    "unit": "vulcan"
+    "unit": "vulcan",
+    "effects": {
+      "hp": -0.35,
+      "range": 20
+    }
   },
   {
     "id": "assault-vulcan",
@@ -863,7 +1115,12 @@
     "cost": 0,
     "icon": "/upgrades/kinds/assault.png",
     "glyph": true,
-    "unit": "vulcan"
+    "unit": "vulcan",
+    "effects": {
+      "hp": 0.4,
+      "speed": 3,
+      "range": -10
+    }
   },
   {
     "id": "assault-melting-point",
@@ -873,7 +1130,12 @@
     "cost": 0,
     "icon": "/upgrades/kinds/assault.png",
     "glyph": true,
-    "unit": "melting-point"
+    "unit": "melting-point",
+    "effects": {
+      "hp": 0.7,
+      "speed": 5,
+      "range": -15
+    }
   },
   {
     "id": "improved-melting-point",
@@ -883,7 +1145,12 @@
     "cost": 0,
     "icon": "/upgrades/kinds/prototype.png",
     "glyph": true,
-    "unit": "melting-point"
+    "unit": "melting-point",
+    "effects": {
+      "hp": 0.2,
+      "range": 10,
+      "recruitCost": 100
+    }
   },
   {
     "id": "mass-produced-melting-point",
@@ -893,7 +1160,13 @@
     "cost": 0,
     "icon": "/upgrades/kinds/manufacture.png",
     "glyph": true,
-    "unit": "melting-point"
+    "unit": "melting-point",
+    "effects": {
+      "hp": -0.2,
+      "attack": -0.2,
+      "range": -10,
+      "recruitCost": -100
+    }
   },
   {
     "id": "mass-produced-fortress",
@@ -903,7 +1176,12 @@
     "cost": 50,
     "icon": "/upgrades/kinds/manufacture.png",
     "glyph": true,
-    "unit": "fortress"
+    "unit": "fortress",
+    "effects": {
+      "hp": -0.35,
+      "attack": -0.35,
+      "recruitCost": -100
+    }
   },
   {
     "id": "assault-fortress",
@@ -913,7 +1191,13 @@
     "cost": 50,
     "icon": "/upgrades/kinds/defender.png",
     "glyph": true,
-    "unit": "fortress"
+    "unit": "fortress",
+    "effects": {
+      "hp": 0.2,
+      "attack": 0.2,
+      "speed": 3,
+      "range": -10
+    }
   },
   {
     "id": "improved-fortress",
@@ -923,7 +1207,13 @@
     "cost": 0,
     "icon": "/upgrades/kinds/prototype.png",
     "glyph": true,
-    "unit": "fortress"
+    "unit": "fortress",
+    "effects": {
+      "hp": 0.5,
+      "attack": 0.3,
+      "speed": 3,
+      "recruitCost": 100
+    }
   },
   {
     "id": "extended-range-fortress",
@@ -933,7 +1223,11 @@
     "cost": 0,
     "icon": "/upgrades/kinds/sniper.png",
     "glyph": true,
-    "unit": "fortress"
+    "unit": "fortress",
+    "effects": {
+      "hp": -0.3,
+      "range": 20
+    }
   },
   {
     "id": "improved-sandworm",
@@ -943,7 +1237,13 @@
     "cost": 0,
     "icon": "/upgrades/kinds/prototype.png",
     "glyph": true,
-    "unit": "sandworm"
+    "unit": "sandworm",
+    "effects": {
+      "attack": 0.4,
+      "speed": 3,
+      "splashRange": 5,
+      "recruitCost": 100
+    }
   },
   {
     "id": "mass-produced-sandworm",
@@ -953,7 +1253,12 @@
     "cost": 0,
     "icon": "/upgrades/kinds/manufacture.png",
     "glyph": true,
-    "unit": "sandworm"
+    "unit": "sandworm",
+    "effects": {
+      "hp": -0.3,
+      "attack": -0.3,
+      "recruitCost": -100
+    }
   },
   {
     "id": "assault-raiden",
@@ -963,7 +1268,12 @@
     "cost": 0,
     "icon": "/upgrades/kinds/assault.png",
     "glyph": true,
-    "unit": "raiden"
+    "unit": "raiden",
+    "effects": {
+      "hp": 0.8,
+      "speed": 3,
+      "range": -20
+    }
   },
   {
     "id": "fortified-overlord",
@@ -973,7 +1283,11 @@
     "cost": 0,
     "icon": "/upgrades/kinds/defender.png",
     "glyph": true,
-    "unit": "overlord"
+    "unit": "overlord",
+    "effects": {
+      "hp": 0.75,
+      "attack": -0.25
+    }
   },
   {
     "id": "mass-produced-overlord",
@@ -983,7 +1297,13 @@
     "cost": 0,
     "icon": "/upgrades/kinds/manufacture.png",
     "glyph": true,
-    "unit": "overlord"
+    "unit": "overlord",
+    "effects": {
+      "hp": -0.15,
+      "attack": -0.15,
+      "range": -10,
+      "recruitCost": -100
+    }
   },
   {
     "id": "improved-overlord",
@@ -993,7 +1313,13 @@
     "cost": 50,
     "icon": "/upgrades/kinds/prototype.png",
     "glyph": true,
-    "unit": "overlord"
+    "unit": "overlord",
+    "effects": {
+      "hp": 0.2,
+      "attack": 0.2,
+      "splashRange": 5,
+      "recruitCost": 100
+    }
   },
   {
     "id": "extended-range-war-factory",
@@ -1003,7 +1329,12 @@
     "cost": 0,
     "icon": "/upgrades/kinds/sniper.png",
     "glyph": true,
-    "unit": "war-factory"
+    "unit": "war-factory",
+    "effects": {
+      "hp": -0.4,
+      "attack": -0.2,
+      "range": 20
+    }
   },
   {
     "id": "improved-war-factory",
@@ -1013,7 +1344,14 @@
     "cost": 0,
     "icon": "/upgrades/kinds/prototype.png",
     "glyph": true,
-    "unit": "war-factory"
+    "unit": "war-factory",
+    "effects": {
+      "hp": 0.4,
+      "attack": 0.15,
+      "range": 10,
+      "attackInterval": -0.2,
+      "recruitCost": 200
+    }
   },
   {
     "id": "advanced-missile-device",
@@ -1049,7 +1387,8 @@
     "category": "support",
     "cost": 100,
     "icon": "/upgrades/cards/additional-deployment-slot.png",
-    "glyph": false
+    "glyph": false,
+    "repeatable": true
   },
   {
     "id": "supply-enhancement",
@@ -1059,6 +1398,7 @@
     "cost": 100,
     "icon": "/upgrades/cards/supply-enhancement.png",
     "glyph": false,
+    "repeatable": true,
     "rounds": {
       "until": 5
     }
@@ -1071,6 +1411,7 @@
     "cost": 250,
     "icon": "/upgrades/cards/super-supply-enhancement.png",
     "glyph": false,
+    "repeatable": true,
     "rounds": {
       "until": 8
     }
@@ -1190,7 +1531,8 @@
     "category": "equipment",
     "cost": 100,
     "icon": "/upgrades/cards/mass-produced-fire-control-system.png",
-    "glyph": true
+    "glyph": true,
+    "repeatable": true
   },
   {
     "id": "mass-produced-heavy-armor",
@@ -1199,7 +1541,8 @@
     "category": "equipment",
     "cost": 100,
     "icon": "/upgrades/cards/mass-produced-heavy-armor.png",
-    "glyph": true
+    "glyph": true,
+    "repeatable": true
   },
   {
     "id": "mass-produced-laser-sight",
@@ -1208,7 +1551,8 @@
     "category": "equipment",
     "cost": 100,
     "icon": "/upgrades/cards/mass-produced-laser-sight.png",
-    "glyph": true
+    "glyph": true,
+    "repeatable": true
   },
   {
     "id": "nano-repair-kit",

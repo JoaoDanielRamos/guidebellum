@@ -43,6 +43,8 @@
       "target": "ground",
       "unitCount": 24
     },
+    "levelCost": 50,
+    "techSlots": 4,
     "techs": [
       {
         "id": "mechanical-rage",
@@ -50,7 +52,11 @@
         "cost": 100,
         "description": "Increases the units' movement speed by 5 and reduces attack interval by 0.2s",
         "icon": "/tech/mechanical-rage.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "speed": 5,
+          "attackInterval": -0.2
+        }
       },
       {
         "id": "replicate",
@@ -66,7 +72,10 @@
         "cost": 350,
         "description": "Increases movement speed by 3. Tunnels underground when there are no enemies within 50 meters and nullify 35% of damage received, and emerge from beneath the ground and attack upon arriving near an enemy",
         "icon": "/tech/subterranean-blitz.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "speed": 3
+        }
       },
       {
         "id": "acidic-explosion",
@@ -82,7 +91,10 @@
         "cost": 150,
         "description": "Increases ATK by 125%",
         "icon": "/tech/impact-drill.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "attack": 1.25
+        }
       },
       {
         "id": "loose-formation",
@@ -90,7 +102,10 @@
         "cost": 250,
         "description": "Decreases HP by 40%, Crawlers will move in a looser formation.",
         "icon": "/tech/loose-formation.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "hp": -0.4
+        }
       }
     ]
   },
@@ -144,6 +159,8 @@
       "target": "all",
       "unitCount": 18
     },
+    "levelCost": 50,
+    "techSlots": 4,
     "techs": [
       {
         "id": "ignite",
@@ -159,7 +176,10 @@
         "cost": 300,
         "description": "Increases range by 40",
         "icon": "/tech/range-enhancement.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "range": 40
+        }
       },
       {
         "id": "mechanical-rage",
@@ -167,7 +187,11 @@
         "cost": 250,
         "description": "Increases the units' movement speed by 5 and reduces attack interval by 0.5s",
         "icon": "/tech/mechanical-rage.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "speed": 5,
+          "attackInterval": -0.5
+        }
       },
       {
         "id": "portable-shield",
@@ -183,7 +207,10 @@
         "cost": 100,
         "description": "Increases ATK by 50%",
         "icon": "/tech/armor-piercing-bullets.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "attack": 0.5
+        }
       },
       {
         "id": "grenade-launcher",
@@ -191,7 +218,12 @@
         "cost": 100,
         "description": "Fangs switch to grenade launchers. Increases Range by 10. Attacks deal splash damage in a 7m radius, but cannot target air units.",
         "icon": "/tech/grenade-launcher.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "range": 10,
+          "splashRange": 7,
+          "target": "ground"
+        }
       }
     ]
   },
@@ -237,6 +269,8 @@
       "target": "ground",
       "unitCount": 5
     },
+    "levelCost": 50,
+    "techSlots": 4,
     "techs": [
       {
         "id": "mechanical-rage",
@@ -244,7 +278,11 @@
         "cost": 300,
         "description": "Increases the units' movement speed by 4 and reduces attack interval by 0.8s",
         "icon": "/tech/mechanical-rage.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "speed": 4,
+          "attackInterval": -0.8
+        }
       },
       {
         "id": "range-enhancement",
@@ -252,7 +290,10 @@
         "cost": 300,
         "description": "Increases range by 40",
         "icon": "/tech/range-enhancement.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "range": 40
+        }
       },
       {
         "id": "fire-extinguisher",
@@ -276,7 +317,10 @@
         "cost": 250,
         "description": "Increases HP by 20%, and blocks 60 damage when attacked. The damage blocking effect increases with the Rank. And for each Rank, blocks an additional 60 damage.",
         "icon": "/tech/armor-enhancement.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "hp": 0.2
+        }
       },
       {
         "id": "chamber-compression",
@@ -284,7 +328,10 @@
         "cost": 250,
         "description": "Increases Hound's attack interval by 0.6 seconds. During battle, Hound's ATK increases by 65% per second. This bonus resets after attacking.",
         "icon": "/tech/chamber-compression.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "attackInterval": 0.6
+        }
       }
     ]
   },
@@ -346,6 +393,8 @@
       "target": "ground",
       "unitCount": 3
     },
+    "levelCost": 50,
+    "techSlots": 4,
     "techs": [
       {
         "id": "range-enhancement",
@@ -353,7 +402,10 @@
         "cost": 300,
         "description": "Increases range by 40",
         "icon": "/tech/range-enhancement.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "range": 40
+        }
       },
       {
         "id": "energy-shield",
@@ -369,7 +421,11 @@
         "cost": 100,
         "description": "Increases ATK by 120% but increases attack interval by 25%",
         "icon": "/tech/charged-shot.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "attack": 1.2,
+          "attackIntervalRate": 0.25
+        }
       },
       {
         "id": "aerial-mode",
@@ -377,7 +433,12 @@
         "cost": 150,
         "description": "Void Eye transforms into a flying unit that can attack air and its movement speed is increased by 3, but its range is reduced by 15.",
         "icon": "/tech/aerial-mode.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "speed": 3,
+          "range": -15,
+          "target": "all"
+        }
       },
       {
         "id": "energy-absorption",
@@ -385,7 +446,10 @@
         "cost": 50,
         "description": "Increases HP by 60% and converts damage dealt to HP",
         "icon": "/tech/energy-absorption--life-steal.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "hp": 0.6
+        }
       },
       {
         "id": "suppression-shots",
@@ -393,7 +457,10 @@
         "cost": 150,
         "description": "Increases Void Eye's range by 10,  and its attacks reduce target's range by 30% for 3.5 seconds",
         "icon": "/tech/suppression-shots.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "range": 10
+        }
       },
       {
         "id": "electromagnetic-armor",
@@ -459,6 +526,8 @@
       "target": "ground",
       "unitCount": 1
     },
+    "levelCost": 50,
+    "techSlots": 4,
     "techs": [
       {
         "id": "range-enhancement",
@@ -466,7 +535,10 @@
         "cost": 300,
         "description": "Increases range by 40",
         "icon": "/tech/range-enhancement.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "range": 40
+        }
       },
       {
         "id": "electromagnetic-shot",
@@ -482,7 +554,11 @@
         "cost": 100,
         "description": "Increases ATK by 300% but increases attack interval by 35%",
         "icon": "/tech/charged-shot.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "attack": 3,
+          "attackIntervalRate": 0.35
+        }
       },
       {
         "id": "armor-enhancement",
@@ -490,7 +566,10 @@
         "cost": 100,
         "description": "Increases HP by 50%, and blocks 60 damage when attacked. The damage blocking effect increases with the Rank. And for each Rank, blocks an additional 60 damage.",
         "icon": "/tech/armor-enhancement.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "hp": 0.5
+        }
       },
       {
         "id": "anti-aircraft-ammunition",
@@ -498,7 +577,10 @@
         "cost": 300,
         "description": "Can be used against aerial units",
         "icon": "/tech/anti-aircraft-ammunition.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "target": "all"
+        }
       },
       {
         "id": "elite-marksman",
@@ -506,7 +588,31 @@
         "cost": 400,
         "description": "Effect increases with unit Rank, increasing range by 5 and ATK by 17% per Rank increased",
         "icon": "/tech/elite-marksman.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "attack": [
+            0.17,
+            0.34,
+            0.51,
+            0.68,
+            0.85,
+            1.02,
+            1.19,
+            1.36,
+            1.53
+          ],
+          "range": [
+            5,
+            10,
+            15,
+            20,
+            25,
+            30,
+            35,
+            40,
+            45
+          ]
+        }
       },
       {
         "id": "shockwave",
@@ -514,7 +620,10 @@
         "cost": 250,
         "description": "Decreases Arclight's Attack Range by 5. Attacks generate a shockwave, dealing 75 damage to enemies within 30m of the target.",
         "icon": "/tech/shockwave.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "range": -5
+        }
       }
     ]
   },
@@ -571,6 +680,8 @@
       "target": "all",
       "unitCount": 1
     },
+    "levelCost": 50,
+    "techSlots": 4,
     "techs": [
       {
         "id": "doubleshot",
@@ -578,7 +689,10 @@
         "cost": 250,
         "description": "Each attack fires 2 bullets in succession but increases reload time by 15%",
         "icon": "/tech/doubleshot.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "attackIntervalRate": 0.15
+        }
       },
       {
         "id": "range-enhancement",
@@ -586,7 +700,10 @@
         "cost": 300,
         "description": "Increases attack range by 40",
         "icon": "/tech/range-enhancement.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "range": 40
+        }
       },
       {
         "id": "quick-reload",
@@ -594,7 +711,11 @@
         "cost": 150,
         "description": "Decreases attack interval by 50% but ATK by 60%",
         "icon": "/tech/quick-reload.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "attack": -0.6,
+          "attackIntervalRate": -0.5
+        }
       },
       {
         "id": "electromagnetic-shot",
@@ -610,7 +731,31 @@
         "cost": 400,
         "description": "Effect increases with unit Rank, increasing range by 5 and ATK by 17% per Rank increased",
         "icon": "/tech/elite-marksman.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "attack": [
+            0.17,
+            0.34,
+            0.51,
+            0.68,
+            0.85,
+            1.02,
+            1.19,
+            1.36,
+            1.53
+          ],
+          "range": [
+            5,
+            10,
+            15,
+            20,
+            25,
+            30,
+            35,
+            40,
+            45
+          ]
+        }
       },
       {
         "id": "shooting-squad",
@@ -626,7 +771,14 @@
         "cost": 200,
         "description": "Marksman's HP is increased by 500%, movement speed is increased by 3, ATK is increased by 60%, and attacks have an area damage within 9m, but range is reduced by 70.",
         "icon": "/tech/assault-mode.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "hp": 5,
+          "attack": 0.6,
+          "speed": 3,
+          "range": -70,
+          "splashRange": 9
+        }
       },
       {
         "id": "aerial-specialization",
@@ -634,7 +786,11 @@
         "cost": 250,
         "description": "Increases ATK against aerial units by 90% and increases range by 30 when attacking aerial units",
         "icon": "/tech/aerial-specialization.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "attackVsAir": 0.9,
+          "rangeVsAir": 30
+        }
       }
     ]
   },
@@ -680,6 +836,8 @@
       "target": "ground",
       "unitCount": 1
     },
+    "levelCost": 50,
+    "techSlots": 4,
     "techs": [
       {
         "id": "range-enhancement",
@@ -687,7 +845,10 @@
         "cost": 300,
         "description": "Increases range by 40",
         "icon": "/tech/range-enhancement.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "range": 40
+        }
       },
       {
         "id": "mobile-power-station",
@@ -695,7 +856,10 @@
         "cost": 200,
         "description": "Increases Vortex's range by 10. Increases ATK of ground friendly units within 100m by 30% (Does not stack).",
         "icon": "/tech/mobile-power-station.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "range": 10
+        }
       },
       {
         "id": "electromagnetic-cloud",
@@ -743,7 +907,10 @@
         "cost": 150,
         "description": "Increases HP by 30% and automatically restores 4.5% of Max HP per second upon taking damage",
         "icon": "/tech/field-maintenance.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "hp": 0.3
+        }
       },
       {
         "id": "machine-learning",
@@ -807,6 +974,8 @@
       "target": "all",
       "unitCount": 12
     },
+    "levelCost": 100,
+    "techSlots": 4,
     "techs": [
       {
         "id": "missile-interceptor",
@@ -822,7 +991,10 @@
         "cost": 300,
         "description": "Increases range by 40",
         "icon": "/tech/range-enhancement.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "range": 40
+        }
       },
       {
         "id": "high-explosive-ammo",
@@ -830,7 +1002,11 @@
         "cost": 50,
         "description": "Increases splash damage range by 7m but decreases ATK by 35%",
         "icon": "/tech/high-explosive-ammo.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "attack": -0.35,
+          "splashRange": 7
+        }
       },
       {
         "id": "aerial-specialization",
@@ -838,7 +1014,11 @@
         "cost": 300,
         "description": "Increases ATK against aerial units by 90% and increases range by 30 when attacking aerial units",
         "icon": "/tech/aerial-specialization.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "attackVsAir": 0.9,
+          "rangeVsAir": 30
+        }
       },
       {
         "id": "armor-piercing-bullets",
@@ -846,7 +1026,10 @@
         "cost": 250,
         "description": "Increases ATK by 50%",
         "icon": "/tech/armor-piercing-bullets.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "attack": 0.5
+        }
       },
       {
         "id": "culling-rounds",
@@ -854,7 +1037,10 @@
         "cost": 250,
         "description": "Attacks instantly destroy targets with current HP below 320 (+200 per additional Rank). Decreases ATK by 35%.",
         "icon": "/tech/culling-rounds.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "attack": -0.35
+        }
       }
     ]
   },
@@ -904,6 +1090,8 @@
       "target": "ground",
       "unitCount": 5
     },
+    "levelCost": 100,
+    "techSlots": 4,
     "techs": [
       {
         "id": "field-maintenance",
@@ -911,7 +1099,10 @@
         "cost": 200,
         "description": "Increases HP by 30% and automatically restores 4.5% of Max HP per second upon taking damage",
         "icon": "/tech/field-maintenance.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "hp": 0.3
+        }
       },
       {
         "id": "damage-sharing",
@@ -919,7 +1110,10 @@
         "cost": 200,
         "description": "Chains adjacent Sledgehammers together, increasing HP by 120% and sharing damage received equally between them",
         "icon": "/tech/damage-sharing.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "hp": 1.2
+        }
       },
       {
         "id": "mechanical-rage",
@@ -927,7 +1121,11 @@
         "cost": 150,
         "description": "Increases the units' movement speed by 6 and reduces attack interval by 1s",
         "icon": "/tech/mechanical-rage.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "speed": 6,
+          "attackInterval": -1
+        }
       },
       {
         "id": "range-enhancement",
@@ -935,7 +1133,10 @@
         "cost": 300,
         "description": "Increases range by 40",
         "icon": "/tech/range-enhancement.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "range": 40
+        }
       },
       {
         "id": "electromagnetic-shot",
@@ -951,7 +1152,11 @@
         "cost": 150,
         "description": "Increases ATK by 250% but increases attack interval by 30%",
         "icon": "/tech/armor-piercing-bullets.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "attack": 2.5,
+          "attackIntervalRate": 0.3
+        }
       },
       {
         "id": "armor-enhancement",
@@ -959,7 +1164,10 @@
         "cost": 250,
         "description": "Increases HP by 35%, and blocks 60 damage when attacked. The damage blocking effect increases with the Rank. And for each Rank, blocks an additional 60 damage.",
         "icon": "/tech/armor-enhancement.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "hp": 0.35
+        }
       }
     ]
   },
@@ -1012,6 +1220,8 @@
       "target": "ground",
       "unitCount": 4
     },
+    "levelCost": 100,
+    "techSlots": 4,
     "techs": [
       {
         "id": "incendiary-bomb",
@@ -1019,7 +1229,10 @@
         "cost": 300,
         "description": "Decreases range by 15, the unit's attacks will ignite an area of 5.5m for 15s, dealing 270 damage per second. Allied forces are vulnerable to this damage.",
         "icon": "/tech/incendiary-bomb--fire.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "range": -15
+        }
       },
       {
         "id": "range-enhancement",
@@ -1027,7 +1240,10 @@
         "cost": 300,
         "description": "Increases range by 40",
         "icon": "/tech/range-enhancement.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "range": 40
+        }
       },
       {
         "id": "launcher-overload",
@@ -1035,7 +1251,12 @@
         "cost": 250,
         "description": "The attack interval of the Stormcaller is reduced by 50%, the range is reduced by 30m, and the movement speed is increased by 5",
         "icon": "/tech/launcher-overload.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "speed": 5,
+          "range": -30,
+          "attackIntervalRate": -0.5
+        }
       },
       {
         "id": "high-explosive-ammo",
@@ -1043,7 +1264,11 @@
         "cost": 150,
         "description": "Increases splash damage range by 5m but decreases ATK by 50%",
         "icon": "/tech/high-explosive-ammo.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "attack": -0.5,
+          "splashRange": 5
+        }
       },
       {
         "id": "electromagnetic-explosion",
@@ -1059,7 +1284,11 @@
         "cost": 200,
         "description": "Increases ATK by 80%, increases Missile HP by 200%, but increases Attack Interval by 25%",
         "icon": "/tech/heavy-missile.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "attack": 0.8,
+          "attackIntervalRate": 0.25
+        }
       }
     ]
   },
@@ -1111,6 +1340,8 @@
       "target": "ground",
       "unitCount": 4
     },
+    "levelCost": 100,
+    "techSlots": 4,
     "techs": [
       {
         "id": "energy-absorption",
@@ -1118,7 +1349,10 @@
         "cost": 200,
         "description": "Increases HP by 40% and converts damage dealt to HP",
         "icon": "/tech/energy-absorption--life-steal.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "hp": 0.4
+        }
       },
       {
         "id": "damage-sharing",
@@ -1126,7 +1360,10 @@
         "cost": 250,
         "description": "Chains adjacent Steel Balls together, increasing HP by 120% and sharing damage received equally between them",
         "icon": "/tech/damage-sharing.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "hp": 1.2
+        }
       },
       {
         "id": "range-enhancement",
@@ -1134,7 +1371,10 @@
         "cost": 300,
         "description": "Increases range by 40",
         "icon": "/tech/range-enhancement.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "range": 40
+        }
       },
       {
         "id": "mechanical-division",
@@ -1150,7 +1390,10 @@
         "cost": 300,
         "description": "Increases HP by 35%, and blocks 60 damage when attacked. The damage blocking effect increases with the Rank. And for each Rank, blocks an additional 60 damage.",
         "icon": "/tech/armor-enhancement.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "hp": 0.35
+        }
       },
       {
         "id": "fortified-target-lock",
@@ -1211,6 +1454,8 @@
       "target": "ground",
       "unitCount": 3
     },
+    "levelCost": 100,
+    "techSlots": 4,
     "techs": [
       {
         "id": "range-enhancement",
@@ -1218,7 +1463,10 @@
         "cost": 300,
         "description": "Increases range by 40",
         "icon": "/tech/range-enhancement.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "range": 40
+        }
       },
       {
         "id": "napalm",
@@ -1226,7 +1474,10 @@
         "cost": 250,
         "description": "Decreases HP by 30%, attacks will ignite an area of 12m around the target. The area burns for 8s, dealing 270 damage per second.",
         "icon": "/tech/napalm.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "hp": -0.3
+        }
       },
       {
         "id": "ignite",
@@ -1242,7 +1493,10 @@
         "cost": 150,
         "description": "Increases HP by 30% and automatically restores 4.5% of Max HP per second upon taking damage",
         "icon": "/tech/field-maintenance.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "hp": 0.3
+        }
       },
       {
         "id": "scorching-fire",
@@ -1250,7 +1504,10 @@
         "cost": 300,
         "description": "Increases Fire Badger’s ATK by 85%",
         "icon": "/tech/scorching-fire.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "attack": 0.85
+        }
       },
       {
         "id": "scorching-charge",
@@ -1258,7 +1515,10 @@
         "cost": 200,
         "description": "Increases the Fire Badger's HP by 80%. When its HP drops below 50%, it charges an enemy and detonates, dealing damage equal to its remaining HP to all units in a 40m radius and igniting the ground at the impact site.",
         "icon": "/tech/scorching-charge.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "hp": 0.8
+        }
       },
       {
         "id": "counter-fire",
@@ -1266,7 +1526,10 @@
         "cost": 200,
         "description": "Increases HP by 50%. Taking damage increases the Fire Badger's Range by 70 for 20s.",
         "icon": "/tech/counter-fire.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "hp": 0.5
+        }
       }
     ]
   },
@@ -1312,6 +1575,8 @@
       "target": "ground",
       "unitCount": 1
     },
+    "levelCost": 100,
+    "techSlots": 4,
     "techs": [
       {
         "id": "range-enhancement",
@@ -1319,7 +1584,10 @@
         "cost": 300,
         "description": "Increases range by 40",
         "icon": "/tech/range-enhancement.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "range": 40
+        }
       },
       {
         "id": "field-maintenance",
@@ -1327,7 +1595,10 @@
         "cost": 200,
         "description": "Increases HP by 30% and automatically restores 4.5% of Max HP per second upon taking damage",
         "icon": "/tech/field-maintenance.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "hp": 0.3
+        }
       },
       {
         "id": "missile-interceptor",
@@ -1343,7 +1614,10 @@
         "cost": 150,
         "description": "Each attack fires 2 shells in succession but increases reload time by 12%",
         "icon": "/tech/doubleshot.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "attackIntervalRate": 0.12
+        }
       },
       {
         "id": "secondary-armament",
@@ -1421,6 +1695,8 @@
       "target": "ground",
       "unitCount": 1
     },
+    "levelCost": 100,
+    "techSlots": 4,
     "techs": [
       {
         "id": "spider-mine",
@@ -1436,7 +1712,10 @@
         "cost": 300,
         "description": "Increases range by 40",
         "icon": "/tech/range-enhancement.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "range": 40
+        }
       },
       {
         "id": "mechanical-rage",
@@ -1444,7 +1723,11 @@
         "cost": 400,
         "description": "Increases the units' movement speed by 4 and reduces attack interval by 0.2s",
         "icon": "/tech/mechanical-rage.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "speed": 4,
+          "attackInterval": -0.2
+        }
       },
       {
         "id": "armor-piercing-bullets",
@@ -1452,7 +1735,10 @@
         "cost": 150,
         "description": "Increases ATK by 50%",
         "icon": "/tech/armor-piercing-bullets.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "attack": 0.5
+        }
       },
       {
         "id": "field-maintenance",
@@ -1460,7 +1746,10 @@
         "cost": 150,
         "description": "Increases HP by 30% and automatically restores 4.5% of Max HP per second upon taking damage",
         "icon": "/tech/field-maintenance.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "hp": 0.3
+        }
       },
       {
         "id": "armor-enhancement",
@@ -1468,7 +1757,10 @@
         "cost": 100,
         "description": "Increases HP by 50%, and blocks 60 damage when attacked. The damage blocking effect increases with the Rank. And for each Rank, blocks an additional 60 damage.",
         "icon": "/tech/armor-enhancement.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "hp": 0.5
+        }
       },
       {
         "id": "anti-aircraft-ammunition",
@@ -1476,7 +1768,10 @@
         "cost": 150,
         "description": "Can be used against aerial units",
         "icon": "/tech/anti-aircraft-ammunition.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "target": "all"
+        }
       },
       {
         "id": "high-explosive-ammo",
@@ -1484,7 +1779,11 @@
         "cost": 350,
         "description": "Increases splash damage range by 7m but decreases ATK by 45%",
         "icon": "/tech/high-explosive-ammo.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "attack": -0.45,
+          "splashRange": 7
+        }
       }
     ]
   },
@@ -1538,6 +1837,8 @@
       "target": "ground",
       "unitCount": 1
     },
+    "levelCost": 100,
+    "techSlots": 4,
     "techs": [
       {
         "id": "whirlwind",
@@ -1577,7 +1878,11 @@
         "cost": 100,
         "description": "Increases the units' movement speed by 5 and reduces attack interval by 0.3s",
         "icon": "/tech/mechanical-rage.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "speed": 5,
+          "attackInterval": -0.3
+        }
       },
       {
         "id": "wreckage-recycling",
@@ -1585,7 +1890,10 @@
         "cost": 100,
         "description": "Increases ATK by 60%, upon destroying an enemy, restores HP equal to the enemy's HP",
         "icon": "/tech/wreckage-recycling.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "attack": 0.6
+        }
       },
       {
         "id": "power-armor",
@@ -1593,7 +1901,10 @@
         "cost": 300,
         "description": "Increases HP by 25% and grants immunity to slow",
         "icon": "/tech/power-armor.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "hp": 0.25
+        }
       },
       {
         "id": "armor-enhancement",
@@ -1601,7 +1912,10 @@
         "cost": 200,
         "description": "Increases HP by 50%, and blocks 60 damage when attacked. The damage blocking effect increases with the Rank. And for each Rank, blocks an additional 60 damage.",
         "icon": "/tech/armor-enhancement.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "hp": 0.5
+        }
       },
       {
         "id": "combat-evolvement",
@@ -1655,6 +1969,8 @@
       "target": "ground",
       "unitCount": 1
     },
+    "levelCost": 100,
+    "techSlots": 4,
     "techs": [
       {
         "id": "multi-control",
@@ -1662,7 +1978,10 @@
         "cost": 250,
         "description": "Decreases Hacker's range by 25m but allows Hacker to fire 5 Control Beams that each has 17% of their original control efficiency.",
         "icon": "/tech/multi-control.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "range": -25
+        }
       },
       {
         "id": "barrier",
@@ -1678,7 +1997,10 @@
         "cost": 300,
         "description": "Increases range by 40",
         "icon": "/tech/range-enhancement.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "range": 40
+        }
       },
       {
         "id": "enhanced-control",
@@ -1753,6 +2075,8 @@
       "target": "all",
       "unitCount": 12
     },
+    "levelCost": 100,
+    "techSlots": 4,
     "techs": [
       {
         "id": "energy-shield",
@@ -1768,7 +2092,10 @@
         "cost": 300,
         "description": "Increases attack range by 40",
         "icon": "/tech/range-enhancement.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "range": 40
+        }
       },
       {
         "id": "jump-drive",
@@ -1776,7 +2103,10 @@
         "cost": 100,
         "description": "Increases Wasp's movement speed by 5 and allows Wasp to be freely repositioned during the deployment phase of every round",
         "icon": "/tech/jump-drive.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "speed": 5
+        }
       },
       {
         "id": "ground-specialization",
@@ -1784,7 +2114,10 @@
         "cost": 200,
         "description": "Increases ATK against ground units by 200%",
         "icon": "/tech/ground-specialization.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "attackVsGround": 2
+        }
       },
       {
         "id": "elite-marksman",
@@ -1792,7 +2125,31 @@
         "cost": 400,
         "description": "Effect increases with unit Rank, increasing range by 5 and ATK by 25% per Rank increased",
         "icon": "/tech/elite-marksman.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "attack": [
+            0.25,
+            0.5,
+            0.75,
+            1,
+            1.25,
+            1.5,
+            1.75,
+            2,
+            2.25
+          ],
+          "range": [
+            5,
+            10,
+            15,
+            20,
+            25,
+            30,
+            35,
+            40,
+            45
+          ]
+        }
       },
       {
         "id": "ignite",
@@ -1816,7 +2173,11 @@
         "cost": 100,
         "description": "Increases splash damage range by 7m but decreases ATK by 30%",
         "icon": "/tech/high-explosive-ammo.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "attack": -0.3,
+          "splashRange": 7
+        }
       },
       {
         "id": "armor-piercing-bullets",
@@ -1824,7 +2185,10 @@
         "cost": 100,
         "description": "Increases ATK by 50%",
         "icon": "/tech/armor-piercing-bullets.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "attack": 0.5
+        }
       },
       {
         "id": "aerial-specialization",
@@ -1832,7 +2196,11 @@
         "cost": 200,
         "description": "Increases ATK against aerial units by 90% and increases range by 30 when attacking aerial units",
         "icon": "/tech/aerial-specialization.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "attackVsAir": 0.9,
+          "rangeVsAir": 30
+        }
       }
     ]
   },
@@ -1887,6 +2255,8 @@
       "target": "all",
       "unitCount": 2
     },
+    "levelCost": 100,
+    "techSlots": 4,
     "techs": [
       {
         "id": "quantum-reassembly",
@@ -1902,7 +2272,10 @@
         "cost": 300,
         "description": "Increases range by 40",
         "icon": "/tech/range-enhancement.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "range": 40
+        }
       },
       {
         "id": "launcher-overload",
@@ -1910,7 +2283,11 @@
         "cost": 200,
         "description": "Decreases attack interval by 50% and range by 25m",
         "icon": "/tech/launcher-overload.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "range": -25,
+          "attackIntervalRate": -0.5
+        }
       },
       {
         "id": "energy-shield",
@@ -1926,7 +2303,10 @@
         "cost": 100,
         "description": "Increases Phoenix's movement speed by 5 and allows Phoenix to be freely repositioned during the deployment phase of every round",
         "icon": "/tech/jump-drive.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "speed": 5
+        }
       },
       {
         "id": "electromagnetic-shot",
@@ -1942,7 +2322,31 @@
         "cost": 400,
         "description": "Effect increases with unit Rank, increasing range by 5 and ATK by 20% per Rank increased",
         "icon": "/tech/elite-marksman.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "attack": [
+            0.2,
+            0.4,
+            0.6,
+            0.8,
+            1,
+            1.2,
+            1.4,
+            1.6,
+            1.8
+          ],
+          "range": [
+            5,
+            10,
+            15,
+            20,
+            25,
+            30,
+            35,
+            40,
+            45
+          ]
+        }
       },
       {
         "id": "charged-shot",
@@ -1950,7 +2354,11 @@
         "cost": 200,
         "description": "Increases ATK by 200% but reduces range by 25",
         "icon": "/tech/charged-shot.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "attack": 2,
+          "range": -25
+        }
       }
     ]
   },
@@ -2006,6 +2414,8 @@
       "target": "all",
       "unitCount": 3
     },
+    "levelCost": 100,
+    "techSlots": 4,
     "techs": [
       {
         "id": "burst-mode",
@@ -2013,7 +2423,10 @@
         "cost": 200,
         "description": "Each attack launches 10 missiles, but increases reload time by 150%.",
         "icon": "/tech/burst-mode.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "attackIntervalRate": 1.5
+        }
       },
       {
         "id": "range-enhancement",
@@ -2021,7 +2434,10 @@
         "cost": 300,
         "description": "Increases range by 40",
         "icon": "/tech/range-enhancement.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "range": 40
+        }
       },
       {
         "id": "armor-enhancement",
@@ -2029,7 +2445,10 @@
         "cost": 250,
         "description": "Increases HP by 35%, and blocks 60 damage when attacked. The damage blocking effect increases with the Rank. And for each Rank, blocks an additional 60 damage.",
         "icon": "/tech/armor-enhancement.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "hp": 0.35
+        }
       },
       {
         "id": "sticky-oil-bomb",
@@ -2045,7 +2464,11 @@
         "cost": 150,
         "description": "Increases Phantom Ray's ATK by 20%, HP by 20%, and it is cloaked by default. Phantom Ray cannot be targeted by the enemy while cloaked, but will reveal itself when attacking.",
         "icon": "/tech/stealth-cloak.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "hp": 0.2,
+          "attack": 0.2
+        }
       },
       {
         "id": "high-explosive-ammo",
@@ -2053,7 +2476,11 @@
         "cost": 150,
         "description": "Increases splash damage range by 7m but decreases ATK by 40%",
         "icon": "/tech/high-explosive-ammo.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "attack": -0.4,
+          "splashRange": 7
+        }
       },
       {
         "id": "energy-shield",
@@ -2069,7 +2496,10 @@
         "cost": 200,
         "description": "Increases Phantom Ray's Attack Range against ground units by 60.",
         "icon": "/tech/ground-targeting.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "rangeVsGround": 60
+        }
       }
     ]
   },
@@ -2122,6 +2552,8 @@
       "target": "all",
       "unitCount": 1
     },
+    "levelCost": 150,
+    "techSlots": 4,
     "techs": [
       {
         "id": "floating-artillery-array",
@@ -2137,7 +2569,10 @@
         "cost": 300,
         "description": "Increases range by 40",
         "icon": "/tech/range-enhancement.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "range": 40
+        }
       },
       {
         "id": "armor-enhancement",
@@ -2145,7 +2580,10 @@
         "cost": 200,
         "description": "Increases HP by 35%, and blocks 60 damage when attacked. The damage blocking effect increases with the Rank. And for each Rank, blocks an additional 60 damage.",
         "icon": "/tech/armor-enhancement.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "hp": 0.35
+        }
       },
       {
         "id": "degeneration-beam",
@@ -2161,7 +2599,10 @@
         "cost": 200,
         "description": "Increases HP by 30% and automatically restores 4.5% of Max HP per second upon taking damage",
         "icon": "/tech/field-maintenance.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "hp": 0.3
+        }
       },
       {
         "id": "high-explosive-ammo",
@@ -2169,7 +2610,11 @@
         "cost": 150,
         "description": "Increases the splash damage range of the floating cannon by 7m, but decreases ATK by 30%",
         "icon": "/tech/high-explosive-ammo.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "attack": -0.3,
+          "splashRange": 7
+        }
       },
       {
         "id": "land-cruiser",
@@ -2177,7 +2622,12 @@
         "cost": 300,
         "description": "Wraith becomes a ground unit. It can no longer attack air targets, but its Attack Range increases by 50, and its attack interval increases by 0.6 seconds.",
         "icon": "/tech/land-cruiser.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "range": 50,
+          "attackInterval": 0.6,
+          "target": "ground"
+        }
       }
     ]
   },
@@ -2227,6 +2677,8 @@
       "target": "all",
       "unitCount": 2
     },
+    "levelCost": 150,
+    "techSlots": 4,
     "techs": [
       {
         "id": "range-enhancement",
@@ -2234,7 +2686,10 @@
         "cost": 300,
         "description": "Increases range by 40",
         "icon": "/tech/range-enhancement.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "range": 40
+        }
       },
       {
         "id": "air-defense-mark",
@@ -2342,6 +2797,8 @@
       "target": "all",
       "unitCount": 1
     },
+    "levelCost": 150,
+    "techSlots": 4,
     "techs": [
       {
         "id": "photon-emission",
@@ -2381,7 +2838,10 @@
         "cost": 300,
         "description": "Increases range by 40",
         "icon": "/tech/range-enhancement.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "range": 40
+        }
       },
       {
         "id": "burst-mode",
@@ -2389,7 +2849,10 @@
         "cost": 150,
         "description": "Each attack launches 14 missiles, but increases reload time by 200%.",
         "icon": "/tech/burst-mode.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "attackIntervalRate": 2
+        }
       },
       {
         "id": "aerial-specialization",
@@ -2397,7 +2860,11 @@
         "cost": 200,
         "description": "Increases ATK against aerial units by 90% and increases range by 30 when attacking aerial units",
         "icon": "/tech/aerial-specialization.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "attackVsAir": 0.9,
+          "rangeVsAir": 30
+        }
       }
     ]
   },
@@ -2446,6 +2913,8 @@
       "target": "ground",
       "unitCount": 1
     },
+    "levelCost": 150,
+    "techSlots": 4,
     "techs": [
       {
         "id": "acid-attack",
@@ -2461,7 +2930,12 @@
         "cost": 300,
         "description": "Scorpion enters siege mode, increasing range by 100m, but decreases ATK by 40% and increases attack interval by 1.5s, and it cannot attack enemies within 75m around it.",
         "icon": "/tech/siege-mode.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "attack": -0.4,
+          "range": 100,
+          "attackInterval": 1.5
+        }
       },
       {
         "id": "range-enhancement",
@@ -2469,7 +2943,10 @@
         "cost": 300,
         "description": "Increases range by 40",
         "icon": "/tech/range-enhancement.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "range": 40
+        }
       },
       {
         "id": "doubleshot",
@@ -2477,7 +2954,10 @@
         "cost": 100,
         "description": "Each attack fires 2 shells in succession but increases reload time by 12%",
         "icon": "/tech/doubleshot.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "attackIntervalRate": 0.12
+        }
       },
       {
         "id": "field-maintenance",
@@ -2485,7 +2965,10 @@
         "cost": 150,
         "description": "Increases HP by 30% and automatically restores 4.5% of Max HP per second upon taking damage",
         "icon": "/tech/field-maintenance.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "hp": 0.3
+        }
       },
       {
         "id": "armor-enhancement",
@@ -2493,7 +2976,10 @@
         "cost": 100,
         "description": "Increases HP by 50%, and blocks 60 damage when attacked. The damage blocking effect increases with the Rank. And for each Rank, blocks an additional 60 damage.",
         "icon": "/tech/armor-enhancement.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "hp": 0.5
+        }
       },
       {
         "id": "convergent-fire",
@@ -2501,7 +2987,12 @@
         "cost": 100,
         "description": "Increases attack range by 30 and reduces attack interval by 1s, but decreases splash range by 8",
         "icon": "/tech/convergent-fire.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "range": 30,
+          "splashRange": -8,
+          "attackInterval": -1
+        }
       }
     ]
   },
@@ -2555,6 +3046,8 @@
       "target": "all",
       "unitCount": 1
     },
+    "levelCost": 150,
+    "techSlots": 4,
     "techs": [
       {
         "id": "range-enhancement",
@@ -2562,7 +3055,10 @@
         "cost": 300,
         "description": "Increases range by 40",
         "icon": "/tech/range-enhancement.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "range": 40
+        }
       },
       {
         "id": "melee-mode",
@@ -2578,7 +3074,10 @@
         "cost": 300,
         "description": "The Centurion wields a rifle in each hand, capable of attacking two enemies simultaneously, but range decreases by 25.",
         "icon": "/tech/dual-wield.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "range": -25
+        }
       },
       {
         "id": "summon-hounds",
@@ -2650,6 +3149,8 @@
       "target": "ground",
       "unitCount": 1
     },
+    "levelCost": 200,
+    "techSlots": 4,
     "techs": [
       {
         "id": "ignite",
@@ -2665,7 +3166,10 @@
         "cost": 300,
         "description": "Increases attack range by 40",
         "icon": "/tech/range-enhancement.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "range": 40
+        }
       },
       {
         "id": "incendiary-bomb",
@@ -2681,7 +3185,10 @@
         "cost": 300,
         "description": "Increases Vulcan's ATK by 85%",
         "icon": "/tech/scorching-fire.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "attack": 0.85
+        }
       },
       {
         "id": "best-partner",
@@ -2705,7 +3212,10 @@
         "cost": 150,
         "description": "Increases HP by 50%, and blocks 60 damage when attacked. The damage blocking effect increases with the Rank. And for each Rank, blocks an additional 60 damage.",
         "icon": "/tech/armor-enhancement.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "hp": 0.5
+        }
       }
     ]
   },
@@ -2763,6 +3273,8 @@
       "target": "all",
       "unitCount": 1
     },
+    "levelCost": 200,
+    "techSlots": 4,
     "techs": [
       {
         "id": "energy-absorption",
@@ -2770,7 +3282,10 @@
         "cost": 200,
         "description": "Increases HP by 60% and converts damage dealt to HP",
         "icon": "/tech/energy-absorption--life-steal.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "hp": 0.6
+        }
       },
       {
         "id": "range-enhancement",
@@ -2778,7 +3293,10 @@
         "cost": 300,
         "description": "Increases attack range by 40",
         "icon": "/tech/range-enhancement.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "range": 40
+        }
       },
       {
         "id": "energy-diffraction",
@@ -2786,7 +3304,10 @@
         "cost": 150,
         "description": "Decreases Melting Point's range by 30 but allows Melting Point to fire 5 rays that each deal 17% of their original damage",
         "icon": "/tech/energy-diffraction.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "range": -30
+        }
       },
       {
         "id": "electromagnetic-barrage",
@@ -2810,7 +3331,10 @@
         "cost": 100,
         "description": "Increases HP by 50%, and blocks 60 damage when attacked. The damage blocking effect increases with the Rank. And for each Rank, blocks an additional 60 damage.",
         "icon": "/tech/armor-enhancement.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "hp": 0.5
+        }
       }
     ]
   },
@@ -2867,6 +3391,8 @@
       "target": "ground",
       "unitCount": 1
     },
+    "levelCost": 200,
+    "techSlots": 4,
     "techs": [
       {
         "id": "barrier",
@@ -2882,7 +3408,10 @@
         "cost": 300,
         "description": "Increases attack range by 40",
         "icon": "/tech/range-enhancement.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "range": 40
+        }
       },
       {
         "id": "anti-air-barrage",
@@ -2906,7 +3435,11 @@
         "cost": 150,
         "description": "Decreases Fortress' attack interval by 50% and range by 20m",
         "icon": "/tech/launcher-overload.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "range": -20,
+          "attackIntervalRate": -0.5
+        }
       },
       {
         "id": "elite-marksman",
@@ -2914,7 +3447,31 @@
         "cost": 150,
         "description": "Effect increases with unit Rank, increasing range by 5 and ATK by 25% per Rank increased",
         "icon": "/tech/elite-marksman.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "attack": [
+            0.25,
+            0.5,
+            0.75,
+            1,
+            1.25,
+            1.5,
+            1.75,
+            2,
+            2.25
+          ],
+          "range": [
+            5,
+            10,
+            15,
+            20,
+            25,
+            30,
+            35,
+            40,
+            45
+          ]
+        }
       },
       {
         "id": "doubleshot",
@@ -2922,7 +3479,10 @@
         "cost": 100,
         "description": "Each attack fires 2 shells in succession but increases reload time by 12%",
         "icon": "/tech/doubleshot.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "attackIntervalRate": 0.12
+        }
       },
       {
         "id": "armor-enhancement",
@@ -2930,7 +3490,10 @@
         "cost": 150,
         "description": "Increases HP by 50%, and blocks 60 damage when attacked. The damage blocking effect increases with the Rank. And for each Rank, blocks an additional 60 damage.",
         "icon": "/tech/armor-enhancement.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "hp": 0.5
+        }
       },
       {
         "id": "rocket-punch",
@@ -2946,7 +3509,12 @@
         "cost": 200,
         "description": "Increases Fortress's Attack Range by 60 and Attack Interval by 0.7s, but decreases splash range by 2.",
         "icon": "/tech/solid-shot.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "range": 60,
+          "splashRange": -2,
+          "attackInterval": 0.7
+        }
       }
     ]
   },
@@ -3004,6 +3572,8 @@
       "target": "ground",
       "unitCount": 1
     },
+    "levelCost": 200,
+    "techSlots": 4,
     "techs": [
       {
         "id": "mechanical-rage",
@@ -3011,7 +3581,11 @@
         "cost": 150,
         "description": "Increases the units' movement speed by 5 and reduces attack interval by 0.8s",
         "icon": "/tech/mechanical-rage.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "speed": 5,
+          "attackInterval": -0.8
+        }
       },
       {
         "id": "armor-enhancement",
@@ -3019,7 +3593,10 @@
         "cost": 250,
         "description": "Increases HP by 50%, and blocks 60 damage when attacked. The damage blocking effect increases with the Rank. And for each Rank, blocks an additional 60 damage.",
         "icon": "/tech/armor-enhancement.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "hp": 0.5
+        }
       },
       {
         "id": "mechanical-division",
@@ -3035,7 +3612,11 @@
         "cost": 100,
         "description": "Increases ATK by 30% and allows the Sandworm to attack aerial targets.",
         "icon": "/tech/anti-aerial.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "attack": 0.3,
+          "target": "all"
+        }
       },
       {
         "id": "burrow-maintenance",
@@ -3043,7 +3624,10 @@
         "cost": 150,
         "description": "Increases Sandworm's HP by 20% and  Sandworm automatically restores 20% of Max HP per second when burrowing.",
         "icon": "/tech/burrow-maintenance.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "hp": 0.2
+        }
       },
       {
         "id": "replicate",
@@ -3122,6 +3706,8 @@
       "target": "all",
       "unitCount": 1
     },
+    "levelCost": 200,
+    "techSlots": 4,
     "techs": [
       {
         "id": "fork",
@@ -3129,7 +3715,10 @@
         "cost": 250,
         "description": "Decreases Raiden's range by 10, but increases the number of lightning bolts fired per attack from 3 to 5.",
         "icon": "/tech/fork.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "range": -10
+        }
       },
       {
         "id": "chain",
@@ -3137,7 +3726,10 @@
         "cost": 200,
         "description": "Decreases Raiden's range by 20, the lightning bolts it fires will jump to other enemies within 60 radius after hitting the enemy, dealing 25% damage.",
         "icon": "/tech/chain.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "range": -20
+        }
       },
       {
         "id": "ionization",
@@ -3145,7 +3737,10 @@
         "cost": 100,
         "description": "Decreases Raiden's ATK by 70%, but attack will cause an additional damage equal to 50% of the target's current HP.",
         "icon": "/tech/ionization.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "attack": -0.7
+        }
       },
       {
         "id": "range-enhancement",
@@ -3153,7 +3748,10 @@
         "cost": 300,
         "description": "Increases range by 40",
         "icon": "/tech/range-enhancement.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "range": 40
+        }
       },
       {
         "id": "electromagnetic-shot",
@@ -3227,6 +3825,8 @@
       "target": "all",
       "unitCount": 1
     },
+    "levelCost": 250,
+    "techSlots": 4,
     "techs": [
       {
         "id": "overlord-artillery",
@@ -3242,7 +3842,11 @@
         "cost": 300,
         "description": "Decreases Overlord's attack interval by 50% and range by 20m",
         "icon": "/tech/launcher-overload.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "range": -20,
+          "attackIntervalRate": -0.5
+        }
       },
       {
         "id": "mothership",
@@ -3258,7 +3862,10 @@
         "cost": 300,
         "description": "Increases Overlord's movement speed by 5 and allows Overlord to be freely repositioned during the deployment phase of every round",
         "icon": "/tech/jump-drive.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "speed": 5
+        }
       },
       {
         "id": "photon-emission",
@@ -3274,7 +3881,10 @@
         "cost": 300,
         "description": "Increases range by 40",
         "icon": "/tech/range-enhancement.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "range": 40
+        }
       },
       {
         "id": "armor-enhancement",
@@ -3282,7 +3892,10 @@
         "cost": 150,
         "description": "Increases HP by 35%, and blocks 60 damage when attacked. The damage blocking effect increases with the Rank. And for each Rank, blocks an additional 60 damage.",
         "icon": "/tech/armor-enhancement.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "hp": 0.35
+        }
       },
       {
         "id": "field-maintenance",
@@ -3290,7 +3903,10 @@
         "cost": 150,
         "description": "Increases HP by 30% and automatically restores 4.5% of Max HP per second upon taking damage",
         "icon": "/tech/field-maintenance.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "hp": 0.3
+        }
       },
       {
         "id": "high-explosive-ammo",
@@ -3298,7 +3914,11 @@
         "cost": 200,
         "description": "Increases the splash damage range of Overlord's missiles by 7m, but decreases ATK by 40%",
         "icon": "/tech/high-explosive-ammo.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "attack": -0.4,
+          "splashRange": 7
+        }
       }
     ]
   },
@@ -3355,6 +3975,8 @@
       "target": "ground",
       "unitCount": 1
     },
+    "levelCost": 400,
+    "techSlots": 6,
     "techs": [
       {
         "id": "range-enhancement",
@@ -3362,7 +3984,10 @@
         "cost": 500,
         "description": "Increases range by 40",
         "icon": "/tech/range-enhancement.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "range": 40
+        }
       },
       {
         "id": "phoenix-production",
@@ -3402,7 +4027,11 @@
         "cost": 300,
         "description": "Decreases War Factory's attack interval by 50% and range by 20m",
         "icon": "/tech/launcher-overload.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "range": -20,
+          "attackIntervalRate": -0.5
+        }
       },
       {
         "id": "photon-coating",
@@ -3418,7 +4047,10 @@
         "cost": 350,
         "description": "Increases HP by 50%, and blocks 60 damage when attacked. The damage blocking effect increases with the Rank. And for each Rank, blocks an additional 60 damage.",
         "icon": "/tech/armor-enhancement.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "hp": 0.5
+        }
       },
       {
         "id": "high-explosive-ammo",
@@ -3426,7 +4058,11 @@
         "cost": 350,
         "description": "Increases the splash damage range of the main guns by 7m, but decreases ATK by 40%",
         "icon": "/tech/high-explosive-ammo.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "attack": -0.4,
+          "splashRange": 7
+        }
       }
     ]
   },
@@ -3480,6 +4116,8 @@
       "target": "all",
       "unitCount": 1
     },
+    "levelCost": 400,
+    "techSlots": 6,
     "techs": [
       {
         "id": "range-enhancement",
@@ -3487,7 +4125,10 @@
         "cost": 500,
         "description": "Increases range by 40",
         "icon": "/tech/range-enhancement.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "range": 40
+        }
       },
       {
         "id": "dark-companion",
@@ -3527,7 +4168,10 @@
         "cost": 200,
         "description": "Increases ATK by 35%, upon destroying an enemy, restores HP equal to the enemy's HP",
         "icon": "/tech/wreckage-recycling.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "attack": 0.35
+        }
       },
       {
         "id": "vertical-sweep",
@@ -3535,7 +4179,10 @@
         "cost": 350,
         "description": "Abyss's ATK increased by 50%, and the laser now sweeps vertically.",
         "icon": "/tech/vertical-sweep.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "attack": 0.5
+        }
       }
     ]
   },
@@ -3592,6 +4239,8 @@
       "target": "ground",
       "unitCount": 1
     },
+    "levelCost": 400,
+    "techSlots": 6,
     "techs": [
       {
         "id": "gun-launched-missile",
@@ -3615,7 +4264,11 @@
         "cost": 500,
         "description": "Increases splash range by 3, and each attack fires 16 shells in succession, and shells spread out over a wide area, but increases attack interval by 120%.",
         "icon": "/tech/saturation-bombardment.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "splashRange": 3,
+          "attackIntervalRate": 1.2
+        }
       },
       {
         "id": "extended-range-ammo",
@@ -3623,7 +4276,11 @@
         "cost": 400,
         "description": "Increases range by 160, but decreases ATK by 75%.",
         "icon": "/tech/extended-range-ammo.png",
-        "default": true
+        "default": true,
+        "effects": {
+          "attack": -0.75,
+          "range": 160
+        }
       },
       {
         "id": "smoke-bomb",
@@ -3647,7 +4304,11 @@
         "cost": 300,
         "description": "Decreases ATK by 40%, allowing Mountain to attack aerial targets.",
         "icon": "/tech/anti-aircraft-ammunition.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "attack": -0.4,
+          "target": "all"
+        }
       },
       {
         "id": "range-enhancement",
@@ -3655,7 +4316,10 @@
         "cost": 500,
         "description": "Increases range by 40",
         "icon": "/tech/range-enhancement.png",
-        "default": false
+        "default": false,
+        "effects": {
+          "range": 40
+        }
       }
     ]
   }

@@ -1,4 +1,6 @@
 import upgradesData from "@/data/upgrades.json";
+import type { Effects } from "@/lib/effects";
+import { meets, type ItemRequirement } from "@/lib/items";
 import type { Unit } from "@/lib/units";
 
 export type UpgradeCategory =
@@ -21,6 +23,13 @@ export type Upgrade = {
   glyph: boolean;
   /** Slug of the one unit the upgrade changes. */
   unit?: string;
+  /** For an army upgrade that does not reach every unit: the slugs of the ones it does. */
+  units?: string[];
+  /** For an army upgrade: what a unit must be for the upgrade to reach it. */
+  requires?: ItemRequirement[];
+  effects?: Effects;
+  /** Set on a card that can be taken more than once in a match. */
+  repeatable?: boolean;
   /** The rounds the card can be offered in, where the game limits them. */
   rounds?: { from?: number; until?: number };
 };
@@ -67,4 +76,18 @@ export const upgrades = upgradesData as Upgrade[];
 /** The cards that change this unit and no other. */
 export function getUnitUpgrades(unit: Unit): Upgrade[] {
   return upgrades.filter((upgrade) => upgrade.unit === unit.slug);
+}
+
+/** The army upgrades that change this unit along with others. */
+export function getArmyUpgrades(unit: Unit): Upgrade[] {
+  return upgrades.filter((upgrade) => {
+    if (upgrade.category !== "army") return false;
+    // Room for a second item is no use to a unit that cannot carry a first.
+    if (upgrade.effects?.itemSlots && !unit.canEquipItems) return false;
+    if (upgrade.units) return upgrade.units.includes(unit.slug);
+
+    return (upgrade.requires ?? []).every((requirement) =>
+      meets(unit, requirement),
+    );
+  });
 }

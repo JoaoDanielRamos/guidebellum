@@ -1,4 +1,5 @@
 import itemsData from "@/data/items.json";
+import type { Effects } from "@/lib/effects";
 import type { Unit } from "@/lib/units";
 
 export type ItemRequirement =
@@ -20,11 +21,14 @@ export type Item = {
   tier: number;
   /** A unit must meet every requirement to equip the item. */
   requires: ItemRequirement[];
+  /** The price of the card that gives the item, where the game offers it as one. */
+  cost?: number;
+  effects?: Effects;
 };
 
 export const items = itemsData as Item[];
 
-function meets(unit: Unit, requirement: ItemRequirement): boolean {
+export function meets(unit: Unit, requirement: ItemRequirement): boolean {
   switch (requirement) {
     case "air":
       return unit.flying;
