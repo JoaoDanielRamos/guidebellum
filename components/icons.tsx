@@ -1,0 +1,69 @@
+import Image from "next/image";
+
+type IconProps = {
+  className?: string;
+};
+
+/** The supply emblem the game shows next to every cost. */
+export function CostIcon({ className }: IconProps) {
+  return (
+    <Image
+      src="/ui/cost.png"
+      alt=""
+      width={48}
+      height={48}
+      unoptimized
+      className={className}
+    />
+  );
+}
+
+/**
+ * One of the game's white icons, drawn in the current text colour. The game
+ * tints these sprites wherever it uses them; masking with the file does the
+ * same here, so the colour stays a design token.
+ */
+export function GameIcon({ src, className = "" }: IconProps & { src: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      style={{ maskImage: `url(${src})` }}
+      className={`inline-block shrink-0 bg-current mask-contain mask-center mask-no-repeat ${className}`}
+    />
+  );
+}
+
+export function ChevronsIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
+      <path
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinejoin="miter"
+        d="m11 4-7 8 7 8m9-16-7 8 7 8"
+      />
+    </svg>
+  );
+}
+
+export function MinusIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
+      <path fill="none" stroke="currentColor" strokeWidth="3" d="M4 12h16" />
+    </svg>
+  );
+}
+
+export function PlusIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
+      <path
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="3"
+        d="M4 12h16M12 4v16"
+      />
+    </svg>
+  );
+}
