@@ -1,0 +1,528 @@
+{
+  "baseHp": {
+    "1v1": 4500,
+    "2v2": 3000
+  },
+  "specialists": [
+    {
+      "id": "giant-specialist",
+      "name": "Giant Specialist",
+      "description": "Decreases unlock cost of Giant and Titan units by 200",
+      "image": "/specialists/giant-specialist.png",
+      "hp": 0
+    },
+    {
+      "id": "aerial-specialist",
+      "name": "Aerial Specialist",
+      "description": "Decreases unlock cost of Aerial units by 200, Increases their ATK by 13% and HP by 13%",
+      "image": "/specialists/aerial-specialist.png",
+      "hp": 400
+    },
+    {
+      "id": "speed-specialist",
+      "name": "Speed Specialist",
+      "description": "Increases the movement speed of all units by 3",
+      "image": "/specialists/speed-specialist.png",
+      "hp": 300
+    },
+    {
+      "id": "marksman-specialist",
+      "name": "Marksman Specialist",
+      "description": "Get 1 Rank 3 Marksman squad(s) for free on round 2",
+      "image": "/specialists/marksman-specialist.png",
+      "hp": -200
+    },
+    {
+      "id": "elite-specialist",
+      "name": "Elite Specialist",
+      "description": "Obtain extra 100 supplies in the first round, able to immediately recruit Rank 2 units",
+      "image": "/specialists/elite-specialist.png",
+      "hp": 500
+    },
+    {
+      "id": "rhino-specialist",
+      "name": "Rhino Specialist",
+      "description": "Get 1 Rank 2 Rhino for free on round 4",
+      "image": "/specialists/rhino-specialist.png",
+      "hp": -300
+    },
+    {
+      "id": "cost-control-specialist",
+      "name": "Cost Control Specialist",
+      "description": "Grants 100 additional supplies per round but decreases the ATK of all units by 11% and HP by 11%",
+      "image": "/specialists/cost-control-specialist.png",
+      "hp": 100
+    },
+    {
+      "id": "fortified-specialist",
+      "name": "Fortified Specialist",
+      "description": "Increases the HP of all units by 17%",
+      "image": "/specialists/fortified-specialist.png",
+      "hp": 300
+    },
+    {
+      "id": "sabertooth-specialist",
+      "name": "Sabertooth Specialist",
+      "description": "Decreases Sabertooth’s Tech Upgrade cost by 50. Get 1 Rank 1 Sabertooth on Round 3.",
+      "image": "/specialists/sabertooth-specialist.png",
+      "hp": 0
+    },
+    {
+      "id": "fire-badger-specialist",
+      "name": "Fire Badger Specialist",
+      "description": "Decreases Fire Badger’s Tech Upgrade cost by 50. Get 1 squad of Rank 1 Fire Badger on Round 3.",
+      "image": "/specialists/fire-badger-specialist.png",
+      "hp": 0
+    },
+    {
+      "id": "typhoon-specialist",
+      "name": "Typhoon Specialist",
+      "description": "Get 1 squad(s) of Rank 1 Typhoon for free on round 4",
+      "image": "/specialists/typhoon-specialist.png",
+      "hp": -300
+    },
+    {
+      "id": "supply-specialist",
+      "name": "Supply Specialist",
+      "description": "Obtain 50 additional supplies per round",
+      "image": "/specialists/supply-specialist.png",
+      "hp": -600
+    },
+    {
+      "id": "quick-supply-specialist",
+      "name": "Quick Supply Specialist",
+      "description": "Obtain 200 supplies in the first round",
+      "image": "/specialists/quick-supply-specialist.png",
+      "hp": -500
+    },
+    {
+      "id": "missile-specialist",
+      "name": "Missile Specialist",
+      "description": "Gain 1 Heavy Missile Strike for free on turn 3",
+      "image": "/specialists/missile-specialist.png",
+      "hp": 100
+    },
+    {
+      "id": "training-specialist",
+      "name": "Training Specialist",
+      "description": "Obtain extra 50 supplies in the first round, and get 1 Intensive Training for free.",
+      "image": "/specialists/training-specialist.png",
+      "hp": 300
+    },
+    {
+      "id": "basic-equipment-specialist",
+      "name": "Basic Equipment Specialist",
+      "description": "At the start of each round, gain 1 random Basic Equipment.",
+      "image": "/specialists/basic-equipment-specialist.png",
+      "hp": 0
+    }
+  ],
+  "lineups": [
+    {
+      "id": "marksman-sledgehammer",
+      "hp": -200,
+      "squads": [
+        {
+          "unit": "marksman",
+          "count": 3
+        },
+        {
+          "unit": "sledgehammer",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "crawler-mustang",
+      "hp": 500,
+      "squads": [
+        {
+          "unit": "crawler",
+          "count": 3
+        },
+        {
+          "unit": "mustang",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "fang-steel-ball",
+      "hp": 700,
+      "squads": [
+        {
+          "unit": "fang",
+          "count": 3
+        },
+        {
+          "unit": "steel-ball",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "crawler-steel-ball",
+      "hp": 200,
+      "squads": [
+        {
+          "unit": "crawler",
+          "count": 3
+        },
+        {
+          "unit": "steel-ball",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "fang-sledgehammer",
+      "hp": 100,
+      "squads": [
+        {
+          "unit": "fang",
+          "count": 3
+        },
+        {
+          "unit": "sledgehammer",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "crawler-sledgehammer",
+      "hp": -300,
+      "squads": [
+        {
+          "unit": "crawler",
+          "count": 3
+        },
+        {
+          "unit": "sledgehammer",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "arclight-steel-ball",
+      "hp": 300,
+      "squads": [
+        {
+          "unit": "arclight",
+          "count": 3
+        },
+        {
+          "unit": "steel-ball",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "arclight-sledgehammer",
+      "hp": -200,
+      "squads": [
+        {
+          "unit": "arclight",
+          "count": 3
+        },
+        {
+          "unit": "sledgehammer",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "marksman-tarantula",
+      "hp": 300,
+      "squads": [
+        {
+          "unit": "marksman",
+          "count": 3
+        },
+        {
+          "unit": "tarantula",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "fang-tarantula",
+      "hp": 100,
+      "squads": [
+        {
+          "unit": "fang",
+          "count": 3
+        },
+        {
+          "unit": "tarantula",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "crawler-tarantula",
+      "hp": -300,
+      "squads": [
+        {
+          "unit": "crawler",
+          "count": 3
+        },
+        {
+          "unit": "tarantula",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "crawler-sabertooth",
+      "hp": -400,
+      "squads": [
+        {
+          "unit": "crawler",
+          "count": 3
+        },
+        {
+          "unit": "sabertooth",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "fang-sabertooth",
+      "hp": 200,
+      "squads": [
+        {
+          "unit": "fang",
+          "count": 3
+        },
+        {
+          "unit": "sabertooth",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "arclight-sabertooth",
+      "hp": -300,
+      "squads": [
+        {
+          "unit": "arclight",
+          "count": 3
+        },
+        {
+          "unit": "sabertooth",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "hound-sledgehammer",
+      "hp": 100,
+      "squads": [
+        {
+          "unit": "hound",
+          "count": 3
+        },
+        {
+          "unit": "sledgehammer",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "hound-mustang",
+      "hp": 400,
+      "squads": [
+        {
+          "unit": "hound",
+          "count": 3
+        },
+        {
+          "unit": "mustang",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "hound-steel-ball",
+      "hp": 100,
+      "squads": [
+        {
+          "unit": "hound",
+          "count": 3
+        },
+        {
+          "unit": "steel-ball",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "void-eye-sledgehammer",
+      "hp": 300,
+      "squads": [
+        {
+          "unit": "void-eye",
+          "count": 3
+        },
+        {
+          "unit": "sledgehammer",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "void-eye-mustang",
+      "hp": 500,
+      "squads": [
+        {
+          "unit": "void-eye",
+          "count": 3
+        },
+        {
+          "unit": "mustang",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "void-eye-tarantula",
+      "hp": -100,
+      "squads": [
+        {
+          "unit": "void-eye",
+          "count": 3
+        },
+        {
+          "unit": "tarantula",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "hound-sabertooth",
+      "hp": -300,
+      "squads": [
+        {
+          "unit": "hound",
+          "count": 3
+        },
+        {
+          "unit": "sabertooth",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "fang-fire-badger",
+      "hp": 100,
+      "squads": [
+        {
+          "unit": "fang",
+          "count": 3
+        },
+        {
+          "unit": "fire-badger",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "crawler-fire-badger",
+      "hp": -100,
+      "squads": [
+        {
+          "unit": "crawler",
+          "count": 3
+        },
+        {
+          "unit": "fire-badger",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "marksman-fire-badger",
+      "hp": 100,
+      "squads": [
+        {
+          "unit": "marksman",
+          "count": 3
+        },
+        {
+          "unit": "fire-badger",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "void-eye-fire-badger",
+      "hp": -100,
+      "squads": [
+        {
+          "unit": "void-eye",
+          "count": 3
+        },
+        {
+          "unit": "fire-badger",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "vortex-sledgehammer",
+      "hp": 500,
+      "squads": [
+        {
+          "unit": "vortex",
+          "count": 3
+        },
+        {
+          "unit": "sledgehammer",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "vortex-mustang",
+      "hp": 400,
+      "squads": [
+        {
+          "unit": "vortex",
+          "count": 3
+        },
+        {
+          "unit": "mustang",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "vortex-tarantula",
+      "hp": 500,
+      "squads": [
+        {
+          "unit": "vortex",
+          "count": 3
+        },
+        {
+          "unit": "tarantula",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "vortex-fire-badger",
+      "hp": 100,
+      "squads": [
+        {
+          "unit": "vortex",
+          "count": 3
+        },
+        {
+          "unit": "fire-badger",
+          "count": 2
+        }
+      ]
+    }
+  ]
+}
