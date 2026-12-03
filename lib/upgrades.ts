@@ -38,17 +38,17 @@ export const CATEGORIES: {
   },
   {
     id: "army",
-    label: "Army upgrades",
+    label: "Army Upgrades",
     summary: "Changes to every unit, or to a whole class of them.",
   },
   {
     id: "unit",
-    label: "Unit upgrades",
+    label: "Unit Upgrades",
     summary: "Changes to one unit. Most trade one strength for another.",
   },
   {
     id: "support",
-    label: "Supply and support",
+    label: "Supply and Support",
     summary: "Supply, deployment and devices.",
   },
   {

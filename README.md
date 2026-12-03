@@ -51,15 +51,15 @@ Every unit has its own page with:
 
 Techs are listed in the same order everywhere. The ones many units share come first, so Range Enhancement sits in the same spot on every unit that has it, and a unit's own techs follow.
 
-### Powers and upgrades
+### Powers and Upgrades
 
 Between rounds the game offers both players the same reinforcements, and each picks one. One page lists every card that can come up in 1v1 and 2v2, 131 of them in five groups:
 
 - Battlefield Powers, the abilities the commander uses on the battlefield
-- army upgrades, which change every unit or a whole class of them
-- unit upgrades, which change one unit and are listed under it
-- supply and support: supply, deployment and devices
-- equipment, the items to mount on a unit
+- Army Upgrades, which change every unit or a whole class of them
+- Unit Upgrades, which change one unit and are listed under it
+- Supply and Support: supply, deployment and devices
+- Equipment, the items to mount on a unit
 
 Each card has the game's description and the cost, and says so when it is only offered in some rounds. A filter narrows the page by category and cost. What the Research Center and the Command Center sell is not on the page.
 

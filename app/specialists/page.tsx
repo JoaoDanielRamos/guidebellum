@@ -83,8 +83,8 @@ export default function SpecialistsPage() {
         ))}
       </ul>
 
-      <section aria-label="Starting lineups" className="mt-10">
-        <SectionTab>Starting lineups</SectionTab>
+      <section aria-label="Starting Lineups" className="mt-10">
+        <SectionTab>Starting Lineups</SectionTab>
         <p className="mt-5 max-w-prose text-xl text-text">
           A 1v1 match starts from {baseHp["1v1"]} HP and a 2v2 match from{" "}
           {baseHp["2v2"]} for each player. The specialist and the lineup each
