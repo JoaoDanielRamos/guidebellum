@@ -26,6 +26,16 @@
   /* Text */
   --color-text: #c2c2c2;
   --color-text-dim: #9aa9d1;
+
+  /* The header's unit art moving into place, once, when the site loads. */
+  --animate-deploy: deploy 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+  @keyframes deploy {
+    from {
+      opacity: 0;
+      translate: 2.5rem 0;
+    }
+  }
 }
 
 @layer base {
