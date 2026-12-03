@@ -1,4 +1,3 @@
-import { SectionTab } from "@/components/section-tab";
 import { UnitCard } from "@/components/unit-card";
 import { UnitGrid } from "@/components/unit-grid";
 import { tags, units } from "@/lib/units";
@@ -9,7 +8,8 @@ const EAGER_CARDS = 12;
 export default function HomePage() {
   return (
     <>
-      <SectionTab as="h1">Units</SectionTab>
+      {/* The header's lit tab is the title people see. */}
+      <h1 className="sr-only">Units</h1>
 
       <UnitGrid
         tags={tags}
