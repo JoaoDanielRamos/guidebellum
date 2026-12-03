@@ -22,8 +22,8 @@ const barlowCondensed = Barlow_Condensed({
 
 export const metadata: Metadata = {
   title: {
-    default: "Mechacounter",
-    template: "%s | Mechacounter",
+    default: "Guidebellum",
+    template: "%s | Guidebellum",
   },
   description: "Unit stats, tech and matchups for Mechabellum.",
 };
@@ -38,7 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <header className="border-b border-edge/40">
           <div className="mx-auto flex w-full max-w-7xl items-baseline justify-between gap-4 px-4 py-4 sm:px-6">
             <Link href="/" className="font-display text-xl text-ice">
-              Mechacounter
+              Guidebellum
             </Link>
             <p className="text-base text-text-dim">Unit reference for Mechabellum</p>
           </div>
