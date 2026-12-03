@@ -17,6 +17,14 @@ const PLACEMENTS = {
     trigger: "relative",
     tip: `${SHEET} lg:top-0 lg:right-[calc(100%+0.75rem)]`,
   },
+  /**
+   * For triggers inside a positioned block: every tooltip opens above the
+   * block at its full width, whichever trigger is hovered.
+   */
+  over: {
+    trigger: "",
+    tip: "absolute inset-x-0 bottom-[calc(100%+0.375rem)]",
+  },
 };
 
 type TooltipProps = {
