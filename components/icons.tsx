@@ -111,3 +111,21 @@ export function CloseIcon({ className }: IconProps) {
     </svg>
   );
 }
+
+/**
+ * Bars running from long to short beside a downward arrow: highest first.
+ * Flipped top to bottom it reads as lowest first.
+ */
+export function SortIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
+      <path
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinejoin="miter"
+        d="M6 3.5V20m-4-4.5L6 20l4-4.5M13 6h9m-9 6h6.5M13 18h4"
+      />
+    </svg>
+  );
+}
