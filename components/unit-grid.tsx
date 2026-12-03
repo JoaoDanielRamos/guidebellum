@@ -1,8 +1,17 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
+import { CONTROL } from "@/components/control";
 import { FilterMenu, type FilterGroup } from "@/components/filter-menu";
-import { CloseIcon, CostIcon, GameIcon } from "@/components/icons";
+import {
+  ChevronDownIcon,
+  CloseIcon,
+  CostIcon,
+  GameIcon,
+  SortIcon,
+  StatIcon,
+} from "@/components/icons";
+import { STATS } from "@/lib/stats";
 import type { Tag, UnitStats } from "@/lib/units";
 
 type GridUnit = {
@@ -73,13 +82,16 @@ function passes(unit: GridUnit, filters: Filter[], chosen: Chosen) {
 type UnitGridProps = {
   /** In the order of the game's own tag filter. */
   tags: Tag[];
-  /** In the game's order. */
+  /** In the game's order, which is what the grid shows until a sort is chosen. */
   units: GridUnit[];
 };
 
-/** The unit cards under a filter menu. */
+/** The unit cards under a filter menu and a sort control. */
 export function UnitGrid({ tags, units }: UnitGridProps) {
+  const sortId = useId();
   const [chosen, setChosen] = useState<Chosen>({});
+  const [sortKey, setSortKey] = useState("");
+  const [highFirst, setHighFirst] = useState(true);
 
   const filters = buildFilters(tags, units);
   const shown = units.filter((unit) => passes(unit, filters, chosen));
@@ -116,6 +128,16 @@ export function UnitGrid({ tags, units }: UnitGridProps) {
     };
   });
 
+  const sortStat = STATS.find((stat) => stat.key === sortKey);
+  // Units that tie keep the game's order, whichever way the sort runs.
+  const ordered = sortStat
+    ? [...units].sort(
+        (a, b) =>
+          (sortStat.rank(a.stats) - sortStat.rank(b.stats)) *
+          (highFirst ? -1 : 1),
+      )
+    : units;
+
   function toggle(filterId: string, optionId: string) {
     setChosen((current) => {
       const ids = current[filterId] ?? [];
@@ -134,8 +156,8 @@ export function UnitGrid({ tags, units }: UnitGridProps) {
       <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2.5 text-base text-text-dim">
         <FilterMenu groups={groups} onToggle={toggle} />
 
-        {/* On a phone this takes a row of its own, under the menu. */}
-        <div className="flex min-h-7 basis-full flex-wrap items-center gap-x-3 gap-y-1.5 sm:min-w-0 sm:flex-1 sm:basis-0">
+        {/* On a phone this takes a row of its own, under the two controls. */}
+        <div className="order-last flex min-h-7 basis-full flex-wrap items-center gap-x-3 gap-y-1.5 sm:order-none sm:min-w-0 sm:flex-1 sm:basis-0">
           <p aria-live="polite">
             {active.length > 0
               ? `${shown.length} of ${units.length} units`
@@ -171,6 +193,45 @@ export function UnitGrid({ tags, units }: UnitGridProps) {
             </>
           )}
         </div>
+
+        <div className="ml-auto flex items-center gap-2">
+          <label htmlFor={sortId}>Sort by</label>
+          <span className="relative">
+            <select
+              id={sortId}
+              value={sortKey}
+              onChange={(event) => setSortKey(event.target.value)}
+              className={`${CONTROL} appearance-none pr-8 pl-3`}
+            >
+              <option value="">Game order</option>
+              {STATS.map((stat) => (
+                <option key={stat.key} value={stat.key}>
+                  {stat.label}
+                </option>
+              ))}
+            </select>
+            <ChevronDownIcon className="pointer-events-none absolute top-1/2 right-2.5 size-3.5 -translate-y-1/2 text-sky" />
+          </span>
+          {sortStat && (
+            <button
+              type="button"
+              title={highFirst ? "High to low" : "Low to high"}
+              aria-label={
+                highFirst
+                  ? "Sorted high to low. Switch to low to high"
+                  : "Sorted low to high. Switch to high to low"
+              }
+              onClick={() => setHighFirst((current) => !current)}
+              className={`${CONTROL} grid w-9 place-items-center`}
+            >
+              <SortIcon
+                className={`size-5 text-sky transition-transform duration-150 motion-reduce:transition-none ${
+                  highFirst ? "" : "-scale-y-100"
+                }`}
+              />
+            </button>
+          )}
+        </div>
       </div>
 
       {shown.length === 0 && (
@@ -178,9 +239,25 @@ export function UnitGrid({ tags, units }: UnitGridProps) {
       )}
 
       <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-        {units.map((unit) => (
-          <li key={unit.slug} hidden={!shown.includes(unit)}>
+        {ordered.map((unit) => (
+          <li
+            key={unit.slug}
+            hidden={!shown.includes(unit)}
+            className="relative"
+          >
             {unit.card}
+            {/* The value the grid is sorted on, so the order explains itself. */}
+            {sortStat && (
+              <p
+                className={`pointer-events-none absolute top-1.5 right-1.5 z-10 flex items-center gap-1.5 border border-edge/70 bg-void/85 py-0.5 pr-2 pl-1.5 text-base ${
+                  sortStat.key === "cost" ? "text-credit" : "text-white"
+                }`}
+              >
+                <StatIcon stat={sortStat} className="size-4 text-sky" />
+                <span className="sr-only">{sortStat.label}:</span>
+                {sortStat.format(unit.stats)}
+              </p>
+            )}
           </li>
         ))}
       </ul>

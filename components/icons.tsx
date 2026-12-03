@@ -1,4 +1,5 @@
 import Image from "next/image";
+import type { Stat } from "@/lib/stats";
 
 type IconProps = {
   className?: string;
@@ -30,6 +31,15 @@ export function GameIcon({ src, className = "" }: IconProps & { src: string }) {
       style={{ maskImage: `url(${src})` }}
       className={`inline-block shrink-0 bg-current mask-contain mask-center mask-no-repeat ${className}`}
     />
+  );
+}
+
+/** A stat's icon: the supply emblem for cost, the game's tinted sprite for the rest. */
+export function StatIcon({ stat, className }: IconProps & { stat: Stat }) {
+  return stat.key === "cost" ? (
+    <CostIcon className={className} />
+  ) : (
+    <GameIcon src={stat.icon} className={className} />
   );
 }
 
@@ -97,6 +107,24 @@ export function CloseIcon({ className }: IconProps) {
         stroke="currentColor"
         strokeWidth="3"
         d="m5 5 14 14m0-14L5 19"
+      />
+    </svg>
+  );
+}
+
+/**
+ * Bars running from long to short beside a downward arrow: highest first.
+ * Flipped top to bottom it reads as lowest first.
+ */
+export function SortIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
+      <path
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinejoin="miter"
+        d="M6 3.5V20m-4-4.5L6 20l4-4.5M13 6h9m-9 6h6.5M13 18h4"
       />
     </svg>
   );

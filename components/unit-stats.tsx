@@ -2,36 +2,12 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { CostIcon, GameIcon, MinusIcon, PlusIcon } from "@/components/icons";
+import { MinusIcon, PlusIcon, StatIcon } from "@/components/icons";
+import { STATS } from "@/lib/stats";
 import type { Level, UnitStats as Stats } from "@/lib/units";
-
-const TARGET_LABELS: Record<Stats["target"], string> = {
-  ground: "Ground Only",
-  all: "Air & Ground",
-};
 
 const STEP_BUTTON =
   "grid size-8 place-items-center border border-edge text-sky transition-colors hover:border-edge-bright hover:text-white aria-disabled:border-edge/40 aria-disabled:text-text-dim/40";
-
-type StatRow = {
-  icon: string;
-  label: string;
-  value: string;
-  /** Grows with the unit's level. */
-  scales?: boolean;
-};
-
-function statRows(stats: Stats, level: Level): StatRow[] {
-  return [
-    { icon: "hp", label: "HP", value: String(stats.hp * level.hp), scales: true },
-    { icon: "speed", label: "Speed", value: `${stats.speed}m/s` },
-    { icon: "atk", label: "ATK", value: String(stats.attack * level.attack), scales: true },
-    { icon: "splash-range", label: "Splash range", value: `${stats.splashRange}m` },
-    { icon: "attack-interval", label: "Attack interval", value: `${stats.attackInterval}s` },
-    { icon: "range", label: "Range", value: stats.range === "melee" ? "Melee" : `${stats.range}m` },
-    { icon: "target", label: "Target", value: TARGET_LABELS[stats.target] },
-  ];
-}
 
 type UnitStatsProps = {
   stats: Stats;
@@ -45,6 +21,11 @@ export function UnitStats({ stats, levels }: UnitStatsProps) {
   const level = levels[index];
   const isLowest = index === 0;
   const isHighest = index === levels.length - 1;
+  const atLevel: Stats = {
+    ...stats,
+    hp: stats.hp * level.hp,
+    attack: stats.attack * level.attack,
+  };
 
   // Clamped, so the buttons can stay focusable at either end of the range.
   function step(by: number) {
@@ -91,29 +72,35 @@ export function UnitStats({ stats, levels }: UnitStatsProps) {
       </div>
 
       <dl className="grid grid-cols-[minmax(0,13rem)_minmax(0,1fr)] gap-x-4 gap-y-2 uppercase">
-        <dt className="flex items-center gap-2.5 text-2xl font-semibold text-credit">
-          <CostIcon className="size-7" />
-          Cost
-        </dt>
-        <dd className="text-2xl font-semibold text-credit">{stats.cost}</dd>
-
-        {statRows(stats, level).map((row) => {
+        {STATS.map((stat) => {
+          const isCost = stat.key === "cost";
           // A stat the level has raised is lit up as a whole: icon, label and value.
-          const raised = row.scales && !isLowest;
+          const raised =
+            !isLowest && (stat.key === "hp" || stat.key === "attack");
 
           return (
             <div
-              key={row.label}
-              className={`contents text-xl ${raised ? "text-white" : "text-ice"}`}
+              key={stat.key}
+              className={`contents ${
+                isCost
+                  ? "text-2xl font-semibold text-credit"
+                  : `text-xl ${raised ? "text-white" : "text-ice"}`
+              }`}
             >
               <dt className="flex items-center gap-2.5">
-                <GameIcon
-                  src={`/ui/${row.icon}.png`}
-                  className={`mx-0.5 size-6 ${raised ? "" : "text-sky"}`}
+                <StatIcon
+                  stat={stat}
+                  className={
+                    isCost
+                      ? "size-7"
+                      : `mx-0.5 size-6 ${raised ? "" : "text-sky"}`
+                  }
                 />
-                {row.label}
+                {stat.label}
               </dt>
-              <dd className="normal-case">{row.value}</dd>
+              <dd className={isCost ? "" : "normal-case"}>
+                {stat.format(atLevel)}
+              </dd>
             </div>
           );
         })}

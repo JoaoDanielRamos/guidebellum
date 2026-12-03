@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { CONTROL } from "@/components/control";
 import { CheckIcon, ChevronDownIcon } from "@/components/icons";
 
 export type FilterOption = {
@@ -69,8 +70,8 @@ export function FilterMenu({ groups, onToggle }: FilterMenuProps) {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((current) => !current)}
-        className={`flex h-9 items-center gap-2 border bg-chip pr-2.5 pl-3 transition-colors hover:border-edge hover:text-white ${
-          open ? "border-edge text-white" : "border-transparent text-text"
+        className={`${CONTROL} flex items-center gap-2 pr-2.5 pl-3 ${
+          open ? "border-edge text-white" : ""
         }`}
       >
         Filter
