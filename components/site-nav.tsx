@@ -22,6 +22,7 @@ const LINKS: NavLink[] = [
     segments: ["upgrades"],
   },
   { href: "/specialists", label: "Specialists", segments: ["specialists"] },
+  { href: "/lab", label: "Unit Lab", short: "Lab", segments: ["lab"] },
 ];
 
 /** `segment` is the first part of the path, and is left out when not known. */

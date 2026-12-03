@@ -1,0 +1,66 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { LabUnitPicker } from "@/components/lab-unit-picker";
+import { UnitLab } from "@/components/unit-lab";
+import { getCenterUpgrades } from "@/lib/centers";
+import { getUnitItems } from "@/lib/items";
+import { getUnitSpecialists } from "@/lib/openings";
+import { getArmyUpgrades, getUnitUpgrades } from "@/lib/upgrades";
+import { getUnit, levels, units } from "@/lib/units";
+
+type Props = PageProps<"/lab/[slug]">;
+
+export function generateStaticParams() {
+  return units.map((unit) => ({ slug: unit.slug }));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const unit = getUnit(slug);
+  if (!unit) return {};
+
+  return {
+    title: `${unit.name} in the Unit Lab`,
+    description: `Put levels, tech, reinforcements, items, a specialist and tower upgrades on ${unit.name} and see its stats and what it all costs.`,
+  };
+}
+
+// The slug is read inside Suspense so every unit link shares one prefetched
+// shell and only the lab itself depends on the URL.
+export default function LabUnitPage({ params }: Props) {
+  return (
+    <Suspense fallback={<div className="min-h-[52rem]" aria-busy="true" />}>
+      <LabBySlug params={params} />
+    </Suspense>
+  );
+}
+
+async function LabBySlug({ params }: Pick<Props, "params">) {
+  const { slug } = await params;
+  const unit = getUnit(slug);
+  if (!unit) notFound();
+
+  // A card that changes nothing the lab works out is left out: a recruit at a
+  // higher level, faster experience, ATK gained during a battle.
+  const cards = [...getUnitUpgrades(unit), ...getArmyUpgrades(unit)].filter(
+    (card) => card.effects,
+  );
+
+  return (
+    <>
+      {/* The header's lit tab and the unit's name below it are what people see. */}
+      <h1 className="sr-only">Unit Lab: {unit.name}</h1>
+
+      <LabUnitPicker current={unit} />
+      <UnitLab
+        unit={unit}
+        levels={levels}
+        items={getUnitItems(unit)}
+        cards={cards}
+        centers={getCenterUpgrades(unit)}
+        specialists={getUnitSpecialists(unit)}
+      />
+    </>
+  );
+}

@@ -52,12 +52,20 @@ export function UnitProfile({ unit }: { unit: Unit }) {
           <p className="mt-3 text-2xl text-text">{unit.subname}</p>
         </div>
 
-        <Link
-          href="/"
-          className={`${frameStyles({ shape: "button", tone: "raised" })} px-8 py-2 font-display text-sm uppercase text-ice transition-colors hover:text-white`}
-        >
-          All units
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          <Link
+            href={`/lab/${unit.slug}`}
+            className={`${frameStyles({ shape: "button", tone: "raised" })} px-5 py-2 font-display text-sm uppercase text-ice transition-colors hover:text-white sm:px-8`}
+          >
+            Open in the lab
+          </Link>
+          <Link
+            href="/"
+            className={`${frameStyles({ shape: "button", tone: "raised" })} px-5 py-2 font-display text-sm uppercase text-ice transition-colors hover:text-white sm:px-8`}
+          >
+            All units
+          </Link>
+        </div>
       </div>
 
       {/*

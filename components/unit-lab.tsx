@@ -1,0 +1,419 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { Frame, frameStyles } from "@/components/frame";
+import { CostIcon, GameIcon } from "@/components/icons";
+import { LabItems } from "@/components/lab-items";
+import { LabOption } from "@/components/lab-option";
+import { LabResult } from "@/components/lab-result";
+import { LevelStepper } from "@/components/level-stepper";
+import { SectionTab } from "@/components/section-tab";
+import type { CenterUpgrade } from "@/lib/centers";
+import type { Item } from "@/lib/items";
+import type { Specialist } from "@/lib/openings";
+import {
+  applyLoadout,
+  getItemSlots,
+  getTechPrice,
+  TECH_PRICE_STEP,
+  type Loadout,
+} from "@/lib/loadout";
+import type { Upgrade } from "@/lib/upgrades";
+import type { Level, Tech, Unit } from "@/lib/units";
+
+/** The two centers. How long a purchase lasts is in the game's own words. */
+const CENTERS = [
+  {
+    id: "research",
+    label: "Research Center",
+    lasts: "Permanent once purchased. A second level adds to the first.",
+  },
+  { id: "command", label: "Command Center", lasts: "Valid for 1 round." },
+] as const;
+
+/**
+ * What is picked, by id. The lab outlives the lists it is handed: the site
+ * keeps it while its visitor is on another page, and hands it new objects on
+ * the way back. A pick kept as an object would stop matching its own entry.
+ */
+type Picks = {
+  /** Counted from 1. */
+  level: number;
+  /** In the order they were bought. */
+  techs: string[];
+  items: string[];
+  /** A card taken twice is in the list twice. */
+  cards: string[];
+  centers: string[];
+  specialist?: string;
+};
+
+const NO_PICKS: Picks = {
+  level: 1,
+  techs: [],
+  items: [],
+  cards: [],
+  centers: [],
+};
+
+/** The list with the id taken out if it is in it, and added if it is not. */
+function toggled(ids: string[], id: string): string[] {
+  return ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id];
+}
+
+/** The entries with these ids, in the order of the ids. */
+function withIds<Entry extends { id: string }>(
+  list: Entry[],
+  ids: string[],
+): Entry[] {
+  return ids.flatMap((id) => list.find((entry) => entry.id === id) ?? []);
+}
+
+type UnitLabProps = {
+  unit: Unit;
+  /** In ascending order, starting from level 1. */
+  levels: Level[];
+  /** The items the unit can mount. */
+  items: Item[];
+  /** The cards that change the unit: its own first, then the army upgrades. */
+  cards: Upgrade[];
+  /** The center upgrades that reach the unit. */
+  centers: CenterUpgrade[];
+  /** The specialists that change the unit. */
+  specialists: Specialist[];
+};
+
+/**
+ * A unit to try levels, tech, reinforcements, items, a specialist and tower
+ * upgrades on.
+ */
+export function UnitLab({
+  unit,
+  levels,
+  items,
+  cards,
+  centers,
+  specialists,
+}: UnitLabProps) {
+  const [picks, setPicks] = useState(NO_PICKS);
+  const loadout: Loadout = {
+    level: picks.level,
+    techs: withIds(unit.techs, picks.techs),
+    items: withIds(items, picks.items),
+    cards: withIds(cards, picks.cards),
+    centers: withIds(centers, picks.centers),
+    specialist: specialists.find(({ id }) => id === picks.specialist),
+  };
+  const build = applyLoadout(unit, loadout, levels);
+  const itemSlots = getItemSlots(unit, loadout.cards);
+  const techsFull = loadout.techs.length >= unit.techSlots;
+
+  function update(change: (current: Picks) => Partial<Picks>) {
+    setPicks((current) => ({ ...current, ...change(current) }));
+  }
+
+  /** How many items the unit can carry with these cards on it. */
+  function slotsWith(cardIds: string[]) {
+    return getItemSlots(unit, withIds(cards, cardIds));
+  }
+
+  function toggleTech(tech: Tech) {
+    update(({ techs }) => ({ techs: toggled(techs, tech.id) }));
+  }
+
+  /** Puts a card on the unit that many times. Most cards can be taken once. */
+  function setCopies(card: Upgrade, copies: number) {
+    update((current) => {
+      const taken = [
+        ...current.cards.filter((id) => id !== card.id),
+        ...Array<string>(copies).fill(card.id),
+      ];
+
+      // An item slot that goes takes the item in it along.
+      return { cards: taken, items: current.items.slice(0, slotsWith(taken)) };
+    });
+  }
+
+  function toggleCenter(upgrade: CenterUpgrade) {
+    update((current) => ({
+      centers: current.centers.includes(upgrade.id)
+        ? // A second level goes when its first one does.
+          withIds(centers, current.centers)
+            .filter(({ id, after }) => id !== upgrade.id && after !== upgrade.id)
+            .map(({ id }) => id)
+        : [...current.centers, upgrade.id],
+    }));
+  }
+
+  function toggleItem(item: Item) {
+    update((current) => {
+      if (current.items.includes(item.id)) {
+        return { items: toggled(current.items, item.id) };
+      }
+
+      // With every slot taken, the item replaces the last one mounted.
+      const kept = current.items.slice(0, slotsWith(current.cards) - 1);
+      return { items: [...kept, item.id] };
+    });
+  }
+
+  return (
+    <div className="mt-6 grid grid-cols-1 gap-x-8 gap-y-10 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
+      <div className="flex flex-col gap-10">
+        <section aria-label="Level">
+          <SectionTab>Level</SectionTab>
+          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+            <LevelStepper
+              level={loadout.level}
+              highest={levels.length}
+              onChange={(level) => update(() => ({ level }))}
+              className="w-64"
+            />
+            <p className="flex items-center gap-1.5 text-text-dim">
+              Each level costs
+              <CostIcon className="size-4" />
+              <span className="text-credit-soft">{unit.levelCost}</span>
+            </p>
+          </div>
+        </section>
+
+        <section aria-label="Tech">
+          <SectionTab>Tech</SectionTab>
+          <p className="mt-3 text-text-dim">
+            {unit.name} can carry {unit.techSlots} at once, and each one on it
+            makes the next cost {TECH_PRICE_STEP} more.{" "}
+            <span aria-live="polite">
+              {loadout.techs.length} of {unit.techSlots} picked.
+            </span>
+          </p>
+          <ul className="mt-4 grid gap-1.5 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+            {unit.techs.map((tech) => {
+              const selected = loadout.techs.includes(tech);
+
+              return (
+                <li key={tech.id}>
+                  <LabOption
+                    name={tech.name}
+                    description={tech.description}
+                    icon={tech.icon}
+                    art="tech"
+                    cost={getTechPrice(tech, loadout)}
+                    selected={selected}
+                    unavailable={techsFull && !selected}
+                    onToggle={() => toggleTech(tech)}
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        <section aria-label="Reinforcements">
+          <SectionTab>Reinforcements</SectionTab>
+          <p className="mt-3 text-text-dim">
+            The cards that change {unit.name}&apos;s stats or prices, and the
+            army upgrades that reach it. A card with a counter can be taken
+            more than once.
+          </p>
+          <ul className="mt-4 grid gap-1.5 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+            {cards.map((card) => {
+              const copies = loadout.cards.filter(
+                (other) => other === card,
+              ).length;
+
+              return (
+                <li key={card.id}>
+                  <LabOption
+                    name={card.name}
+                    description={card.description}
+                    icon={card.icon}
+                    art={card.glyph ? "glyph" : "picture"}
+                    cost={card.cost}
+                    selected={copies > 0}
+                    onToggle={() => setCopies(card, copies > 0 ? 0 : 1)}
+                    copies={card.repeatable ? copies : undefined}
+                    onCopies={(next) => setCopies(card, next)}
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        <section aria-label="Items">
+          <SectionTab>Items</SectionTab>
+          {itemSlots > 0 ? (
+            <>
+              <p className="mt-3 text-text-dim">
+                {itemSlots > 1
+                  ? `Equipment Expansion lets ${unit.name} mount ${itemSlots} items. `
+                  : `${unit.name} mounts one item, or two with the Equipment Expansion army upgrade. `}
+                <span aria-live="polite">
+                  {loadout.items.length} of {itemSlots} mounted.
+                </span>
+              </p>
+              <div className="mt-4">
+                <LabItems
+                  items={items}
+                  mounted={loadout.items}
+                  onToggle={toggleItem}
+                />
+              </div>
+            </>
+          ) : (
+            <p className="mt-3 text-text-dim">
+              {unit.name} cannot mount equipment.
+            </p>
+          )}
+        </section>
+
+        <section aria-label="Specialist">
+          <SectionTab>Specialist</SectionTab>
+          <p className="mt-3 text-text-dim">
+            A match opens with one specialist, and it costs no supply. These
+            are the ones that change {unit.name}.
+          </p>
+          <ul className="mt-4 grid gap-1.5 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+            {specialists.map((specialist) => {
+              const selected = loadout.specialist === specialist;
+
+              return (
+                <li key={specialist.id}>
+                  <LabOption
+                    name={specialist.name}
+                    description={specialist.description}
+                    icon={specialist.icon}
+                    art="picture"
+                    selected={selected}
+                    onToggle={() =>
+                      update(() => ({
+                        specialist: selected ? undefined : specialist.id,
+                      }))
+                    }
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        <section aria-label="Tower Upgrades">
+          <SectionTab>Tower Upgrades</SectionTab>
+          <p className="mt-3 text-text-dim">
+            What a commander buys at the two centers for the whole army, as far
+            as it changes {unit.name}.
+          </p>
+          <div className="mt-4 grid gap-x-1.5 gap-y-6 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+            {CENTERS.map(({ id, label, lasts }) => (
+              <div key={id}>
+                <h3 className="text-xl text-ice">{label}</h3>
+                <p className="text-base text-text-dim">{lasts}</p>
+                <ul className="mt-2 grid gap-1.5">
+                  {centers
+                    .filter((upgrade) => upgrade.center === id)
+                    .map((upgrade) => {
+                      const selected = loadout.centers.includes(upgrade);
+                      const ready =
+                        !upgrade.after ||
+                        loadout.centers.some(
+                          (other) => other.id === upgrade.after,
+                        );
+
+                      return (
+                        <li key={upgrade.id}>
+                          <LabOption
+                            name={upgrade.name}
+                            description={upgrade.description}
+                            icon={upgrade.icon}
+                            art="glyph"
+                            cost={upgrade.cost}
+                            selected={selected}
+                            unavailable={!ready && !selected}
+                            onToggle={() => toggleCenter(upgrade)}
+                          />
+                        </li>
+                      );
+                    })}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      <section
+        id="result"
+        aria-label="Result"
+        className="scroll-mt-4 lg:sticky lg:top-4"
+      >
+        <SectionTab>Result</SectionTab>
+        <Frame className="p-4 pb-5">
+          <LabResult unit={unit} build={build} />
+        </Frame>
+
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            aria-disabled={picks === NO_PICKS}
+            onClick={() => setPicks(NO_PICKS)}
+            className={`${frameStyles({ shape: "button", tone: "raised" })} px-6 py-2 font-display text-sm uppercase text-ice transition-colors hover:text-white aria-disabled:text-text-dim/50`}
+          >
+            Clear loadout
+          </button>
+          <Link
+            href={`/units/${unit.slug}`}
+            className="text-sky underline-offset-4 hover:underline"
+          >
+            {unit.name}&apos;s page
+          </Link>
+        </div>
+
+        <details className="mt-4 text-base text-text-dim">
+          <summary className="cursor-pointer text-sky">
+            How the numbers are worked out
+          </summary>
+          <div className="mt-2 flex flex-col gap-2">
+            <p>
+              Every number a tech, an item, a card, a specialist or a tower
+              upgrade changes is read from the game&apos;s files. A level
+              multiplies HP and ATK. Bonuses to one stat are added together
+              and penalties are multiplied in, which is the rule the
+              game&apos;s wiki gives. Decimals are dropped, as the game does.
+            </p>
+            <p>
+              Every tech on a unit makes its next one cost {TECH_PRICE_STEP}{" "}
+              more. The files do not hold that figure. It is what the game
+              charges.
+            </p>
+            <p>
+              Only what the unit panel shows is counted. A second shot, a
+              shield or a burn is in the description and not in these numbers.
+            </p>
+          </div>
+        </details>
+      </section>
+
+      {/* On a small screen the result is far below the choices, so its main
+          numbers ride along at the bottom. */}
+      <a
+        href="#result"
+        aria-label="Go to the result"
+        className="sticky bottom-0 z-20 -mx-4 flex items-center justify-around gap-4 border-t border-edge bg-void px-4 py-2.5 text-xl text-white tabular-nums sm:-mx-6 lg:hidden"
+      >
+        <span className="flex items-center gap-2">
+          <GameIcon src="/ui/hp.png" className="size-5 text-sky" />
+          {build.stats.hp}
+        </span>
+        <span className="flex items-center gap-2">
+          <GameIcon src="/ui/atk.png" className="size-5 text-sky" />
+          {build.stats.attack}
+        </span>
+        <span className="flex items-center gap-2 font-semibold text-credit">
+          <CostIcon className="size-5" />
+          {build.cost.total}
+        </span>
+      </a>
+    </div>
+  );
+}
