@@ -88,3 +88,16 @@ export function CheckIcon({ className }: IconProps) {
     </svg>
   );
 }
+
+export function CloseIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
+      <path
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="3"
+        d="m5 5 14 14m0-14L5 19"
+      />
+    </svg>
+  );
+}

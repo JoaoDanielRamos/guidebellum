@@ -101,8 +101,11 @@ export const units = (unitsData as Unit[]).map((unit) => ({
 /** Unit levels in ascending order, starting from level 1. */
 export const levels = levelsData as Level[];
 
+/** Every tag, in the order of the game's own tag filter. */
+export const tags = tagsData as Tag[];
+
 const unitsBySlug = new Map(units.map((unit) => [unit.slug, unit]));
-const tagsById = new Map((tagsData as Tag[]).map((tag) => [tag.id, tag]));
+const tagsById = new Map(tags.map((tag) => [tag.id, tag]));
 
 // Unit slug -> the units it is strong against. Stored one way round only: the
 // weak-against lists are read off the same pairs, so the two can never disagree.
