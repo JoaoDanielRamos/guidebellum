@@ -1,0 +1,121 @@
+import Link from "next/link";
+import { Formation } from "@/components/formation";
+import { Frame, frameStyles } from "@/components/frame";
+import { ChevronsIcon } from "@/components/icons";
+import { ItemGrid } from "@/components/item-grid";
+import { MatchupList } from "@/components/matchup-list";
+import { SectionTab } from "@/components/section-tab";
+import { TechList } from "@/components/tech-list";
+import { UnitArt } from "@/components/unit-art";
+import { UnitStats } from "@/components/unit-stats";
+import { UnitTags } from "@/components/unit-tags";
+import { getUnitItems } from "@/lib/items";
+import {
+  getAdjacentUnits,
+  getMatchups,
+  getUnitTags,
+  levels,
+  type Unit,
+} from "@/lib/units";
+
+export function UnitProfile({ unit }: { unit: Unit }) {
+  const { previous, next } = getAdjacentUnits(unit);
+  const { strongAgainst, weakAgainst } = getMatchups(unit);
+  const items = getUnitItems(unit);
+
+  return (
+    <article>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <div className="flex w-fit items-center gap-3 bg-void/80 px-2 py-2">
+            <Link
+              href={`/units/${previous.slug}`}
+              aria-label={`Previous unit: ${previous.name}`}
+              className="text-signal transition-colors hover:text-sky"
+            >
+              <ChevronsIcon className="size-8" />
+            </Link>
+            <h1 className="min-w-48 text-center font-display text-2xl text-ice">
+              {unit.name}
+            </h1>
+            <Link
+              href={`/units/${next.slug}`}
+              aria-label={`Next unit: ${next.name}`}
+              className="text-signal transition-colors hover:text-sky"
+            >
+              <ChevronsIcon className="size-8 rotate-180" />
+            </Link>
+          </div>
+          <p className="mt-3 text-2xl text-text">{unit.subname}</p>
+        </div>
+
+        <Link
+          href="/"
+          className={`${frameStyles({ shape: "button", tone: "raised" })} px-8 py-2 font-display text-sm uppercase text-ice transition-colors hover:text-white`}
+        >
+          All units
+        </Link>
+      </div>
+
+      {/*
+       * Matchups come first in the document and on small screens. From `lg` up
+       * the artwork takes the left column and the matchups sit beside it.
+       */}
+      <div className="mt-8 grid grid-cols-[7rem_minmax(0,1fr)] gap-x-5 gap-y-6 sm:grid-cols-[10rem_minmax(0,1fr)] lg:grid-cols-[14rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-8">
+        <div className="col-span-2 grid gap-4 md:grid-cols-2 lg:col-span-1 lg:col-start-2 lg:row-start-1">
+          <MatchupList title="Strong against" tone="strong" units={strongAgainst} />
+          <MatchupList title="Weak against" tone="weak" units={weakAgainst} />
+        </div>
+
+        {/* The game's card art is 340x724, so it is never shown much wider than that. */}
+        <UnitArt
+          unit={unit}
+          alt={`${unit.name} artwork`}
+          sizes="(min-width: 64rem) 14rem, (min-width: 40rem) 10rem, 7rem"
+          preload
+          className="self-start lg:col-start-1 lg:row-span-2 lg:row-start-1"
+        />
+
+        <div className="flex flex-col gap-5 lg:col-start-2 lg:row-start-2">
+          <p className="max-w-prose text-xl text-text">{unit.description}</p>
+          <UnitTags tags={getUnitTags(unit)} />
+        </div>
+      </div>
+
+      <div className="mt-10 grid gap-8 md:grid-cols-2 lg:grid-cols-[20rem_minmax(0,1fr)_minmax(0,1fr)]">
+        <section aria-label="Stats">
+          <SectionTab>Stats</SectionTab>
+          <div className="mt-5 flex flex-col gap-6">
+            <UnitStats stats={unit.stats} levels={levels} />
+            <Formation count={unit.stats.unitCount} formation={unit.formation} />
+          </div>
+        </section>
+
+        <section aria-label="Tech">
+          <SectionTab>Tech</SectionTab>
+          <Frame className="p-3 pb-5">
+            <TechList techs={unit.techs} />
+          </Frame>
+        </section>
+
+        <section aria-label="Items" className="md:col-span-2 lg:col-span-1">
+          <SectionTab>Items</SectionTab>
+          <Frame className="p-3 pb-5">
+            {items.length > 0 ? (
+              <>
+                <p className="mb-3 text-base text-text-dim">
+                  Equipment {unit.name} can mount in 1v1 and 2v2.
+                </p>
+                <ItemGrid items={items} />
+              </>
+            ) : (
+              <p className="text-text-dim">
+                {unit.name} cannot mount equipment.
+              </p>
+            )}
+          </Frame>
+        </section>
+      </div>
+    </article>
+  );
+}

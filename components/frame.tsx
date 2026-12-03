@@ -1,0 +1,51 @@
+import type { ReactNode } from "react";
+
+/*
+ * The game's angled panels. The outline and fill are drawn on pseudo-elements
+ * behind the content rather than by clipping the element itself, so tooltips
+ * and focus rings inside a frame are never cut off.
+ */
+const BASE =
+  "relative isolate before:absolute before:inset-0 before:-z-10 before:[clip-path:var(--shape)] after:absolute after:inset-px after:-z-10 after:[clip-path:var(--shape)]";
+
+const SHAPES = {
+  /** Bottom-right corner cut. */
+  panel:
+    "[--shape:polygon(0_0,100%_0,100%_calc(100%_-_0.75rem),calc(100%_-_0.75rem)_100%,0_100%)]",
+  /** Top-right corner cut. */
+  tab: "[--shape:polygon(0_0,calc(100%_-_0.75rem)_0,100%_0.75rem,100%_100%,0_100%)]",
+  /** Top-left and bottom-right corners cut. */
+  button:
+    "[--shape:polygon(0.5rem_0,100%_0,100%_calc(100%_-_0.5rem),calc(100%_-_0.5rem)_100%,0_100%,0_0.5rem)]",
+  /** Top-left corner cut, matching the 36px cut in the game's 340x724 card art. */
+  card: "[--shape:polygon(10.6%_0,100%_0,100%_100%,0_100%,0_4.97%)]",
+};
+
+const TONES = {
+  panel: "before:bg-edge after:bg-void",
+  raised: "before:bg-edge after:bg-panel",
+  active:
+    "before:bg-edge-bright after:bg-linear-to-b after:from-signal after:to-signal-deep",
+};
+
+type FrameStyle = {
+  shape?: keyof typeof SHAPES;
+  tone?: keyof typeof TONES;
+};
+
+export function frameStyles({ shape = "panel", tone = "panel" }: FrameStyle = {}) {
+  return `${BASE} ${SHAPES[shape]} ${TONES[tone]}`;
+}
+
+type FrameProps = FrameStyle & {
+  className?: string;
+  children: ReactNode;
+};
+
+export function Frame({ shape, tone, className = "", children }: FrameProps) {
+  return (
+    <div className={`${frameStyles({ shape, tone })} ${className}`}>
+      {children}
+    </div>
+  );
+}

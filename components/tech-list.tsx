@@ -1,0 +1,38 @@
+import Image from "next/image";
+import { CostIcon } from "@/components/icons";
+import { Tooltip } from "@/components/tooltip";
+import type { Tech } from "@/lib/units";
+
+export function TechList({ techs }: { techs: Tech[] }) {
+  return (
+    <ul className="flex flex-col gap-1.5">
+      {techs.map((tech) => (
+        <li key={tech.id}>
+          <Tooltip
+            title={tech.name}
+            content={tech.description}
+            placement="beside"
+            className="flex items-stretch bg-row"
+          >
+            <span className="grid size-14 shrink-0 place-items-center bg-steel">
+              <Image
+                src={tech.icon}
+                alt=""
+                width={128}
+                height={128}
+                className="size-10"
+              />
+            </span>
+            <span className="flex flex-1 items-center justify-center px-3 text-center text-xl leading-tight text-white">
+              {tech.name}
+            </span>
+            <span className="flex w-20 shrink-0 items-center gap-1.5 text-xl text-credit-soft">
+              <CostIcon className="size-5" />
+              {tech.cost}
+            </span>
+          </Tooltip>
+        </li>
+      ))}
+    </ul>
+  );
+}
