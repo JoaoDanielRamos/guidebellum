@@ -34,3 +34,9 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## License
+
+The source code in this repository is released under the [MIT License](LICENSE).
+
+Mechabellum and all related names, artwork and game assets belong to their respective owners and are not covered by that license. This is an unofficial fan project and is not affiliated with or endorsed by the game's developer or publisher.
