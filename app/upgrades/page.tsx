@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { UpgradeCard } from "@/components/upgrade-card";
+import {
+  ReinforcementCard,
+  ReinforcementCardTints,
+} from "@/components/reinforcement-card";
 import { UpgradeList } from "@/components/upgrade-list";
 import { units, type Unit } from "@/lib/units";
 import { CATEGORIES, upgrades, type Upgrade } from "@/lib/upgrades";
@@ -17,16 +20,16 @@ function UnitHeading({ unit }: { unit: Unit }) {
     <h3 className="self-start">
       <Link
         href={`/units/${unit.slug}`}
-        className="group flex items-center gap-3 text-xl text-text transition-colors hover:text-white"
+        className="group flex items-center gap-2.5 text-xl text-text transition-colors hover:text-white"
       >
         <Image
           src={unit.thumbnail}
           alt=""
           width={174}
           height={174}
-          sizes="3rem"
+          sizes="2.5rem"
           quality={90}
-          className="size-12 border border-edge bg-void object-cover transition-colors group-hover:border-edge-bright"
+          className="size-10 border border-edge bg-void object-cover transition-colors group-hover:border-edge-bright"
         />
         {unit.name}
       </Link>
@@ -39,7 +42,7 @@ function toEntry(upgrade: Upgrade, heading?: "h4") {
     id: upgrade.id,
     category: upgrade.category,
     cost: upgrade.cost,
-    card: <UpgradeCard upgrade={upgrade} heading={heading} />,
+    card: <ReinforcementCard upgrade={upgrade} heading={heading} />,
   };
 }
 
@@ -84,6 +87,7 @@ export default function UpgradesPage() {
         or 2v2 match.
       </p>
 
+      <ReinforcementCardTints />
       <UpgradeList sections={sections} />
     </>
   );
