@@ -1,6 +1,7 @@
 import { JsonLd } from "@/components/json-ld";
 import { UnitCard } from "@/components/unit-card";
 import { UnitGrid } from "@/components/unit-grid";
+import { logPostHog } from "@/instrumentation";
 import { SITE_URL } from "@/lib/site";
 import { GAME } from "@/lib/site-links";
 import { tags, units } from "@/lib/units";
@@ -9,6 +10,8 @@ import { tags, units } from "@/lib/units";
 const EAGER_CARDS = 12;
 
 export default function HomePage() {
+  logPostHog("unit_catalog_rendered", { unit_count: units.length });
+
   return (
     <>
       {/* The header's lit tab is the title people see. */}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { BoardPlanner } from "@/components/board-planner";
+import { logPostHog } from "@/instrumentation";
 import { boards, boardUnits, SQUARE } from "@/lib/boards";
 
 export const metadata: Metadata = {
@@ -9,6 +10,8 @@ export const metadata: Metadata = {
 };
 
 export default function BoardPage() {
+  logPostHog("board_planner_rendered", { board_count: boards.length });
+
   return (
     <>
       {/* The header's lit tab is the title people see. */}

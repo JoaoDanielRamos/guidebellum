@@ -1,5 +1,8 @@
+"use client";
+
 import Image from "next/image";
 import type { ReactNode } from "react";
+import posthog from "posthog-js";
 import { frameStyles } from "@/components/frame";
 import { EpicGamesLogo, SteamLogo } from "@/components/store-logos";
 import { GAME } from "@/lib/site-links";
@@ -7,7 +10,7 @@ import { GAME } from "@/lib/site-links";
 type StorePlateProps = {
   href: string;
   /** Said after the words on the plate, where only the logo names the store. */
-  store?: string;
+  store: string;
   tone: "active" | "raised";
   logo: ReactNode;
   title: string;
@@ -25,6 +28,7 @@ function StorePlate({ href, store, tone, logo, title, note }: StorePlateProps) {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
+      onClick={() => posthog.capture("store_link_followed", { store })}
       className={`${frameStyles({ shape: "button", tone })} flex flex-col transition duration-150 hover:brightness-120 active:brightness-95 sm:flex-row sm:items-center`}
     >
       <span className="p-5">{logo}</span>
@@ -95,7 +99,7 @@ export function StoreCall() {
             <li className="w-full sm:w-auto">
               <StorePlate
                 href={GAME.steam}
-                store="on Steam"
+                store="steam"
                 tone="active"
                 logo={<SteamLogo className="h-[3.125rem] w-auto text-white" />}
                 title="Play Free"
@@ -105,6 +109,7 @@ export function StoreCall() {
             <li className="w-full sm:w-auto">
               <StorePlate
                 href={GAME.epic}
+                store="epic_games"
                 tone="raised"
                 logo={
                   <EpicGamesLogo className="h-[3.125rem] w-auto text-white" />
