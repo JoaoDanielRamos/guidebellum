@@ -23,13 +23,20 @@ const LINKS: NavLink[] = [
   },
   { href: "/specialists", label: "Specialists", segments: ["specialists"] },
   { href: "/lab", label: "Unit Lab", short: "Lab", segments: ["lab"] },
+  {
+    href: "/board",
+    label: "Board Planner",
+    short: "Board",
+    segments: ["board"],
+  },
 ];
 
 /** `segment` is the first part of the path, and is left out when not known. */
 function NavTabs({ segment }: { segment?: string | null }) {
   return (
     <nav aria-label="Main">
-      <ul className="flex items-end gap-1.5">
+      {/* On a phone the tabs can be wider than the screen, so the row scrolls. The padding keeps a focus ring from being cut off by that. */}
+      <ul className="-mx-1 -mt-1 flex items-end gap-1 overflow-x-auto px-1 pt-1 [scrollbar-width:none] sm:gap-1.5">
         {LINKS.map(({ href, label, short, segments }) => {
           const isCurrent =
             segment !== undefined && segments.includes(segment);
@@ -42,7 +49,7 @@ function NavTabs({ segment }: { segment?: string | null }) {
                 className={`${frameStyles({
                   shape: "tab",
                   tone: isCurrent ? "active" : "raised",
-                })} block px-4 py-2 text-center font-display text-xs transition-colors sm:min-w-40 sm:px-8 sm:text-base ${
+                })} block px-2.5 py-2 text-center font-display text-xs whitespace-nowrap transition-colors sm:px-3 sm:text-sm lg:min-w-40 lg:px-8 lg:text-base ${
                   isCurrent
                     ? "text-white"
                     : "text-text-dim hover:text-white hover:before:bg-edge-bright"

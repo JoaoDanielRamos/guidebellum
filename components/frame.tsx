@@ -26,6 +26,9 @@ const TONES = {
   raised: "before:bg-edge after:bg-panel",
   active:
     "before:bg-edge-bright after:bg-linear-to-b after:from-signal after:to-signal-deep",
+  /** The lit plate in the enemy's red. */
+  enemy:
+    "before:bg-red-400 after:bg-linear-to-b after:from-red-800 after:to-red-950",
 };
 
 type FrameStyle = {

@@ -1,0 +1,432 @@
+{
+  "square": 10,
+  "boards": [
+    {
+      "id": "1v1",
+      "name": "1v1",
+      "seats": [
+        {
+          "id": "solo",
+          "columns": 72,
+          "rows": 62,
+          "field": {
+            "column": 6,
+            "row": 32,
+            "columns": 60,
+            "rows": 30
+          },
+          "enemy": {
+            "column": 6,
+            "row": 0,
+            "columns": 60,
+            "rows": 30
+          },
+          "flanks": [
+            {
+              "side": "left",
+              "openRound": 2,
+              "column": 0,
+              "row": 0,
+              "columns": 6,
+              "rows": 30
+            },
+            {
+              "side": "right",
+              "openRound": 2,
+              "column": 66,
+              "row": 0,
+              "columns": 6,
+              "rows": 30
+            }
+          ],
+          "enemyFlanks": [
+            {
+              "side": "left",
+              "openRound": 2,
+              "column": 0,
+              "row": 32,
+              "columns": 6,
+              "rows": 30
+            },
+            {
+              "side": "right",
+              "openRound": 2,
+              "column": 66,
+              "row": 32,
+              "columns": 6,
+              "rows": 30
+            }
+          ],
+          "towers": [
+            {
+              "kind": "command-center",
+              "column": 21,
+              "row": 47,
+              "columns": 2,
+              "rows": 2
+            },
+            {
+              "kind": "research-center",
+              "column": 49,
+              "row": 47,
+              "columns": 2,
+              "rows": 2
+            }
+          ],
+          "enemyTowers": [
+            {
+              "kind": "research-center",
+              "column": 21,
+              "row": 13,
+              "columns": 2,
+              "rows": 2
+            },
+            {
+              "kind": "command-center",
+              "column": 49,
+              "row": 13,
+              "columns": 2,
+              "rows": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2v2",
+      "name": "2v2",
+      "seats": [
+        {
+          "id": "left",
+          "columns": 72,
+          "rows": 62,
+          "field": {
+            "column": 6,
+            "row": 32,
+            "columns": 60,
+            "rows": 30
+          },
+          "enemy": {
+            "column": 6,
+            "row": 0,
+            "columns": 60,
+            "rows": 30
+          },
+          "flanks": [
+            {
+              "side": "left",
+              "openRound": 2,
+              "column": 0,
+              "row": 0,
+              "columns": 6,
+              "rows": 30
+            },
+            {
+              "side": "right",
+              "openRound": 2,
+              "column": 66,
+              "row": 0,
+              "columns": 6,
+              "rows": 30
+            }
+          ],
+          "enemyFlanks": [
+            {
+              "side": "left",
+              "openRound": 2,
+              "column": 0,
+              "row": 32,
+              "columns": 6,
+              "rows": 30
+            },
+            {
+              "side": "right",
+              "openRound": 2,
+              "column": 66,
+              "row": 32,
+              "columns": 6,
+              "rows": 30
+            }
+          ],
+          "towers": [
+            {
+              "kind": "command-center",
+              "column": 21,
+              "row": 47,
+              "columns": 2,
+              "rows": 2
+            },
+            {
+              "kind": "research-center",
+              "column": 49,
+              "row": 47,
+              "columns": 2,
+              "rows": 2
+            }
+          ],
+          "enemyTowers": [
+            {
+              "kind": "research-center",
+              "column": 21,
+              "row": 13,
+              "columns": 2,
+              "rows": 2
+            },
+            {
+              "kind": "command-center",
+              "column": 49,
+              "row": 13,
+              "columns": 2,
+              "rows": 2
+            }
+          ],
+          "ally": {
+            "side": "right",
+            "gap": 13
+          }
+        },
+        {
+          "id": "right",
+          "columns": 72,
+          "rows": 62,
+          "field": {
+            "column": 6,
+            "row": 32,
+            "columns": 60,
+            "rows": 30
+          },
+          "enemy": {
+            "column": 6,
+            "row": 0,
+            "columns": 60,
+            "rows": 30
+          },
+          "flanks": [
+            {
+              "side": "left",
+              "openRound": 2,
+              "column": 0,
+              "row": 0,
+              "columns": 6,
+              "rows": 30
+            },
+            {
+              "side": "right",
+              "openRound": 2,
+              "column": 66,
+              "row": 0,
+              "columns": 6,
+              "rows": 30
+            }
+          ],
+          "enemyFlanks": [
+            {
+              "side": "left",
+              "openRound": 2,
+              "column": 0,
+              "row": 32,
+              "columns": 6,
+              "rows": 30
+            },
+            {
+              "side": "right",
+              "openRound": 2,
+              "column": 66,
+              "row": 32,
+              "columns": 6,
+              "rows": 30
+            }
+          ],
+          "towers": [
+            {
+              "kind": "command-center",
+              "column": 21,
+              "row": 47,
+              "columns": 2,
+              "rows": 2
+            },
+            {
+              "kind": "research-center",
+              "column": 49,
+              "row": 47,
+              "columns": 2,
+              "rows": 2
+            }
+          ],
+          "enemyTowers": [
+            {
+              "kind": "research-center",
+              "column": 21,
+              "row": 13,
+              "columns": 2,
+              "rows": 2
+            },
+            {
+              "kind": "command-center",
+              "column": 49,
+              "row": 13,
+              "columns": 2,
+              "rows": 2
+            }
+          ],
+          "ally": {
+            "side": "left",
+            "gap": 13
+          }
+        }
+      ]
+    },
+    {
+      "id": "2v2-compact",
+      "name": "2v2 Compact",
+      "seats": [
+        {
+          "id": "left",
+          "columns": 53,
+          "rows": 62,
+          "field": {
+            "column": 6,
+            "row": 32,
+            "columns": 47,
+            "rows": 30
+          },
+          "enemy": {
+            "column": 6,
+            "row": 0,
+            "columns": 47,
+            "rows": 30
+          },
+          "flanks": [
+            {
+              "side": "left",
+              "openRound": 2,
+              "column": 0,
+              "row": 0,
+              "columns": 6,
+              "rows": 30
+            }
+          ],
+          "enemyFlanks": [
+            {
+              "side": "left",
+              "openRound": 2,
+              "column": 0,
+              "row": 32,
+              "columns": 6,
+              "rows": 30
+            }
+          ],
+          "towers": [
+            {
+              "kind": "command-center",
+              "column": 21,
+              "row": 47,
+              "columns": 2,
+              "rows": 2
+            },
+            {
+              "kind": "research-center",
+              "column": 49,
+              "row": 47,
+              "columns": 2,
+              "rows": 2
+            }
+          ],
+          "enemyTowers": [
+            {
+              "kind": "research-center",
+              "column": 21,
+              "row": 13,
+              "columns": 2,
+              "rows": 2
+            },
+            {
+              "kind": "command-center",
+              "column": 49,
+              "row": 13,
+              "columns": 2,
+              "rows": 2
+            }
+          ],
+          "ally": {
+            "side": "right",
+            "gap": 0
+          }
+        },
+        {
+          "id": "right",
+          "columns": 53,
+          "rows": 62,
+          "field": {
+            "column": 0,
+            "row": 32,
+            "columns": 47,
+            "rows": 30
+          },
+          "enemy": {
+            "column": 0,
+            "row": 0,
+            "columns": 47,
+            "rows": 30
+          },
+          "flanks": [
+            {
+              "side": "right",
+              "openRound": 2,
+              "column": 47,
+              "row": 0,
+              "columns": 6,
+              "rows": 30
+            }
+          ],
+          "enemyFlanks": [
+            {
+              "side": "right",
+              "openRound": 2,
+              "column": 47,
+              "row": 32,
+              "columns": 6,
+              "rows": 30
+            }
+          ],
+          "towers": [
+            {
+              "kind": "command-center",
+              "column": 2,
+              "row": 47,
+              "columns": 2,
+              "rows": 2
+            },
+            {
+              "kind": "research-center",
+              "column": 30,
+              "row": 47,
+              "columns": 2,
+              "rows": 2
+            }
+          ],
+          "enemyTowers": [
+            {
+              "kind": "research-center",
+              "column": 2,
+              "row": 13,
+              "columns": 2,
+              "rows": 2
+            },
+            {
+              "kind": "command-center",
+              "column": 30,
+              "row": 13,
+              "columns": 2,
+              "rows": 2
+            }
+          ],
+          "ally": {
+            "side": "left",
+            "gap": 0
+          }
+        }
+      ]
+    }
+  ]
+}

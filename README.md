@@ -1,6 +1,6 @@
 # Guidebellum
 
-An unofficial reference for [Mechabellum](https://store.steampowered.com/app/669330/Mechabellum/), built to make the game easier to learn. Every unit, tech, item, reinforcement card and specialist is on a page you can read outside a match. A calculator, the Unit Lab, puts them on a unit and shows the stats and the cost it ends at.
+An unofficial reference for [Mechabellum](https://store.steampowered.com/app/669330/Mechabellum/), built to make the game easier to learn. Every unit, tech, item, reinforcement card and specialist is on a page you can read outside a match. A calculator, the Unit Lab, puts them on a unit and shows the stats and the cost it ends at. The Board Planner is the deployment grid, to lay out your squads and the enemy's before a match.
 
 ![The unit grid with the filter and sort controls above it and one tech tooltip open](docs/screenshots/home.webp)
 
@@ -82,6 +82,20 @@ Only what the unit panel shows is counted. A second shot, a shield or a burn sta
 
 ![Marksman in the lab at level 3 with three techs at rising prices, beside its stats and total cost](docs/screenshots/lab.webp)
 
+### Board Planner
+
+The battlefield from above, square for square: your field with its two towers, the enemy's field across from it with theirs, and the flanks. Pick 1v1, 2v2 or 2v2 Compact, and in 2v2 which side of the team you are on. Then set squads down the way you would in a match.
+
+A squad takes the squares the game gives it, five by two for a pack of Crawlers and seven by seven for a War Factory, and it can be turned a quarter, which is what the game calls switching formation. As in the game, a squad cannot stand on another squad or on a Command Center or Research Center, and it cannot stick out of a field or a flank.
+
+Blue ground is yours and red ground is the enemy's. Your flanks lie beside the enemy's field. The enemy's lie beside yours, which is where a flank attack on you lands. Nobody can deploy to a flank before round 2. A squad set down on red ground is an enemy squad, so you can lay out what you expect to face and plan against it. While you place or drag a squad it shows green on your ground, red on the enemy's, and yellow hazard stripes where it cannot stand.
+
+Select a squad to see its range as a ring. A plate slides down from the top of the screen with the squad's name and cost, and stays in view however far the page is scrolled. The grid and the range are in the same metres, so the ring shows what a unit reaches from where it stands, and what an enemy unit reaches on your side.
+
+Two counters add up the squads and what they cost, yours and the enemy's. The layout is kept in the page address, so copying the link shares the board, and the browser brings the last one back on the next visit.
+
+![A 1v1 board with twenty squads on your field and flanks, fifteen enemy squads in red across from them, and the range ring of a Marksman reaching into the enemy's field](docs/screenshots/board.webp)
+
 ### Counter lists
 
 The strong against and weak against lists are still empty. The game has no counter table to import, so they have to be written by hand, and that work has not landed yet.
@@ -97,6 +111,8 @@ Two numbers are worked out from those files instead of read off them. A reinforc
 The lab works its numbers out from the same files. The change each tech, item, card, specialist and center upgrade makes is stored there as a number, and a level multiplies HP and ATK. What the files do not say is how several changes to one stat combine. The lab adds bonuses together and multiplies penalties in, which is the rule the [game's wiki](https://mbwiki.dreamhaven.com/mechanics/buffs-debuffs-items/) gives. It also adds seconds to an attack interval before it applies percentages, and that order is my own reading. If a number in the lab disagrees with the game, look there first.
 
 Two things in the lab come from the game on screen instead of its files. HP and ATK lose their decimals instead of being rounded: an Abyss with 3859 ATK and a tech worth 35% more shows 5209, and the product is 5209.65. And the 200 that each tech adds to the price of the next is nowhere in the files, which only hold a per-unit setting that would replace it and is left at zero in 1v1 and 2v2. Both were checked in the Testing Grounds.
+
+The boards are read from the game's map files: the size of every field and flank, where each player's two towers stand, and the first round a flank can be used. One square of the grid is 10 metres. The files give a squad's size, a tower's size and a range in those metres, which is why a range ring can be drawn on the grid. The ring is drawn from the middle of a squad, and that is a choice of mine: in a squad of many, each unit measures from where it stands. The Siege maps of 2v2 are not on the page, since a player's own side there is laid out as in 1v1.
 
 The matchups are the exception. They are opinion, and they are kept in a separate file for that reason.
 
@@ -130,10 +146,10 @@ Then open [http://localhost:3000](http://localhost:3000).
 ## Project layout
 
 ```
-app/          the unit grid, one page per unit, powers and upgrades, specialists, the unit lab
+app/          the unit grid, one page per unit, powers and upgrades, specialists, the unit lab, the board planner
 components/   interface pieces, styled with Tailwind
-data/         units, tags, items, levels, upgrades, center upgrades, openings and matchups as JSON
-lib/          typed access to the data, the stat list, the item rules and the lab's arithmetic
+data/         units, tags, items, levels, upgrades, center upgrades, openings, boards and matchups as JSON
+lib/          typed access to the data, the stat list, the item rules, the lab's arithmetic and the board's placement rules
 public/       artwork and icons from the game
 ```
 
