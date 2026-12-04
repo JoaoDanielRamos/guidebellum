@@ -100,9 +100,19 @@ Two counters add up the squads and what they cost, yours and the enemy's. The la
 
 The strong against and weak against lists are still empty. The game has no counter table to import, so they have to be written by hand, and that work has not landed yet.
 
+### On every page
+
+Every page ends with an invitation to play. Mechabellum has a Free Edition on Steam, and the full game is sold there and on the Epic Games Store. The two buttons are plain links with no referral in them.
+
+The footer below it lists the site's sections and the game's own places: its site, its two store pages and its Discord. It also says who owns what. Guidebellum is a fan project that makes no money, and the game with everything taken from it belongs to Game River and Dreamhaven.
+
+![The invitation to play above the footer, with a button for Steam and one for the Epic Games Store](docs/screenshots/footer.webp)
+
 ## Where the data comes from
 
 Stats, techs, tags, items, powers, upgrades, specialists, lineups and all artwork are taken from the game's own files, version 2.1.0.3, instead of being typed in by hand. The game is patched often, so check that version against yours before trusting a number.
+
+Three pictures come from elsewhere. The Mechabellum logo above the footer is the copy the Steam client keeps for its library, which is larger than the one inside the game. The Steam and Epic Games logos on the two store buttons are those companies' own marks.
 
 Fifteen items in those files are left out. The game allows them in 1v1 and 2v2, yet nothing in such a match gives them, neither a card nor a specialist. They are most likely the items of the Experimental Equipment rule in Rift mode, a link the files do not spell out.
 
