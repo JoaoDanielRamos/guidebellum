@@ -23,6 +23,8 @@ const SHAPES = {
    * share of it, or the frame's cut would be flatter than the art's own.
    */
   card: "[--shape:polygon(10.6%_0,100%_0,100%_100%,0_100%,0_var(--card-cut,4.97%))]",
+  /** The same corner cut on a small plate, for a mark that sits in that corner of a card. */
+  mark: "[--shape:polygon(0.375rem_0,100%_0,100%_100%,0_100%,0_0.375rem)]",
 };
 
 const TONES = {
