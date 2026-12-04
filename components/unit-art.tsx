@@ -3,8 +3,21 @@ import type { ReactNode } from "react";
 import { frameStyles } from "@/components/frame";
 import type { Unit } from "@/lib/units";
 
+/**
+ * How much of the game's card art shows. Toward the bottom the art fades into
+ * a plain dark, where the game writes the unit's name. By row 560 of its 724
+ * the painting has all but gone on every unit.
+ */
+const CROPS = {
+  /** The whole card, for when something is written over the dark part. */
+  card: "aspect-[340/724]",
+  /** The painting alone, for when nothing is. */
+  painting: "aspect-[340/560]",
+};
+
 type UnitArtProps = {
   unit: Unit;
+  crop?: keyof typeof CROPS;
   /** Describes the artwork. Leave it out where the unit is named beside it. */
   alt?: string;
   sizes: string;
@@ -20,6 +33,7 @@ type UnitArtProps = {
  */
 export function UnitArt({
   unit,
+  crop = "card",
   alt = "",
   sizes,
   loading,
@@ -29,7 +43,7 @@ export function UnitArt({
 }: UnitArtProps) {
   return (
     <div
-      className={`${frameStyles({ shape: "card" })} aspect-[340/724] ${className}`}
+      className={`${frameStyles({ shape: "card" })} ${CROPS[crop]} ${className}`}
     >
       <span className="absolute inset-px z-[-1] [clip-path:var(--shape)] transition-[filter] group-hover/card:brightness-110">
         <Image
@@ -40,7 +54,7 @@ export function UnitArt({
           quality={90}
           loading={loading}
           preload={preload}
-          className="object-cover"
+          className="object-cover object-top"
         />
       </span>
       {children}

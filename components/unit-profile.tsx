@@ -81,6 +81,7 @@ export function UnitProfile({ unit }: { unit: Unit }) {
         {/* The game's card art is 340x724, so it is never shown much wider than that. */}
         <UnitArt
           unit={unit}
+          crop="painting"
           alt={`${unit.name} artwork`}
           sizes="(min-width: 64rem) 14rem, (min-width: 40rem) 10rem, 7rem"
           preload
