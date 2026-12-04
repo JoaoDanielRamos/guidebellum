@@ -1,4 +1,4 @@
-# Guidebellum
+# <img src="app/icon.svg" alt="" width="28" height="28"> Guidebellum
 
 An unofficial reference for [Mechabellum](https://store.steampowered.com/app/669330/Mechabellum/), built to make the game easier to learn. Every unit, tech, item, reinforcement card and specialist is on a page you can read outside a match. A calculator, the Unit Lab, puts them on a unit and shows the stats and the cost it ends at. The Board Planner is the deployment grid, to lay out your squads and the enemy's before a match.
 
