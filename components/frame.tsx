@@ -17,8 +17,12 @@ const SHAPES = {
   /** Top-left and bottom-right corners cut. */
   button:
     "[--shape:polygon(0.5rem_0,100%_0,100%_calc(100%_-_0.5rem),calc(100%_-_0.5rem)_100%,0_100%,0_0.5rem)]",
-  /** Top-left corner cut, matching the 36px cut in the game's 340x724 card art. */
-  card: "[--shape:polygon(10.6%_0,100%_0,100%_100%,0_100%,0_4.97%)]",
+  /**
+   * Top-left corner cut, matching the 36px cut in the game's 340x724 card
+   * art. Art cropped to another height sets `--card-cut` to those 36px as a
+   * share of it, or the frame's cut would be flatter than the art's own.
+   */
+  card: "[--shape:polygon(10.6%_0,100%_0,100%_100%,0_100%,0_var(--card-cut,4.97%))]",
 };
 
 const TONES = {
