@@ -1,0 +1,44 @@
+{
+  "fang": {
+    "Grenade Launcher": ["crawler"],
+    "Range Enhancement + Ignite": ["sandworm"]
+  },
+  "void-eye": {
+    "Aerial Mode": ["vortex", "vulcan"]
+  },
+  "arclight": {
+    "Anti-Aircraft Ammunition": ["wasp"]
+  },
+  "marksman": {
+    "Assault Mode": ["crawler"]
+  },
+  "mustang": {
+    "High-Explosive Ammo": ["crawler"],
+    "Culling Rounds": ["crawler"],
+    "Missile Interceptor": ["stormcaller"]
+  },
+  "sabertooth": {
+    "Missile Interceptor": ["stormcaller"]
+  },
+  "tarantula": {
+    "Anti-Aircraft Ammunition": ["wasp"]
+  },
+  "phoenix": {
+    "Energy Shield": ["marksman"]
+  },
+  "phantom-ray": {
+    "High-Explosive Ammo": ["fang"]
+  },
+  "farseer": {
+    "Missile Interceptor": ["stormcaller"]
+  },
+  "fortress": {
+    "Anti-Air Barrage": ["wasp", "phoenix", "overlord"]
+  },
+  "sandworm": {
+    "Anti-Aerial": ["wasp", "phoenix", "overlord"]
+  },
+  "war-factory": {
+    "Missile Interceptor": ["stormcaller"]
+  }
+}
