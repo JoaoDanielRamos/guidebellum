@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useEffectEvent, useMemo, useState } from "react";
-import posthog from "posthog-js";
 import { BoardPill, type PillSubject } from "@/components/board-pill";
 import { BoardRoster } from "@/components/board-roster";
 import { BoardStage } from "@/components/board-stage";
@@ -159,14 +158,7 @@ export function BoardPlanner({ boards, units, metres }: BoardPlannerProps) {
 
   function place(square: Square) {
     if (!armed) return;
-
-    const squad = { ...armed, column: square.column, row: square.row };
-    commit([...squads, squad]);
-    posthog.capture("board_squad_placed", {
-      board_id: board.id,
-      unit_slug: squad.unit,
-      side: sideOf(seat, squad),
-    });
+    commit([...squads, { ...armed, column: square.column, row: square.row }]);
   }
 
   /** For the keyboard: the squad goes to the first free place and is picked, ready to be moved. */
@@ -177,15 +169,9 @@ export function BoardPlanner({ boards, units, metres }: BoardPlannerProps) {
       firstFree(seat, areasOf(squads, unitsBySlug), footprintOf(unit, false));
     if (!square) return;
 
-    const squad = { unit: slug, ...square, turned: false };
     setArmed(undefined);
     setSelected(squadKey(square));
-    commit([...squads, squad]);
-    posthog.capture("board_squad_placed", {
-      board_id: board.id,
-      unit_slug: squad.unit,
-      side: sideOf(seat, squad),
-    });
+    commit([...squads, { unit: slug, ...square, turned: false }]);
   }
 
   /** Puts `next` in the place of the picked squad, if it can stand there. */
@@ -205,13 +191,13 @@ export function BoardPlanner({ boards, units, metres }: BoardPlannerProps) {
     if (!squad) return;
 
     setSelected(squadKey(square));
-    const moved = { ...squad, column: square.column, row: square.row };
-    commit(squads.map((other) => (other === squad ? moved : other)));
-    posthog.capture("board_squad_moved", {
-      board_id: board.id,
-      unit_slug: moved.unit,
-      side: sideOf(seat, moved),
-    });
+    commit(
+      squads.map((other) =>
+        other === squad
+          ? { ...squad, column: square.column, row: square.row }
+          : other,
+      ),
+    );
   }
 
   function turn() {
@@ -252,13 +238,7 @@ export function BoardPlanner({ boards, units, metres }: BoardPlannerProps) {
     navigator.clipboard
       .writeText(window.location.href)
       .then(
-        () => {
-          setCopy("Link Copied");
-          posthog.capture("board_layout_shared", {
-            board_id: board.id,
-            squad_count: squads.length,
-          });
-        },
+        () => setCopy("Link Copied"),
         // A browser can refuse. The address bar still holds the link.
         () => setCopy("Copy Failed"),
       )

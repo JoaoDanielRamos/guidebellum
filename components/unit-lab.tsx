@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import posthog from "posthog-js";
 import { Frame, frameStyles } from "@/components/frame";
 import { CostIcon, GameIcon } from "@/components/icons";
 import { LabItems } from "@/components/lab-items";
@@ -114,18 +113,6 @@ export function UnitLab({
     setPicks((current) => ({ ...current, ...change(current) }));
   }
 
-  function captureLoadoutUpdate(category: string) {
-    posthog.capture("lab_loadout_updated", {
-      unit_slug: unit.slug,
-      category,
-    });
-  }
-
-  function setLevel(level: number) {
-    update(() => ({ level }));
-    captureLoadoutUpdate("level");
-  }
-
   /** How many items the unit can carry with these cards on it. */
   function slotsWith(cardIds: string[]) {
     return getItemSlots(unit, withIds(cards, cardIds));
@@ -133,7 +120,6 @@ export function UnitLab({
 
   function toggleTech(tech: Tech) {
     update(({ techs }) => ({ techs: toggled(techs, tech.id) }));
-    captureLoadoutUpdate("tech");
   }
 
   /** Puts a card on the unit that many times. Most cards can be taken once. */
@@ -147,7 +133,6 @@ export function UnitLab({
       // An item slot that goes takes the item in it along.
       return { cards: taken, items: current.items.slice(0, slotsWith(taken)) };
     });
-    captureLoadoutUpdate("reinforcement");
   }
 
   function toggleCenter(upgrade: CenterUpgrade) {
@@ -159,7 +144,6 @@ export function UnitLab({
             .map(({ id }) => id)
         : [...current.centers, upgrade.id],
     }));
-    captureLoadoutUpdate("tower_upgrade");
   }
 
   function toggleItem(item: Item) {
@@ -172,13 +156,6 @@ export function UnitLab({
       const kept = current.items.slice(0, slotsWith(current.cards) - 1);
       return { items: [...kept, item.id] };
     });
-    captureLoadoutUpdate("item");
-  }
-
-  function toggleSpecialist(specialist: Specialist) {
-    const selected = loadout.specialist === specialist;
-    update(() => ({ specialist: selected ? undefined : specialist.id }));
-    captureLoadoutUpdate("specialist");
   }
 
   return (
@@ -190,7 +167,7 @@ export function UnitLab({
             <LevelStepper
               level={loadout.level}
               highest={levels.length}
-              onChange={setLevel}
+              onChange={(level) => update(() => ({ level }))}
               className="w-64"
             />
             <p className="flex items-center gap-1.5 text-text-dim">
@@ -309,7 +286,11 @@ export function UnitLab({
                     icon={specialist.icon}
                     art="picture"
                     selected={selected}
-                    onToggle={() => toggleSpecialist(specialist)}
+                    onToggle={() =>
+                      update(() => ({
+                        specialist: selected ? undefined : specialist.id,
+                      }))
+                    }
                   />
                 </li>
               );
@@ -375,16 +356,7 @@ export function UnitLab({
           <button
             type="button"
             aria-disabled={picks === NO_PICKS}
-            onClick={
-              picks === NO_PICKS
-                ? undefined
-                : () => {
-                    setPicks(NO_PICKS);
-                    posthog.capture("lab_loadout_cleared", {
-                      unit_slug: unit.slug,
-                    });
-                  }
-            }
+            onClick={() => setPicks(NO_PICKS)}
             className={`${frameStyles({ shape: "button", tone: "raised" })} px-6 py-2 font-display text-sm uppercase text-ice transition-colors hover:text-white aria-disabled:text-text-dim/50`}
           >
             Clear loadout
