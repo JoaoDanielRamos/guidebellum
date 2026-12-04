@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { CardCarousel } from "@/components/card-carousel";
 import { FilterBar } from "@/components/filter-bar";
 import { CostIcon } from "@/components/icons";
 import { SectionTab } from "@/components/section-tab";
@@ -15,7 +16,7 @@ type Entry = {
 
 type Group = {
   id: string;
-  /** Shown beside the group's cards. */
+  /** Shown above the group's cards, which then stay together. */
   heading?: ReactNode;
   entries: Entry[];
 };
@@ -60,7 +61,7 @@ type UpgradeListProps = {
   sections: Section[];
 };
 
-/** The cards of every category under one filter menu. */
+/** The cards of every category under one filter menu, a row to each category. */
 export function UpgradeList({ sections }: UpgradeListProps) {
   const entries = sections.flatMap((section) =>
     section.groups.flatMap((group) => group.entries),
@@ -70,6 +71,31 @@ export function UpgradeList({ sections }: UpgradeListProps) {
 
   const isShown = (group: Group) =>
     group.entries.some((entry) => shown.has(entry));
+
+  // A group with a heading moves as one slide. Any other card is a slide of its own.
+  const toSlides = (group: Group) => {
+    const cards = group.entries.filter((entry) => shown.has(entry));
+
+    return group.heading
+      ? [
+          {
+            id: group.id,
+            content: (
+              <div className="flex flex-col gap-2.5">
+                {group.heading}
+                <ul className="flex gap-3">
+                  {cards.map((entry) => (
+                    <li key={entry.id} className="flex">
+                      {entry.card}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ),
+          },
+        ]
+      : cards.map((entry) => ({ id: entry.id, content: entry.card }));
+  };
 
   return (
     <>
@@ -86,40 +112,18 @@ export function UpgradeList({ sections }: UpgradeListProps) {
         </p>
       )}
 
-      {sections.map((section) => (
-        <section
-          key={section.id}
-          aria-label={section.label}
-          hidden={!section.groups.some(isShown)}
-          className="mt-8"
-        >
-          <SectionTab>{section.label}</SectionTab>
-          <p className="mt-3 text-text-dim">{section.summary}</p>
-
-          <div className="mt-4 flex flex-col gap-3">
-            {section.groups.map((group) => (
-              <div
-                key={group.id}
-                hidden={!isShown(group)}
-                className={
-                  group.heading
-                    ? "grid gap-x-4 gap-y-2 border-t border-edge/40 pt-3 md:grid-cols-[10rem_minmax(0,1fr)]"
-                    : undefined
-                }
-              >
-                {group.heading}
-                <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                  {group.entries.map((entry) => (
-                    <li key={entry.id} hidden={!shown.has(entry)}>
-                      {entry.card}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </section>
-      ))}
+      {sections
+        .filter((section) => section.groups.some(isShown))
+        .map((section) => (
+          <section key={section.id} aria-label={section.label} className="mt-8">
+            <SectionTab>{section.label}</SectionTab>
+            <CardCarousel
+              label={section.label}
+              caption={section.summary}
+              slides={section.groups.filter(isShown).flatMap(toSlides)}
+            />
+          </section>
+        ))}
     </>
   );
 }
