@@ -14,6 +14,11 @@ const PLACEMENTS = {
     trigger: "relative",
     tip: `${SHEET} lg:bottom-[calc(100%+0.5rem)] lg:left-0 lg:before:absolute lg:before:inset-x-0 lg:before:top-full lg:before:h-2.5`,
   },
+  /** Under the trigger, for one near the top of its page. */
+  below: {
+    trigger: "relative",
+    tip: `${SHEET} lg:top-[calc(100%+0.5rem)] lg:left-0 lg:before:absolute lg:before:inset-x-0 lg:before:bottom-full lg:before:h-2.5`,
+  },
   /** To the left of the trigger, for content in a right-hand column. */
   beside: {
     trigger: "relative",
@@ -26,6 +31,11 @@ const PLACEMENTS = {
   over: {
     trigger: "",
     tip: "absolute inset-x-0 bottom-[calc(100%+0.375rem)] before:absolute before:inset-x-0 before:top-full before:h-2",
+  },
+  /** As `over`, but opening below the block. */
+  under: {
+    trigger: "",
+    tip: "absolute inset-x-0 top-[calc(100%+0.375rem)] before:absolute before:inset-x-0 before:bottom-full before:h-2",
   },
 };
 

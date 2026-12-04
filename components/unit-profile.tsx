@@ -4,6 +4,7 @@ import { Frame, frameStyles } from "@/components/frame";
 import { ChevronsIcon } from "@/components/icons";
 import { ItemGrid } from "@/components/item-grid";
 import { MatchupList } from "@/components/matchup-list";
+import { PatchMark } from "@/components/patch-mark";
 import { SectionTab } from "@/components/section-tab";
 import { TechList } from "@/components/tech-list";
 import { UnitArt } from "@/components/unit-art";
@@ -11,6 +12,7 @@ import { UpgradeCard } from "@/components/upgrade-card";
 import { UnitStats } from "@/components/unit-stats";
 import { UnitTags } from "@/components/unit-tags";
 import { getUnitItems } from "@/lib/items";
+import { getUnitPatch } from "@/lib/patch";
 import { getUnitUpgrades } from "@/lib/upgrades";
 import {
   getAdjacentUnits,
@@ -25,6 +27,7 @@ export function UnitProfile({ unit }: { unit: Unit }) {
   const { strongAgainst, weakAgainst } = getMatchups(unit);
   const items = getUnitItems(unit);
   const upgrades = getUnitUpgrades(unit);
+  const patched = getUnitPatch(unit);
 
   return (
     <article>
@@ -81,8 +84,11 @@ export function UnitProfile({ unit }: { unit: Unit }) {
           alt={`${unit.name} artwork`}
           sizes="(min-width: 64rem) 14rem, (min-width: 40rem) 10rem, 7rem"
           preload
-          className="self-start lg:row-span-2"
-        />
+          // Above what follows it, where the tooltip of its patch mark opens.
+          className="z-10 self-start lg:row-span-2"
+        >
+          {patched && <PatchMark {...patched} placement="below" />}
+        </UnitArt>
 
         <div className="flex flex-col gap-5">
           <p className="max-w-prose text-xl text-text">{unit.description}</p>

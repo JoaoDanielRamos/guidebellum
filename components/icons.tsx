@@ -113,6 +113,25 @@ export function CloseIcon({ className }: IconProps) {
 }
 
 /**
+ * A chevron up over a chevron down, each in a colour of its own: part of a
+ * change went one way and part the other. `up` and `down` are text colours.
+ */
+export function UpDownIcon({
+  className,
+  up,
+  down,
+}: IconProps & { up: string; down: string }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
+      <g fill="none" stroke="currentColor" strokeWidth="2.5">
+        <path className={up} d="m4 10.5 8-7 8 7" />
+        <path className={down} d="m4 13.5 8 7 8-7" />
+      </g>
+    </svg>
+  );
+}
+
+/**
  * Bars running from long to short beside a downward arrow: highest first.
  * Flipped top to bottom it reads as lowest first.
  */

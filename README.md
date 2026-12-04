@@ -2,7 +2,7 @@
 
 An unofficial reference for [Mechabellum](https://store.steampowered.com/app/669330/Mechabellum/), built to make the game easier to learn. Every unit, tech, item, reinforcement card and specialist is on a page you can read outside a match. A calculator, the Unit Lab, puts them on a unit and shows the stats and the cost it ends at. The Board Planner is the deployment grid, to lay out your squads and the enemy's before a match.
 
-![The unit grid with the filter and sort controls above it and one tech tooltip open](docs/screenshots/home.webp)
+![The unit grid with the filter and sort controls above it, a patch mark on the cards of changed units and one tech tooltip open](docs/screenshots/home.webp)
 
 ## The game
 
@@ -36,6 +36,8 @@ The home page lists all 33 units as cards, in the order of the game's collection
 Above the cards is a filter menu with the game's tags and the six unit costs. Tick Air and Anti-Aerial, say, and only the units with both tags stay. Tags a unit gains from a tech count too.
 
 The cards can also be sorted by any stat, highest first or lowest first: cost, HP, speed, ATK, splash range, attack interval, range or target. While a sort is on, each card shows its value for that stat.
+
+A unit the last balance update changed carries a mark in the top corner of its card, and of its artwork on its own page: two chevrons up for a buff, two down for a nerf, and one of each where the update did both. Hover the mark to see what changed.
 
 Every unit has its own page with:
 
@@ -132,7 +134,9 @@ The boards are read from the game's map files: the size of every field and flank
 
 The two button sounds are the game's own clips, the ones its menus play on a hover and on a press. They are stored without loss, with only the silence at their end cut off. The game does not play a clip the same way twice: it draws a volume and a pitch from a small range each time, and the site draws from the same ranges. The files also give each sound a limit of 7. I read that as the most copies of it that play at once, which is what keeps a pointer swept over a row of buttons from rattling, and the site keeps to it. One number is mine: the press plays at six tenths of the game's level, chosen by ear. The hover is as the game has it, well under the press.
 
-The matchups are the exception. They are opinion, and they are kept in a separate file for that reason.
+Two things do not come from the game's files. The matchups are opinion, and they are kept in a separate file for that reason.
+
+The patch marks are the other. The files hold the numbers as they are now and nothing of what they were, so what an update changed is written down by hand from [the developers' notes](https://store.steampowered.com/news/app/669330/view/667256037088166537). The marks show the last update that changed a unit, which is Update 2.1 of 13 November 2026. The updates since then fixed bugs only. Where the files hold a number the notes give, the two agree. Calling a change a buff or a nerf is my reading of it: a unit with only buffs is marked buffed, one with only nerfs is marked nerfed, and one with both is marked rebalanced. Only changes to a unit and its techs count. Powers, items, the reinforcement pool and bug fixes are left out.
 
 ## Built with
 
@@ -175,7 +179,7 @@ The token is public by design, since all it can do is send events. `next.config.
 ```
 app/          the unit grid, one page per unit, powers and upgrades, specialists, the unit lab, the board planner
 components/   interface pieces, styled with Tailwind
-data/         units, tags, items, levels, upgrades, center upgrades, openings, boards, button sounds and matchups as JSON
+data/         units, tags, items, levels, upgrades, center upgrades, openings, boards, button sounds, matchups and the last patch as JSON
 lib/          typed access to the data, the stat list, the item rules, the lab's arithmetic, the board's placement rules, the button sounds and the visit count
 public/       artwork, icons and button sounds from the game
 ```
