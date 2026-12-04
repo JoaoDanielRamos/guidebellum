@@ -18,9 +18,18 @@ export type Upgrade = {
   category: UpgradeCategory;
   /** In supply. Zero is free. */
   cost: number;
+  /**
+   * The game's level of the card. It colours the card, and prices the ones
+   * that have no price of their own.
+   */
+  tier: 1 | 2 | 3 | 4;
   icon: string;
   /** A drawing on a clear background, as opposed to a picture that fills its square. */
   glyph: boolean;
+  /** The larger picture the game puts on the card's face. */
+  art: string;
+  /** Set where that picture is a painting. The rest are drawings on a clear background. */
+  painted?: boolean;
   /** Slug of the one unit the upgrade changes. */
   unit?: string;
   /** For an army upgrade that does not reach every unit: the slugs of the ones it does. */
@@ -28,6 +37,8 @@ export type Upgrade = {
   /** For an army upgrade: what a unit must be for the upgrade to reach it. */
   requires?: ItemRequirement[];
   effects?: Effects;
+  /** For a power: the rounds before it can be used again. */
+  cooldown?: number;
   /** Set on a card that can be taken more than once in a match. */
   repeatable?: boolean;
   /** The rounds the card can be offered in, where the game limits them. */
