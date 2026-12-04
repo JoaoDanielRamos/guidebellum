@@ -64,7 +64,7 @@ Between rounds the game offers both players the same reinforcements, and each pi
 - Supply and Support: supply, deployment and devices
 - Equipment, the items to mount on a unit
 
-Each card has the game's description and the cost, and says so when it is only offered in some rounds. A filter narrows the page by category and cost. What the Research Center and the Command Center sell is not on the page. The lab has the part of it that changes a unit's stats.
+Each card has the game's description and the cost, and says so when it is only offered in some rounds. A unit's upgrades run from the cheapest to the most expensive. A filter narrows the page by category and cost. What the Research Center and the Command Center sell is not on the page. The lab has the part of it that changes a unit's stats.
 
 ![Army upgrades and the first unit upgrades on the powers and upgrades page](docs/screenshots/upgrades.webp)
 
