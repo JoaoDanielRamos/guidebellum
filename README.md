@@ -64,9 +64,11 @@ Between rounds the game offers both players the same reinforcements, and each pi
 - Supply and Support: supply, deployment and devices
 - Equipment, the items to mount on a unit
 
-Each card has the game's description and the cost, and says so when it is only offered in some rounds. A unit's upgrades run from the cheapest to the most expensive. A filter narrows the page by category and cost. What the Research Center and the Command Center sell is not on the page. The lab has the part of it that changes a unit's stats.
+Each group is a row of cards to drag, swipe or step through. A card is drawn the way the game deals it, with the same frame, the same picture and the color of its level: grey, blue, amber or red. That way a card on the page is the one you will see in a match. Each has the game's description and the cost. A power states its cooldown, and a card that is only offered in some rounds says so. A unit's upgrades run from the cheapest to the most expensive.
 
-![Army upgrades and the first unit upgrades on the powers and upgrades page](docs/screenshots/upgrades.webp)
+A filter narrows the page by category and cost. What the Research Center and the Command Center sell is not on the page. The lab has the part of it that changes a unit's stats.
+
+![Battlefield powers and army upgrades as rows of cards drawn like the game's](docs/screenshots/upgrades.webp)
 
 ### Specialists
 
@@ -146,6 +148,7 @@ The patch marks are the other. The files hold the numbers as they are now and no
 - React 19 and TypeScript.
 - [Tailwind CSS](https://tailwindcss.com) 4, with the utilities written in the components.
 - Xolonium, the display typeface the game itself uses, and Barlow Condensed for text.
+- [Swiper](https://swiperjs.com) for the rows of cards on the powers and upgrades page.
 - [PostHog](https://posthog.com) to count visits. Its script is fetched after the page has loaded, and it is reached through the site's own address.
 
 The data is plain JSON in `data/`, read through small typed helpers in `lib/`. There is no database. The server answers one question at request time, the country a visit comes from, which the host tells it and the visit count needs.
