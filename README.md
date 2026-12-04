@@ -68,7 +68,7 @@ Each card has the game's description and the cost, and says so when it is only o
 
 ### Specialists
 
-The 16 specialists a match can open with, each with what it does and how much HP it adds or takes away. Below them are the 29 starting lineups, which change the starting HP as well. Pick a specialist and a mode to see the HP each lineup would start you on.
+The 16 specialists a match can open with, each with what it does and how much HP it adds or takes away. Below them are the 29 starting lineups, which change the starting HP as well. Both run from the most starting HP to the least. Pick a specialist and a mode to see the HP each lineup would start you on.
 
 ![The specialist cards, each with its effect and its change to the starting HP](docs/screenshots/specialists.webp)
 
