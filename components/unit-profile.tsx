@@ -133,9 +133,10 @@ export function UnitProfile({ unit }: { unit: Unit }) {
           <SectionTab>Reinforcements</SectionTab>
           <p className="mt-3 text-text-dim">
             Cards for {unit.name} that can be offered between rounds.{" "}
+            {/* Underlined, since inside a sentence colour alone must not be what marks a link. */}
             <Link
               href="/upgrades"
-              className="text-sky underline-offset-4 hover:underline"
+              className="text-sky underline decoration-sky/40 underline-offset-4 transition-colors hover:decoration-sky"
             >
               All powers and upgrades
             </Link>

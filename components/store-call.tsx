@@ -31,7 +31,12 @@ function StorePlate({ href, store, tone, logo, title, note }: StorePlateProps) {
       <span className="mx-5 h-px bg-white/30 sm:mx-0 sm:h-12 sm:w-px" />
       <span className="flex flex-wrap items-baseline gap-x-3 px-5 py-3 sm:block sm:pr-6">
         <span className="block font-display text-xl text-white">{title}</span>
-        <span className="block text-lg text-sky">{note}</span>
+        {/* Sky blue is too close to the lit plate to read on it. */}
+        <span
+          className={`block text-lg ${tone === "active" ? "text-white/85" : "text-sky"}`}
+        >
+          {note}
+        </span>
       </span>
       {/* The name a screen reader gets starts with the words that show. */}
       <span className="sr-only">
