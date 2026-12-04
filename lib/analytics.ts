@@ -1,0 +1,149 @@
+import type { PostHog } from "posthog-js";
+import { GAME } from "@/lib/site-links";
+
+/**
+ * The project's key at PostHog. It is public by design, since all it can do is
+ * send events. Without one, as on a developer's machine or in a copy of the
+ * site, nothing is recorded and the library is never downloaded.
+ */
+const KEY = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
+
+/**
+ * Events go to PostHog through the site's own address, which `rewrites` in
+ * `next.config.ts` passes on. Sent straight to PostHog, a good share of them
+ * would be dropped on the way by browser extensions.
+ */
+const RELAY = "/relay";
+
+/**
+ * What a visitor did with the site's tools. The pages they open, the links
+ * they follow and where they came from are recorded without being named here.
+ */
+type Events = {
+  /** An option ticked or unticked in a filter menu. */
+  filter_toggled: { filter: string; option: string; on: boolean };
+  /** The unit grid put in another order. */
+  unit_sort_changed: { by: string; high_first: boolean };
+  /** A level set in the lab, or something put on the unit or taken off it. */
+  lab_loadout_updated: { unit_slug: string } & (
+    | { category: "level"; level: number }
+    | {
+        category:
+          | "tech"
+          | "reinforcement"
+          | "item"
+          | "specialist"
+          | "tower_upgrade";
+        option: string;
+        on: boolean;
+      }
+  );
+  lab_loadout_cleared: { unit_slug: string };
+  /** Another battlefield chosen in the planner. */
+  board_changed: { board_id: string };
+  board_squad_placed: { board_id: string; unit_slug: string; side: string };
+  board_squad_moved: { board_id: string; unit_slug: string; side: string };
+  board_cleared: { board_id: string; squad_count: number };
+  /** The link to a layout copied, to be sent to someone. */
+  board_layout_shared: { board_id: string; squad_count: number };
+  sound_toggled: { muted: boolean };
+  /** A link followed to one of the stores that carry the game. */
+  store_link_followed: {
+    store: "steam" | "epic_games";
+    place: "invitation" | "footer";
+  };
+};
+
+let client: PostHog | undefined;
+/** What happened before the library arrived. */
+const waiting: [name: string, properties: object][] = [];
+
+/** Records something a visitor did. Safe to call anywhere, with or without a key. */
+export function track<Name extends keyof Events>(
+  name: Name,
+  properties: Events[Name],
+) {
+  if (!KEY) return;
+
+  if (client) client.capture(name, properties);
+  else waiting.push([name, properties]);
+}
+
+/** See `app/api/country/route.ts`. Nothing is lost if it cannot be had. */
+async function country(): Promise<string | null> {
+  try {
+    const response = await fetch("/api/country");
+    return response.ok ? (await response.json()).country : null;
+  } catch {
+    return null;
+  }
+}
+
+async function load(key: string) {
+  const [{ default: posthog }, from] = await Promise.all([
+    import("posthog-js"),
+    country(),
+  ]);
+
+  posthog.init(key, {
+    api_host: RELAY,
+    ui_host: "https://us.posthog.com",
+    defaults: "2026-08-30",
+    // No cookie is set and nothing is kept in the browser, so a visitor is
+    // counted without being followed from one day to the next.
+    cookieless_mode: "always",
+    disable_session_recording: true,
+    disable_surveys: true,
+    advanced_disable_feature_flags: true,
+    capture_exceptions: true,
+    capture_performance: { web_vitals: true },
+    // PostHog looks no country up for a visit counted this way, so each event
+    // carries the one the site was told, under the name PostHog's maps read.
+    before_send: (event) => {
+      if (event && from) event.properties.$geoip_country_code = from;
+      return event;
+    },
+  });
+
+  client = posthog;
+  for (const [name, properties] of waiting.splice(0)) {
+    posthog.capture(name, properties);
+  }
+}
+
+const STORES = [
+  ["steam", GAME.steam],
+  ["epic_games", GAME.epic],
+] as const;
+
+function noteStoreLink(event: MouseEvent) {
+  const link =
+    event.target instanceof Element ? event.target.closest("a") : null;
+  const store = STORES.find(([, address]) => link?.href === address);
+  if (!link || !store) return;
+
+  track("store_link_followed", {
+    store: store[0],
+    place: link.closest("footer") ? "footer" : "invitation",
+  });
+}
+
+/**
+ * Starts counting visits. The library is fetched once the page has loaded and
+ * the browser has a quiet moment, so that counting a visit never slows one.
+ */
+export function startAnalytics() {
+  const key = KEY;
+  if (!key) return;
+
+  const start = () => void load(key).catch(() => {});
+  const whenQuiet = () =>
+    "requestIdleCallback" in window
+      ? window.requestIdleCallback(start)
+      : setTimeout(start, 1);
+
+  if (document.readyState === "complete") whenQuiet();
+  else window.addEventListener("load", whenQuiet, { once: true });
+
+  document.addEventListener("click", noteStoreLink);
+}

@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { frameStyles } from "@/components/frame";
 import { SoundOffIcon, SoundOnIcon } from "@/components/icons";
+import { track } from "@/lib/analytics";
 import { listenForControls, setMuted, useMuted } from "@/lib/button-sounds";
 
 /**
@@ -18,7 +19,10 @@ export function SoundToggle({ className = "" }: { className?: string }) {
     <button
       type="button"
       aria-pressed={!muted}
-      onClick={() => setMuted(!muted)}
+      onClick={() => {
+        setMuted(!muted);
+        track("sound_toggled", { muted: !muted });
+      }}
       className={`${frameStyles({ shape: "button", tone: "raised" })} grid size-10 place-items-center transition-colors hover:text-white hover:before:bg-edge-bright ${
         muted ? "text-text-dim" : "text-sky"
       } ${className}`}

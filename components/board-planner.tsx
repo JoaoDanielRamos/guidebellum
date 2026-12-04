@@ -6,6 +6,7 @@ import { BoardRoster } from "@/components/board-roster";
 import { BoardStage } from "@/components/board-stage";
 import { Frame, frameStyles } from "@/components/frame";
 import { CostIcon } from "@/components/icons";
+import { track } from "@/lib/analytics";
 import type { Board, BoardUnit, Square } from "@/lib/boards";
 import {
   areasOf,
@@ -137,6 +138,7 @@ export function BoardPlanner({ boards, units, metres }: BoardPlannerProps) {
       board: next.id,
       seat: nextSeat.id,
     });
+    track("board_changed", { board_id: next.id });
   }
 
   /** The other side of the same board is its mirror image, so the squads are mirrored too. */
@@ -158,7 +160,14 @@ export function BoardPlanner({ boards, units, metres }: BoardPlannerProps) {
 
   function place(square: Square) {
     if (!armed) return;
-    commit([...squads, { ...armed, column: square.column, row: square.row }]);
+
+    const squad = { ...armed, column: square.column, row: square.row };
+    commit([...squads, squad]);
+    track("board_squad_placed", {
+      board_id: board.id,
+      unit_slug: squad.unit,
+      side: sideOf(seat, squad),
+    });
   }
 
   /** For the keyboard: the squad goes to the first free place and is picked, ready to be moved. */
@@ -172,6 +181,11 @@ export function BoardPlanner({ boards, units, metres }: BoardPlannerProps) {
     setArmed(undefined);
     setSelected(squadKey(square));
     commit([...squads, { unit: slug, ...square, turned: false }]);
+    track("board_squad_placed", {
+      board_id: board.id,
+      unit_slug: slug,
+      side: sideOf(seat, square),
+    });
   }
 
   /** Puts `next` in the place of the picked squad, if it can stand there. */
@@ -198,6 +212,11 @@ export function BoardPlanner({ boards, units, metres }: BoardPlannerProps) {
           : other,
       ),
     );
+    track("board_squad_moved", {
+      board_id: board.id,
+      unit_slug: squad.unit,
+      side: sideOf(seat, square),
+    });
   }
 
   function turn() {
@@ -238,7 +257,13 @@ export function BoardPlanner({ boards, units, metres }: BoardPlannerProps) {
     navigator.clipboard
       .writeText(window.location.href)
       .then(
-        () => setCopy("Link Copied"),
+        () => {
+          setCopy("Link Copied");
+          track("board_layout_shared", {
+            board_id: board.id,
+            squad_count: squads.length,
+          });
+        },
         // A browser can refuse. The address bar still holds the link.
         () => setCopy("Copy Failed"),
       )
@@ -369,8 +394,14 @@ export function BoardPlanner({ boards, units, metres }: BoardPlannerProps) {
               type="button"
               aria-disabled={squads.length === 0}
               onClick={() => {
+                if (squads.length === 0) return;
+
                 setSelected(undefined);
                 commit([]);
+                track("board_cleared", {
+                  board_id: board.id,
+                  squad_count: squads.length,
+                });
               }}
               className={BUTTON}
             >
