@@ -1,1 +1,241 @@
-{}
+{
+  "crawler": [
+    "marksman",
+    "steel-ball",
+    "sabertooth",
+    "hacker",
+    "farseer",
+    "melting-point"
+  ],
+  "fang": [
+    "marksman",
+    "hacker",
+    "phoenix",
+    "phantom-ray",
+    "centurion",
+    "melting-point",
+    "raiden"
+  ],
+  "hound": [
+    "crawler",
+    "fang"
+  ],
+  "void-eye": [
+    "arclight",
+    "sledgehammer",
+    "fire-badger"
+  ],
+  "arclight": [
+    "crawler",
+    "fang",
+    "hound",
+    "mustang"
+  ],
+  "marksman": [
+    "void-eye",
+    "arclight",
+    "hacker",
+    "phoenix",
+    "wraith",
+    "farseer",
+    "overlord"
+  ],
+  "vortex": [
+    "hound",
+    "void-eye",
+    "arclight",
+    "marksman",
+    "fire-badger",
+    "centurion"
+  ],
+  "mustang": [
+    "fang",
+    "marksman",
+    "hacker",
+    "wasp",
+    "phoenix",
+    "wraith",
+    "raiden"
+  ],
+  "sledgehammer": [
+    "fang",
+    "hound",
+    "arclight",
+    "mustang"
+  ],
+  "stormcaller": [
+    "fang",
+    "hound",
+    "arclight",
+    "marksman",
+    "sledgehammer",
+    "hacker"
+  ],
+  "steel-ball": [
+    "sledgehammer",
+    "stormcaller",
+    "typhoon",
+    "melting-point",
+    "fortress",
+    "war-factory",
+    "mountain"
+  ],
+  "fire-badger": [
+    "crawler",
+    "fang",
+    "hound",
+    "mustang"
+  ],
+  "sabertooth": [
+    "arclight",
+    "vortex",
+    "sledgehammer",
+    "fire-badger",
+    "tarantula",
+    "typhoon"
+  ],
+  "tarantula": [
+    "crawler",
+    "fang",
+    "hound",
+    "mustang"
+  ],
+  "rhino": [
+    "arclight",
+    "marksman",
+    "sledgehammer",
+    "stormcaller",
+    "tarantula",
+    "farseer"
+  ],
+  "hacker": [
+    "rhino",
+    "scorpion",
+    "vulcan",
+    "fortress"
+  ],
+  "wasp": [
+    "marksman",
+    "stormcaller",
+    "steel-ball",
+    "hacker",
+    "centurion",
+    "melting-point",
+    "sandworm"
+  ],
+  "phoenix": [
+    "sabertooth",
+    "rhino",
+    "scorpion",
+    "vulcan",
+    "fortress",
+    "sandworm",
+    "overlord"
+  ],
+  "phantom-ray": [
+    "vortex",
+    "stormcaller",
+    "fire-badger",
+    "tarantula",
+    "hacker",
+    "phoenix"
+  ],
+  "wraith": [
+    "crawler",
+    "fang",
+    "hound",
+    "wasp"
+  ],
+  "typhoon": [
+    "crawler",
+    "fang",
+    "hound",
+    "mustang",
+    "wasp"
+  ],
+  "farseer": [
+    "fang",
+    "mustang",
+    "wasp"
+  ],
+  "scorpion": [
+    "vortex",
+    "sledgehammer",
+    "steel-ball",
+    "tarantula",
+    "rhino",
+    "typhoon",
+    "centurion"
+  ],
+  "centurion": [
+    "arclight",
+    "marksman",
+    "phoenix",
+    "wraith"
+  ],
+  "vulcan": [
+    "crawler",
+    "fang",
+    "hound",
+    "void-eye",
+    "mustang"
+  ],
+  "melting-point": [
+    "rhino",
+    "vulcan",
+    "fortress",
+    "overlord",
+    "war-factory",
+    "abyss",
+    "mountain"
+  ],
+  "fortress": [
+    "sledgehammer",
+    "fire-badger",
+    "tarantula",
+    "rhino",
+    "scorpion"
+  ],
+  "sandworm": [
+    "marksman",
+    "stormcaller",
+    "sabertooth",
+    "tarantula",
+    "scorpion",
+    "vulcan"
+  ],
+  "raiden": [
+    "sledgehammer",
+    "stormcaller",
+    "steel-ball",
+    "fire-badger",
+    "phoenix",
+    "phantom-ray"
+  ],
+  "overlord": [
+    "sabertooth",
+    "tarantula",
+    "rhino",
+    "phantom-ray",
+    "vulcan",
+    "fortress",
+    "sandworm"
+  ],
+  "war-factory": [
+    "arclight",
+    "sledgehammer",
+    "fire-badger",
+    "tarantula"
+  ],
+  "abyss": [
+    "crawler",
+    "hound",
+    "stormcaller",
+    "steel-ball"
+  ],
+  "mountain": [
+    "fire-badger",
+    "tarantula",
+    "vulcan"
+  ]
+}

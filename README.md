@@ -98,7 +98,7 @@ Two counters add up the squads and what they cost, yours and the enemy's. The la
 
 ### Counter lists
 
-The strong against and weak against lists are still empty. The game has no counter table to import, so they have to be written by hand, and that work has not landed yet.
+Every unit page names the units it is strong against and the ones it is weak against. The game has no counter table to import, so these lists are written by hand and they are opinion. Each pair is judged at the same supply cost with no tech: what the unit is built for in the game's own words, what it can and cannot shoot at, and how its numbers work out against the other's. Tech changes many of these matchups, so read the lists as a place to start. Corrections are welcome.
 
 ### On every page
 
