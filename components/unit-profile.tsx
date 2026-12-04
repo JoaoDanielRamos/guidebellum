@@ -24,7 +24,8 @@ import {
 
 export function UnitProfile({ unit }: { unit: Unit }) {
   const { previous, next } = getAdjacentUnits(unit);
-  const { strongAgainst, weakAgainst } = getMatchups(unit);
+  const { strongAgainst, weakAgainst, strongWithTech, weakToTech } =
+    getMatchups(unit);
   const items = getUnitItems(unit);
   const upgrades = getUnitUpgrades(unit);
   const patched = getUnitPatch(unit);
@@ -96,8 +97,18 @@ export function UnitProfile({ unit }: { unit: Unit }) {
         </div>
 
         <div className="col-span-2 grid gap-4 self-start md:grid-cols-2 lg:col-span-1 lg:col-start-2">
-          <MatchupList title="Strong against" tone="strong" units={strongAgainst} />
-          <MatchupList title="Weak against" tone="weak" units={weakAgainst} />
+          <MatchupList
+            title="Strong against"
+            tone="strong"
+            units={strongAgainst}
+            withTech={strongWithTech}
+          />
+          <MatchupList
+            title="Weak against"
+            tone="weak"
+            units={weakAgainst}
+            withTech={weakToTech}
+          />
         </div>
       </div>
 
