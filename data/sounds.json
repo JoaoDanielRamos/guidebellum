@@ -1,0 +1,30 @@
+[
+  {
+    "id": "hover",
+    "file": "/sounds/hover.flac",
+    "volume": [
+      0.45,
+      0.5
+    ],
+    "pitch": [
+      0.9,
+      1.0
+    ],
+    "limit": 7,
+    "duration": 1.4858
+  },
+  {
+    "id": "click",
+    "file": "/sounds/click.flac",
+    "volume": [
+      0.4,
+      0.45
+    ],
+    "pitch": [
+      0.95,
+      1.0
+    ],
+    "limit": 7,
+    "duration": 0.65
+  }
+]

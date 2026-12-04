@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { SiteNav, SiteNavFallback } from "@/components/site-nav";
+import { SoundToggle } from "@/components/sound-toggle";
 import { units } from "@/lib/units";
 
 // The units lined up in the header, from cool colours to warm. The first ones
@@ -85,6 +86,9 @@ export function SiteHeader() {
             The unofficial field manual for Mechabellum
           </p>
         </div>
+
+        {/* After the wordmark for the keyboard, in the corner for the eye. */}
+        <SoundToggle className="absolute! top-3 right-4 sm:right-6 md:top-4" />
 
         {/* Which tab is current depends on the path, and a unit page is
             prerendered once without one. */}
