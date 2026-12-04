@@ -19,7 +19,9 @@ const OFFICIAL = [
 ];
 
 const HEADING = "font-display text-base text-white";
-const LINK = "text-text-dim transition-colors hover:text-white";
+// As a block of its own a link is as tall as its line, which is enough to press.
+const LINK = "inline-block text-text-dim transition-colors hover:text-white";
+const NEW_TAB = <span className="sr-only"> (opens in a new tab)</span>;
 
 /**
  * The foot of every page: the way around the site, the way to the game, and
@@ -88,6 +90,7 @@ export function SiteFooter() {
                     className={LINK}
                   >
                     {label}
+                    {NEW_TAB}
                   </a>
                 </li>
               ))}
@@ -122,6 +125,7 @@ export function SiteFooter() {
               className="text-sky underline decoration-edge underline-offset-4 transition-colors hover:text-white hover:decoration-sky"
             >
               GitHub
+              {NEW_TAB}
             </a>
             .
           </p>

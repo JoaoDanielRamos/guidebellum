@@ -6,8 +6,8 @@ import { GAME } from "@/lib/site-links";
 
 type StorePlateProps = {
   href: string;
-  /** What the link does, for someone who cannot see the logo. */
-  label: string;
+  /** Said after the words on the plate, where only the logo names the store. */
+  store?: string;
   tone: "active" | "raised";
   logo: ReactNode;
   title: string;
@@ -19,20 +19,28 @@ type StorePlateProps = {
  * logo keeps clear space on every side and a rule between it and the words,
  * so that it stands on its own. On a phone the words go under the logo.
  */
-function StorePlate({ href, label, tone, logo, title, note }: StorePlateProps) {
+function StorePlate({ href, store, tone, logo, title, note }: StorePlateProps) {
   return (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`${label} (opens in a new tab)`}
       className={`${frameStyles({ shape: "button", tone })} flex flex-col transition duration-150 hover:brightness-120 active:brightness-95 sm:flex-row sm:items-center`}
     >
       <span className="p-5">{logo}</span>
       <span className="mx-5 h-px bg-white/30 sm:mx-0 sm:h-12 sm:w-px" />
       <span className="flex flex-wrap items-baseline gap-x-3 px-5 py-3 sm:block sm:pr-6">
         <span className="block font-display text-xl text-white">{title}</span>
-        <span className="block text-lg text-sky">{note}</span>
+        {/* Sky blue is too close to the lit plate to read on it. */}
+        <span
+          className={`block text-lg ${tone === "active" ? "text-white/85" : "text-sky"}`}
+        >
+          {note}
+        </span>
+      </span>
+      {/* The name a screen reader gets starts with the words that show. */}
+      <span className="sr-only">
+        {store} (opens in a new tab)
       </span>
     </a>
   );
@@ -87,7 +95,7 @@ export function StoreCall() {
             <li className="w-full sm:w-auto">
               <StorePlate
                 href={GAME.steam}
-                label="Play the Free Edition of Mechabellum on Steam"
+                store="on Steam"
                 tone="active"
                 logo={<SteamLogo className="h-[3.125rem] w-auto text-white" />}
                 title="Play Free"
@@ -97,7 +105,6 @@ export function StoreCall() {
             <li className="w-full sm:w-auto">
               <StorePlate
                 href={GAME.epic}
-                label="Get Mechabellum on the Epic Games Store"
                 tone="raised"
                 logo={
                   <EpicGamesLogo className="h-[3.125rem] w-auto text-white" />

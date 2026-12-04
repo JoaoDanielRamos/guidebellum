@@ -398,20 +398,24 @@ export function UnitLab({
           numbers ride along at the bottom. */}
       <a
         href="#result"
-        aria-label="Go to the result"
         className="sticky bottom-0 z-20 -mx-4 flex items-center justify-around gap-4 border-t border-edge bg-void px-4 py-2.5 text-xl text-white tabular-nums sm:-mx-6 lg:hidden"
       >
+        {/* The icons say which number is which. These say it out loud, and
+            the link's name starts with the numbers that show. */}
         <span className="flex items-center gap-2">
           <GameIcon src="/ui/hp.png" className="size-5 text-sky" />
           {build.stats.hp}
+          <span className="sr-only">HP,</span>
         </span>
         <span className="flex items-center gap-2">
           <GameIcon src="/ui/atk.png" className="size-5 text-sky" />
           {build.stats.attack}
+          <span className="sr-only">ATK,</span>
         </span>
         <span className="flex items-center gap-2 font-semibold text-credit">
           <CostIcon className="size-5" />
           {build.cost.total}
+          <span className="sr-only">supply. Go to the result</span>
         </span>
       </a>
     </div>

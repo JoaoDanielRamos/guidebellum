@@ -115,7 +115,9 @@ export function FilterMenu({ groups, onToggle }: FilterMenuProps) {
                       onChange={() => onToggle(group.id, option.id)}
                       className="peer sr-only"
                     />
-                    <span className="grid size-4 shrink-0 place-items-center border border-edge text-transparent peer-checked:border-edge-bright peer-checked:bg-signal peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sky">
+                    {/* An empty box is known by its outline alone, so the
+                        outline is brighter than the site's other edges. */}
+                    <span className="grid size-4 shrink-0 place-items-center border border-edge-bright/60 text-transparent peer-checked:border-edge-bright peer-checked:bg-signal peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sky">
                       <CheckIcon className="size-3" />
                     </span>
                     {option.icon && (

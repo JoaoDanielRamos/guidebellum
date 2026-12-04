@@ -108,6 +108,8 @@ The footer below it lists the site's sections and the game's own places: its sit
 
 ![The invitation to play above the footer, with a button for Steam and one for the Epic Games Store](docs/screenshots/footer.webp)
 
+The site is built to level AA of WCAG 2.2. Everything can be reached and used from the keyboard, and a link at the top of every page skips to its content. A tooltip stays while the pointer is on it, and Escape puts it away. Text and the outlines of controls keep the contrast the guideline asks for. Lighthouse and axe find nothing on any page, but no tool checks every rule, so a report of something that is hard to use is welcome.
+
 ## Where the data comes from
 
 Stats, techs, tags, items, powers, upgrades, specialists, lineups and all artwork are taken from the game's own files, version 2.1.0.3, instead of being typed in by hand. The game is patched often, so check that version against yours before trusting a number.

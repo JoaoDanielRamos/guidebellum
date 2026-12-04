@@ -54,7 +54,8 @@ const TONES: Record<
   yours: {
     ground:
       "bg-panel/70 [--line-bright:rgb(136_176_236/0.4)] [--line:rgb(77_92_128/0.45)]",
-    label: "text-edge",
+    label:
+      "text-text-dim/80 [--ground:color-mix(in_srgb,var(--color-panel)_70%,var(--color-void))]",
     tower: "border-edge-bright bg-signal-deep",
     squad: "border-sky bg-ice",
     ring: "border-sky/80 bg-sky/5",
@@ -62,7 +63,8 @@ const TONES: Record<
   enemy: {
     ground:
       "bg-red-500/10 [--line-bright:rgb(248_113_113/0.3)] [--line:rgb(248_113_113/0.16)]",
-    label: "text-red-300/60",
+    label:
+      "text-red-300/75 [--ground:color-mix(in_srgb,var(--color-red-500)_10%,var(--color-void))]",
     tower: "border-red-400 bg-red-950",
     // The wash goes over the portrait, so a squad of one shows its side too.
     squad:
@@ -101,6 +103,17 @@ type GroundProps = {
   label?: string;
 };
 
+/**
+ * A flank's name is written across its grid, whose lines would run straight
+ * through the letters and are too close to them in brightness. These shadows
+ * put the ground's own colour, the lines left out, two pixels around every
+ * letter.
+ */
+const REACH = [-2, -1, 0, 1, 2];
+const CLEAR_OF_LINES = REACH.flatMap((x) =>
+  REACH.map((y) => `${x}px ${y}px var(--ground)`),
+).join(", ");
+
 /** A field or a flank: gridded ground a squad can stand on. */
 function Ground({ area, side, label }: GroundProps) {
   return (
@@ -110,6 +123,7 @@ function Ground({ area, side, label }: GroundProps) {
     >
       {label && (
         <p
+          style={{ textShadow: CLEAR_OF_LINES }}
           className={`font-display text-sm tracking-widest uppercase [writing-mode:vertical-rl] sm:text-base ${TONES[side].label}`}
         >
           {label}
