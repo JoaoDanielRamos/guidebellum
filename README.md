@@ -102,6 +102,8 @@ Two counters add up the squads and what they cost, yours and the enemy's. The la
 
 Every unit page names the units it is strong against and the ones it is weak against. The game has no counter table to import, so these lists are written by hand and they are opinion. Each pair is judged at the same supply cost with no tech: what the unit is built for in the game's own words, what it can and cannot shoot at, and how its numbers work out against the other's. Tech changes many of these matchups, so read the lists as a place to start. Corrections are welcome.
 
+Some matchups only hold with a tech, and each list names those apart, under a line: the units a unit beats only with a tech of its own, and the units that beat it only once they have a tech of theirs. The techs are named beside each one: a line each where any one of them does it, and joined by a plus where it takes them together. A Crawler is strong against a Marksman and weak against a Marksman with Assault Mode, so its page shows both. These are opinion as well.
+
 ### On every page
 
 Buttons, tabs and links make the sounds the game's own menus make, one when the pointer comes onto them and one when they are pressed. A browser only lets a page make sound once the visitor has clicked somewhere, so the first hover is silent. The button in the top right corner of the header turns the sounds off and on, and the choice is remembered. Pressing something from the keyboard makes no sound, so nothing talks over a screen reader.
@@ -134,7 +136,7 @@ The boards are read from the game's map files: the size of every field and flank
 
 The two button sounds are the game's own clips, the ones its menus play on a hover and on a press. They are stored without loss, with only the silence at their end cut off. The game does not play a clip the same way twice: it draws a volume and a pitch from a small range each time, and the site draws from the same ranges. The files also give each sound a limit of 7. I read that as the most copies of it that play at once, which is what keeps a pointer swept over a row of buttons from rattling, and the site keeps to it. One number is mine: the press plays at six tenths of the game's level, chosen by ear. The hover is as the game has it, well under the press.
 
-Two things do not come from the game's files. The matchups are opinion, and they are kept in a separate file for that reason.
+Two things do not come from the game's files. The matchups are opinion, with and without tech, and they are kept in files of their own for that reason.
 
 The patch marks are the other. The files hold the numbers as they are now and nothing of what they were, so what an update changed is written down by hand from [the developers' notes](https://store.steampowered.com/news/app/669330/view/667256037088166537). The marks show the last update that changed a unit, which is Update 2.1 of 13 November 2026. The updates since then fixed bugs only. Where the files hold a number the notes give, the two agree. Calling a change a buff or a nerf is my reading of it: a unit with only buffs is marked buffed, one with only nerfs is marked nerfed, and one with both is marked rebalanced. Only changes to a unit and its techs count. Powers, items, the reinforcement pool and bug fixes are left out.
 
