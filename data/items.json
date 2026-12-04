@@ -127,14 +127,6 @@
     ]
   },
   {
-    "id": "charged-ammo",
-    "name": "Charged Ammo",
-    "description": "[Equipment] Attacks apply EMP, reducing the target's movement speed by 40% and temporarily disabling its Tech.",
-    "icon": "/items/charged-ammo.png",
-    "tier": 3,
-    "requires": []
-  },
-  {
     "id": "explosive-ammo",
     "name": "Explosive Ammo",
     "description": "[Equipment] Increases attack splash radius by 5m.",
@@ -151,27 +143,11 @@
     "requires": []
   },
   {
-    "id": "optical-camouflage",
-    "name": "Optical Camouflage",
-    "description": "[Equipment] Cloaks the unit. Cloaked units cannot be targeted, but are revealed when attacking.",
-    "icon": "/items/optical-camouflage.png",
-    "tier": 3,
-    "requires": []
-  },
-  {
     "id": "portable-shield",
     "name": "Portable Shield",
     "description": "[Equipment] Grants an Energy Shield equal to the unit's HP that blocks at least one instance of damage.",
     "icon": "/items/portable-shield.png",
     "tier": 3,
-    "requires": []
-  },
-  {
-    "id": "advanced-firepower-control-system",
-    "name": "Advanced Firepower Control System",
-    "description": "[Equipment] Increases ATK by 200%.",
-    "icon": "/items/advanced-firepower-control-system.png",
-    "tier": 4,
     "requires": []
   },
   {
@@ -185,58 +161,10 @@
     ]
   },
   {
-    "id": "charge-autoloader",
-    "name": "Charge Autoloader",
-    "description": "[Equipment] Completes a charge every 3s, causing the next attack to deal +250% massive bonus damage.",
-    "icon": "/items/charge-autoloader.png",
-    "tier": 4,
-    "requires": []
-  },
-  {
-    "id": "elite-core",
-    "name": "Elite Core",
-    "description": "[Equipment] Scales with unit Rank, granting +30% HP, +10% ATK, and +5m range per Rank.",
-    "icon": "/items/elite-core.png",
-    "tier": 4,
-    "requires": []
-  },
-  {
-    "id": "emergency-armor",
-    "name": "Emergency Armor",
-    "description": "[Equipment] Increases HP by 80%. When HP first drops below 50%, activates Emergency Armor, becoming immune to all damage and untargetable for 4s.",
-    "icon": "/items/emergency-armor.png",
-    "tier": 4,
-    "requires": []
-  },
-  {
     "id": "enhancement-module",
     "name": "Enhancement Module",
     "description": "[Equipment] Increases ATK by 25% and HP by 25%, and reduces unit upgrade cost by 100 Supplies.",
     "icon": "/items/enhancement-module.png",
-    "tier": 4,
-    "requires": []
-  },
-  {
-    "id": "ghost-camouflage",
-    "name": "Ghost Camouflage",
-    "description": "[Equipment] Cloaks the unit. While cloaked, it cannot be targeted, recovers 9% Max HP per second, and deals +200% attack damage, but is revealed after attacking.",
-    "icon": "/items/ghost-camouflage.png",
-    "tier": 4,
-    "requires": []
-  },
-  {
-    "id": "high-incendiary-ammo",
-    "name": "High-Incendiary Ammo",
-    "description": "[Equipment] Attacks ignite targets, causing them to lose 6% HP per second and preventing healing for 4s.",
-    "icon": "/items/high-incendiary-ammo.png",
-    "tier": 4,
-    "requires": []
-  },
-  {
-    "id": "kinetic-core",
-    "name": "Kinetic Core",
-    "description": "[Equipment] For every 10m moved, increases range by 1m, ATK by 2%, and HP by 10%.",
-    "icon": "/items/kinetic-core.png",
     "tier": 4,
     "requires": []
   },
@@ -259,22 +187,6 @@
     "requires": []
   },
   {
-    "id": "parasitic-ammo",
-    "name": "Parasitic Ammo",
-    "description": "[Equipment] When this unit destroys an enemy ground unit, spawns friendly Crawlers on its wreckage.",
-    "icon": "/items/parasitic-ammo.png",
-    "tier": 4,
-    "requires": []
-  },
-  {
-    "id": "rapid-autoloader",
-    "name": "Rapid Autoloader",
-    "description": "[Equipment] Reduces attack interval by 50%.",
-    "icon": "/items/rapid-autoloader.png",
-    "tier": 4,
-    "requires": []
-  },
-  {
     "id": "regeneration-barrier",
     "name": "Regeneration Barrier",
     "description": "[Equipment - Ground Giant Units Only] Deploys a barrier with 80000 HP to protect nearby allies. Reactivates 20s after being destroyed.",
@@ -284,32 +196,6 @@
       "giant",
       "ground"
     ]
-  },
-  {
-    "id": "satellite-sight",
-    "name": "Satellite Sight",
-    "description": "[Equipment] Increases range by 60m.",
-    "icon": "/items/satellite-sight.png",
-    "tier": 4,
-    "requires": [
-      "ranged"
-    ]
-  },
-  {
-    "id": "siphon-armor",
-    "name": "Siphon Armor",
-    "description": "[Equipment] Increases HP by 60% and converts damage dealt into HP. Increases ATK by 3% whenever taking damage.",
-    "icon": "/items/siphon-armor.png",
-    "tier": 4,
-    "requires": []
-  },
-  {
-    "id": "spread-ammo",
-    "name": "Spread Ammo",
-    "description": "[Equipment] Increases attack splash radius by 15m.",
-    "icon": "/items/spread-ammo.png",
-    "tier": 4,
-    "requires": []
   },
   {
     "id": "steel-ball-production-line",
@@ -326,14 +212,6 @@
     "name": "Super Heavy Armor",
     "description": "[Equipment] Increases HP by 150%.",
     "icon": "/items/super-heavy-armor.png",
-    "tier": 4,
-    "requires": []
-  },
-  {
-    "id": "suppression-armor",
-    "name": "Suppression Armor",
-    "description": "[Equipment] Increases HP by 60%. Enemies that attack this unit have their range reduced by 30% for 5s.",
-    "icon": "/items/suppression-armor.png",
     "tier": 4,
     "requires": []
   },
