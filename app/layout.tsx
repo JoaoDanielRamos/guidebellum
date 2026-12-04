@@ -68,12 +68,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 
         <SiteHeader />
 
-        {/* It takes the focus from the link above, and shows no ring for it. */}
-        <main
-          id="content"
-          tabIndex={-1}
-          className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 outline-none sm:px-6 sm:py-8"
-        >
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+          {/*
+           * Where the link above puts the focus, with no ring to show for it.
+           * It is a mark of its own and not `main` itself: a parent that can
+           * take the focus takes it at every press on plain content inside,
+           * and a menu open there reads that as the focus having left it.
+           */}
+          <div id="content" tabIndex={-1} className="outline-none" />
           {children}
         </main>
 
