@@ -39,7 +39,7 @@ The cards can also be sorted by any stat, highest first or lowest first: cost, H
 
 Every unit has its own page with:
 
-- the units it is strong against and weak against, at the top
+- the units it is strong against and weak against, near the top
 - its stats as the game shows them, with a stepper from level 1 to 9 so you can see how HP and attack grow
 - the formation the squad deploys in and how many squares of the grid it takes up
 - its tags, such as Swarm or High Speed, each with the game's explanation (tags a unit only gets from a tech are marked)

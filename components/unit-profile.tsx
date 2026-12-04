@@ -69,27 +69,29 @@ export function UnitProfile({ unit }: { unit: Unit }) {
       </div>
 
       {/*
-       * Matchups come first in the document and on small screens. From `lg` up
-       * the artwork takes the left column and the matchups sit beside it.
+       * The artwork with what the unit is beside it, then the matchups: under
+       * both on a small screen, and from `lg` up under the description, where
+       * the artwork keeps the left column to itself.
        */}
       <div className="mt-8 grid grid-cols-[7rem_minmax(0,1fr)] gap-x-5 gap-y-6 sm:grid-cols-[10rem_minmax(0,1fr)] lg:grid-cols-[14rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-8">
-        <div className="col-span-2 grid gap-4 md:grid-cols-2 lg:col-span-1 lg:col-start-2 lg:row-start-1">
-          <MatchupList title="Strong against" tone="strong" units={strongAgainst} />
-          <MatchupList title="Weak against" tone="weak" units={weakAgainst} />
-        </div>
-
         {/* The game's card art is 340x724, so it is never shown much wider than that. */}
         <UnitArt
           unit={unit}
+          crop="painting"
           alt={`${unit.name} artwork`}
           sizes="(min-width: 64rem) 14rem, (min-width: 40rem) 10rem, 7rem"
           preload
-          className="self-start lg:col-start-1 lg:row-span-2 lg:row-start-1"
+          className="self-start lg:row-span-2"
         />
 
-        <div className="flex flex-col gap-5 lg:col-start-2 lg:row-start-2">
+        <div className="flex flex-col gap-5">
           <p className="max-w-prose text-xl text-text">{unit.description}</p>
           <UnitTags tags={getUnitTags(unit)} />
+        </div>
+
+        <div className="col-span-2 grid gap-4 self-start md:grid-cols-2 lg:col-span-1 lg:col-start-2">
+          <MatchupList title="Strong against" tone="strong" units={strongAgainst} />
+          <MatchupList title="Weak against" tone="weak" units={weakAgainst} />
         </div>
       </div>
 
