@@ -68,16 +68,24 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 
         <SiteHeader />
 
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
-          {/*
-           * Where the link above puts the focus, with no ring to show for it.
-           * It is a mark of its own and not `main` itself: a parent that can
-           * take the focus takes it at every press on plain content inside,
-           * and a menu open there reads that as the focus having left it.
-           */}
-          <div id="content" tabIndex={-1} className="outline-none" />
-          {children}
-        </main>
+        {/*
+         * A page may let a row run past its column, out to the edges of the
+         * screen. What goes further than that is cut off here, so it never
+         * makes the page scroll sideways.
+         */}
+        <div className="flex w-full flex-1 flex-col overflow-x-clip">
+          <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+            {/*
+             * Where the link above puts the focus, with no ring to show for
+             * it. It is a mark of its own and not `main` itself: a parent
+             * that can take the focus takes it at every press on plain
+             * content inside, and a menu open there reads that as the focus
+             * having left it.
+             */}
+            <div id="content" tabIndex={-1} className="outline-none" />
+            {children}
+          </main>
+        </div>
 
         <StoreCall />
         <SiteFooter />
