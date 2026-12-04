@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { LabUnitPicker } from "@/components/lab-unit-picker";
 
 export const metadata: Metadata = {
-  title: "Unit Lab",
+  title: "Unit Lab: A Mechabellum Unit Calculator",
   description:
     "Put levels, tech, reinforcements and items on a Mechabellum unit and see its stats and what it all costs.",
 };

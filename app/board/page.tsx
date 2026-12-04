@@ -3,7 +3,7 @@ import { BoardPlanner } from "@/components/board-planner";
 import { boards, boardUnits, SQUARE } from "@/lib/boards";
 
 export const metadata: Metadata = {
-  title: "Board Planner",
+  title: "Mechabellum Board Planner for 1v1 and 2v2",
   description:
     "Lay your squads and the enemy's out on the deployment grid of a Mechabellum 1v1 or 2v2 match, flanks included, and share the layout as a link.",
 };
