@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import type { FilterGroup } from "@/components/filter-menu";
+import { track } from "@/lib/analytics";
 
 type Option = {
   id: string;
@@ -96,6 +97,12 @@ export function useFilters<Item>(
   });
 
   function toggle(filterId: string, optionId: string) {
+    track("filter_toggled", {
+      filter: filterId,
+      option: optionId,
+      on: !chosen[filterId]?.includes(optionId),
+    });
+
     setChosen((current) => {
       const ids = current[filterId] ?? [];
 

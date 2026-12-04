@@ -11,6 +11,7 @@ import {
   StatIcon,
 } from "@/components/icons";
 import { useFilters, type Filter } from "@/components/use-filters";
+import { track } from "@/lib/analytics";
 import { STATS } from "@/lib/stats";
 import type { Tag, UnitStats } from "@/lib/units";
 
@@ -88,7 +89,13 @@ export function UnitGrid({ tags, units }: UnitGridProps) {
             <select
               id={sortId}
               value={sortKey}
-              onChange={(event) => setSortKey(event.target.value)}
+              onChange={(event) => {
+                setSortKey(event.target.value);
+                track("unit_sort_changed", {
+                  by: event.target.value || "game-order",
+                  high_first: highFirst,
+                });
+              }}
               className={`${CONTROL} appearance-none pr-8 pl-3`}
             >
               <option value="">Game order</option>
@@ -109,7 +116,13 @@ export function UnitGrid({ tags, units }: UnitGridProps) {
                   ? "Sorted high to low. Switch to low to high"
                   : "Sorted low to high. Switch to high to low"
               }
-              onClick={() => setHighFirst((current) => !current)}
+              onClick={() => {
+                setHighFirst(!highFirst);
+                track("unit_sort_changed", {
+                  by: sortKey,
+                  high_first: !highFirst,
+                });
+              }}
               className={`${CONTROL} grid w-9 place-items-center`}
             >
               <SortIcon

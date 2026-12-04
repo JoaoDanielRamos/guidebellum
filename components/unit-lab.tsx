@@ -9,6 +9,7 @@ import { LabOption } from "@/components/lab-option";
 import { LabResult } from "@/components/lab-result";
 import { LevelStepper } from "@/components/level-stepper";
 import { SectionTab } from "@/components/section-tab";
+import { track } from "@/lib/analytics";
 import type { CenterUpgrade } from "@/lib/centers";
 import type { Item } from "@/lib/items";
 import type { Specialist } from "@/lib/openings";
@@ -118,12 +119,23 @@ export function UnitLab({
     return getItemSlots(unit, withIds(cards, cardIds));
   }
 
+  /** For the count of what people try in the lab: what changed, on which unit. */
+  function note(
+    category: "tech" | "reinforcement" | "item" | "specialist" | "tower_upgrade",
+    option: string,
+    on: boolean,
+  ) {
+    track("lab_loadout_updated", { unit_slug: unit.slug, category, option, on });
+  }
+
   function toggleTech(tech: Tech) {
+    note("tech", tech.name, !picks.techs.includes(tech.id));
     update(({ techs }) => ({ techs: toggled(techs, tech.id) }));
   }
 
   /** Puts a card on the unit that many times. Most cards can be taken once. */
   function setCopies(card: Upgrade, copies: number) {
+    note("reinforcement", card.name, copies > 0);
     update((current) => {
       const taken = [
         ...current.cards.filter((id) => id !== card.id),
@@ -136,6 +148,7 @@ export function UnitLab({
   }
 
   function toggleCenter(upgrade: CenterUpgrade) {
+    note("tower_upgrade", upgrade.name, !picks.centers.includes(upgrade.id));
     update((current) => ({
       centers: current.centers.includes(upgrade.id)
         ? // A second level goes when its first one does.
@@ -147,6 +160,7 @@ export function UnitLab({
   }
 
   function toggleItem(item: Item) {
+    note("item", item.name, !picks.items.includes(item.id));
     update((current) => {
       if (current.items.includes(item.id)) {
         return { items: toggled(current.items, item.id) };
@@ -167,7 +181,14 @@ export function UnitLab({
             <LevelStepper
               level={loadout.level}
               highest={levels.length}
-              onChange={(level) => update(() => ({ level }))}
+              onChange={(level) => {
+                update(() => ({ level }));
+                track("lab_loadout_updated", {
+                  unit_slug: unit.slug,
+                  category: "level",
+                  level,
+                });
+              }}
               className="w-64"
             />
             <p className="flex items-center gap-1.5 text-text-dim">
@@ -286,11 +307,12 @@ export function UnitLab({
                     icon={specialist.icon}
                     art="picture"
                     selected={selected}
-                    onToggle={() =>
+                    onToggle={() => {
+                      note("specialist", specialist.name, !selected);
                       update(() => ({
                         specialist: selected ? undefined : specialist.id,
-                      }))
-                    }
+                      }));
+                    }}
                   />
                 </li>
               );
@@ -356,7 +378,11 @@ export function UnitLab({
           <button
             type="button"
             aria-disabled={picks === NO_PICKS}
-            onClick={() => setPicks(NO_PICKS)}
+            onClick={() => {
+              if (picks === NO_PICKS) return;
+              setPicks(NO_PICKS);
+              track("lab_loadout_cleared", { unit_slug: unit.slug });
+            }}
             className={`${frameStyles({ shape: "button", tone: "raised" })} px-6 py-2 font-display text-sm uppercase text-ice transition-colors hover:text-white aria-disabled:text-text-dim/50`}
           >
             Clear loadout
