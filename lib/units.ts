@@ -1,6 +1,7 @@
 import levelsData from "@/data/levels.json";
 import matchupsData from "@/data/matchups.json";
 import tagsData from "@/data/tags.json";
+import techMatchupsData from "@/data/tech-matchups.json";
 import unitsData from "@/data/units.json";
 import type { Effects } from "@/lib/effects";
 
@@ -117,8 +118,71 @@ const tagsById = new Map(tags.map((tag) => [tag.id, tag]));
 // weak-against lists are read off the same pairs, so the two can never disagree.
 const strongAgainstBySlug: Record<string, string[] | undefined> = matchupsData;
 
+// Unit slug -> techs of its own -> the units it is strong against once it has
+// them, and not before. A key is one tech, or several joined by " + " that it
+// needs together. Stored on the side of the unit with the techs.
+const strongWithTechBySlug: Record<
+  string,
+  Record<string, string[]> | undefined
+> = techMatchupsData;
+
 export function getUnit(slug: string): Unit | undefined {
   return unitsBySlug.get(slug);
+}
+
+/** One of the game's tech names ends in a space, so names are compared without it. */
+function getTech(unit: Unit, name: string): Tech | undefined {
+  return unit.techs.find((tech) => tech.name.trim() === name);
+}
+
+/** The techs a key of `data/tech-matchups.json` names. */
+function getTechs(unit: Unit, key: string): Tech[] {
+  return key.split(" + ").map((name) => {
+    const tech = getTech(unit, name);
+    if (!tech) {
+      throw new Error(
+        `data/tech-matchups.json: ${unit.name} has no tech "${name}"`,
+      );
+    }
+    return tech;
+  });
+}
+
+// A slug or a tech name typed wrong would drop a matchup without a word, so
+// the build stops on one.
+for (const [slug, byTechs = {}] of Object.entries(strongWithTechBySlug)) {
+  const unit = getUnit(slug);
+  if (!unit) throw new Error(`data/tech-matchups.json names no unit: ${slug}`);
+
+  for (const [name, beaten] of Object.entries(byTechs)) {
+    if (getTechs(unit, name).length > unit.techSlots) {
+      throw new Error(
+        `data/tech-matchups.json: ${unit.name} cannot have "${name}" at once`,
+      );
+    }
+    for (const slugBeaten of beaten) {
+      const other = getUnit(slugBeaten);
+      if (!other) {
+        throw new Error(`data/tech-matchups.json names no unit: ${slugBeaten}`);
+      }
+      // A tech cannot be what wins a matchup the unit wins without it.
+      if (strongAgainstBySlug[slug]?.includes(slugBeaten)) {
+        throw new Error(
+          `data/tech-matchups.json: ${unit.name} is strong against ${other.name} without "${name}"`,
+        );
+      }
+    }
+  }
+}
+
+/** The units a unit is strong against with techs of its own, for each set of techs that does it. */
+function getStrongWithTech(unit: Unit): { techs: Tech[]; beaten: Unit[] }[] {
+  return Object.entries(strongWithTechBySlug[unit.slug] ?? {}).map(
+    ([key, slugs]) => ({
+      techs: getTechs(unit, key),
+      beaten: slugs.flatMap((slug) => getUnit(slug) ?? []),
+    }),
+  );
 }
 
 /** The tags a unit always has, followed by the ones it only gains with a tech. */
@@ -141,13 +205,54 @@ export function getAdjacentUnits(unit: Unit): { previous: Unit; next: Unit } {
   };
 }
 
-export function getMatchups(unit: Unit): { strongAgainst: Unit[]; weakAgainst: Unit[] } {
+/** A matchup that only holds once a unit has a tech. */
+export type TechMatchup = {
+  /** The other unit of the pair, as on the plain lists. */
+  unit: Unit;
+  /**
+   * The ways it happens, any one of them on its own. A way is one tech, or
+   * several that are needed together. The techs belong to whichever unit wins.
+   */
+  ways: Tech[][];
+};
+
+/** One entry for each unit, with every way named for it, in the game's unit order. */
+function byUnit(pairs: { unit: Unit; techs: Tech[] }[]): TechMatchup[] {
+  return units.flatMap((unit) => {
+    const ways = pairs
+      .filter((pair) => pair.unit === unit)
+      .map((pair) => pair.techs);
+
+    return ways.length > 0 ? { unit, ways } : [];
+  });
+}
+
+export function getMatchups(unit: Unit): {
+  strongAgainst: Unit[];
+  weakAgainst: Unit[];
+  /** Units this one only beats with a tech of its own. */
+  strongWithTech: TechMatchup[];
+  /** Units that only beat this one with a tech of theirs. */
+  weakToTech: TechMatchup[];
+} {
   const beaten = strongAgainstBySlug[unit.slug] ?? [];
 
   return {
     strongAgainst: beaten.flatMap((slug) => getUnit(slug) ?? []),
     weakAgainst: units.filter((other) =>
       strongAgainstBySlug[other.slug]?.includes(unit.slug),
+    ),
+    strongWithTech: byUnit(
+      getStrongWithTech(unit).flatMap(({ techs, beaten }) =>
+        beaten.map((other) => ({ unit: other, techs })),
+      ),
+    ),
+    weakToTech: byUnit(
+      units.flatMap((other) =>
+        getStrongWithTech(other).flatMap(({ techs, beaten }) =>
+          beaten.includes(unit) ? { unit: other, techs } : [],
+        ),
+      ),
     ),
   };
 }
