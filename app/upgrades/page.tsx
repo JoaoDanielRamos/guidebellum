@@ -58,7 +58,10 @@ const sections = CATEGORIES.map((category) => {
             return {
               id: unit.slug,
               heading: <UnitHeading unit={unit} />,
-              entries: own.map((upgrade) => toEntry(upgrade, "h4")),
+              // The cheapest first. Cards of one price keep the game's order.
+              entries: own
+                .toSorted((a, b) => a.cost - b.cost)
+                .map((upgrade) => toEntry(upgrade, "h4")),
             };
           })
         : [
