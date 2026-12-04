@@ -129,3 +129,34 @@ export function SortIcon({ className }: IconProps) {
     </svg>
   );
 }
+
+/** A speaker with sound coming out of it. */
+export function SoundOnIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
+      <path fill="currentColor" d="M2 9h4.5L12 4.5v15L6.5 15H2z" />
+      <path
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinejoin="miter"
+        d="m15 8.5 2.5 3.5-2.5 3.5m3.5-10 4 6.5-4 6.5"
+      />
+    </svg>
+  );
+}
+
+/** The same speaker, crossed out. */
+export function SoundOffIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
+      <path fill="currentColor" d="M2 9h4.5L12 4.5v15L6.5 15H2z" />
+      <path
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        d="m15.5 8.5 7 7m0-7-7 7"
+      />
+    </svg>
+  );
+}
