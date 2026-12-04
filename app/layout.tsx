@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { StoreCall } from "@/components/store-call";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const xolonium = localFont({
@@ -23,6 +24,10 @@ const barlowCondensed = Barlow_Condensed({
 });
 
 export const metadata: Metadata = {
+  // Addresses in the metadata are worked out from this one. Each page names
+  // itself as the address to index, whichever domain it was reached through.
+  metadataBase: new URL(SITE_URL),
+  alternates: { canonical: "./" },
   title: {
     default: "Guidebellum",
     template: "%s | Guidebellum",
