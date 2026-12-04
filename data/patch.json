@@ -1,0 +1,60 @@
+{
+  "name": "Update 2.1",
+  "date": "2026-11-13",
+  "notes": "https://store.steampowered.com/news/app/669330/view/667256037088166537",
+  "units": {
+    "crawler": [
+      { "tech": "Subterranean Blitz", "what": "Damage nullified", "was": "40%", "now": "35%", "effect": "nerf" },
+      { "tech": "Replicate", "what": "Cost", "was": "250", "now": "200", "effect": "buff" }
+    ],
+    "fang": [
+      { "tech": "Grenade Launcher", "what": "Cost", "was": "150", "now": "100", "effect": "buff" },
+      { "tech": "Ignite", "what": "Cost", "was": "150", "now": "100", "effect": "buff" }
+    ],
+    "hound": [
+      { "tech": "Incendiary Bomb", "what": "Bomb HP down 30%", "effect": "nerf" },
+      { "tech": "Incendiary Bomb", "what": "Cost", "was": "250", "now": "300", "effect": "nerf" },
+      { "tech": "Chamber Compression", "what": "Cost", "was": "300", "now": "250", "effect": "buff" }
+    ],
+    "void-eye": [
+      { "what": "ATK", "was": "1,144", "now": "1,087", "effect": "nerf" },
+      { "tech": "Energy Shield", "what": "Cost", "was": "250", "now": "200", "effect": "buff" }
+    ],
+    "vortex": [
+      { "tech": "Accumulator Shield", "what": "Shield HP", "was": "2,000", "now": "2,500", "effect": "buff" },
+      { "tech": "Mobile Power Station", "what": "Cost", "was": "250", "now": "200", "effect": "buff" }
+    ],
+    "sledgehammer": [
+      { "tech": "Armor-Piercing Bullets", "what": "Cost", "was": "100", "now": "150", "effect": "nerf" }
+    ],
+    "stormcaller": [
+      { "tech": "Incendiary Bomb", "what": "Cost", "was": "350", "now": "300", "effect": "buff" },
+      { "tech": "Incendiary Bomb", "what": "Range lost", "was": "20", "now": "15", "effect": "buff" },
+      { "tech": "Launcher Overload", "what": "Range lost", "was": "40", "now": "30", "effect": "buff" }
+    ],
+    "sabertooth": [
+      { "tech": "Field Entrenchment", "what": "Range gained", "was": "20", "now": "30", "effect": "buff" },
+      { "tech": "Anti-Air Missile", "what": "Damage", "was": "2,500", "now": "2,000", "effect": "nerf" },
+      { "tech": "Anti-Air Missile", "what": "+2,000 damage a level", "effect": "buff" },
+      { "tech": "Anti-Air Missile", "what": "Uses the unit's range", "effect": "mixed" }
+    ],
+    "tarantula": [
+      { "tech": "High-Explosive Ammo", "what": "Cost", "was": "300", "now": "350", "effect": "nerf" }
+    ],
+    "typhoon": [
+      { "what": "ATK", "was": "88", "now": "93", "effect": "buff" },
+      { "tech": "Field Entrenchment", "what": "Range gained", "was": "20", "now": "30", "effect": "buff" },
+      { "tech": "Field Reassembly", "what": "Time to return", "was": "5s", "now": "3s", "effect": "buff" },
+      { "tech": "Reactive Armor", "what": "Cost", "was": "150", "now": "100", "effect": "buff" }
+    ],
+    "farseer": [
+      { "tech": "Burst Mode", "what": "Missiles per attack", "was": "12", "now": "14", "effect": "buff" },
+      { "tech": "Electromagnetic Explosion", "what": "Cost", "was": "150", "now": "100", "effect": "buff" }
+    ],
+    "centurion": [
+      { "what": "ATK", "was": "1,569", "now": "1,743", "effect": "buff" },
+      { "what": "Attack interval", "was": "0.9s", "now": "1s", "effect": "nerf" },
+      { "tech": "Reactive Armor", "what": "Charges", "was": "5", "now": "7", "effect": "buff" }
+    ]
+  }
+}
