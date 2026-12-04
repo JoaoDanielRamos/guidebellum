@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Barlow_Condensed } from "next/font/google";
 import localFont from "next/font/local";
 import { SiteHeader } from "@/components/site-header";
+import { StoreCall } from "@/components/store-call";
 import "./globals.css";
 
 const xolonium = localFont({
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
 
+        <StoreCall />
         <footer className="border-t border-edge/40">
           <p className="mx-auto w-full max-w-7xl px-4 py-4 text-base text-text-dim sm:px-6">
             Unofficial fan site. Mechabellum and its artwork belong to their
