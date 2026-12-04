@@ -34,8 +34,13 @@ export type Lineup = {
 /** The HP a player has before the specialist and the lineup change it. */
 export const baseHp: Record<Mode, number> = openingsData.baseHp;
 
-/** The specialists a match can open with, in the game's order. */
-export const specialists = openingsData.specialists as Specialist[];
+/**
+ * The specialists a match can open with, the ones that leave the most HP
+ * first, as the lineups are. Those that change it alike keep the game's order.
+ */
+export const specialists = [...(openingsData.specialists as Specialist[])].sort(
+  (a, b) => b.hp - a.hp,
+);
 
 /** The specialists that change this unit's stats or prices. */
 export function getUnitSpecialists(unit: Unit): Specialist[] {
