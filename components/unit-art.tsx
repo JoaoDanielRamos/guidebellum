@@ -11,8 +11,8 @@ import type { Unit } from "@/lib/units";
 const CROPS = {
   /** The whole card, for when something is written over the dark part. */
   card: "aspect-[340/724]",
-  /** The painting alone, for when nothing is. */
-  painting: "aspect-[340/560]",
+  /** The painting alone, for when nothing is. Its corner cut is 36 of 560. */
+  painting: "aspect-[340/560] [--card-cut:6.43%]",
 };
 
 type UnitArtProps = {
