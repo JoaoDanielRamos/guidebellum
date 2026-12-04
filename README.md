@@ -102,6 +102,8 @@ The strong against and weak against lists are still empty. The game has no count
 
 ### On every page
 
+Buttons, tabs and links make the sounds the game's own menus make, one when the pointer comes onto them and one when they are pressed. A browser only lets a page make sound once the visitor has clicked somewhere, so the first hover is silent. The button in the top right corner of the header turns the sounds off and on, and the choice is remembered. Pressing something from the keyboard makes no sound, so nothing talks over a screen reader.
+
 Every page ends with an invitation to play. Mechabellum has a Free Edition on Steam, and the full game is sold there and on the Epic Games Store. The two buttons are plain links with no referral in them.
 
 The footer below it lists the site's sections and the game's own places: its site, its two store pages and its Discord. It also says who owns what. Guidebellum is a fan project that makes no money, and the game with everything taken from it belongs to Game River and Dreamhaven.
@@ -123,6 +125,8 @@ The lab works its numbers out from the same files. The change each tech, item, c
 Two things in the lab come from the game on screen instead of its files. HP and ATK lose their decimals instead of being rounded: an Abyss with 3859 ATK and a tech worth 35% more shows 5209, and the product is 5209.65. And the 200 that each tech adds to the price of the next is nowhere in the files, which only hold a per-unit setting that would replace it and is left at zero in 1v1 and 2v2. Both were checked in the Testing Grounds.
 
 The boards are read from the game's map files: the size of every field and flank, where each player's two towers stand, and the first round a flank can be used. One square of the grid is 10 metres. The files give a squad's size, a tower's size and a range in those metres, which is why a range ring can be drawn on the grid. The ring is drawn from the middle of a squad, and that is a choice of mine: in a squad of many, each unit measures from where it stands. The Siege maps of 2v2 are not on the page, since a player's own side there is laid out as in 1v1.
+
+The two button sounds are the game's own clips, the ones its menus play on a hover and on a press. They are stored without loss, with only the silence at their end cut off. The game does not play a clip the same way twice: it draws a volume and a pitch from a small range each time, and the site draws from the same ranges. The files also give each sound a limit of 7. I read that as the most copies of it that play at once, which is what keeps a pointer swept over a row of buttons from rattling, and the site keeps to it. One number is mine: the press plays at six tenths of the game's level, chosen by ear. The hover is as the game has it, well under the press.
 
 The matchups are the exception. They are opinion, and they are kept in a separate file for that reason.
 
@@ -158,9 +162,9 @@ Then open [http://localhost:3000](http://localhost:3000).
 ```
 app/          the unit grid, one page per unit, powers and upgrades, specialists, the unit lab, the board planner
 components/   interface pieces, styled with Tailwind
-data/         units, tags, items, levels, upgrades, center upgrades, openings, boards and matchups as JSON
-lib/          typed access to the data, the stat list, the item rules, the lab's arithmetic and the board's placement rules
-public/       artwork and icons from the game
+data/         units, tags, items, levels, upgrades, center upgrades, openings, boards, button sounds and matchups as JSON
+lib/          typed access to the data, the stat list, the item rules, the lab's arithmetic, the board's placement rules and the button sounds
+public/       artwork, icons and button sounds from the game
 ```
 
 ## Contributing
