@@ -1,0 +1,69 @@
+"use client";
+
+import Image from "next/image";
+import { useRef } from "react";
+import type { BoardUnit } from "@/lib/boards";
+
+type BoardRosterProps = {
+  units: BoardUnit[];
+  /** The slug of the unit being set down. */
+  armed?: string;
+  /** Picks a unit up to set it down with the pointer, or puts it back. */
+  onToggle: (slug: string) => void;
+  /** Sets one squad of a unit down without a pointer. */
+  onDrop: (slug: string) => void;
+};
+
+/** Every unit, to pick up and set down on the board. */
+export function BoardRoster({ units, armed, onToggle, onDrop }: BoardRosterProps) {
+  // A mouse picks a unit up as it is pressed, so the unit can be dragged to
+  // the board in one go. The click that ends such a press must not undo it.
+  const pressed = useRef(false);
+
+  return (
+    <ul className="grid auto-cols-[4.25rem] grid-flow-col gap-x-3 overflow-x-auto pb-2 lg:auto-cols-auto lg:grid-flow-row lg:grid-cols-3 lg:gap-y-3 lg:overflow-visible lg:pb-0">
+      {units.map((unit, index) => (
+        <li key={unit.slug}>
+          <button
+            type="button"
+            aria-pressed={unit.slug === armed}
+            onPointerDown={(event) => {
+              if (event.pointerType !== "mouse" || event.button !== 0) return;
+              pressed.current = true;
+              onToggle(unit.slug);
+            }}
+            onPointerLeave={() => {
+              pressed.current = false;
+            }}
+            onClick={(event) => {
+              if (pressed.current) {
+                pressed.current = false;
+              } else if (event.detail === 0) {
+                onDrop(unit.slug);
+              } else {
+                onToggle(unit.slug);
+              }
+            }}
+            className="group/unit flex w-full flex-col items-center gap-1 text-center"
+          >
+            <Image
+              src={unit.thumbnail}
+              alt=""
+              width={174}
+              height={174}
+              sizes="5rem"
+              quality={90}
+              // The first rows are on screen as the page opens.
+              loading={index < 9 ? "eager" : "lazy"}
+              draggable={false}
+              className="aspect-square h-auto w-full border border-edge bg-void object-cover transition-colors group-hover/unit:border-edge-bright group-aria-pressed/unit:border-edge-bright group-aria-pressed/unit:outline-2 group-aria-pressed/unit:outline-edge-bright"
+            />
+            <span className="text-base leading-tight text-text group-aria-pressed/unit:text-white">
+              {unit.name}
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
