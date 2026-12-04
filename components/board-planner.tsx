@@ -384,13 +384,18 @@ export function BoardPlanner({ boards, units, metres }: BoardPlannerProps) {
       </div>
 
       <div className="grid grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start">
-        <Frame className="p-3 pb-4 [scrollbar-color:var(--color-edge)_transparent] [scrollbar-width:thin] lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto">
-          <BoardRoster
-            units={units}
-            armed={armed?.unit}
-            onToggle={toggleArmed}
-            onDrop={drop}
-          />
+        {/* The list scrolls inside the frame. The frame draws its outline on
+            itself, so if it were the one to scroll, the outline would scroll
+            away with the list. */}
+        <Frame className="lg:sticky lg:top-4 lg:flex lg:max-h-[calc(100dvh-2rem)] lg:flex-col">
+          <div className="p-3 pb-4 [scrollbar-color:var(--color-edge)_transparent] [scrollbar-width:thin] lg:min-h-0 lg:overflow-y-auto">
+            <BoardRoster
+              units={units}
+              armed={armed?.unit}
+              onToggle={toggleArmed}
+              onDrop={drop}
+            />
+          </div>
         </Frame>
 
         <div className="flex min-w-0 flex-col gap-3">
