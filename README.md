@@ -110,6 +110,8 @@ The footer below it lists the site's sections and the game's own places: its sit
 
 ![The invitation to play above the footer, with a button for Steam and one for the Epic Games Store](docs/screenshots/footer.webp)
 
+The site counts its visits with [PostHog](https://posthog.com): which pages are opened, which country and which site a visitor came from, and what is done with the filters, the lab and the planner. It sets no cookie and keeps nothing in the browser to do it, so there is no consent banner to click away, and a visitor who comes back the next day is counted as a new one. The screen is never recorded. The footer says the same in two sentences.
+
 The site is built to level AA of WCAG 2.2. Everything can be reached and used from the keyboard, and a link at the top of every page skips to its content. A tooltip stays while the pointer is on it, and Escape puts it away. Text and the outlines of controls keep the contrast the guideline asks for. Lighthouse and axe find nothing on any page, but no tool checks every rule, so a report of something that is hard to use is welcome.
 
 ## Where the data comes from
@@ -138,8 +140,9 @@ The matchups are the exception. They are opinion, and they are kept in a separat
 - React 19 and TypeScript.
 - [Tailwind CSS](https://tailwindcss.com) 4, with the utilities written in the components.
 - Xolonium, the display typeface the game itself uses, and Barlow Condensed for text.
+- [PostHog](https://posthog.com) to count visits. Its script is fetched after the page has loaded, and it is reached through the site's own address.
 
-The data is plain JSON in `data/`, read through small typed helpers in `lib/`. There is no database and no API.
+The data is plain JSON in `data/`, read through small typed helpers in `lib/`. There is no database. The server answers one question at request time, the country a visit comes from, which the host tells it and the visit count needs.
 
 ## Running it locally
 
@@ -159,13 +162,21 @@ Then open [http://localhost:3000](http://localhost:3000).
 | `npm run start` | Serves the production build |
 | `npm run lint` | Runs ESLint |
 
+A copy of the site counts nothing. To count visits in yours, make a project at PostHog and put its token in `.env.local`:
+
+```bash
+NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN=phc_your_token
+```
+
+The token is public by design, since all it can do is send events. `next.config.ts` sends them to PostHog's servers in the United States, so change the two addresses there if your project is kept in the EU. Turn on cookieless tracking in the project's settings as well, or PostHog drops what the site sends. The country comes from a header that Vercel adds, so on another host the map stays empty.
+
 ## Project layout
 
 ```
 app/          the unit grid, one page per unit, powers and upgrades, specialists, the unit lab, the board planner
 components/   interface pieces, styled with Tailwind
 data/         units, tags, items, levels, upgrades, center upgrades, openings, boards, button sounds and matchups as JSON
-lib/          typed access to the data, the stat list, the item rules, the lab's arithmetic, the board's placement rules and the button sounds
+lib/          typed access to the data, the stat list, the item rules, the lab's arithmetic, the board's placement rules, the button sounds and the visit count
 public/       artwork, icons and button sounds from the game
 ```
 

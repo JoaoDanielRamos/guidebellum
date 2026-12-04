@@ -113,7 +113,10 @@ export function SiteFooter() {
             </p>
             <p>
               The site is free and makes no money. It shows no ads, sells
-              nothing and earns nothing from the links to the stores.
+              nothing and earns nothing from the links to the stores. It
+              counts its visits, and which of its tools get used, with
+              PostHog. It sets no cookie for that and cannot tell one
+              day&apos;s visitor from the next day&apos;s.
             </p>
           </div>
           <p className="mt-5 border-t border-edge/60 pt-4 text-base text-text-dim">
