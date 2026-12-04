@@ -5,7 +5,8 @@
     "description": "[Equipment] Grants immunity to EMP, Hacker control, and paralysis from Core Building destruction.",
     "icon": "/items/anti-interference-module.png",
     "tier": 1,
-    "requires": []
+    "requires": [],
+    "cost": 0
   },
   {
     "id": "deployment-module",
@@ -13,7 +14,8 @@
     "description": "[Equipment] Allows the unit to move freely during the deployment phase each round.",
     "icon": "/items/deployment-module.png",
     "tier": 1,
-    "requires": []
+    "requires": [],
+    "cost": 0
   },
   {
     "id": "haste-module",
@@ -21,7 +23,12 @@
     "description": "[Equipment] Increases movement speed by 5 and ATK by 35%.",
     "icon": "/items/haste-module.png",
     "tier": 1,
-    "requires": []
+    "requires": [],
+    "cost": 0,
+    "effects": {
+      "attack": 0.35,
+      "speed": 5
+    }
   },
   {
     "id": "photon-coating",
@@ -29,7 +36,8 @@
     "description": "[Equipment] For 30s after battle starts, reduces damage taken by 30% and grants immunity to EMP, Ignite, Acid, and Degeneration Beam effects.",
     "icon": "/items/photon-coating.png",
     "tier": 1,
-    "requires": []
+    "requires": [],
+    "cost": 0
   },
   {
     "id": "dominion-core",
@@ -37,7 +45,12 @@
     "description": "[Equipment] Increases ATK by 50% and HP by 100%, and generates 50 Supplies at the start of each round. If this unit is destroyed in battle, all friendly units are destroyed immediately.",
     "icon": "/items/dominion-core.png",
     "tier": 2,
-    "requires": []
+    "requires": [],
+    "cost": 50,
+    "effects": {
+      "hp": 1,
+      "attack": 0.5
+    }
   },
   {
     "id": "heavy-armor",
@@ -45,7 +58,11 @@
     "description": "[Equipment] Increases HP by 75%.",
     "icon": "/items/heavy-armor.png",
     "tier": 2,
-    "requires": []
+    "requires": [],
+    "cost": 50,
+    "effects": {
+      "hp": 0.75
+    }
   },
   {
     "id": "improved-firepower-control-system",
@@ -53,7 +70,11 @@
     "description": "[Equipment] Increases ATK by 65%.",
     "icon": "/items/improved-firepower-control-system.png",
     "tier": 2,
-    "requires": []
+    "requires": [],
+    "cost": 50,
+    "effects": {
+      "attack": 0.65
+    }
   },
   {
     "id": "laser-sights",
@@ -63,7 +84,11 @@
     "tier": 2,
     "requires": [
       "ranged"
-    ]
+    ],
+    "cost": 50,
+    "effects": {
+      "range": 20
+    }
   },
   {
     "id": "absorption-module",
@@ -71,7 +96,11 @@
     "description": "[Equipment] Increases HP by 30% and converts 90% of damage dealt into HP.",
     "icon": "/items/absorption-module.png",
     "tier": 3,
-    "requires": []
+    "requires": [],
+    "cost": 100,
+    "effects": {
+      "hp": 0.3
+    }
   },
   {
     "id": "amplifying-core",
@@ -79,7 +108,12 @@
     "description": "[Equipment] Increases ATK by 50% and HP by 50%.",
     "icon": "/items/amplifying-core.png",
     "tier": 3,
-    "requires": []
+    "requires": [],
+    "cost": 150,
+    "effects": {
+      "hp": 0.5,
+      "attack": 0.5
+    }
   },
   {
     "id": "barrier",
@@ -90,7 +124,8 @@
     "requires": [
       "giant",
       "ground"
-    ]
+    ],
+    "cost": 100
   },
   {
     "id": "basic-amplifying-core",
@@ -98,7 +133,11 @@
     "description": "[Equipment] Increases ATK by 15% and HP by 15%.",
     "icon": "/items/basic-amplifying-core.png",
     "tier": 3,
-    "requires": []
+    "requires": [],
+    "effects": {
+      "hp": 0.15,
+      "attack": 0.15
+    }
   },
   {
     "id": "basic-fire-control-system",
@@ -106,7 +145,10 @@
     "description": "[Equipment] Increases ATK by 25%.",
     "icon": "/items/basic-fire-control-system.png",
     "tier": 3,
-    "requires": []
+    "requires": [],
+    "effects": {
+      "attack": 0.25
+    }
   },
   {
     "id": "basic-heavy-armor",
@@ -114,7 +156,10 @@
     "description": "[Equipment] Increases HP by 30%.",
     "icon": "/items/basic-heavy-armor.png",
     "tier": 3,
-    "requires": []
+    "requires": [],
+    "effects": {
+      "hp": 0.3
+    }
   },
   {
     "id": "basic-laser-sight",
@@ -124,7 +169,10 @@
     "tier": 3,
     "requires": [
       "ranged"
-    ]
+    ],
+    "effects": {
+      "range": 8
+    }
   },
   {
     "id": "explosive-ammo",
@@ -132,7 +180,11 @@
     "description": "[Equipment] Increases attack splash radius by 5m.",
     "icon": "/items/explosive-ammo.png",
     "tier": 3,
-    "requires": []
+    "requires": [],
+    "cost": 100,
+    "effects": {
+      "splashRange": 5
+    }
   },
   {
     "id": "nano-repair-kit",
@@ -140,7 +192,8 @@
     "description": "[Equipment] Continuously repairs damage with nanobots, recovering 4.5% Max HP per second.",
     "icon": "/items/nano-repair-kit.png",
     "tier": 3,
-    "requires": []
+    "requires": [],
+    "cost": 100
   },
   {
     "id": "portable-shield",
@@ -148,7 +201,8 @@
     "description": "[Equipment] Grants an Energy Shield equal to the unit's HP that blocks at least one instance of damage.",
     "icon": "/items/portable-shield.png",
     "tier": 3,
-    "requires": []
+    "requires": [],
+    "cost": 150
   },
   {
     "id": "anti-air-radar",
@@ -158,7 +212,11 @@
     "tier": 4,
     "requires": [
       "ranged"
-    ]
+    ],
+    "cost": 300,
+    "effects": {
+      "target": "all"
+    }
   },
   {
     "id": "enhancement-module",
@@ -166,7 +224,13 @@
     "description": "[Equipment] Increases ATK by 25% and HP by 25%, and reduces unit upgrade cost by 100 Supplies.",
     "icon": "/items/enhancement-module.png",
     "tier": 4,
-    "requires": []
+    "requires": [],
+    "cost": 200,
+    "effects": {
+      "hp": 0.25,
+      "attack": 0.25,
+      "levelCost": -100
+    }
   },
   {
     "id": "mustang-production-line",
@@ -176,7 +240,8 @@
     "tier": 4,
     "requires": [
       "giant"
-    ]
+    ],
+    "cost": 200
   },
   {
     "id": "nullifier-armor",
@@ -184,7 +249,12 @@
     "description": "[Equipment] Increases ATK by 50% and HP by 50%, and grants immunity to all negative effects.",
     "icon": "/items/nullifier-armor.png",
     "tier": 4,
-    "requires": []
+    "requires": [],
+    "cost": 300,
+    "effects": {
+      "hp": 0.5,
+      "attack": 0.5
+    }
   },
   {
     "id": "regeneration-barrier",
@@ -195,7 +265,8 @@
     "requires": [
       "giant",
       "ground"
-    ]
+    ],
+    "cost": 450
   },
   {
     "id": "steel-ball-production-line",
@@ -205,7 +276,8 @@
     "tier": 4,
     "requires": [
       "giant"
-    ]
+    ],
+    "cost": 200
   },
   {
     "id": "super-heavy-armor",
@@ -213,7 +285,11 @@
     "description": "[Equipment] Increases HP by 150%.",
     "icon": "/items/super-heavy-armor.png",
     "tier": 4,
-    "requires": []
+    "requires": [],
+    "cost": 200,
+    "effects": {
+      "hp": 1.5
+    }
   },
   {
     "id": "tank-production-line",
@@ -223,6 +299,7 @@
     "tier": 4,
     "requires": [
       "giant"
-    ]
+    ],
+    "cost": 200
   }
 ]

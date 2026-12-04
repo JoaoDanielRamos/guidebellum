@@ -31,7 +31,10 @@ type TooltipProps = {
   title: string;
   content: ReactNode;
   placement?: keyof typeof PLACEMENTS;
-  /** Set to false where many triggers repeat information available elsewhere. */
+  /**
+   * Set to false where many triggers repeat information available elsewhere,
+   * or where the children take the focus themselves.
+   */
   focusable?: boolean;
   className?: string;
   children: ReactNode;
@@ -62,7 +65,7 @@ export function Tooltip({
       <div
         id={id}
         role="tooltip"
-        className={`pointer-events-none invisible z-30 border border-edge bg-void px-3 py-2 text-left opacity-0 shadow-[0_0.5rem_1.5rem_rgb(0_0_0/0.6)] transition-opacity duration-150 group-hover/tip:visible group-hover/tip:opacity-100 group-focus-visible/tip:visible group-focus-visible/tip:opacity-100 motion-reduce:transition-none ${tip}`}
+        className={`pointer-events-none invisible z-30 border border-edge bg-void px-3 py-2 text-left opacity-0 shadow-[0_0.5rem_1.5rem_rgb(0_0_0/0.6)] transition-opacity duration-150 group-hover/tip:visible group-hover/tip:opacity-100 group-focus-visible/tip:visible group-focus-visible/tip:opacity-100 group-has-focus-visible/tip:visible group-has-focus-visible/tip:opacity-100 motion-reduce:transition-none ${tip}`}
       >
         <p className="font-display text-sm text-ice">{title}</p>
         <div className="mt-1 text-base font-normal normal-case text-text">

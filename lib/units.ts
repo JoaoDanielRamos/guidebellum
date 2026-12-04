@@ -2,6 +2,7 @@ import levelsData from "@/data/levels.json";
 import matchupsData from "@/data/matchups.json";
 import tagsData from "@/data/tags.json";
 import unitsData from "@/data/units.json";
+import type { Effects } from "@/lib/effects";
 
 export type Tech = {
   id: string;
@@ -11,6 +12,7 @@ export type Tech = {
   icon: string;
   /** Part of the loadout the game gives the unit to start with. */
   default: boolean;
+  effects?: Effects;
 };
 
 /** What a unit's HP and attack are multiplied by at a level. */
@@ -58,6 +60,10 @@ export type Unit = {
   /** `tech` is set when the unit only gains the tag with that tech equipped. */
   tags: { id: string; tech?: string }[];
   stats: UnitStats;
+  /** The price of one level, in supply. It is the same for every level. */
+  levelCost: number;
+  /** How many techs the unit can have at once. */
+  techSlots: number;
   /** In display order, see `compareTechs`. */
   techs: Tech[];
 };

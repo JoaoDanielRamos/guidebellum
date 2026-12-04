@@ -1,6 +1,6 @@
 # Guidebellum
 
-An unofficial reference for [Mechabellum](https://store.steampowered.com/app/669330/Mechabellum/), built to make the game easier to learn. Every unit, tech, item, reinforcement card and specialist is on a page you can read outside a match.
+An unofficial reference for [Mechabellum](https://store.steampowered.com/app/669330/Mechabellum/), built to make the game easier to learn. Every unit, tech, item, reinforcement card and specialist is on a page you can read outside a match. A calculator, the Unit Lab, puts them on a unit and shows the stats and the cost it ends at.
 
 ![The unit grid with the filter and sort controls above it and one tech tooltip open](docs/screenshots/home.webp)
 
@@ -46,6 +46,7 @@ Every unit has its own page with:
 - every tech with its cost and effect
 - the items the unit can mount in 1v1 and 2v2
 - the upgrade cards for that unit that can be offered between rounds
+- a link that opens the unit in the lab
 
 ![Stats, tech and items on a unit page](docs/screenshots/unit.webp)
 
@@ -61,7 +62,7 @@ Between rounds the game offers both players the same reinforcements, and each pi
 - Supply and Support: supply, deployment and devices
 - Equipment, the items to mount on a unit
 
-Each card has the game's description and the cost, and says so when it is only offered in some rounds. A filter narrows the page by category and cost. What the Research Center and the Command Center sell is not on the page.
+Each card has the game's description and the cost, and says so when it is only offered in some rounds. A filter narrows the page by category and cost. What the Research Center and the Command Center sell is not on the page. The lab has the part of it that changes a unit's stats.
 
 ![Army upgrades and the first unit upgrades on the powers and upgrades page](docs/screenshots/upgrades.webp)
 
@@ -70,6 +71,16 @@ Each card has the game's description and the cost, and says so when it is only o
 The 16 specialists a match can open with, each with what it does and how much HP it adds or takes away. Below them are the 29 starting lineups, which change the starting HP as well. Pick a specialist and a mode to see the HP each lineup would start you on.
 
 ![The specialist cards, each with its effect and its change to the starting HP](docs/screenshots/specialists.webp)
+
+### Unit Lab
+
+A calculator for one unit. Pick a unit, set its level, then add tech, reinforcement cards, an item, a specialist and the upgrades bought at the Research Center and the Command Center. The page shows the unit's panel as it comes out next to its plain numbers, and adds up what the whole thing costs.
+
+It keeps to the game's limits. A unit carries as many techs as the loadout the game hands it, which is four for most units and six for the three titans. Each tech on a unit makes its next one cost 200 more, so the page prices them in the order they are picked. A card the game lets you take more than once has a counter. A unit mounts one item, or two with the Equipment Expansion army upgrade. A match opens with one specialist, so the lab takes one, and it offers only the specialists that change the unit's stats or its tech prices. Where a tech only counts against aircraft or against ground units, that number gets a row of its own, such as ATK vs air.
+
+Only what the unit panel shows is counted. A second shot, a shield or a burn stays in the description, and a card that changes none of the panel's numbers or prices is left off the page.
+
+![Marksman in the lab at level 3 with three techs at rising prices, beside its stats and total cost](docs/screenshots/lab.webp)
 
 ### Counter lists
 
@@ -82,6 +93,10 @@ Stats, techs, tags, items, powers, upgrades, specialists, lineups and all artwor
 Fifteen items in those files are left out. The game allows them in 1v1 and 2v2, yet nothing in such a match gives them, neither a card nor a specialist. They are most likely the items of the Experimental Equipment rule in Rift mode, a link the files do not spell out.
 
 Two numbers are worked out from those files instead of read off them. A reinforcement card with no price of its own is priced by its level, using the game's price table. The starting HP adds the specialist's change and the lineup's change to the base HP of the mode.
+
+The lab works its numbers out from the same files. The change each tech, item, card, specialist and center upgrade makes is stored there as a number, and a level multiplies HP and ATK. What the files do not say is how several changes to one stat combine. The lab adds bonuses together and multiplies penalties in, which is the rule the [game's wiki](https://mbwiki.dreamhaven.com/mechanics/buffs-debuffs-items/) gives. It also adds seconds to an attack interval before it applies percentages, and that order is my own reading. If a number in the lab disagrees with the game, look there first.
+
+Two things in the lab come from the game on screen instead of its files. HP and ATK lose their decimals instead of being rounded: an Abyss with 3859 ATK and a tech worth 35% more shows 5209, and the product is 5209.65. And the 200 that each tech adds to the price of the next is nowhere in the files, which only hold a per-unit setting that would replace it and is left at zero in 1v1 and 2v2. Both were checked in the Testing Grounds.
 
 The matchups are the exception. They are opinion, and they are kept in a separate file for that reason.
 
@@ -115,10 +130,10 @@ Then open [http://localhost:3000](http://localhost:3000).
 ## Project layout
 
 ```
-app/          the unit grid, one page per unit, powers and upgrades, specialists
+app/          the unit grid, one page per unit, powers and upgrades, specialists, the unit lab
 components/   interface pieces, styled with Tailwind
-data/         units, tags, items, levels, upgrades, openings and matchups as JSON
-lib/          typed access to the data, the stat list and the item rules
+data/         units, tags, items, levels, upgrades, center upgrades, openings and matchups as JSON
+lib/          typed access to the data, the stat list, the item rules and the lab's arithmetic
 public/       artwork and icons from the game
 ```
 
