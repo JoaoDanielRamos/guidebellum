@@ -17,7 +17,7 @@ const LINKS: NavLink[] = [
   { href: "/", label: "Units", segments: [null, "units"] },
   {
     href: "/upgrades",
-    label: "Powers & upgrades",
+    label: "Powers & Upgrades",
     short: "Upgrades",
     segments: ["upgrades"],
   },

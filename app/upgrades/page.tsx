@@ -7,7 +7,7 @@ import { units, type Unit } from "@/lib/units";
 import { CATEGORIES, upgrades, type Upgrade } from "@/lib/upgrades";
 
 export const metadata: Metadata = {
-  title: "Powers & upgrades",
+  title: "Powers & Upgrades",
   description:
     "Every Battlefield Power, upgrade and item a Mechabellum match can offer between rounds, with what it does and what it costs.",
 };
@@ -74,7 +74,7 @@ export default function UpgradesPage() {
   return (
     <>
       {/* The header's lit tab is the title people see. */}
-      <h1 className="sr-only">Powers & upgrades</h1>
+      <h1 className="sr-only">Powers & Upgrades</h1>
       <p className="max-w-prose text-xl text-text">
         Between rounds the game offers both players the same reinforcements,
         and each picks one. These are all the cards that can come up in a 1v1
