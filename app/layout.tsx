@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed } from "next/font/google";
 import localFont from "next/font/local";
 import { SiteFooter } from "@/components/site-footer";
@@ -29,12 +29,25 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   alternates: { canonical: "./" },
   title: {
-    default: "Guidebellum",
+    default: "Guidebellum | The Unofficial Field Manual for Mechabellum",
     template: "%s | Guidebellum",
   },
   description:
-    "Units, powers, upgrades and specialists for Mechabellum, taken from the game.",
+    "Stats, tech and items for every Mechabellum unit, with the powers, upgrades and specialists, a unit calculator and a board planner. Read from the game's files.",
+  applicationName: "Guidebellum",
+  // What a link to the site shows where it is shared. A page's own title and
+  // description fill in the rest, and the picture is app/opengraph-image.jpg.
+  openGraph: {
+    type: "website",
+    siteName: "Guidebellum",
+    locale: "en_US",
+    url: "./",
+  },
+  twitter: { card: "summary_large_image" },
 };
+
+// The colour a phone's browser takes for its own bars: the page's darkest.
+export const viewport: Viewport = { themeColor: "#0b0d13" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

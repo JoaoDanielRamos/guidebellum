@@ -7,7 +7,7 @@ import { units, type Unit } from "@/lib/units";
 import { CATEGORIES, upgrades, type Upgrade } from "@/lib/upgrades";
 
 export const metadata: Metadata = {
-  title: "Powers & Upgrades",
+  title: "Mechabellum Powers and Upgrades",
   description:
     "Every Battlefield Power, upgrade and item a Mechabellum match can offer between rounds, with what it does and what it costs.",
 };

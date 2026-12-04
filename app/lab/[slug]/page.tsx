@@ -21,8 +21,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!unit) return {};
 
   return {
-    title: `${unit.name} in the Unit Lab`,
-    description: `Put levels, tech, reinforcements, items, a specialist and tower upgrades on ${unit.name} and see its stats and what it all costs.`,
+    title: `${unit.name} Calculator: Mechabellum Unit Lab`,
+    description: `A calculator for ${unit.name} in Mechabellum. Put levels, tech, reinforcements, items, a specialist and tower upgrades on it and see its stats and what it all costs.`,
   };
 }
 

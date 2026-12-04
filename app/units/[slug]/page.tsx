@@ -16,8 +16,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!unit) return {};
 
   return {
-    title: unit.name,
-    description: `${unit.subname}. ${unit.description}`,
+    title: `${unit.name}: Mechabellum Stats and Tech`,
+    description: `${unit.name} in Mechabellum: ${unit.subname}. ${unit.description}`,
   };
 }
 

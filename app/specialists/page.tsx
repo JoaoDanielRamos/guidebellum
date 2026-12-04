@@ -8,7 +8,7 @@ import { baseHp, lineups, specialists, type Lineup } from "@/lib/openings";
 import { getUnit } from "@/lib/units";
 
 export const metadata: Metadata = {
-  title: "Specialists",
+  title: "Mechabellum Specialists and Starting Lineups",
   description:
     "The specialists and starting lineups a Mechabellum match can open with, and the HP each one starts you on.",
 };
