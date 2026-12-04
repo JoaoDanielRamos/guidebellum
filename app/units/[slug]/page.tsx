@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { JsonLd } from "@/components/json-ld";
 import { UnitProfile } from "@/components/unit-profile";
+import { breadcrumbs } from "@/lib/site";
 import { getUnit, units } from "@/lib/units";
 
 type Props = PageProps<"/units/[slug]">;
@@ -36,5 +38,15 @@ async function UnitProfileBySlug({ params }: Pick<Props, "params">) {
   const unit = getUnit(slug);
   if (!unit) notFound();
 
-  return <UnitProfile unit={unit} />;
+  return (
+    <>
+      <JsonLd
+        data={breadcrumbs([
+          { name: "Units", path: "" },
+          { name: unit.name, path: `/units/${unit.slug}` },
+        ])}
+      />
+      <UnitProfile unit={unit} />
+    </>
+  );
 }

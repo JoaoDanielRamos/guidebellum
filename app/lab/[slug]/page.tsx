@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { JsonLd } from "@/components/json-ld";
 import { LabUnitPicker } from "@/components/lab-unit-picker";
 import { UnitLab } from "@/components/unit-lab";
 import { getCenterUpgrades } from "@/lib/centers";
 import { getUnitItems } from "@/lib/items";
 import { getUnitSpecialists } from "@/lib/openings";
+import { breadcrumbs } from "@/lib/site";
 import { getArmyUpgrades, getUnitUpgrades } from "@/lib/upgrades";
 import { getUnit, levels, units } from "@/lib/units";
 
@@ -51,6 +53,13 @@ async function LabBySlug({ params }: Pick<Props, "params">) {
     <>
       {/* The header's lit tab and the unit's name below it are what people see. */}
       <h1 className="sr-only">Unit Lab: {unit.name}</h1>
+
+      <JsonLd
+        data={breadcrumbs([
+          { name: "Unit Lab", path: "/lab" },
+          { name: unit.name, path: `/lab/${unit.slug}` },
+        ])}
+      />
 
       <LabUnitPicker current={unit} />
       <UnitLab
