@@ -133,7 +133,7 @@ export function getTechPrice(tech: Tech, loadout: Loadout): number {
 
 /** The unit's panel and its price with a loadout on it. */
 export function applyLoadout(
-  unit: Unit,
+  unit: Pick<Unit, "stats" | "levelCost">,
   loadout: Loadout,
   levels: Level[],
 ): Build {
