@@ -164,44 +164,91 @@ function Ground({ area, side, label }: GroundProps) {
 
 /**
  * A squad as it shows on the board: the unit's portrait, the one the roster
- * has, over the game's top-down picture of the squad. The portrait is as wide
- * as the squad's short side, so a squad of one is all portrait and a wide
- * squad shows its ranks to both sides.
+ * has, whole and as wide as the squad's short side. The portrait is what a
+ * unit is known by, so nothing is drawn over it. The squares a long squad
+ * has left over show the same picture out of focus and darkened, which keeps
+ * the unit's colours from end to end and leaves the portrait the one thing
+ * to look at.
  */
-function SquadFace({ unit, turned }: { unit: BoardUnit; turned: boolean }) {
-  const { image, width, height, footprint } = unit.formation;
-  const side = Math.min(footprint.columns, footprint.rows);
+function SquadFace({ unit }: { unit: BoardUnit }) {
+  const { columns, rows } = unit.formation.footprint;
+  const side = Math.min(columns, rows);
+  const portrait = {
+    src: unit.thumbnail,
+    width: 174,
+    height: 174,
+    // A square is 1.125rem at its largest.
+    sizes: `${side * 1.125}rem`,
+    quality: 90,
+    draggable: false,
+  };
 
   return (
     <>
-      {footprint.columns !== footprint.rows && (
+      {columns !== rows && (
         <Image
-          src={image}
+          {...portrait}
           alt=""
-          width={width}
-          height={height}
-          draggable={false}
-          style={{
-            width: `calc(var(--cell) * ${footprint.columns})`,
-            height: `calc(var(--cell) * ${footprint.rows})`,
-          }}
-          className={`absolute top-1/2 left-1/2 max-w-none -translate-1/2 ${
-            turned ? "rotate-90" : ""
-          }`}
+          className="absolute inset-0 size-full max-w-none scale-150 object-cover blur-xs brightness-65 saturate-150"
         />
       )}
       <Image
-        src={unit.thumbnail}
+        {...portrait}
         alt=""
-        width={174}
-        height={174}
-        sizes={`${side}rem`}
-        quality={90}
-        draggable={false}
         style={{ width: `calc(var(--cell) * ${side})` }}
-        className="absolute top-1/2 left-1/2 aspect-square max-w-none -translate-1/2 object-cover"
+        className={`absolute top-1/2 left-1/2 aspect-square max-w-none -translate-1/2 object-cover ${
+          columns !== rows ? "shadow-[0_0_0_1px_rgb(0_0_0/0.55)]" : ""
+        }`}
       />
     </>
+  );
+}
+
+/** What a squad is called: whose it is, its unit and its level above the first. */
+function nameOf(unit: BoardUnit, { level = 1 }: Squad, side: Side): string {
+  return `${side === "enemy" ? "Enemy " : ""}${unit.name}${
+    level > 1 ? `, level ${level}` : ""
+  }`;
+}
+
+/** How many squares from the board's edge a name is centred, at the nearest. */
+const TAG_ROOM = 5;
+
+type NameTagProps = {
+  name: string;
+  area: Area;
+  side: Side;
+  /** How many columns the stage has. */
+  columns: number;
+};
+
+/**
+ * The name of the squad under the pointer, over the squad, or under it at the
+ * top of the board, where there is no room over it.
+ */
+function NameTag({ name, area, side, columns }: NameTagProps) {
+  const under = area.row < 2;
+  const middle = area.column + area.columns / 2;
+
+  return (
+    <p
+      aria-hidden
+      style={at({
+        column: Math.min(columns - TAG_ROOM, Math.max(TAG_ROOM, middle)),
+        row: under ? area.row + area.rows : area.row,
+        columns: 0,
+        rows: 0,
+      })}
+      className="pointer-events-none absolute z-40"
+    >
+      <span
+        className={`absolute -translate-x-1/2 border bg-void/95 px-1.5 py-0.5 text-sm leading-none font-semibold whitespace-nowrap ${
+          under ? "top-1" : "bottom-1"
+        } ${TONES[side].reach}`}
+      >
+        {name}
+      </span>
+    </p>
   );
 }
 
@@ -382,6 +429,14 @@ export function BoardStage({
   }
 
   const picked = placed.find(({ key }) => key === selected);
+  // The squad the pointer rests on is named beside it. The one that is picked
+  // is named at the top of the screen already.
+  const hovered =
+    pointer && !ghost
+      ? placed.find(
+          ({ key, area }) => key !== selected && contains(area, pointer),
+        )
+      : undefined;
 
   // A squad that cannot stand where the pointer is reaches nothing from there.
   // It reaches as its side does, which is the side of the ground under it.
@@ -481,7 +536,7 @@ export function BoardStage({
           "--rows": seat.rows,
         } as CSSProperties
       }
-      className={`relative h-[calc(var(--cell)*var(--rows))] w-[calc(var(--cell)*var(--columns))] overflow-hidden bg-void select-none [--cell:max(0.625rem,round(down,min(calc(100cqw/var(--columns)),0.875rem),1px))] ${
+      className={`relative h-[calc(var(--cell)*var(--rows))] w-[calc(var(--cell)*var(--columns))] overflow-hidden bg-void select-none [--cell:max(0.625rem,round(down,min(calc(100cqw/var(--columns)),1.125rem),1px))] ${
         ghost && !ghost.free
           ? "cursor-not-allowed"
           : armed
@@ -580,7 +635,7 @@ export function BoardStage({
                   alt={name}
                   width={256}
                   height={256}
-                  sizes="2rem"
+                  sizes="2.25rem"
                   draggable={false}
                   className="size-full object-contain"
                 />
@@ -619,7 +674,7 @@ export function BoardStage({
               alt={name}
               width={174}
               height={174}
-              sizes="2rem"
+              sizes="2.25rem"
               quality={90}
               draggable={false}
               className="size-full object-cover"
@@ -644,16 +699,12 @@ export function BoardStage({
       {placed.map(({ key, squad, unit, area }) => {
         const side = sideOf(seat, area);
         const { level = 1 } = squad;
-        const name = `${side === "enemy" ? "Enemy " : ""}${unit.name}${
-          level > 1 ? `, level ${level}` : ""
-        }`;
 
         return (
           <button
             key={key}
             type="button"
-            title={name}
-            aria-label={`${name}, column ${area.column + 1}, row ${area.row + 1}`}
+            aria-label={`${nameOf(unit, squad, side)}, column ${area.column + 1}, row ${area.row + 1}`}
             aria-pressed={key === selected}
             onFocus={() => onSelect(key)}
             // Pressed from the keyboard, which picked the squad by coming to
@@ -666,7 +717,7 @@ export function BoardStage({
               armed ? "pointer-events-none" : "cursor-grab"
             } ${key === dragged?.key ? "opacity-30" : ""}`}
           >
-            <SquadFace unit={unit} turned={squad.turned} />
+            <SquadFace unit={unit} />
             {level > 1 && (
               // The squad's level, in its corner, as large as a square allows.
               <span className="absolute right-0 bottom-0 z-10 grid min-w-(--cell) place-items-center bg-void/85 px-px text-[length:calc(var(--cell)*0.85)] leading-none font-semibold text-credit-soft tabular-nums">
@@ -677,13 +728,22 @@ export function BoardStage({
         );
       })}
 
+      {hovered && (
+        <NameTag
+          name={nameOf(hovered.unit, hovered.squad, sideOf(seat, hovered.area))}
+          area={hovered.area}
+          side={sideOf(seat, hovered.area)}
+          columns={seat.columns}
+        />
+      )}
+
       {ghost && ghostLook && squadKey(ghost.area) !== dragged?.key && (
         <div
           style={at(ghost.area)}
           className={`pointer-events-none absolute z-40 overflow-hidden bg-ice outline-2 ${ghostLook.frame}`}
         >
           <div className={`absolute inset-0 ${ghostLook.face}`}>
-            <SquadFace unit={ghost.unit} turned={ghost.turned} />
+            <SquadFace unit={ghost.unit} />
           </div>
           <div className={`absolute inset-0 ${ghostLook.wash}`} />
         </div>

@@ -864,12 +864,13 @@ export function BoardPlanner({
               one is for aircraft.
             </li>
             <li>
-              Pick a squad to set its level and its item, and the tech and
-              the cards of its unit, which every squad of that unit on its
-              side then has. The marked tech changes how far the unit
-              reaches. What a whole army has bought is under the unit list,
-              for you and for the enemy. From the keyboard, Enter on a squad
-              goes to its controls and Escape comes back.
+              The pointer names the squad it rests on. Pick a squad to set
+              its level and its item, and the tech and the cards of its unit,
+              which every squad of that unit on its side then has. The marked
+              tech changes how far the unit reaches. What a whole army has
+              bought is under the unit list, for you and for the enemy. From
+              the keyboard, Enter on a squad goes to its controls and Escape
+              comes back.
             </li>
             <li>
               The board starts both players with a Defensive Wall and a
