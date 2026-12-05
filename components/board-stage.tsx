@@ -22,6 +22,9 @@ const TOWERS = {
   "research-center": { name: "Research Center", image: "/site/research-center.png" },
 };
 
+/** How many squares the light around a tower reaches past it. */
+const GLOW = 1.5;
+
 /** Where an area sits on the stage, in grid squares. */
 function at({ column, row, columns, rows }: Area): CSSProperties {
   return {
@@ -48,13 +51,18 @@ const GRID: CSSProperties = {
   ].join(","),
 };
 
-/** Blue is the player's and red is the enemy's: ground, towers, squads and rings. */
+/**
+ * Blue is the player's and red is the enemy's: ground, towers, squads and
+ * rings. A tower has a white frame, which no squad has, and a faint light
+ * around it, so it is found at a glance.
+ */
 const TONES: Record<
   Side,
   {
     ground: string;
     label: string;
     tower: string;
+    glow: string;
     squad: string;
     ring: string;
     reach: string;
@@ -65,7 +73,8 @@ const TONES: Record<
       "bg-panel/70 [--line-bright:rgb(136_176_236/0.4)] [--line:rgb(77_92_128/0.45)]",
     label:
       "text-text-dim/80 [--ground:color-mix(in_srgb,var(--color-panel)_70%,var(--color-void))]",
-    tower: "border-edge-bright bg-signal-deep",
+    tower: "border-white bg-sky",
+    glow: "bg-[radial-gradient(closest-side,rgb(168_200_253/0.3),transparent)]",
     squad: "border-sky bg-ice",
     ring: "border-sky/80 bg-sky/5",
     reach: "border-sky/70 text-sky",
@@ -75,7 +84,8 @@ const TONES: Record<
       "bg-red-500/10 [--line-bright:rgb(248_113_113/0.3)] [--line:rgb(248_113_113/0.16)]",
     label:
       "text-red-300/75 [--ground:color-mix(in_srgb,var(--color-red-500)_10%,var(--color-void))]",
-    tower: "border-red-400 bg-red-950",
+    tower: "border-red-100 bg-red-300",
+    glow: "bg-[radial-gradient(closest-side,rgb(248_113_113/0.3),transparent)]",
     // The wash goes over the portrait, so a squad of one shows its side too.
     squad:
       "border-red-500 bg-red-200 after:absolute after:inset-0 after:bg-red-500/25",
@@ -538,21 +548,32 @@ export function BoardStage({
           const name = `${side === "yours" ? "Your" : "Enemy"} ${TOWERS[tower.kind].name}`;
 
           return (
-            <div
-              key={`${side} ${tower.kind}`}
-              title={name}
-              style={at(tower)}
-              className={`absolute border ${TONES[side].tower}`}
-            >
-              <Image
-                src={TOWERS[tower.kind].image}
-                alt={name}
-                width={256}
-                height={256}
-                sizes="2rem"
-                draggable={false}
-                className="size-full object-contain"
+            <div key={`${side} ${tower.kind}`}>
+              <div
+                aria-hidden
+                style={at({
+                  column: tower.column - GLOW,
+                  row: tower.row - GLOW,
+                  columns: tower.columns + GLOW * 2,
+                  rows: tower.rows + GLOW * 2,
+                })}
+                className={`pointer-events-none absolute rounded-full ${TONES[side].glow}`}
               />
+              <div
+                title={name}
+                style={at(tower)}
+                className={`absolute border-2 shadow-[0_0_0_1px_var(--color-void)] ${TONES[side].tower}`}
+              >
+                <Image
+                  src={TOWERS[tower.kind].image}
+                  alt={name}
+                  width={256}
+                  height={256}
+                  sizes="2rem"
+                  draggable={false}
+                  className="size-full object-contain"
+                />
+              </div>
             </div>
           );
         }),
