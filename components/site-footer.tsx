@@ -53,7 +53,7 @@ export function SiteFooter() {
               Guidebellum
             </Link>
             <p className="mt-1 text-xl text-sky">
-              The unofficial field manual for Mechabellum
+              The unofficial field manual for Mechabellum.
             </p>
             <p className="mt-4 max-w-sm text-text-dim">
               Every unit, tech, item, reinforcement card and specialist in the

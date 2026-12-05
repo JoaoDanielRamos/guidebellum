@@ -83,7 +83,7 @@ export function SiteHeader() {
             Guidebellum
           </Link>
           <p className="mt-1 text-base text-sky sm:text-xl lg:mt-2 lg:text-2xl">
-            The unofficial field manual for Mechabellum
+            The unofficial field manual for Mechabellum.
           </p>
         </div>
 

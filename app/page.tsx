@@ -21,7 +21,7 @@ export default function HomePage() {
           "@type": "WebSite",
           name: "Guidebellum",
           url: SITE_URL,
-          description: "The unofficial field manual for Mechabellum",
+          description: "The unofficial field manual for Mechabellum.",
           inLanguage: "en",
           about: { "@type": "VideoGame", name: "Mechabellum", url: GAME.site },
         }}
