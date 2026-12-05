@@ -319,7 +319,7 @@ export function OpeningBuilder({
         </p>
         <ul
           onPointerLeave={endPreview}
-          className={`${TILES} grid-cols-[repeat(auto-fill,minmax(14.5rem,1fr))]`}
+          className={`${TILES} grid-cols-[repeat(auto-fill,minmax(9.75rem,1fr))]`}
         >
           {lineups.map((lineup) => (
             <li key={lineup.id}>

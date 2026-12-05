@@ -107,9 +107,10 @@ export const LineupTile = memo(function LineupTile({
 
   return (
     // Raised over the tiles beside it while a tooltip of its own is showing.
+    // What is on the tile is one column as wide as the pictures, in the middle of it.
     <div
       onPointerEnter={entering(show)}
-      className={`${frameStyles({ tone: picked ? "picked" : "panel" })} flex h-full flex-col gap-2.5 px-3 pt-3 pb-3.5 before:transition-colors hover:z-10 hover:before:bg-edge-bright has-[[data-lingering]]:z-10`}
+      className={`${frameStyles({ tone: picked ? "picked" : "panel" })} grid h-full content-start justify-center gap-2.5 px-2.5 pt-3 pb-3.5 before:transition-colors hover:z-10 hover:before:bg-edge-bright has-[[data-lingering]]:z-10`}
     >
       {/*
         The pictures lie over the button, so that each one can show its
@@ -120,7 +121,7 @@ export const LineupTile = memo(function LineupTile({
       */}
       <div
         onClick={pick}
-        className="relative z-10 flex cursor-pointer gap-2 self-start max-lg:**:[[role=tooltip]]:hidden"
+        className="relative z-10 flex cursor-pointer gap-2 max-lg:**:[[role=tooltip]]:hidden"
       >
         {lineup.squads.map((squad) => (
           <SquadPicture key={squad.unit.slug} {...squad} />
