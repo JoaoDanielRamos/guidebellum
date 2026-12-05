@@ -204,6 +204,54 @@ function SquadFace({ unit }: { unit: BoardUnit }) {
   );
 }
 
+/** What a squad is called: whose it is, its unit and its level above the first. */
+function nameOf(unit: BoardUnit, { level = 1 }: Squad, side: Side): string {
+  return `${side === "enemy" ? "Enemy " : ""}${unit.name}${
+    level > 1 ? `, level ${level}` : ""
+  }`;
+}
+
+/** How many squares from the board's edge a name is centred, at the nearest. */
+const TAG_ROOM = 5;
+
+type NameTagProps = {
+  name: string;
+  area: Area;
+  side: Side;
+  /** How many columns the stage has. */
+  columns: number;
+};
+
+/**
+ * The name of the squad under the pointer, over the squad, or under it at the
+ * top of the board, where there is no room over it.
+ */
+function NameTag({ name, area, side, columns }: NameTagProps) {
+  const under = area.row < 2;
+  const middle = area.column + area.columns / 2;
+
+  return (
+    <p
+      aria-hidden
+      style={at({
+        column: Math.min(columns - TAG_ROOM, Math.max(TAG_ROOM, middle)),
+        row: under ? area.row + area.rows : area.row,
+        columns: 0,
+        rows: 0,
+      })}
+      className="pointer-events-none absolute z-40"
+    >
+      <span
+        className={`absolute -translate-x-1/2 border bg-void/95 px-1.5 py-0.5 text-sm leading-none font-semibold whitespace-nowrap ${
+          under ? "top-1" : "bottom-1"
+        } ${TONES[side].reach}`}
+      >
+        {name}
+      </span>
+    </p>
+  );
+}
+
 type RangeRingsProps = {
   reach: Reach;
   area: Area;
@@ -381,6 +429,14 @@ export function BoardStage({
   }
 
   const picked = placed.find(({ key }) => key === selected);
+  // The squad the pointer rests on is named beside it. The one that is picked
+  // is named at the top of the screen already.
+  const hovered =
+    pointer && !ghost
+      ? placed.find(
+          ({ key, area }) => key !== selected && contains(area, pointer),
+        )
+      : undefined;
 
   // A squad that cannot stand where the pointer is reaches nothing from there.
   // It reaches as its side does, which is the side of the ground under it.
@@ -643,16 +699,12 @@ export function BoardStage({
       {placed.map(({ key, squad, unit, area }) => {
         const side = sideOf(seat, area);
         const { level = 1 } = squad;
-        const name = `${side === "enemy" ? "Enemy " : ""}${unit.name}${
-          level > 1 ? `, level ${level}` : ""
-        }`;
 
         return (
           <button
             key={key}
             type="button"
-            title={name}
-            aria-label={`${name}, column ${area.column + 1}, row ${area.row + 1}`}
+            aria-label={`${nameOf(unit, squad, side)}, column ${area.column + 1}, row ${area.row + 1}`}
             aria-pressed={key === selected}
             onFocus={() => onSelect(key)}
             // Pressed from the keyboard, which picked the squad by coming to
@@ -675,6 +727,15 @@ export function BoardStage({
           </button>
         );
       })}
+
+      {hovered && (
+        <NameTag
+          name={nameOf(hovered.unit, hovered.squad, sideOf(seat, hovered.area))}
+          area={hovered.area}
+          side={sideOf(seat, hovered.area)}
+          columns={seat.columns}
+        />
+      )}
 
       {ghost && ghostLook && squadKey(ghost.area) !== dragged?.key && (
         <div
