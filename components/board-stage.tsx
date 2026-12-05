@@ -164,42 +164,41 @@ function Ground({ area, side, label }: GroundProps) {
 
 /**
  * A squad as it shows on the board: the unit's portrait, the one the roster
- * has, over the game's top-down picture of the squad. The portrait is as wide
- * as the squad's short side, so a squad of one is all portrait and a wide
- * squad shows its ranks to both sides.
+ * has, whole and as wide as the squad's short side. The portrait is what a
+ * unit is known by, so nothing is drawn over it. The squares a long squad
+ * has left over show the same picture out of focus and darkened, which keeps
+ * the unit's colours from end to end and leaves the portrait the one thing
+ * to look at.
  */
-function SquadFace({ unit, turned }: { unit: BoardUnit; turned: boolean }) {
-  const { image, width, height, footprint } = unit.formation;
-  const side = Math.min(footprint.columns, footprint.rows);
+function SquadFace({ unit }: { unit: BoardUnit }) {
+  const { columns, rows } = unit.formation.footprint;
+  const side = Math.min(columns, rows);
+  const portrait = {
+    src: unit.thumbnail,
+    width: 174,
+    height: 174,
+    // A square is 1.125rem at its largest.
+    sizes: `${side * 1.125}rem`,
+    quality: 90,
+    draggable: false,
+  };
 
   return (
     <>
-      {footprint.columns !== footprint.rows && (
+      {columns !== rows && (
         <Image
-          src={image}
+          {...portrait}
           alt=""
-          width={width}
-          height={height}
-          draggable={false}
-          style={{
-            width: `calc(var(--cell) * ${footprint.columns})`,
-            height: `calc(var(--cell) * ${footprint.rows})`,
-          }}
-          className={`absolute top-1/2 left-1/2 max-w-none -translate-1/2 ${
-            turned ? "rotate-90" : ""
-          }`}
+          className="absolute inset-0 size-full max-w-none scale-150 object-cover blur-xs brightness-65 saturate-150"
         />
       )}
       <Image
-        src={unit.thumbnail}
+        {...portrait}
         alt=""
-        width={174}
-        height={174}
-        sizes={`${side}rem`}
-        quality={90}
-        draggable={false}
         style={{ width: `calc(var(--cell) * ${side})` }}
-        className="absolute top-1/2 left-1/2 aspect-square max-w-none -translate-1/2 object-cover"
+        className={`absolute top-1/2 left-1/2 aspect-square max-w-none -translate-1/2 object-cover ${
+          columns !== rows ? "shadow-[0_0_0_1px_rgb(0_0_0/0.55)]" : ""
+        }`}
       />
     </>
   );
@@ -666,7 +665,7 @@ export function BoardStage({
               armed ? "pointer-events-none" : "cursor-grab"
             } ${key === dragged?.key ? "opacity-30" : ""}`}
           >
-            <SquadFace unit={unit} turned={squad.turned} />
+            <SquadFace unit={unit} />
             {level > 1 && (
               // The squad's level, in its corner, as large as a square allows.
               <span className="absolute right-0 bottom-0 z-10 grid min-w-(--cell) place-items-center bg-void/85 px-px text-[length:calc(var(--cell)*0.85)] leading-none font-semibold text-credit-soft tabular-nums">
@@ -683,7 +682,7 @@ export function BoardStage({
           className={`pointer-events-none absolute z-40 overflow-hidden bg-ice outline-2 ${ghostLook.frame}`}
         >
           <div className={`absolute inset-0 ${ghostLook.face}`}>
-            <SquadFace unit={ghost.unit} turned={ghost.turned} />
+            <SquadFace unit={ghost.unit} />
           </div>
           <div className={`absolute inset-0 ${ghostLook.wash}`} />
         </div>
