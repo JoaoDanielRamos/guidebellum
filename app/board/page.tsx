@@ -17,7 +17,9 @@ export const metadata: Metadata = {
 
 export default function BoardPage() {
   return (
-    <>
+    // The board is worth all the room a wide screen has, so this page runs
+    // past the site's column, as far as a board of the largest squares needs.
+    <div className="xl:mx-[calc(50%_-_min(50vw_-_1.5rem,48.875rem))]">
       {/* The header's lit tab is the title people see. */}
       <h1 className="sr-only">Board Planner</h1>
 
@@ -36,6 +38,6 @@ export default function BoardPage() {
         levels={levels}
         metres={SQUARE}
       />
-    </>
+    </div>
   );
 }

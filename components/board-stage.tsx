@@ -481,7 +481,7 @@ export function BoardStage({
           "--rows": seat.rows,
         } as CSSProperties
       }
-      className={`relative h-[calc(var(--cell)*var(--rows))] w-[calc(var(--cell)*var(--columns))] overflow-hidden bg-void select-none [--cell:max(0.625rem,round(down,min(calc(100cqw/var(--columns)),0.875rem),1px))] ${
+      className={`relative h-[calc(var(--cell)*var(--rows))] w-[calc(var(--cell)*var(--columns))] overflow-hidden bg-void select-none [--cell:max(0.625rem,round(down,min(calc(100cqw/var(--columns)),1.125rem),1px))] ${
         ghost && !ghost.free
           ? "cursor-not-allowed"
           : armed
@@ -580,7 +580,7 @@ export function BoardStage({
                   alt={name}
                   width={256}
                   height={256}
-                  sizes="2rem"
+                  sizes="2.25rem"
                   draggable={false}
                   className="size-full object-contain"
                 />
@@ -619,7 +619,7 @@ export function BoardStage({
               alt={name}
               width={174}
               height={174}
-              sizes="2rem"
+              sizes="2.25rem"
               quality={90}
               draggable={false}
               className="size-full object-cover"
