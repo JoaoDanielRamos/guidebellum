@@ -6,6 +6,7 @@ import { BoardRoster } from "@/components/board-roster";
 import { BoardStage } from "@/components/board-stage";
 import { Frame, frameStyles } from "@/components/frame";
 import { CostIcon } from "@/components/icons";
+import { RunningNumber } from "@/components/running-number";
 import { track } from "@/lib/analytics";
 import type { Board, BoardUnit, Square } from "@/lib/boards";
 import {
@@ -364,20 +365,22 @@ export function BoardPlanner({ boards, units, metres }: BoardPlannerProps) {
             <div className="flex items-center gap-2.5 text-white">
               <dt className="sr-only">Your squads</dt>
               <dd>
-                {tally.yours.squads}{" "}
+                <RunningNumber value={tally.yours.squads} />{" "}
                 {tally.yours.squads === 1 ? "squad" : "squads"}
               </dd>
               <dd className="flex items-center gap-1.5 font-semibold text-credit">
                 <CostIcon className="size-5" />
-                {tally.yours.supply}
+                <RunningNumber value={tally.yours.supply} />
               </dd>
             </div>
             <div className="flex items-center gap-2.5 text-red-300">
               <dt>Enemy</dt>
-              <dd>{tally.enemy.squads}</dd>
+              <dd>
+                <RunningNumber value={tally.enemy.squads} />
+              </dd>
               <dd className="flex items-center gap-1.5 font-semibold">
                 <CostIcon className="size-5" />
-                {tally.enemy.supply}
+                <RunningNumber value={tally.enemy.supply} />
               </dd>
             </div>
           </dl>
