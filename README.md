@@ -90,9 +90,9 @@ Only what the unit panel shows is counted. A second shot, a shield or a burn sta
 
 ### Board Planner
 
-The battlefield from above, square for square: your field with its two towers and the buildings a match starts with, the enemy's field across from it with theirs, and the flanks. Pick 1v1, 2v2 or 2v2 Compact, and in 2v2 which side of the team you are on. Then set squads down the way you would in a match.
+The battlefield from above, square for square: your field with its two towers and the buildings a match starts with, the enemy's field across from it with theirs, and the flanks. Pick 1v1, 2v2 or 2v2 Compact, and in 2v2 which side of the team you are on. Then set squads down the way you would in a match. On a wide screen the board takes the room the screen has, past the column the other pages keep to.
 
-A squad takes the squares the game gives it, five by two for a pack of Crawlers and seven by seven for a War Factory, and it can be turned a quarter, which is what the game calls switching formation. As in the game, a squad cannot stand on another squad, on a Command Center or Research Center or on a building, and it cannot stick out of a field or a flank.
+A squad takes the squares the game gives it, five by two for a pack of Crawlers and seven by seven for a War Factory, and it can be turned a quarter, which is what the game calls switching formation. It shows its unit's portrait, and the board names the squad the pointer rests on. As in the game, a squad cannot stand on another squad, on a Command Center or Research Center or on a building, and it cannot stick out of a field or a flank.
 
 A match starts each player with a Defensive Wall, and most with a cannon beside it. The board starts with the wall and a Rapid-Fire Cannon on both sides. Under the unit list you can change the cannon for the Anti-Armor Cannon, take a building down once it is sold, which frees its squares, and stand the buildings the other way round, as the game deals them either way. You and the enemy each have your own.
 
