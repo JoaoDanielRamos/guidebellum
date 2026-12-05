@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
 import { BoardPlanner } from "@/components/board-planner";
-import { armyUpgrades, boards, boardUnits, SQUARE } from "@/lib/boards";
+import {
+  armyUpgrades,
+  boards,
+  boardUnits,
+  buildings,
+  SQUARE,
+} from "@/lib/boards";
 import { levels } from "@/lib/units";
 
 export const metadata: Metadata = {
@@ -26,6 +32,7 @@ export default function BoardPage() {
         boards={boards}
         units={boardUnits}
         upgrades={armyUpgrades}
+        buildings={buildings}
         levels={levels}
         metres={SQUARE}
       />

@@ -3,6 +3,7 @@ import type {
   ArmyUpgrade,
   Board,
   BoardUnit,
+  Building,
   Seat,
   Square,
 } from "@/lib/boards";
@@ -29,11 +30,20 @@ export type Army = {
   kits: Record<string, Kit>;
 };
 
+/** The buildings a player has standing, beyond the two towers. */
+export type Built = {
+  /** The ids of the buildings, one to a spot at most. */
+  ids: string[];
+  /** Set where they stand the other way round, on a seat that has both ways. */
+  reversed: boolean;
+};
+
 export type Layout = {
   board: string;
   seat: string;
   squads: Squad[];
   armies: Record<Side, Army>;
+  built: Record<Side, Built>;
 };
 
 /** What a layout is read against. */
@@ -42,6 +52,8 @@ export type Catalog = {
   units: Map<string, BoardUnit>;
   /** What can be bought for a whole army. */
   upgrades: ArmyUpgrade[];
+  /** What a match can start a player with, beyond the two towers. */
+  buildings: Building[];
   /** The highest level a squad can be. */
   highest: number;
 };
@@ -50,6 +62,25 @@ export const NO_ARMIES: Record<Side, Army> = {
   yours: { upgrades: {}, kits: {} },
   enemy: { upgrades: {}, kits: {} },
 };
+
+/**
+ * The buildings a board starts both players with, by their ids: a Defensive
+ * Wall and a Rapid-Fire Cannon. A layout's text leaves them unsaid.
+ */
+export const STARTING = ["defensive-wall", "rapid-fire-cannon"];
+
+/** The word a layout's text has for buildings that stand the other way round. */
+export const REVERSED = "reversed";
+
+/** The word it has for a player with no building left. */
+export const UNBUILT = "no-buildings";
+
+/** Whether a player has the buildings a board starts with, and no other. */
+function isStarting(ids: string[]): boolean {
+  return (
+    ids.length === STARTING.length && STARTING.every((id) => ids.includes(id))
+  );
+}
 
 /**
  * The most times one army upgrade can be taken on the board. The game sets no
@@ -130,9 +161,46 @@ export function sideOf(seat: Seat, square: Square): Side {
   return part?.side ?? "yours";
 }
 
+/** A building where it stands on a seat. */
+export type Standing = { building: Building; side: Side; area: Area };
+
+/** The buildings that stand on a seat, the player's and then the enemy's. */
+export function standing(
+  seat: Seat,
+  built: Record<Side, Built>,
+  buildings: Building[],
+): Standing[] {
+  return (["yours", "enemy"] as const).flatMap((side) => {
+    const ways = side === "yours" ? seat.sites : seat.enemySites;
+    const sites = (built[side].reversed && ways[1]) || ways[0];
+
+    return built[side].ids.flatMap((id) => {
+      const building = buildings.find((other) => other.id === id);
+      return building ? { building, side, area: sites[building.site] } : [];
+    });
+  });
+}
+
+/**
+ * The same buildings on another seat. One whose field is not the same both
+ * ways has a single way for them to stand.
+ */
+export function rebuilt(
+  built: Record<Side, Built>,
+  seat: Seat,
+  { mirrored = false } = {},
+): Record<Side, Built> {
+  const on = (side: Side, ways: unknown[]): Built => ({
+    ...built[side],
+    reversed: ways.length > 1 && built[side].reversed !== mirrored,
+  });
+
+  return { yours: on("yours", seat.sites), enemy: on("enemy", seat.enemySites) };
+}
+
 /**
  * Whether a squad can stand on `area`: wholly on one field or one flank, off
- * the towers and off the squares already `taken`.
+ * the towers and off the squares already `taken`, by a squad or a building.
  */
 export function isFree(seat: Seat, taken: Area[], area: Area): boolean {
   return (
@@ -221,16 +289,29 @@ export function mirrored(
  *
  *   2v2-compact/left/crawler.12.40_marksman.20.44t.3.laser-sights
  *
- * What the two players have bought follows where there is any, the player's
- * own and then the enemy's: an army upgrade by its name, with the times it
- * was taken if more than once, and a unit with its techs and its cards.
+ * What the two players have beyond their squads follows where there is any,
+ * the player's own and then the enemy's: an army upgrade by its name, with
+ * the times it was taken if more than once, and a unit with its techs and
+ * its cards.
  *
  *   .../advanced-targeting-system.2_marksman.range-enhancement/enhanced-range
+ *
+ * A player's buildings are said only where they are not the ones a board
+ * starts with: each by its name, or `no-buildings`. `reversed` says they
+ * stand the other way round.
+ *
+ *   .../defensive-wall_anti-armor-cannon/no-buildings
  *
  * Everything goes by name, not by number, so a link survives a patch that
  * adds a unit or a tech.
  */
-export function writeLayout({ board, seat, squads, armies }: Layout): string {
+export function writeLayout({
+  board,
+  seat,
+  squads,
+  armies,
+  built,
+}: Layout): string {
   const parts = squads.map(({ unit, column, row, turned, level = 1, item }) =>
     [
       `${unit}.${column}.${row}${turned ? "t" : ""}`,
@@ -238,16 +319,18 @@ export function writeLayout({ board, seat, squads, armies }: Layout): string {
       ...(item ? [item] : []),
     ].join("."),
   );
-  const yours = writeArmy(armies.yours);
-  const enemy = writeArmy(armies.enemy);
-  // A layout with nothing bought reads as it did before anything could be.
-  const bought = enemy ? `/${yours}/${enemy}` : yours ? `/${yours}` : "";
+  const yours = writeSide(built.yours, armies.yours);
+  const enemy = writeSide(built.enemy, armies.enemy);
+  // A layout of squads alone reads as it did before there was anything else.
+  const beyond = enemy ? `/${yours}/${enemy}` : yours ? `/${yours}` : "";
 
-  return `${board}/${seat}/${parts.join("_")}${bought}`;
+  return `${board}/${seat}/${parts.join("_")}${beyond}`;
 }
 
-function writeArmy({ upgrades, kits }: Army): string {
+function writeSide({ ids, reversed }: Built, { upgrades, kits }: Army): string {
   return [
+    ...(isStarting(ids) ? [] : ids.length > 0 ? ids : [UNBUILT]),
+    ...(reversed ? [REVERSED] : []),
     ...Object.entries(upgrades).flatMap(([id, times]) =>
       times > 1 ? `${id}.${times}` : times === 1 ? id : [],
     ),
@@ -264,41 +347,101 @@ function writeArmy({ upgrades, kits }: Army): string {
  * A squad that names no unit, or that cannot stand where the text puts it, is
  * left out, and so is anything bought that the game does not have, so what
  * comes back can always be drawn.
+ *
+ * A building the text names takes the squares of a squad. One of the starting
+ * buildings that the text leaves unsaid gives way to a squad instead: a link
+ * from before the board had buildings keeps every squad it had.
  */
 export function readLayout(
   text: string,
   catalog: Catalog,
 ): Layout & { on: Board; at: Seat } {
-  const { boards, units } = catalog;
+  const { boards, units, buildings } = catalog;
   const [boardId, seatId, parts = "", yours = "", enemy = ""] = text.split("/");
   const on = boards.find(({ id }) => id === boardId) ?? boards[0];
   const at = on.seats.find(({ id }) => id === seatId) ?? on.seats[0];
-  const squads = fitted(
-    at,
-    parts.split("_").flatMap((part) => readSquad(part, catalog)),
-    units,
-  );
   const armies = {
     yours: readArmy(yours, catalog),
     enemy: readArmy(enemy, catalog),
   };
+  const named = fitted(
+    at,
+    parts.split("_").flatMap((part) => readSquad(part, catalog)),
+    units,
+  );
+  const said = {
+    yours: readBuilt(yours, catalog),
+    enemy: readBuilt(enemy, catalog),
+  };
+  const built = rebuilt(
+    {
+      yours: said.yours ?? { ids: STARTING, reversed: false },
+      enemy: said.enemy ?? { ids: STARTING, reversed: false },
+    },
+    at,
+  );
 
-  return { board: on.id, seat: at.id, squads, armies, on, at };
+  const inTheWay = areasOf(named, units);
+  for (const { building, side, area } of standing(at, built, buildings)) {
+    if (!said[side] && inTheWay.some((squad) => overlaps(squad, area))) {
+      built[side].ids = built[side].ids.filter((id) => id !== building.id);
+    }
+  }
+
+  const squads = fitted(
+    at,
+    named,
+    units,
+    standing(at, built, buildings).map(({ area }) => area),
+  );
+
+  return { board: on.id, seat: at.id, squads, armies, built, on, at };
 }
 
-/** The squads that can stand on a seat together, each checked against the ones before it. */
+/**
+ * The squads that can stand on a seat together, clear of the squares that
+ * are `blocked` by a building, each checked against the ones before it.
+ */
 export function fitted(
   seat: Seat,
   squads: Squad[],
   unitsBySlug: Map<string, BoardUnit>,
+  blocked: Area[] = [],
 ): Squad[] {
   const kept: Squad[] = [];
 
   for (const squad of squads) {
-    if (settle(seat, kept, unitsBySlug, squad)) kept.push(squad);
+    if (settle(seat, kept, unitsBySlug, squad, blocked)) kept.push(squad);
   }
 
   return kept;
+}
+
+/**
+ * The buildings a side's text says a player has, the last one named for a
+ * spot, in the order the game lists them. Nothing if it says nothing of them.
+ */
+function readBuilt(text: string, { buildings }: Catalog): Built | undefined {
+  const names = text.split("_");
+  const bySite = new Map<string, string>();
+
+  for (const name of names) {
+    const building = buildings.find(({ id }) => id === name);
+    if (building) bySite.set(building.site, building.id);
+  }
+
+  const reversed = names.includes(REVERSED);
+  if (bySite.size === 0) {
+    if (names.includes(UNBUILT)) return { ids: [], reversed };
+    // The starting buildings can stand the other way round as well.
+    return reversed ? { ids: STARTING, reversed } : undefined;
+  }
+
+  const ids = [...bySite.values()];
+  return {
+    ids: buildings.flatMap(({ id }) => (ids.includes(id) ? id : [])),
+    reversed,
+  };
 }
 
 function readSquad(part: string, { units, highest }: Catalog): Squad | [] {
@@ -368,17 +511,18 @@ export function areasOf(
   });
 }
 
-/** Whether `squad` can join `others` on the seat. */
+/** Whether `squad` can join `others` on the seat, clear of the `blocked` squares. */
 export function settle(
   seat: Seat,
   others: Squad[],
   unitsBySlug: Map<string, BoardUnit>,
   squad: Squad,
+  blocked: Area[] = [],
 ): boolean {
   const unit = unitsBySlug.get(squad.unit);
   if (!unit) return false;
 
-  return isFree(seat, areasOf(others, unitsBySlug), {
+  return isFree(seat, [...areasOf(others, unitsBySlug), ...blocked], {
     ...squad,
     ...footprintOf(unit, squad.turned),
   });

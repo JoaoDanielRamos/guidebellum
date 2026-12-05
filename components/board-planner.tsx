@@ -2,6 +2,7 @@
 
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { BoardArmies } from "@/components/board-armies";
+import { BoardBuildings } from "@/components/board-buildings";
 import { BoardLoadout } from "@/components/board-loadout";
 import { BoardPill, type PillSubject } from "@/components/board-pill";
 import { BoardRoster } from "@/components/board-roster";
@@ -10,7 +11,14 @@ import { Frame, frameStyles } from "@/components/frame";
 import { CostIcon } from "@/components/icons";
 import { RunningNumber } from "@/components/running-number";
 import { track } from "@/lib/analytics";
-import type { ArmyUpgrade, Board, BoardUnit, Square } from "@/lib/boards";
+import type {
+  ArmyUpgrade,
+  Board,
+  BoardUnit,
+  Building,
+  Seat,
+  Square,
+} from "@/lib/boards";
 import {
   areasOf,
   carried,
@@ -21,10 +29,13 @@ import {
   nextFree,
   NO_ARMIES,
   readLayout,
+  rebuilt,
   settle,
   sideOf,
   squadKey,
+  standing,
   writeLayout,
+  type Built,
   type Kit,
   type Layout,
   type Side,
@@ -87,6 +98,8 @@ type BoardPlannerProps = {
   units: BoardUnit[];
   /** What can be bought for a whole army that changes how far it reaches. */
   upgrades: ArmyUpgrade[];
+  /** What a match can start a player with beyond the two towers. */
+  buildings: Building[];
   /** In ascending order, starting from level 1. */
   levels: Level[];
   /** How many metres one side of a grid square is. */
@@ -101,6 +114,7 @@ export function BoardPlanner({
   boards,
   units,
   upgrades,
+  buildings,
   levels,
   metres,
 }: BoardPlannerProps) {
@@ -109,15 +123,30 @@ export function BoardPlanner({
     [units],
   );
   const catalog = useMemo(
-    () => ({ boards, units: unitsBySlug, upgrades, highest: levels.length }),
-    [boards, unitsBySlug, upgrades, levels],
+    () => ({
+      boards,
+      units: unitsBySlug,
+      upgrades,
+      buildings,
+      highest: levels.length,
+    }),
+    [boards, unitsBySlug, upgrades, buildings, levels],
   );
   const text = useLayoutText();
-  const { on: board, at: seat, squads, armies } = useMemo(
+  const { on: board, at: seat, squads, armies, built } = useMemo(
     () => readLayout(text, catalog),
     [text, catalog],
   );
-  const layout: Layout = { board: board.id, seat: seat.id, squads, armies };
+  const layout: Layout = {
+    board: board.id,
+    seat: seat.id,
+    squads,
+    armies,
+    built,
+  };
+  // The buildings that stand, and the squares no squad can take for them.
+  const stood = standing(seat, built, buildings);
+  const blocked = stood.map(({ area }) => area);
   const current = writeLayout(layout);
   const isBlank =
     current === writeLayout({ ...layout, squads: [], armies: NO_ARMIES });
@@ -324,6 +353,56 @@ export function BoardPlanner({
     });
   }
 
+  /** The squares the buildings take on a seat. */
+  function blockedOn(on: Seat, by: Record<Side, Built>) {
+    return standing(on, by, buildings).map(({ area }) => area);
+  }
+
+  /** A squad cannot stand on a building, so one in the way goes off the board. */
+  function setBuilt(side: Side, change: Partial<Built>) {
+    const next = { ...built, [side]: { ...built[side], ...change } };
+    const kept = fitted(seat, squads, unitsBySlug, blockedOn(seat, next));
+
+    if (picked && !kept.includes(picked)) setSelected(undefined);
+    commit({ built: next, squads: kept });
+  }
+
+  /** A spot holds one building, so a cannon takes the place of the other. */
+  function toggleBuilding(side: Side, building: Building) {
+    const { ids } = built[side];
+    const on = !ids.includes(building.id);
+    const next = ids.filter(
+      (id) =>
+        buildings.find((other) => other.id === id)?.site !== building.site,
+    );
+    if (on) next.push(building.id);
+
+    // In the order the game lists them, however they were put up.
+    setBuilt(side, {
+      ids: buildings.flatMap(({ id }) => (next.includes(id) ? id : [])),
+    });
+    track("board_loadout_updated", {
+      board_id: board.id,
+      side,
+      category: "building",
+      option: building.id,
+      on,
+    });
+  }
+
+  function reverseBuildings(side: Side) {
+    const reversed = !built[side].reversed;
+
+    setBuilt(side, { reversed });
+    track("board_loadout_updated", {
+      board_id: board.id,
+      side,
+      category: "building",
+      option: "reversed",
+      on: reversed,
+    });
+  }
+
   function undo() {
     const previous = past.at(-1);
     if (previous === undefined) return;
@@ -343,24 +422,41 @@ export function BoardPlanner({
     if (!next || next === board) return;
 
     const nextSeat = next.seats.find((other) => other.id === seat.id) ?? next.seats[0];
+    const nextBuilt = rebuilt(built, nextSeat);
     setSelected(undefined);
     commit({
       board: next.id,
       seat: nextSeat.id,
-      squads: fitted(nextSeat, carried(squads, seat, nextSeat), unitsBySlug),
+      built: nextBuilt,
+      squads: fitted(
+        nextSeat,
+        carried(squads, seat, nextSeat),
+        unitsBySlug,
+        blockedOn(nextSeat, nextBuilt),
+      ),
     });
     track("board_changed", { board_id: next.id });
   }
 
-  /** The other side of the same board is its mirror image, so the squads are mirrored too. */
+  /**
+   * The other side of the same board is its mirror image, so the squads are
+   * mirrored too, and so are the buildings.
+   */
   function chooseSeat(id: string) {
     const next = board.seats.find((other) => other.id === id);
     if (!next || next === seat) return;
 
+    const nextBuilt = rebuilt(built, next, { mirrored: true });
     setSelected(undefined);
     commit({
       seat: next.id,
-      squads: fitted(next, mirrored(squads, seat, unitsBySlug), unitsBySlug),
+      built: nextBuilt,
+      squads: fitted(
+        next,
+        mirrored(squads, seat, unitsBySlug),
+        unitsBySlug,
+        blockedOn(next, nextBuilt),
+      ),
     });
   }
 
@@ -386,7 +482,11 @@ export function BoardPlanner({
     const unit = unitsBySlug.get(slug);
     const square =
       unit &&
-      firstFree(seat, areasOf(squads, unitsBySlug), footprintOf(unit, false));
+      firstFree(
+        seat,
+        [...areasOf(squads, unitsBySlug), ...blocked],
+        footprintOf(unit, false),
+      );
     if (!square) return;
 
     setArmed(undefined);
@@ -404,7 +504,7 @@ export function BoardPlanner({
     if (!picked) return false;
 
     const others = squads.filter((squad) => squad !== picked);
-    if (!settle(seat, others, unitsBySlug, next)) return false;
+    if (!settle(seat, others, unitsBySlug, next, blocked)) return false;
 
     setSelected(squadKey(next));
     commit({ squads: squads.map((squad) => (squad === picked ? next : squad)) });
@@ -523,7 +623,7 @@ export function BoardPlanner({
       const others = squads.filter((squad) => squad !== picked);
       const to = nextFree(
         seat,
-        areasOf(others, unitsBySlug),
+        [...areasOf(others, unitsBySlug), ...blocked],
         { ...picked, ...footprintOf(pickedUnit, picked.turned) },
         steps[key],
       );
@@ -614,7 +714,8 @@ export function BoardPlanner({
               onClick={() => {
                 if (isBlank) return;
 
-                // What the two armies have bought goes with the squads.
+                // What the two armies have bought goes with the squads. The
+                // buildings are the board's, and stay.
                 setSelected(undefined);
                 commit({ squads: [], armies: NO_ARMIES });
                 track("board_cleared", {
@@ -634,8 +735,9 @@ export function BoardPlanner({
       </div>
 
       <div className="grid grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start">
-        {/* The units and, under them, what the two armies have bought. Both
-            stay on screen beside the board, the list giving up the height. */}
+        {/* The units and, under them, what the two armies have bought and
+            the buildings they have. Both stay on screen beside the board,
+            the list giving up the height. */}
         <div className="flex flex-col gap-3 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)]">
           {/* The list scrolls inside the frame. The frame draws its outline on
               itself, so if it were the one to scroll, the outline would scroll
@@ -650,12 +752,21 @@ export function BoardPlanner({
               />
             </div>
           </Frame>
-          <Frame className="shrink-0 p-3 pb-4">
+          <Frame className="flex shrink-0 flex-col gap-3 p-3 pb-4">
             <BoardArmies
               upgrades={upgrades}
               armies={armies}
               onChange={setUpgrade}
             />
+            <div className="border-t border-edge/50 pt-2.5">
+              <BoardBuildings
+                buildings={buildings}
+                built={built}
+                reversible={seat.sites.length > 1}
+                onToggle={toggleBuilding}
+                onReverse={reverseBuildings}
+              />
+            </div>
           </Frame>
         </div>
 
@@ -728,6 +839,7 @@ export function BoardPlanner({
                 metres={metres}
                 squads={squads}
                 unitsBySlug={unitsBySlug}
+                buildings={stood}
                 armed={armed && armedUnit ? { unit: armedUnit, turned: armed.turned } : undefined}
                 selected={selected}
                 reachOf={reachOf}
@@ -758,6 +870,17 @@ export function BoardPlanner({
               reaches. What a whole army has bought is under the unit list,
               for you and for the enemy. From the keyboard, Enter on a squad
               goes to its controls and Escape comes back.
+            </li>
+            <li>
+              The board starts both players with a Defensive Wall and a
+              Rapid-Fire Cannon. A match can deal the Anti-Armor Cannon in
+              its place, or the wall alone: under the unit list, set the ones
+              your match has, for you and for the enemy, and take one down
+              once it is sold.
+              {seat.sites.length > 1 &&
+                " The game deals them one way round or the other, and the arrows swap them over."}{" "}
+              No squad can stand on a building, so a squad in the way of one
+              comes off the board.
             </li>
             <li>
               A squad you are placing shows green on your ground and red on
