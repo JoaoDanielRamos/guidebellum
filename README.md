@@ -96,11 +96,13 @@ A squad takes the squares the game gives it, five by two for a pack of Crawlers 
 
 Blue ground is yours and red ground is the enemy's. Your flanks lie beside the enemy's field. The enemy's lie beside yours, which is where a flank attack on you lands. Nobody can deploy to a flank before round 2. A squad set down on red ground is an enemy squad, so you can lay out what you expect to face and plan against it. While you place or drag a squad it shows green on your ground, red on the enemy's, and yellow hazard stripes where it cannot stand.
 
-Select a squad to see its range as a ring. A plate slides down from the top of the screen with the squad's name and cost, and stays in view however far the page is scrolled. The grid and the range are in the same metres, so the ring shows what a unit reaches from where it stands, and what an enemy unit reaches on your side.
+Select a squad to see its range as a ring, with the metres written on it. A unit that reaches further against aircraft than against ground units, or the other way, has two rings: a solid one for the ground and a dashed one for the air. A plate slides down from the top of the screen with the squad's name, cost and reach, and stays in view however far the page is scrolled. The grid and the range are in the same metres, so the ring shows what a unit reaches from where it stands, and what an enemy unit reaches on your side.
 
-Two counters add up the squads and what they cost, yours and the enemy's. The layout is kept in the page address, so copying the link shares the board, and the browser brings the last one back on the next visit.
+Under the plate are the squad's level and item, and the tech and reinforcement cards of its unit. As in the game, tech and cards are bought for a unit, so every squad of that unit on the same side has them, while a level and an item belong to one squad. All of a unit's tech is there, and it carries four at once, or six for a titan. The ones that change its reach are marked. Of the items and the cards, only those that change reach are listed, and a squad carries one item. Under the unit list are the upgrades for a whole army that add range, Advanced Targeting System and the Command Center's Enhanced Range, for you and for the enemy. The ring follows all of it.
 
-![A 1v1 board with twenty squads on your field and flanks, fifteen enemy squads in red across from them, and the range ring of a Marksman reaching into the enemy's field](docs/screenshots/board.webp)
+Two counters add up the squads and what they cost, yours and the enemy's. The layout is kept in the page address with everything set on it, so copying the link shares the board, and the browser brings the last one back on the next visit.
+
+![A 1v1 board with twenty squads on your field and flanks and fifteen enemy squads in red across from them. A Marksman is picked, with its level, tech and item under its plate, and its two range rings reach into the enemy's field: 225 m on the ground and 255 m in the air](docs/screenshots/board.webp)
 
 ### Counter lists
 
@@ -136,7 +138,7 @@ The lab works its numbers out from the same files. The change each tech, item, c
 
 Two things in the lab come from the game on screen instead of its files. HP and ATK lose their decimals instead of being rounded: an Abyss with 3859 ATK and a tech worth 35% more shows 5209, and the product is 5209.65. And the 200 that each tech adds to the price of the next is nowhere in the files, which only hold a per-unit setting that would replace it and is left at zero in 1v1 and 2v2. Both were checked in the Testing Grounds.
 
-The boards are read from the game's map files: the size of every field and flank, where each player's two towers stand, and the first round a flank can be used. One square of the grid is 10 metres. The files give a squad's size, a tower's size and a range in those metres, which is why a range ring can be drawn on the grid. The ring is drawn from the middle of a squad, and that is a choice of mine: in a squad of many, each unit measures from where it stands. The Siege maps of 2v2 are not on the page, since a player's own side there is laid out as in 1v1.
+The boards are read from the game's map files: the size of every field and flank, where each player's two towers stand, and the first round a flank can be used. One square of the grid is 10 metres. The files give a squad's size, a tower's size and a range in those metres, which is why a range ring can be drawn on the grid. The ring is drawn from the middle of a squad, and that is a choice of mine: in a squad of many, each unit measures from where it stands. With a level, tech, an item or upgrades on a squad, its range is worked out by the lab's arithmetic, so the two pages cannot disagree. The Siege maps of 2v2 are not on the page, since a player's own side there is laid out as in 1v1.
 
 The two button sounds are the game's own clips, the ones its menus play on a hover and on a press. They are stored without loss, with only the silence at their end cut off. The game does not play a clip the same way twice: it draws a volume and a pitch from a small range each time, and the site draws from the same ranges. The files also give each sound a limit of 7. I read that as the most copies of it that play at once, which is what keeps a pointer swept over a row of buttons from rattling, and the site keeps to it. One number is mine: the press plays at six tenths of the game's level, chosen by ear. The hover is as the game has it, well under the press.
 
@@ -187,7 +189,7 @@ The token is public by design, since all it can do is send events. `next.config.
 app/          the unit grid, one page per unit, powers and upgrades, specialists, the unit lab, the board planner
 components/   interface pieces, styled with Tailwind
 data/         units, tags, items, levels, upgrades, center upgrades, openings, boards, button sounds, matchups and the last patch as JSON
-lib/          typed access to the data, the stat list, the item rules, the lab's arithmetic, the board's placement rules, the button sounds and the visit count
+lib/          typed access to the data, the stat list, the item rules, the lab's arithmetic, the board's placement rules and ranges, the button sounds and the visit count
 public/       artwork, icons and button sounds from the game
 ```
 
