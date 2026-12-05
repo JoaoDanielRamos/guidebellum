@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { CheckIcon, CostIcon, MinusIcon, PlusIcon } from "@/components/icons";
+import { RunningNumber } from "@/components/running-number";
 import { StepButton } from "@/components/step-button";
 
 const ART = {
@@ -93,7 +94,7 @@ export function LabOption({
                     <>
                       <CostIcon className="size-4 self-center" />
                       <span className="sr-only">Cost:</span>
-                      {cost}
+                      <RunningNumber value={cost} />
                     </>
                   ) : (
                     "Free"

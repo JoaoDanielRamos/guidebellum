@@ -1,3 +1,5 @@
+import { RunningNumber } from "@/components/running-number";
+
 type HpGaugeProps = {
   /** The lowest and the highest HP a start can come to. */
   low: number;
@@ -49,14 +51,18 @@ export function HpGauge({ low, high, base, value, preview }: HpGaugeProps) {
         />
       </div>
       <div className="relative mt-3 h-6 text-base text-text-dim tabular-nums">
-        <span className="absolute left-0">{low}</span>
+        <span className="absolute left-0">
+          <RunningNumber value={low} />
+        </span>
         <span
           style={{ left: at(base) }}
           className="absolute -translate-x-1/2 whitespace-nowrap"
         >
-          Base {base}
+          Base <RunningNumber value={base} />
         </span>
-        <span className="absolute right-0">{high}</span>
+        <span className="absolute right-0">
+          <RunningNumber value={high} />
+        </span>
       </div>
     </div>
   );

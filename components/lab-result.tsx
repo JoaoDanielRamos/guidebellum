@@ -1,4 +1,5 @@
 import { CostIcon, StatIcon } from "@/components/icons";
+import { RunningNumber } from "@/components/running-number";
 import type { Build } from "@/lib/loadout";
 import { STATS, type Stat } from "@/lib/stats";
 import type { Unit, UnitStats } from "@/lib/units";
@@ -87,9 +88,9 @@ export function LabResult({ unit, build }: LabResultProps) {
                   )}
                   <td
                     colSpan={once ? 2 : undefined}
-                    className="pl-3 text-right whitespace-nowrap tabular-nums"
+                    className="pl-3 text-right whitespace-nowrap"
                   >
-                    {result}
+                    <RunningNumber value={result} />
                   </td>
                 </tr>
               );
@@ -101,9 +102,9 @@ export function LabResult({ unit, build }: LabResultProps) {
       <div className="mt-4 border-t border-edge/60 pt-3">
         <div className="flex items-center justify-between gap-4 text-2xl font-semibold uppercase text-credit">
           <h3>Total cost</h3>
-          <p className="flex items-center gap-2 tabular-nums">
+          <p className="flex items-center gap-2">
             <CostIcon className="size-7" />
-            {total}
+            <RunningNumber value={total} />
           </p>
         </div>
         <dl className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1">
@@ -114,11 +115,11 @@ export function LabResult({ unit, build }: LabResultProps) {
                 {detail && <span className="text-text-dim"> ({detail})</span>}
               </dt>
               <dd
-                className={`text-right tabular-nums ${
+                className={`text-right ${
                   amount > 0 ? "text-credit-soft" : "text-text-dim"
                 }`}
               >
-                {amount}
+                <RunningNumber value={amount} />
               </dd>
             </div>
           ))}

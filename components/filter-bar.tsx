@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { FilterMenu } from "@/components/filter-menu";
 import { CloseIcon } from "@/components/icons";
+import { RunningNumber } from "@/components/running-number";
 import type { Filters } from "@/components/use-filters";
 
 type FilterBarProps<Item> = {
@@ -35,10 +36,10 @@ export function FilterBar<Item>({
 
       {/* On a phone this takes a row of its own, under the controls. */}
       <div className="order-last flex min-h-7 basis-full flex-wrap items-center gap-x-3 gap-y-1.5 sm:order-none sm:min-w-0 sm:flex-1 sm:basis-0">
+        {/* One number in both wordings, so that it runs from the whole list to what a filter leaves. */}
         <p aria-live="polite">
-          {active.length > 0
-            ? `${shown.size} of ${total} ${noun}`
-            : `${total} ${noun}`}
+          <RunningNumber value={active.length > 0 ? shown.size : total} />
+          {active.length > 0 ? ` of ${total} ${noun}` : ` ${noun}`}
         </p>
         {active.length > 0 && (
           <>
