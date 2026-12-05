@@ -1,4 +1,5 @@
 import { GameIcon } from "@/components/icons";
+import { RunningNumber } from "@/components/running-number";
 
 /** The colour of a change to the HP: one for more, one for less, one for none. */
 export function hpTone(value: number): string {
@@ -30,7 +31,9 @@ export function HpChange({
   return (
     <Tag className={`flex items-center gap-1.5 ${hpTone(value)} ${className}`}>
       <GameIcon src="/ui/hp.png" className="size-4" />
-      {value === 0 ? "No change to HP" : `${signed(value)} HP`}
+      <RunningNumber
+        value={value === 0 ? "No change to HP" : `${signed(value)} HP`}
+      />
     </Tag>
   );
 }

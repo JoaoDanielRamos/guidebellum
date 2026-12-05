@@ -3,6 +3,7 @@ import { CONTROL } from "@/components/control";
 import { frameStyles } from "@/components/frame";
 import { HpChange, signed } from "@/components/hp-change";
 import { HpTotal } from "@/components/hp-total";
+import { RunningNumber } from "@/components/running-number";
 import { SpecialistPlate } from "@/components/specialist-plate";
 import { SquadPicture } from "@/components/squad-picture";
 import type { OpeningLineup, OpeningSpecialist } from "@/lib/openings";
@@ -82,10 +83,12 @@ export function SeatPanel({
       <div className="mt-3.5 flex flex-wrap items-baseline gap-x-3.5 gap-y-1 border-t border-edge/60 pt-3">
         <p className="text-xl font-semibold text-sky uppercase">Initial HP</p>
         <p className="text-base text-text-dim tabular-nums">
-          {base} base {signed(specialist.hp)} {signed(lineup.hp)}
+          <RunningNumber value={base} /> base{" "}
+          <RunningNumber value={signed(specialist.hp)} />{" "}
+          <RunningNumber value={signed(lineup.hp)} />
         </p>
         <p className="ml-auto font-display text-[2.5rem] leading-none font-bold text-white">
-          {total}
+          <RunningNumber value={total} />
         </p>
       </div>
     </section>
@@ -115,7 +118,9 @@ export function TeamTotal({ total, shares, children }: TeamTotalProps) {
         {shares.map((share) => (
           <div key={share.label} className="flex justify-between gap-4">
             <dt>{share.label}</dt>
-            <dd className="text-white tabular-nums">{share.total}</dd>
+            <dd className="text-white">
+              <RunningNumber value={share.total} />
+            </dd>
           </div>
         ))}
       </dl>

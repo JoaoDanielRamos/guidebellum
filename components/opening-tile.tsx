@@ -1,6 +1,7 @@
 import { memo, type PointerEvent } from "react";
 import { frameStyles } from "@/components/frame";
 import { HpChange, hpTone, signed } from "@/components/hp-change";
+import { RunningNumber } from "@/components/running-number";
 import { SpecialistPlate } from "@/components/specialist-plate";
 import { SquadPicture } from "@/components/squad-picture";
 import type { OpeningLineup, OpeningSpecialist } from "@/lib/openings";
@@ -42,9 +43,10 @@ function Total({ who, total }: Pick<TileProps, "who" | "total">) {
   return (
     <>
       <span className="sr-only">, starts {who} on </span>
-      <span className="text-2xl leading-none font-semibold text-white tabular-nums">
-        {total}
-      </span>
+      <RunningNumber
+        value={total}
+        className="text-2xl leading-none font-semibold text-white"
+      />
       <span className="sr-only"> HP, </span>
     </>
   );
@@ -57,8 +59,8 @@ function Standing({ picked, change }: Pick<TileProps, "picked" | "change">) {
       Picked
     </span>
   ) : (
-    <span className={`text-base tabular-nums ${hpTone(change)}`}>
-      {change === 0 ? "Same" : signed(change)}
+    <span className={`text-base ${hpTone(change)}`}>
+      <RunningNumber value={change === 0 ? "Same" : signed(change)} />
       <span className="sr-only">
         {change === 0 ? " as the pick" : " from the pick"}
       </span>

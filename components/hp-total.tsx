@@ -1,4 +1,5 @@
 import { GameIcon } from "@/components/icons";
+import { RunningNumber } from "@/components/running-number";
 
 type HpTotalProps = {
   /** What the number is, in the game's words: "Initial HP". */
@@ -14,9 +15,11 @@ export function HpTotal({ label, value }: HpTotalProps) {
       <p className="text-2xl font-semibold text-sky uppercase">{label}</p>
       <p className="mt-2.5 flex items-center gap-3.5 font-display text-6xl leading-none font-bold sm:text-[4.75rem]">
         <GameIcon src="/ui/hp.png" className="size-9 text-sky sm:size-11" />
-        <span className="bg-linear-to-b from-white to-sky bg-clip-text text-transparent drop-shadow-[0_0_1.375rem_rgb(56_105_177/0.75)]">
-          {value}
-        </span>
+        {/* Its letters are see-through, so what lights it on the way is the glow around them. */}
+        <RunningNumber
+          value={value}
+          className="bg-linear-to-b from-white to-sky bg-clip-text text-transparent drop-shadow-[0_0_1.375rem_rgb(56_105_177/0.75)] data-run:drop-shadow-[0_0_1.75rem_rgb(168_200_253/0.95)]"
+        />
       </p>
     </div>
   );

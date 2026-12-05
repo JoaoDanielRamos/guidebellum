@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { frameStyles } from "@/components/frame";
 import { HpChange, hpTone } from "@/components/hp-change";
 import { HpTotal } from "@/components/hp-total";
+import { RunningNumber } from "@/components/running-number";
 import { SquadPicture } from "@/components/squad-picture";
 import type { Mode, OpeningLineup, OpeningSpecialist } from "@/lib/openings";
 
@@ -159,12 +160,15 @@ export function OpeningPanel({
         aria-label="How your Initial HP adds up"
         className="mx-6 mt-5 flex flex-wrap items-end gap-x-4.5 gap-y-3 border-t border-edge/60 pt-4 pb-6 [grid-area:sum] lg:ml-7"
       >
-        <Term label={`Base HP in ${mode}`}>{base}</Term>
-        {[specialist, lineup].map(({ id, name, hp }) => (
-          <span key={id} className="flex items-end gap-4.5">
+        <Term label={`Base HP in ${mode}`}>
+          <RunningNumber value={base} />
+        </Term>
+        {/* Keyed by its place in the sum and not by the pick, so that its number runs to the next pick's. */}
+        {[specialist, lineup].map(({ name, hp }, place) => (
+          <span key={place} className="flex items-end gap-4.5">
             <span className={SIGN}>{hp < 0 ? "−" : "+"}</span>
             <Term label={name} tone={hpTone(hp)}>
-              {Math.abs(hp)}
+              <RunningNumber value={Math.abs(hp)} />
             </Term>
           </span>
         ))}
@@ -174,8 +178,8 @@ export function OpeningPanel({
             <span className="text-base leading-tight whitespace-nowrap text-sky">
               Initial HP
             </span>
-            <span className="font-display text-2xl/9 font-bold text-white tabular-nums">
-              {total}
+            <span className="font-display text-2xl/9 font-bold text-white">
+              <RunningNumber value={total} />
             </span>
           </span>
         </span>
