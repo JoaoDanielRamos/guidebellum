@@ -30,6 +30,10 @@ const SHAPES = {
 const TONES = {
   panel: "before:bg-edge after:bg-void",
   raised: "before:bg-edge after:bg-panel",
+  /** A panel picked out from the ones beside it. */
+  lit: "before:bg-edge-bright after:bg-void",
+  /** The one that is picked among panels to choose from. */
+  picked: "before:bg-edge-bright after:bg-signal-deep",
   active:
     "before:bg-edge-bright after:bg-linear-to-b after:from-signal after:to-signal-deep",
   /** The lit plate in the enemy's red. */
