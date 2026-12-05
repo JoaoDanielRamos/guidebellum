@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useEffectEvent, useMemo, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { BoardArmies } from "@/components/board-armies";
+import { BoardLoadout } from "@/components/board-loadout";
 import { BoardPill, type PillSubject } from "@/components/board-pill";
 import { BoardRoster } from "@/components/board-roster";
 import { BoardStage } from "@/components/board-stage";
@@ -8,7 +10,7 @@ import { Frame, frameStyles } from "@/components/frame";
 import { CostIcon } from "@/components/icons";
 import { RunningNumber } from "@/components/running-number";
 import { track } from "@/lib/analytics";
-import type { Board, BoardUnit, Square } from "@/lib/boards";
+import type { ArmyUpgrade, Board, BoardUnit, Square } from "@/lib/boards";
 import {
   areasOf,
   carried,
@@ -17,14 +19,20 @@ import {
   footprintOf,
   mirrored,
   nextFree,
+  NO_ARMIES,
   readLayout,
   settle,
   sideOf,
   squadKey,
   writeLayout,
+  type Kit,
+  type Layout,
+  type Side,
   type Squad,
 } from "@/lib/placement";
+import { ringsOf, squadReach, type Reach } from "@/lib/reach";
 import { saveLayoutText, useLayoutText } from "@/lib/saved-layout";
+import type { Level } from "@/lib/units";
 
 /** How many changes can be taken back. */
 const UNDO_STEPS = 50;
@@ -42,9 +50,45 @@ function choice(current: boolean): string {
   }`;
 }
 
+/** The list with the id taken out if it is in it, and added if it is not. */
+function toggled(ids: string[], id: string): string[] {
+  return ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id];
+}
+
+/**
+ * How far a squad reaches, for the line above the board. Each way of saying
+ * it is short enough to leave the line as tall as it was, or the board
+ * would move under the finger that picked the squad.
+ */
+function ReachWords({ reach }: { reach?: Reach }) {
+  if (!reach) return " and fights in melee.";
+
+  const [first, second] = ringsOf(reach);
+
+  return (
+    <>
+      {" "}
+      and reaches <RunningNumber value={first.metres} /> m
+      {second ? (
+        <>
+          , or <RunningNumber value={second.metres} /> m against aircraft.
+        </>
+      ) : first.against === "ground" ? (
+        ", ground units only."
+      ) : (
+        ", the ring around it."
+      )}
+    </>
+  );
+}
+
 type BoardPlannerProps = {
   boards: Board[];
   units: BoardUnit[];
+  /** What can be bought for a whole army that changes how far it reaches. */
+  upgrades: ArmyUpgrade[];
+  /** In ascending order, starting from level 1. */
+  levels: Level[];
   /** How many metres one side of a grid square is. */
   metres: number;
 };
@@ -53,17 +97,30 @@ type BoardPlannerProps = {
  * A deployment grid to lay squads out on. The layout is one piece of text,
  * kept in the page address, so the page holds nothing of its own to save.
  */
-export function BoardPlanner({ boards, units, metres }: BoardPlannerProps) {
+export function BoardPlanner({
+  boards,
+  units,
+  upgrades,
+  levels,
+  metres,
+}: BoardPlannerProps) {
   const unitsBySlug = useMemo(
     () => new Map(units.map((unit) => [unit.slug, unit])),
     [units],
   );
-  const text = useLayoutText();
-  const { on: board, at: seat, squads } = useMemo(
-    () => readLayout(text, boards, unitsBySlug),
-    [text, boards, unitsBySlug],
+  const catalog = useMemo(
+    () => ({ boards, units: unitsBySlug, upgrades, highest: levels.length }),
+    [boards, unitsBySlug, upgrades, levels],
   );
-  const current = writeLayout({ board: board.id, seat: seat.id, squads });
+  const text = useLayoutText();
+  const { on: board, at: seat, squads, armies } = useMemo(
+    () => readLayout(text, catalog),
+    [text, catalog],
+  );
+  const layout: Layout = { board: board.id, seat: seat.id, squads, armies };
+  const current = writeLayout(layout);
+  const isBlank =
+    current === writeLayout({ ...layout, squads: [], armies: NO_ARMIES });
 
   // Earlier layouts, the unit being set down and the squad that is picked.
   // All three are text: the objects are looked up again on every render.
@@ -74,9 +131,26 @@ export function BoardPlanner({ boards, units, metres }: BoardPlannerProps) {
     "Copy Link",
   );
 
+  // The board, and the controls of the squad that is picked, for the keyboard
+  // to go from the one to the other.
+  const stage = useRef<HTMLDivElement>(null);
+  const tray = useRef<HTMLDivElement>(null);
+
   const armedUnit = armed && unitsBySlug.get(armed.unit);
   const picked = squads.find((squad) => squadKey(squad) === selected);
   const pickedUnit = picked && unitsBySlug.get(picked.unit);
+  const pickedSide = picked && sideOf(seat, picked);
+
+  /** How far a squad reaches with what its side has bought. */
+  function reachOf(
+    squad: Pick<Squad, "unit" | "level" | "item">,
+    side: Side,
+  ): Reach | undefined {
+    const unit = unitsBySlug.get(squad.unit);
+    return unit && squadReach(unit, squad, armies[side], upgrades, levels);
+  }
+
+  const pickedReach = picked && pickedSide && reachOf(picked, pickedSide);
   // The unit the Turn button and the R key act on, and whether turning it
   // changes anything: a square squad is the same either way.
   const subject = armedUnit ?? pickedUnit;
@@ -87,17 +161,41 @@ export function BoardPlanner({ boards, units, metres }: BoardPlannerProps) {
   // or else the squad that is picked.
   let inHand: PillSubject | undefined;
   if (armedUnit) {
-    const { name, thumbnail, cost } = armedUnit;
-    inHand = { name, thumbnail, cost, note: "Placing", side: "yours" };
-  } else if (picked && pickedUnit) {
-    const { name, thumbnail, cost } = pickedUnit;
-    const side = sideOf(seat, picked);
+    const { slug, name, thumbnail, stats } = armedUnit;
     inHand = {
+      key: `placing ${slug}`,
       name,
       thumbnail,
-      cost,
-      note: side === "enemy" ? "Enemy" : undefined,
-      side,
+      cost: stats.cost,
+      note: "Placing",
+      side: "yours",
+    };
+  } else if (picked && pickedUnit && pickedSide) {
+    const { name, thumbnail, stats } = pickedUnit;
+    inHand = {
+      // Everything the pill shows of a squad is in the layout.
+      key: `${selected} ${current}`,
+      name,
+      thumbnail,
+      cost: stats.cost,
+      note: pickedSide === "enemy" ? "Enemy" : undefined,
+      side: pickedSide,
+      reach: pickedReach ?? "melee",
+      tray: (
+        <BoardLoadout
+          ref={tray}
+          unit={pickedUnit}
+          side={pickedSide}
+          level={picked.level ?? 1}
+          highest={levels.length}
+          item={picked.item}
+          kit={kitOf(pickedSide, pickedUnit)}
+          onLevel={setLevel}
+          onItem={toggleItem}
+          onTech={toggleTech}
+          onCard={toggleCard}
+        />
+      ),
     };
   }
 
@@ -109,15 +207,121 @@ export function BoardPlanner({ boards, units, metres }: BoardPlannerProps) {
   for (const squad of squads) {
     const side = tally[sideOf(seat, squad)];
     side.squads += 1;
-    side.supply += unitsBySlug.get(squad.unit)?.cost ?? 0;
+    side.supply += unitsBySlug.get(squad.unit)?.stats.cost ?? 0;
   }
 
-  function commit(next: Squad[], to = { board: board.id, seat: seat.id }) {
-    const nextText = writeLayout({ ...to, squads: next });
+  function commit(change: Partial<Layout>) {
+    const nextText = writeLayout({ ...layout, ...change });
     if (nextText === current) return;
 
     setPast([...past, current].slice(-UNDO_STEPS));
     saveLayoutText(nextText);
+  }
+
+  /** The tech and the cards every squad of a unit has on one side. */
+  function kitOf(side: Side, unit: BoardUnit): Kit {
+    return armies[side].kits[unit.slug] ?? { techs: [], cards: [] };
+  }
+
+  function setLevel(level: number) {
+    if (!picked || !pickedSide) return;
+
+    commit({
+      squads: squads.map((squad) =>
+        squad === picked ? { ...picked, level } : squad,
+      ),
+    });
+    track("board_loadout_updated", {
+      board_id: board.id,
+      side: pickedSide,
+      category: "level",
+      unit_slug: picked.unit,
+      level,
+    });
+  }
+
+  /** A squad carries one item, so another takes its place. */
+  function toggleItem(id: string) {
+    if (!picked || !pickedSide) return;
+
+    const on = picked.item !== id;
+    commit({
+      squads: squads.map((squad) =>
+        squad === picked ? { ...picked, item: on ? id : undefined } : squad,
+      ),
+    });
+    track("board_loadout_updated", {
+      board_id: board.id,
+      side: pickedSide,
+      category: "item",
+      unit_slug: picked.unit,
+      option: id,
+      on,
+    });
+  }
+
+  /** Changes the kit of the picked squad's unit, for every squad of it on that side. */
+  function setKit(change: Partial<Kit>) {
+    if (!pickedUnit || !pickedSide) return;
+
+    const army = armies[pickedSide];
+    const kit = { ...kitOf(pickedSide, pickedUnit), ...change };
+    commit({
+      armies: {
+        ...armies,
+        [pickedSide]: { ...army, kits: { ...army.kits, [pickedUnit.slug]: kit } },
+      },
+    });
+  }
+
+  function toggleTech(id: string) {
+    if (!pickedUnit || !pickedSide) return;
+
+    const { techs } = kitOf(pickedSide, pickedUnit);
+    const on = !techs.includes(id);
+    if (on && techs.length >= pickedUnit.techSlots) return;
+
+    setKit({ techs: toggled(techs, id) });
+    track("board_loadout_updated", {
+      board_id: board.id,
+      side: pickedSide,
+      category: "tech",
+      unit_slug: pickedUnit.slug,
+      option: id,
+      on,
+    });
+  }
+
+  function toggleCard(id: string) {
+    if (!pickedUnit || !pickedSide) return;
+
+    const { cards } = kitOf(pickedSide, pickedUnit);
+    setKit({ cards: toggled(cards, id) });
+    track("board_loadout_updated", {
+      board_id: board.id,
+      side: pickedSide,
+      category: "reinforcement",
+      unit_slug: pickedUnit.slug,
+      option: id,
+      on: !cards.includes(id),
+    });
+  }
+
+  function setUpgrade(side: Side, upgrade: ArmyUpgrade, times: number) {
+    const army = armies[side];
+    commit({
+      armies: {
+        ...armies,
+        [side]: { ...army, upgrades: { ...army.upgrades, [upgrade.id]: times } },
+      },
+    });
+    track("board_loadout_updated", {
+      board_id: board.id,
+      side,
+      category: "army_upgrade",
+      option: upgrade.id,
+      times,
+    });
   }
 
   function undo() {
@@ -125,7 +329,12 @@ export function BoardPlanner({ boards, units, metres }: BoardPlannerProps) {
     if (previous === undefined) return;
 
     setPast(past.slice(0, -1));
-    setSelected(undefined);
+    // A squad that stood where it stands now stays picked, so that taking
+    // back a tech or a level leaves its controls where they were.
+    const before = readLayout(previous, catalog).squads;
+    if (!before.some((squad) => squadKey(squad) === selected)) {
+      setSelected(undefined);
+    }
     saveLayoutText(previous);
   }
 
@@ -135,9 +344,10 @@ export function BoardPlanner({ boards, units, metres }: BoardPlannerProps) {
 
     const nextSeat = next.seats.find((other) => other.id === seat.id) ?? next.seats[0];
     setSelected(undefined);
-    commit(fitted(nextSeat, carried(squads, seat, nextSeat), unitsBySlug), {
+    commit({
       board: next.id,
       seat: nextSeat.id,
+      squads: fitted(nextSeat, carried(squads, seat, nextSeat), unitsBySlug),
     });
     track("board_changed", { board_id: next.id });
   }
@@ -148,9 +358,9 @@ export function BoardPlanner({ boards, units, metres }: BoardPlannerProps) {
     if (!next || next === seat) return;
 
     setSelected(undefined);
-    commit(fitted(next, mirrored(squads, seat, unitsBySlug), unitsBySlug), {
-      board: board.id,
+    commit({
       seat: next.id,
+      squads: fitted(next, mirrored(squads, seat, unitsBySlug), unitsBySlug),
     });
   }
 
@@ -163,7 +373,7 @@ export function BoardPlanner({ boards, units, metres }: BoardPlannerProps) {
     if (!armed) return;
 
     const squad = { ...armed, column: square.column, row: square.row };
-    commit([...squads, squad]);
+    commit({ squads: [...squads, squad] });
     track("board_squad_placed", {
       board_id: board.id,
       unit_slug: squad.unit,
@@ -181,7 +391,7 @@ export function BoardPlanner({ boards, units, metres }: BoardPlannerProps) {
 
     setArmed(undefined);
     setSelected(squadKey(square));
-    commit([...squads, { unit: slug, ...square, turned: false }]);
+    commit({ squads: [...squads, { unit: slug, ...square, turned: false }] });
     track("board_squad_placed", {
       board_id: board.id,
       unit_slug: slug,
@@ -197,7 +407,7 @@ export function BoardPlanner({ boards, units, metres }: BoardPlannerProps) {
     if (!settle(seat, others, unitsBySlug, next)) return false;
 
     setSelected(squadKey(next));
-    commit(squads.map((squad) => (squad === picked ? next : squad)));
+    commit({ squads: squads.map((squad) => (squad === picked ? next : squad)) });
     return true;
   }
 
@@ -206,13 +416,13 @@ export function BoardPlanner({ boards, units, metres }: BoardPlannerProps) {
     if (!squad) return;
 
     setSelected(squadKey(square));
-    commit(
-      squads.map((other) =>
+    commit({
+      squads: squads.map((other) =>
         other === squad
           ? { ...squad, column: square.column, row: square.row }
           : other,
       ),
-    );
+    });
     track("board_squad_moved", {
       board_id: board.id,
       unit_slug: squad.unit,
@@ -250,7 +460,7 @@ export function BoardPlanner({ boards, units, metres }: BoardPlannerProps) {
     if (!picked) return;
 
     setSelected(undefined);
-    commit(squads.filter((squad) => squad !== picked));
+    commit({ squads: squads.filter((squad) => squad !== picked) });
   }
 
   /** The address is the layout, so the link is the address. */
@@ -291,6 +501,13 @@ export function BoardPlanner({ boards, units, metres }: BoardPlannerProps) {
     };
 
     if (key === "escape") {
+      // From a squad's controls, Escape goes back to the squad.
+      if (tray.current?.contains(document.activeElement)) {
+        stage.current
+          ?.querySelector<HTMLElement>('[aria-pressed="true"]')
+          ?.focus();
+        return;
+      }
       setArmed(undefined);
       setSelected(undefined);
     } else if (key === "r" || key === "t") {
@@ -321,8 +538,6 @@ export function BoardPlanner({ boards, units, metres }: BoardPlannerProps) {
 
   return (
     <div className="mt-6 flex flex-col gap-5">
-      <BoardPill subject={inHand} />
-
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <div role="group" aria-label="Board" className="flex flex-wrap gap-1.5">
           {boards.map(({ id, name }) => (
@@ -395,12 +610,13 @@ export function BoardPlanner({ boards, units, metres }: BoardPlannerProps) {
             </button>
             <button
               type="button"
-              aria-disabled={squads.length === 0}
+              aria-disabled={isBlank}
               onClick={() => {
-                if (squads.length === 0) return;
+                if (isBlank) return;
 
+                // What the two armies have bought goes with the squads.
                 setSelected(undefined);
-                commit([]);
+                commit({ squads: [], armies: NO_ARMIES });
                 track("board_cleared", {
                   board_id: board.id,
                   squad_count: squads.length,
@@ -418,19 +634,30 @@ export function BoardPlanner({ boards, units, metres }: BoardPlannerProps) {
       </div>
 
       <div className="grid grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start">
-        {/* The list scrolls inside the frame. The frame draws its outline on
-            itself, so if it were the one to scroll, the outline would scroll
-            away with the list. */}
-        <Frame className="lg:sticky lg:top-4 lg:flex lg:max-h-[calc(100dvh-2rem)] lg:flex-col">
-          <div className="p-3 pb-4 [scrollbar-color:var(--color-edge)_transparent] [scrollbar-width:thin] lg:min-h-0 lg:overflow-y-auto">
-            <BoardRoster
-              units={units}
-              armed={armed?.unit}
-              onToggle={toggleArmed}
-              onDrop={drop}
+        {/* The units and, under them, what the two armies have bought. Both
+            stay on screen beside the board, the list giving up the height. */}
+        <div className="flex flex-col gap-3 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)]">
+          {/* The list scrolls inside the frame. The frame draws its outline on
+              itself, so if it were the one to scroll, the outline would scroll
+              away with the list. */}
+          <Frame className="lg:flex lg:min-h-0 lg:flex-col">
+            <div className="p-3 pb-4 [scrollbar-color:var(--color-edge)_transparent] [scrollbar-width:thin] lg:min-h-0 lg:overflow-y-auto">
+              <BoardRoster
+                units={units}
+                armed={armed?.unit}
+                onToggle={toggleArmed}
+                onDrop={drop}
+              />
+            </div>
+          </Frame>
+          <Frame className="shrink-0 p-3 pb-4">
+            <BoardArmies
+              upgrades={upgrades}
+              armies={armies}
+              onChange={setUpgrade}
             />
-          </div>
-        </Frame>
+          </Frame>
+        </div>
 
         <div className="flex min-w-0 flex-col gap-3">
           {/* This block is as tall whatever it says. If it grew as a squad was
@@ -445,16 +672,14 @@ export function BoardPlanner({ boards, units, metres }: BoardPlannerProps) {
               ) : picked && pickedUnit ? (
                 <>
                   <span className="text-white">
-                    {sideOf(seat, picked) === "enemy" && "Enemy "}
+                    {pickedSide === "enemy" && "Enemy "}
                     {pickedUnit.name}
                   </span>
                   <span className="text-text-dim">
                     {" "}
                     takes {footprintOf(pickedUnit, picked.turned).columns}×
                     {footprintOf(pickedUnit, picked.turned).rows} squares
-                    {pickedUnit.range === "melee"
-                      ? " and fights in melee."
-                      : ` and reaches ${pickedUnit.range} m, the ring around it.`}
+                    <ReachWords reach={pickedReach} />
                   </span>
                 </>
               ) : (
@@ -497,7 +722,7 @@ export function BoardPlanner({ boards, units, metres }: BoardPlannerProps) {
           </div>
 
           <div className="@container overflow-x-auto">
-            <div className="w-fit border border-edge">
+            <div ref={stage} className="w-fit border border-edge">
               <BoardStage
                 seat={seat}
                 metres={metres}
@@ -505,18 +730,34 @@ export function BoardPlanner({ boards, units, metres }: BoardPlannerProps) {
                 unitsBySlug={unitsBySlug}
                 armed={armed && armedUnit ? { unit: armedUnit, turned: armed.turned } : undefined}
                 selected={selected}
+                reachOf={reachOf}
                 onPlace={place}
                 onMove={move}
                 onSelect={setSelected}
+                onEdit={() => tray.current?.querySelector("button")?.focus()}
               />
             </div>
           </div>
+
+          {/* Fixed to the top of the screen, and after the board in the
+              page's order. */}
+          <BoardPill subject={inHand} />
 
           <ul className="flex flex-col gap-1 text-base text-text-dim">
             <li>
               One square is {metres} m, the same metres a range is given in.
               The ring is a unit&apos;s range, drawn from the middle of its
-              squad.
+              squad. A unit that reaches further in the air than on the
+              ground, or the other way, has a ring for each, and the dashed
+              one is for aircraft.
+            </li>
+            <li>
+              Pick a squad to set its level and its item, and the tech and
+              the cards of its unit, which every squad of that unit on its
+              side then has. The marked tech changes how far the unit
+              reaches. What a whole army has bought is under the unit list,
+              for you and for the enemy. From the keyboard, Enter on a squad
+              goes to its controls and Escape comes back.
             </li>
             <li>
               A squad you are placing shows green on your ground and red on

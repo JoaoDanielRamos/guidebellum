@@ -44,6 +44,20 @@ type Events = {
   board_squad_placed: { board_id: string; unit_slug: string; side: string };
   board_squad_moved: { board_id: string; unit_slug: string; side: string };
   board_cleared: { board_id: string; squad_count: number };
+  /**
+   * A level or an item set on a squad in the planner, a tech or a card on its
+   * unit, or an upgrade on a whole army.
+   */
+  board_loadout_updated: { board_id: string; side: string } & (
+    | { category: "level"; unit_slug: string; level: number }
+    | {
+        category: "tech" | "reinforcement" | "item";
+        unit_slug: string;
+        option: string;
+        on: boolean;
+      }
+    | { category: "army_upgrade"; option: string; times: number }
+  );
   /** The link to a layout copied, to be sent to someone. */
   board_layout_shared: { board_id: string; squad_count: number };
   sound_toggled: { muted: boolean };

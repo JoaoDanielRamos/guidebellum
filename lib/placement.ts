@@ -1,17 +1,66 @@
-import type { Area, Board, BoardUnit, Seat, Square } from "@/lib/boards";
+import type {
+  Area,
+  ArmyUpgrade,
+  Board,
+  BoardUnit,
+  Seat,
+  Square,
+} from "@/lib/boards";
 
 /** One squad set down on a board, named by its top left square. */
 export type Squad = Square & {
   unit: string;
   /** Turned a quarter from the way the game deals the squad. */
   turned: boolean;
+  /** Counted from 1, and left out at 1. */
+  level?: number;
+  /** The id of the item the squad carries. */
+  item?: string;
+};
+
+/** The tech and the cards of one unit. Every squad of the unit has them. */
+export type Kit = { techs: string[]; cards: string[] };
+
+/** What a player has bought beyond the squads themselves. */
+export type Army = {
+  /** How many times each upgrade for the whole army was taken, by its id. */
+  upgrades: Record<string, number>;
+  /** By the slug of the unit. */
+  kits: Record<string, Kit>;
 };
 
 export type Layout = {
   board: string;
   seat: string;
   squads: Squad[];
+  armies: Record<Side, Army>;
 };
+
+/** What a layout is read against. */
+export type Catalog = {
+  boards: Board[];
+  units: Map<string, BoardUnit>;
+  /** What can be bought for a whole army. */
+  upgrades: ArmyUpgrade[];
+  /** The highest level a squad can be. */
+  highest: number;
+};
+
+export const NO_ARMIES: Record<Side, Army> = {
+  yours: { upgrades: {}, kits: {} },
+  enemy: { upgrades: {}, kits: {} },
+};
+
+/**
+ * The most times one army upgrade can be taken on the board. The game sets no
+ * limit to a card it offers again. This one keeps the count to one digit.
+ */
+export const MOST_TIMES = 9;
+
+/** How many times an army upgrade can be taken. */
+export function timesOf(upgrade: ArmyUpgrade): number {
+  return "repeatable" in upgrade && upgrade.repeatable ? MOST_TIMES : 1;
+}
 
 /** What tells one squad on a board from another: no two share a top left square. */
 export function squadKey({ column, row }: Square): string {
@@ -167,37 +216,74 @@ export function mirrored(
 
 /*
  * A layout as text, short enough for a link: the board, the seat, then the
- * squads as `unit.column.row`, with a `t` after a turned one.
+ * squads as `unit.column.row`, with a `t` after a turned one. A squad above
+ * level 1 has its level next, and one that carries an item has the item last.
  *
- *   2v2-compact/left/crawler.12.40_marksman.20.44t
+ *   2v2-compact/left/crawler.12.40_marksman.20.44t.3.laser-sights
  *
- * Units go by name, not by number, so a link survives a patch that adds one.
+ * What the two players have bought follows where there is any, the player's
+ * own and then the enemy's: an army upgrade by its name, with the times it
+ * was taken if more than once, and a unit with its techs and its cards.
+ *
+ *   .../advanced-targeting-system.2_marksman.range-enhancement/enhanced-range
+ *
+ * Everything goes by name, not by number, so a link survives a patch that
+ * adds a unit or a tech.
  */
-export function writeLayout({ board, seat, squads }: Layout): string {
-  const parts = squads.map(
-    ({ unit, column, row, turned }) =>
+export function writeLayout({ board, seat, squads, armies }: Layout): string {
+  const parts = squads.map(({ unit, column, row, turned, level = 1, item }) =>
+    [
       `${unit}.${column}.${row}${turned ? "t" : ""}`,
+      ...(level > 1 ? [level] : []),
+      ...(item ? [item] : []),
+    ].join("."),
   );
+  const yours = writeArmy(armies.yours);
+  const enemy = writeArmy(armies.enemy);
+  // A layout with nothing bought reads as it did before anything could be.
+  const bought = enemy ? `/${yours}/${enemy}` : yours ? `/${yours}` : "";
 
-  return `${board}/${seat}/${parts.join("_")}`;
+  return `${board}/${seat}/${parts.join("_")}${bought}`;
+}
+
+function writeArmy({ upgrades, kits }: Army): string {
+  return [
+    ...Object.entries(upgrades).flatMap(([id, times]) =>
+      times > 1 ? `${id}.${times}` : times === 1 ? id : [],
+    ),
+    ...Object.entries(kits).flatMap(([unit, { techs, cards }]) =>
+      techs.length + cards.length > 0
+        ? [unit, ...techs, ...cards].join(".")
+        : [],
+    ),
+  ].join("_");
 }
 
 /**
  * Reads a layout back. Text that names no board gives the first one, empty.
  * A squad that names no unit, or that cannot stand where the text puts it, is
- * left out, so what comes back can always be drawn.
+ * left out, and so is anything bought that the game does not have, so what
+ * comes back can always be drawn.
  */
 export function readLayout(
   text: string,
-  boards: Board[],
-  unitsBySlug: Map<string, BoardUnit>,
+  catalog: Catalog,
 ): Layout & { on: Board; at: Seat } {
-  const [boardId, seatId, parts = ""] = text.split("/");
+  const { boards, units } = catalog;
+  const [boardId, seatId, parts = "", yours = "", enemy = ""] = text.split("/");
   const on = boards.find(({ id }) => id === boardId) ?? boards[0];
   const at = on.seats.find(({ id }) => id === seatId) ?? on.seats[0];
-  const squads = fitted(at, parts.split("_").flatMap(readSquad), unitsBySlug);
+  const squads = fitted(
+    at,
+    parts.split("_").flatMap((part) => readSquad(part, catalog)),
+    units,
+  );
+  const armies = {
+    yours: readArmy(yours, catalog),
+    enemy: readArmy(enemy, catalog),
+  };
 
-  return { board: on.id, seat: at.id, squads, on, at };
+  return { board: on.id, seat: at.id, squads, armies, on, at };
 }
 
 /** The squads that can stand on a seat together, each checked against the ones before it. */
@@ -215,12 +301,60 @@ export function fitted(
   return kept;
 }
 
-function readSquad(part: string): Squad | [] {
-  const match = /^([a-z0-9-]+)\.(\d{1,3})\.(\d{1,3})(t?)$/.exec(part);
+function readSquad(part: string, { units, highest }: Catalog): Squad | [] {
+  const match =
+    /^([a-z0-9-]+)\.(\d{1,3})\.(\d{1,3})(t?)((?:\.[a-z0-9-]+)*)$/.exec(part);
   if (!match) return [];
 
-  const [, unit, column, row, turned] = match;
-  return { unit, column: Number(column), row: Number(row), turned: turned === "t" };
+  const [, unit, column, row, turned, rest] = match;
+  // A number is the level, and a name is the item.
+  const extras = rest.split(".").slice(1);
+  const level = extras
+    .map(Number)
+    .find((extra) => Number.isInteger(extra) && extra > 1 && extra <= highest);
+  const item = extras.find((extra) =>
+    units.get(unit)?.items.some(({ id }) => id === extra),
+  );
+
+  return {
+    unit,
+    column: Number(column),
+    row: Number(row),
+    turned: turned === "t",
+    level,
+    item,
+  };
+}
+
+function readArmy(text: string, { units, upgrades }: Catalog): Army {
+  const army: Army = { upgrades: {}, kits: {} };
+
+  for (const part of text.split("_")) {
+    const [name, ...rest] = part.split(".");
+    const unit = units.get(name);
+    const upgrade = upgrades.find(({ id }) => id === name);
+
+    if (unit) {
+      const named = [...new Set(rest)];
+
+      army.kits[unit.slug] = {
+        techs: named
+          .filter((id) => unit.techs.some((tech) => tech.id === id))
+          .slice(0, unit.techSlots),
+        cards: named.filter((id) => unit.cards.some((card) => card.id === id)),
+      };
+    } else if (upgrade) {
+      // Named with no number, it was taken once.
+      const times = Math.floor(Number(rest[0] ?? 1)) || 1;
+
+      army.upgrades[upgrade.id] = Math.min(
+        timesOf(upgrade),
+        Math.max(1, times),
+      );
+    }
+  }
+
+  return army;
 }
 
 /** The squares each squad stands on. */
