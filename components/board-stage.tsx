@@ -204,6 +204,17 @@ function SquadFace({ unit }: { unit: BoardUnit }) {
   );
 }
 
+/** A squad's level above the first, in its corner, as large as a square allows. */
+function LevelBadge({ level = 1 }: { level?: number }) {
+  if (level <= 1) return null;
+
+  return (
+    <span className="absolute right-0 bottom-0 z-10 grid min-w-(--cell) place-items-center bg-void/85 px-px text-[length:calc(var(--cell)*0.85)] leading-none font-semibold text-credit-soft tabular-nums">
+      {level}
+    </span>
+  );
+}
+
 /** What a squad is called: whose it is, its unit and its level above the first. */
 function nameOf(unit: BoardUnit, { level = 1 }: Squad, side: Side): string {
   return `${side === "enemy" ? "Enemy " : ""}${unit.name}${
@@ -327,8 +338,8 @@ type BoardStageProps = {
   unitsBySlug: Map<string, BoardUnit>;
   /** The buildings that stand, beyond the towers. No squad can stand on one. */
   buildings: Standing[];
-  /** The unit being set down, if one is. */
-  armed?: { unit: BoardUnit; turned: boolean };
+  /** The unit being set down, if one is, with what its next squad is set down with. */
+  armed?: { unit: BoardUnit; turned: boolean; level?: number; item?: string };
   /** The key of the squad that is picked. */
   selected?: string;
   /** How far a squad reaches on a side of the board. Nothing for a melee unit. */
@@ -394,7 +405,8 @@ export function BoardStage({
   }
 
   // What the pointer would set down, and whether it can. A squad being moved
-  // keeps its level and its item. One being set down has neither yet.
+  // keeps its level and its item. One being set down has the ones chosen for
+  // it.
   let ghost:
     | {
         unit: BoardUnit;
@@ -421,10 +433,11 @@ export function BoardStage({
   } else if (pointer && armed) {
     const area = around(pointer, armed.unit, armed.turned);
     ghost = {
-      ...armed,
+      unit: armed.unit,
+      turned: armed.turned,
       area,
       free: free(area),
-      squad: { unit: armed.unit.slug },
+      squad: { unit: armed.unit.slug, level: armed.level, item: armed.item },
     };
   }
 
@@ -718,12 +731,7 @@ export function BoardStage({
             } ${key === dragged?.key ? "opacity-30" : ""}`}
           >
             <SquadFace unit={unit} />
-            {level > 1 && (
-              // The squad's level, in its corner, as large as a square allows.
-              <span className="absolute right-0 bottom-0 z-10 grid min-w-(--cell) place-items-center bg-void/85 px-px text-[length:calc(var(--cell)*0.85)] leading-none font-semibold text-credit-soft tabular-nums">
-                {level}
-              </span>
-            )}
+            <LevelBadge level={level} />
           </button>
         );
       })}
@@ -746,6 +754,7 @@ export function BoardStage({
             <SquadFace unit={ghost.unit} />
           </div>
           <div className={`absolute inset-0 ${ghostLook.wash}`} />
+          <LevelBadge level={ghost.squad.level} />
         </div>
       )}
     </div>
