@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { Artwork } from "@/components/artwork";
 import { Tooltip } from "@/components/tooltip";
 import type { Squad } from "@/lib/openings";
 
@@ -29,8 +29,9 @@ export function SquadPicture({
 
   const picture = (
     <>
-      <Image
+      <Artwork
         src={unit.thumbnail}
+        boxed
         alt=""
         width={174}
         height={174}

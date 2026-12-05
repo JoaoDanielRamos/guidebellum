@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { Artwork } from "@/components/artwork";
 import { CostIcon } from "@/components/icons";
 import { PatchMark } from "@/components/patch-mark";
 import { Tooltip } from "@/components/tooltip";
@@ -68,7 +68,7 @@ export function UnitCard({ unit, eager = false }: UnitCardProps) {
                 focusable={false}
                 className="block border border-edge/70 bg-row-dim p-0.5 transition-colors hover:border-edge-bright"
               >
-                <Image
+                <Artwork
                   src={tech.icon}
                   alt=""
                   width={128}

@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { useRef } from "react";
+import { Artwork } from "@/components/artwork";
 import type { BoardUnit } from "@/lib/boards";
 
 type BoardRosterProps = {
@@ -46,8 +46,9 @@ export function BoardRoster({ units, armed, onToggle, onDrop }: BoardRosterProps
             }}
             className="group/unit flex w-full flex-col items-center gap-1 text-center"
           >
-            <Image
+            <Artwork
               src={unit.thumbnail}
+              boxed
               alt=""
               width={174}
               height={174}

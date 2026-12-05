@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { Artwork } from "@/components/artwork";
 import { CostIcon } from "@/components/icons";
 import { Tooltip } from "@/components/tooltip";
 import type { Tech } from "@/lib/units";
@@ -15,7 +15,7 @@ export function TechList({ techs }: { techs: Tech[] }) {
             className="flex items-stretch bg-row"
           >
             <span className="grid size-14 shrink-0 place-items-center bg-steel">
-              <Image
+              <Artwork
                 src={tech.icon}
                 alt=""
                 width={128}

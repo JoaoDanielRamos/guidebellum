@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { Artwork } from "@/components/artwork";
 import { Frame, frameStyles } from "@/components/frame";
 import { ChevronDownIcon } from "@/components/icons";
 import { units, type Unit } from "@/lib/units";
@@ -14,8 +14,9 @@ function UnitLinks({ current }: { current?: Unit }) {
             aria-current={unit === current ? "page" : undefined}
             className="group/unit flex flex-col items-center gap-1.5 text-center"
           >
-            <Image
+            <Artwork
               src={unit.thumbnail}
+              boxed
               alt=""
               width={174}
               height={174}
@@ -49,8 +50,9 @@ export function LabUnitPicker({ current }: { current?: Unit }) {
   return (
     <details className="group">
       <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-4 gap-y-2 bg-void/80 p-2 [&::-webkit-details-marker]:hidden">
-        <Image
+        <Artwork
           src={current.thumbnail}
+          boxed
           alt=""
           width={174}
           height={174}

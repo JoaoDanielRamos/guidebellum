@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { Artwork } from "@/components/artwork";
 import { CostIcon } from "@/components/icons";
 import { Tooltip } from "@/components/tooltip";
 import type { Item } from "@/lib/items";
@@ -31,7 +31,7 @@ export function LabItems({ items, mounted, onToggle }: LabItemsProps) {
                 onClick={() => onToggle(item)}
                 className="block w-full border border-transparent bg-row p-1.5 transition-colors hover:border-edge aria-pressed:border-edge-bright aria-pressed:bg-signal"
               >
-                <Image
+                <Artwork
                   src={item.icon}
                   alt=""
                   width={128}
@@ -49,7 +49,7 @@ export function LabItems({ items, mounted, onToggle }: LabItemsProps) {
           {mounted.map((item) => (
             <li key={item.id} className="flex items-stretch bg-signal-deep">
               <span className="w-14 shrink-0 bg-row p-1.5">
-                <Image
+                <Artwork
                   src={item.icon}
                   alt=""
                   width={128}

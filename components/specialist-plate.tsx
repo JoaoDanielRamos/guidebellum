@@ -1,5 +1,5 @@
-import Image from "next/image";
 import type { ReactNode } from "react";
+import { Artwork } from "@/components/artwork";
 import type { OpeningSpecialist } from "@/lib/openings";
 
 type SpecialistPlateProps = {
@@ -26,7 +26,7 @@ export function SpecialistPlate({
   return (
     <span className="flex flex-col">
       <span className="relative block">
-        <Image
+        <Artwork
           src={specialist.image}
           alt=""
           width={324}
