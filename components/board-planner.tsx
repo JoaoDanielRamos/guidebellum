@@ -152,9 +152,15 @@ export function BoardPlanner({
     current === writeLayout({ ...layout, squads: [], armies: NO_ARMIES });
 
   // Earlier layouts, the unit being set down and the squad that is picked.
-  // All three are text: the objects are looked up again on every render.
+  // All three are text: the objects are looked up again on every render. The
+  // unit being set down has the level and the item of the next squad of it.
   const [past, setPast] = useState<string[]>([]);
-  const [armed, setArmed] = useState<{ unit: string; turned: boolean }>();
+  const [armed, setArmed] = useState<{
+    unit: string;
+    turned: boolean;
+    level?: number;
+    item?: string;
+  }>();
   const [selected, setSelected] = useState<string>();
   const [copy, setCopy] = useState<"Copy Link" | "Link Copied" | "Copy Failed">(
     "Copy Link",
@@ -186,39 +192,43 @@ export function BoardPlanner({
   const turns =
     subject !== undefined &&
     subject.formation.footprint.columns !== subject.formation.footprint.rows;
-  // What the pill at the top of the screen names: the unit being set down,
-  // or else the squad that is picked.
+  // What is in hand: the unit being set down, or else the squad that is
+  // picked, with the army its tech and its cards are bought for. A unit being
+  // set down is the player's own until a squad of it lands on the enemy's
+  // ground.
+  const held = armedUnit ? armed : picked;
+  const hand: { unit: BoardUnit; side: Side } | undefined = armedUnit
+    ? { unit: armedUnit, side: "yours" }
+    : pickedUnit && pickedSide
+      ? { unit: pickedUnit, side: pickedSide }
+      : undefined;
+
+  // The pill at the top of the screen names it and carries its controls. They
+  // are there from the moment a unit is taken from the list, so nobody has to
+  // set a squad down and pick it again to find them.
   let inHand: PillSubject | undefined;
-  if (armedUnit) {
-    const { slug, name, thumbnail, stats } = armedUnit;
+  if (hand && held) {
+    const { name, thumbnail, stats } = hand.unit;
     inHand = {
-      key: `placing ${slug}`,
+      // Everything the pill shows is in the layout or in what is set down.
+      key: `${
+        armed ? `placing ${armed.unit} ${armed.level} ${armed.item}` : selected
+      } ${current}`,
       name,
       thumbnail,
       cost: stats.cost,
-      note: "Placing",
-      side: "yours",
-    };
-  } else if (picked && pickedUnit && pickedSide) {
-    const { name, thumbnail, stats } = pickedUnit;
-    inHand = {
-      // Everything the pill shows of a squad is in the layout.
-      key: `${selected} ${current}`,
-      name,
-      thumbnail,
-      cost: stats.cost,
-      note: pickedSide === "enemy" ? "Enemy" : undefined,
-      side: pickedSide,
-      reach: pickedReach ?? "melee",
+      note: armed ? "Placing" : hand.side === "enemy" ? "Enemy" : undefined,
+      side: hand.side,
+      reach: reachOf(held, hand.side) ?? "melee",
       tray: (
         <BoardLoadout
           ref={tray}
-          unit={pickedUnit}
-          side={pickedSide}
-          level={picked.level ?? 1}
+          unit={hand.unit}
+          side={hand.side}
+          level={held.level ?? 1}
           highest={levels.length}
-          item={picked.item}
-          kit={kitOf(pickedSide, pickedUnit)}
+          item={held.item}
+          kit={kitOf(hand.side, hand.unit)}
           onLevel={setLevel}
           onItem={toggleItem}
           onTech={toggleTech}
@@ -253,6 +263,12 @@ export function BoardPlanner({
   }
 
   function setLevel(level: number) {
+    // A unit being set down has no squad to change yet: this is the level
+    // the next squad of it is set down at.
+    if (armed) {
+      setArmed({ ...armed, level });
+      return;
+    }
     if (!picked || !pickedSide) return;
 
     commit({
@@ -271,6 +287,10 @@ export function BoardPlanner({
 
   /** A squad carries one item, so another takes its place. */
   function toggleItem(id: string) {
+    if (armed) {
+      setArmed({ ...armed, item: armed.item === id ? undefined : id });
+      return;
+    }
     if (!picked || !pickedSide) return;
 
     const on = picked.item !== id;
@@ -289,48 +309,48 @@ export function BoardPlanner({
     });
   }
 
-  /** Changes the kit of the picked squad's unit, for every squad of it on that side. */
+  /** Changes the kit of the unit in hand, for every squad of it on its side. */
   function setKit(change: Partial<Kit>) {
-    if (!pickedUnit || !pickedSide) return;
+    if (!hand) return;
 
-    const army = armies[pickedSide];
-    const kit = { ...kitOf(pickedSide, pickedUnit), ...change };
+    const army = armies[hand.side];
+    const kit = { ...kitOf(hand.side, hand.unit), ...change };
     commit({
       armies: {
         ...armies,
-        [pickedSide]: { ...army, kits: { ...army.kits, [pickedUnit.slug]: kit } },
+        [hand.side]: { ...army, kits: { ...army.kits, [hand.unit.slug]: kit } },
       },
     });
   }
 
   function toggleTech(id: string) {
-    if (!pickedUnit || !pickedSide) return;
+    if (!hand) return;
 
-    const { techs } = kitOf(pickedSide, pickedUnit);
+    const { techs } = kitOf(hand.side, hand.unit);
     const on = !techs.includes(id);
-    if (on && techs.length >= pickedUnit.techSlots) return;
+    if (on && techs.length >= hand.unit.techSlots) return;
 
     setKit({ techs: toggled(techs, id) });
     track("board_loadout_updated", {
       board_id: board.id,
-      side: pickedSide,
+      side: hand.side,
       category: "tech",
-      unit_slug: pickedUnit.slug,
+      unit_slug: hand.unit.slug,
       option: id,
       on,
     });
   }
 
   function toggleCard(id: string) {
-    if (!pickedUnit || !pickedSide) return;
+    if (!hand) return;
 
-    const { cards } = kitOf(pickedSide, pickedUnit);
+    const { cards } = kitOf(hand.side, hand.unit);
     setKit({ cards: toggled(cards, id) });
     track("board_loadout_updated", {
       board_id: board.id,
-      side: pickedSide,
+      side: hand.side,
       category: "reinforcement",
-      unit_slug: pickedUnit.slug,
+      unit_slug: hand.unit.slug,
       option: id,
       on: !cards.includes(id),
     });
@@ -470,6 +490,10 @@ export function BoardPlanner({
 
     const squad = { ...armed, column: square.column, row: square.row };
     commit({ squads: [...squads, squad] });
+    // The next squad starts over, at the first level and with no item. One
+    // that took them over unasked would reach further than its player thinks
+    // it should. The tech and the cards stay: they are the unit's.
+    setArmed({ unit: armed.unit, turned: armed.turned });
     track("board_squad_placed", {
       board_id: board.id,
       unit_slug: squad.unit,
@@ -601,8 +625,9 @@ export function BoardPlanner({
     };
 
     if (key === "escape") {
-      // From a squad's controls, Escape goes back to the squad.
-      if (tray.current?.contains(document.activeElement)) {
+      // From a squad's controls, Escape goes back to the squad. From those
+      // of a unit being set down, it stops setting it down.
+      if (!armed && tray.current?.contains(document.activeElement)) {
         stage.current
           ?.querySelector<HTMLElement>('[aria-pressed="true"]')
           ?.focus();
@@ -840,7 +865,7 @@ export function BoardPlanner({
                 squads={squads}
                 unitsBySlug={unitsBySlug}
                 buildings={stood}
-                armed={armed && armedUnit ? { unit: armedUnit, turned: armed.turned } : undefined}
+                armed={armed && armedUnit ? { ...armed, unit: armedUnit } : undefined}
                 selected={selected}
                 reachOf={reachOf}
                 onPlace={place}
@@ -868,7 +893,10 @@ export function BoardPlanner({
               its level and its item, and the tech and the cards of its unit,
               which every squad of that unit on its side then has. The marked
               tech changes how far the unit reaches. What a whole army has
-              bought is under the unit list, for you and for the enemy. From
+              bought is under the unit list, for you and for the enemy. A
+              unit you are placing has the same controls: a level and an
+              item set there go to the next squad you set down and to that
+              one only, and the tech and the cards are your army&apos;s. From
               the keyboard, Enter on a squad goes to its controls and Escape
               comes back.
             </li>
