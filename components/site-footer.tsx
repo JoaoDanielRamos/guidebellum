@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Frame } from "@/components/frame";
-import { GAME, MAKER } from "@/lib/site-links";
+import { GAME } from "@/lib/site-links";
 
 const MANUAL = [
   { href: "/", label: "Units" },
@@ -100,37 +100,11 @@ export function SiteFooter() {
 
         <Frame className="mt-10 p-5 sm:p-6">
           <h2 className={HEADING}>Fan Made and Unofficial</h2>
-          <div className="mt-3 grid gap-x-10 gap-y-3 text-base text-text-dim lg:grid-cols-3">
-            <p>
-              Guidebellum is a fan project. It is not affiliated with, endorsed
-              by or sponsored by Game River or Dreamhaven.
-            </p>
-            <p>
-              Mechabellum is developed by Game River and published by
-              Dreamhaven. The game, its name, logo, artwork and data belong to
-              them and their licensors. What is shown here was read from the
-              game, to help people learn it.
-            </p>
-            <p>
-              The site is free and makes no money. It shows no ads, sells
-              nothing and earns nothing from the links to the stores. It
-              counts its visits, and which of its tools get used, with
-              PostHog. It sets no cookie for that and cannot tell one
-              day&apos;s visitor from the next day&apos;s.
-            </p>
-          </div>
-          <p className="mt-5 border-t border-edge/60 pt-4 text-base text-text-dim">
-            Made by {MAKER.name}. The source is on{" "}
-            <a
-              href={MAKER.source}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-sky underline decoration-edge underline-offset-4 transition-colors hover:text-white hover:decoration-sky"
-            >
-              GitHub
-              {NEW_TAB}
-            </a>
-            .
+          <p className="mt-3 text-base text-text-dim">
+            Mechabellum is developed by Game River and published by Dreamhaven.
+            The game, its name, logo, artwork and data belong to them and their
+            licensors. What is shown here was read from the game, to help people
+            learn it.
           </p>
         </Frame>
 
