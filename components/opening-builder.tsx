@@ -61,8 +61,8 @@ type OpeningBuilderProps = {
 
 /**
  * The start of a match put together: a specialist and a starting lineup, with
- * the HP they start a player on. Every other specialist and lineup is a tile
- * with the HP it would give in the place of the one picked.
+ * the HP they start a player on. Every specialist and lineup is a tile with
+ * what it adds to that HP or takes from it.
  */
 export function OpeningBuilder({
   baseHp,
@@ -291,8 +291,8 @@ export function OpeningBuilder({
       <section aria-label="Specialists" className="mt-10">
         <SectionTab>Specialists</SectionTab>
         <p className="mt-4 max-w-[70ch] text-text-dim">
-          Each card shows the HP {who} would start on with that specialist and{" "}
-          {whose} lineup, and how far it is from {whose} pick.
+          Each card shows what that specialist adds to {whose} starting HP, or
+          takes from it.
         </p>
         <ul
           onPointerLeave={endPreview}
@@ -302,10 +302,7 @@ export function OpeningBuilder({
             <li key={specialist.id}>
               <SpecialistTile
                 specialist={specialist}
-                total={base + specialist.hp + current.lineup.hp}
-                change={specialist.hp - current.specialist.hp}
                 picked={specialist.id === current.specialist.id}
-                who={who}
                 onPick={pickSpecialist}
                 onPreview={previewSpecialist}
               />
@@ -317,8 +314,8 @@ export function OpeningBuilder({
       <section aria-label="Starting Lineups" className="mt-10">
         <SectionTab>Starting Lineups</SectionTab>
         <p className="mt-4 max-w-[70ch] text-text-dim">
-          Each card shows the HP {who} would start on with that lineup and{" "}
-          {whose} specialist, and how far it is from {whose} pick.
+          Each card shows what that lineup adds to {whose} starting HP, or takes
+          from it.
         </p>
         <ul
           onPointerLeave={endPreview}
@@ -328,10 +325,7 @@ export function OpeningBuilder({
             <li key={lineup.id}>
               <LineupTile
                 lineup={lineup}
-                total={base + current.specialist.hp + lineup.hp}
-                change={lineup.hp - current.lineup.hp}
                 picked={lineup.id === current.lineup.id}
-                who={who}
                 onPick={pickLineup}
                 onPreview={previewLineup}
               />

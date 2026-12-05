@@ -1,19 +1,12 @@
 import { memo, type PointerEvent } from "react";
 import { frameStyles } from "@/components/frame";
-import { HpChange, hpTone, signed } from "@/components/hp-change";
-import { RunningNumber } from "@/components/running-number";
+import { HpChange } from "@/components/hp-change";
 import { SpecialistPlate } from "@/components/specialist-plate";
 import { SquadPicture } from "@/components/squad-picture";
 import type { OpeningLineup, OpeningSpecialist } from "@/lib/openings";
 
 type TileProps = {
-  /** The HP a match would start on with this pick beside the other one made. */
-  total: number;
-  /** How far that is from the HP of the opening as it is picked. */
-  change: number;
   picked: boolean;
-  /** Whose opening it is, as in "you". */
-  who: string;
   onPick: (id: string) => void;
   /**
    * Called with the id when the pointer or the focus comes onto the tile, and
@@ -38,45 +31,26 @@ function entering(show: () => void) {
  * only: the eye has the caption above the tiles.
  */
 
-/** The HP a tile would start a match on. */
-function Total({ who, total }: Pick<TileProps, "who" | "total">) {
+/** The mark on the tile that is the pick. */
+function Picked({ className = "" }: { className?: string }) {
   return (
     <>
-      <span className="sr-only">, starts {who} on </span>
-      <RunningNumber
-        value={total}
-        className="text-2xl leading-none font-semibold text-white"
-      />
-      <span className="sr-only"> HP, </span>
-    </>
-  );
-}
-
-/** How a tile stands to the pick: it is the pick, or it would move the HP by so much. */
-function Standing({ picked, change }: Pick<TileProps, "picked" | "change">) {
-  return picked ? (
-    <span className="self-center bg-signal px-1.5 py-0.5 font-display text-xs text-white">
-      Picked
-    </span>
-  ) : (
-    <span className={`text-base ${hpTone(change)}`}>
-      <RunningNumber value={change === 0 ? "Same" : signed(change)} />
-      <span className="sr-only">
-        {change === 0 ? " as the pick" : " from the pick"}
+      <span className="sr-only">, </span>
+      <span
+        className={`bg-signal px-1.5 py-0.5 font-display text-xs text-white ${className}`}
+      >
+        Picked
       </span>
-    </span>
+    </>
   );
 }
 
 type SpecialistTileProps = TileProps & { specialist: OpeningSpecialist };
 
-/** A specialist to pick: a small copy of its card, with the HP it would start a match on. */
+/** A specialist to pick: a small copy of its card, with what it adds to the starting HP or takes from it. */
 export const SpecialistTile = memo(function SpecialistTile({
   specialist,
-  total,
-  change,
   picked,
-  who,
   onPick,
   onPreview,
 }: SpecialistTileProps) {
@@ -105,10 +79,14 @@ export const SpecialistTile = memo(function SpecialistTile({
         sizes="(min-width: 40rem) 10rem, 50vw"
       >
         <HpChange as="span" value={specialist.hp} className="text-base" />
-        <span className="flex items-baseline justify-between gap-1.5">
-          <Total who={who} total={total} />
-          <Standing picked={picked} change={change} />
-        </span>
+        {/*
+          A tab on the lower edge of the card, half of it hanging under: the
+          foot is too narrow to take it beside the HP, and a line of its own
+          would make this card taller than the others.
+        */}
+        {picked && (
+          <Picked className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2" />
+        )}
       </SpecialistPlate>
     </button>
   );
@@ -116,13 +94,10 @@ export const SpecialistTile = memo(function SpecialistTile({
 
 type LineupTileProps = TileProps & { lineup: OpeningLineup };
 
-/** A starting lineup to pick: its squads, with the HP it would start a match on. */
+/** A starting lineup to pick: its squads, with what it adds to the starting HP or takes from it. */
 export const LineupTile = memo(function LineupTile({
   lineup,
-  total,
-  change,
   picked,
-  who,
   onPick,
   onPreview,
 }: LineupTileProps) {
@@ -158,15 +133,12 @@ export const LineupTile = memo(function LineupTile({
         onClick={pick}
         onFocus={show}
         onBlur={hide}
-        className="flex items-baseline justify-between gap-2 text-left outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-sky"
+        className="flex items-center justify-between gap-2 text-left outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-sky"
       >
         {/* The pictures say which lineup it is. This says it in words. */}
         <span className="sr-only">{lineup.name}, </span>
         <HpChange as="span" value={lineup.hp} className="text-base" />
-        <span className="flex items-baseline gap-2">
-          <Total who={who} total={total} />
-          <Standing picked={picked} change={change} />
-        </span>
+        {picked && <Picked />}
       </button>
     </div>
   );

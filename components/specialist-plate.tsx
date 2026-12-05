@@ -45,7 +45,7 @@ export function SpecialistPlate({
         </span>
       </span>
       {/* As wide as the art's frame, with lines in the colour of the frame's own. */}
-      <span className="flex w-[95.7%] flex-col gap-0.5 bg-panel px-2.5 pt-1.5 pb-2.5 shadow-[inset_1px_0_0_#5a6390,inset_-1px_0_0_#5a6390,inset_0_-1px_0_#5a6390]">
+      <span className="relative flex w-[95.7%] flex-col gap-0.5 bg-panel px-2.5 pt-1.5 pb-2.5 shadow-[inset_1px_0_0_#5a6390,inset_-1px_0_0_#5a6390,inset_0_-1px_0_#5a6390]">
         {children}
       </span>
     </span>
