@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
+import { Artwork } from "@/components/artwork";
 import {
   ReinforcementCard,
   ReinforcementCardTints,
@@ -22,8 +22,9 @@ function UnitHeading({ unit }: { unit: Unit }) {
         href={`/units/${unit.slug}`}
         className="group flex items-center gap-2.5 text-xl text-text transition-colors hover:text-white"
       >
-        <Image
+        <Artwork
           src={unit.thumbnail}
+          boxed
           alt=""
           width={174}
           height={174}
