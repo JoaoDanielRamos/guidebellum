@@ -36,6 +36,27 @@
       translate: 2.5rem 0;
     }
   }
+
+  /* A picture coming in, once it has loaded. */
+  --animate-arrive: arrive 0.25s ease-out;
+
+  @keyframes arrive {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* A band of light crossing the place of a picture that is on its way. */
+  --animate-sweep: sweep 1.4s linear infinite;
+
+  @keyframes sweep {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: 0 0;
+    }
+  }
 }
 
 @layer base {
