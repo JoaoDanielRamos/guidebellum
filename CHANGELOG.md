@@ -1,0 +1,28 @@
+# Changelog
+
+What changed in each release of Guidebellum, newest first.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the version numbers follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). [RELEASING.md](RELEASING.md) says what each number means for this site and how a release is made.
+
+## [Unreleased]
+
+The site is deployed whenever a change is merged, so what is merged after a release is live before it is written up here. Until the next release, it is in [the comparison with 1.0.0][unreleased].
+
+## [1.0.0] - 2026-12-05
+
+The first release. The data is from version 2.1.0.3 of the game.
+
+### Added
+
+- **Units.** All 33 units as cards with their techs, a filter by tag and cost, and a sort by any stat. A unit the last balance update changed carries a mark that says what changed.
+- **Unit pages.** A page for every unit: its stats from level 1 to 9, its formation and the squares it takes, its tags, its techs, the items it can mount and the upgrade cards it can be offered.
+- **Counter lists.** On every unit's page, the units it is strong against and weak against, and the matchups that only hold with a tech. They are written by hand and they are opinion.
+- **Powers and Upgrades.** The 131 reinforcement cards of 1v1 and 2v2 in five groups, drawn the way the game deals them, with a filter by category and cost.
+- **Specialists.** The 16 specialists and the 29 starting lineups, with the HP an opening starts on, for 1v1 and for a team in 2v2.
+- **Unit Lab.** A calculator for one unit. It takes a level, tech, reinforcement cards, an item, a specialist and the upgrades of the two centers, and shows the unit's panel and what it all costs.
+- **Board Planner.** The deployment grid of 1v1, 2v2 and 2v2 Compact, with the towers and the buildings a match starts with. It takes squads for both sides, draws range rings that follow level, tech, items and upgrades, and keeps the layout in a link that can be shared.
+- **Sounds.** The game's own two button sounds, with a switch that is remembered.
+- **Accessibility.** Every page is built to level AA of WCAG 2.2 and can be used from the keyboard.
+
+[unreleased]: https://github.com/JoaoDanielRamos/guidebellum/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.0.0
