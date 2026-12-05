@@ -46,7 +46,8 @@ type Events = {
   board_cleared: { board_id: string; squad_count: number };
   /**
    * A level or an item set on a squad in the planner, a tech or a card on its
-   * unit, or an upgrade on a whole army.
+   * unit, an upgrade on a whole army, or a building put up, taken down or
+   * stood the other way round.
    */
   board_loadout_updated: { board_id: string; side: string } & (
     | { category: "level"; unit_slug: string; level: number }
@@ -57,6 +58,7 @@ type Events = {
         on: boolean;
       }
     | { category: "army_upgrade"; option: string; times: number }
+    | { category: "building"; option: string; on: boolean }
   );
   /** The link to a layout copied, to be sent to someone. */
   board_layout_shared: { board_id: string; squad_count: number };

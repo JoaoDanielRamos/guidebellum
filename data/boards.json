@@ -1,5 +1,39 @@
 {
   "square": 10,
+  "buildings": [
+    {
+      "id": "defensive-wall",
+      "name": "Defensive Wall",
+      "description": "Defensive walls that block enemy fire. They retract into the ground when friendly units approach, allowing them to pass through.",
+      "icon": "/buildings/defensive-wall.png",
+      "site": "wall",
+      "blocks": 5,
+      "hp": 1112,
+      "sells": 50
+    },
+    {
+      "id": "anti-armor-cannon",
+      "name": "Anti-Armor Cannon",
+      "description": "A slow-firing cannon that's effective against heavy units. It takes 10 second to reload after firing 6 shots.",
+      "icon": "/buildings/anti-armor-cannon.png",
+      "site": "cannon",
+      "blocks": 1,
+      "hp": 5028,
+      "sells": 100,
+      "range": 125
+    },
+    {
+      "id": "rapid-fire-cannon",
+      "name": "Rapid-Fire Cannon",
+      "description": "A fast-firing cannon that's effective against light units. It takes 2.5 second to reload after firing 10 shots.",
+      "icon": "/buildings/rapid-fire-cannon.png",
+      "site": "cannon",
+      "blocks": 1,
+      "hp": 3650,
+      "sells": 100,
+      "range": 115
+    }
+  ],
   "boards": [
     {
       "id": "1v1",
@@ -87,6 +121,66 @@
               "row": 13,
               "columns": 2,
               "rows": 2
+            }
+          ],
+          "sites": [
+            {
+              "wall": {
+                "column": 47,
+                "row": 36,
+                "columns": 6,
+                "rows": 1
+              },
+              "cannon": {
+                "column": 21,
+                "row": 40,
+                "columns": 2,
+                "rows": 2
+              }
+            },
+            {
+              "wall": {
+                "column": 19,
+                "row": 36,
+                "columns": 6,
+                "rows": 1
+              },
+              "cannon": {
+                "column": 49,
+                "row": 40,
+                "columns": 2,
+                "rows": 2
+              }
+            }
+          ],
+          "enemySites": [
+            {
+              "wall": {
+                "column": 47,
+                "row": 25,
+                "columns": 6,
+                "rows": 1
+              },
+              "cannon": {
+                "column": 21,
+                "row": 20,
+                "columns": 2,
+                "rows": 2
+              }
+            },
+            {
+              "wall": {
+                "column": 19,
+                "row": 25,
+                "columns": 6,
+                "rows": 1
+              },
+              "cannon": {
+                "column": 49,
+                "row": 20,
+                "columns": 2,
+                "rows": 2
+              }
             }
           ]
         }
@@ -180,6 +274,66 @@
               "rows": 2
             }
           ],
+          "sites": [
+            {
+              "wall": {
+                "column": 47,
+                "row": 36,
+                "columns": 6,
+                "rows": 1
+              },
+              "cannon": {
+                "column": 21,
+                "row": 40,
+                "columns": 2,
+                "rows": 2
+              }
+            },
+            {
+              "wall": {
+                "column": 19,
+                "row": 36,
+                "columns": 6,
+                "rows": 1
+              },
+              "cannon": {
+                "column": 49,
+                "row": 40,
+                "columns": 2,
+                "rows": 2
+              }
+            }
+          ],
+          "enemySites": [
+            {
+              "wall": {
+                "column": 47,
+                "row": 25,
+                "columns": 6,
+                "rows": 1
+              },
+              "cannon": {
+                "column": 21,
+                "row": 20,
+                "columns": 2,
+                "rows": 2
+              }
+            },
+            {
+              "wall": {
+                "column": 19,
+                "row": 25,
+                "columns": 6,
+                "rows": 1
+              },
+              "cannon": {
+                "column": 49,
+                "row": 20,
+                "columns": 2,
+                "rows": 2
+              }
+            }
+          ],
           "ally": {
             "side": "right",
             "gap": 13
@@ -269,6 +423,66 @@
               "rows": 2
             }
           ],
+          "sites": [
+            {
+              "wall": {
+                "column": 47,
+                "row": 36,
+                "columns": 6,
+                "rows": 1
+              },
+              "cannon": {
+                "column": 21,
+                "row": 40,
+                "columns": 2,
+                "rows": 2
+              }
+            },
+            {
+              "wall": {
+                "column": 19,
+                "row": 36,
+                "columns": 6,
+                "rows": 1
+              },
+              "cannon": {
+                "column": 49,
+                "row": 40,
+                "columns": 2,
+                "rows": 2
+              }
+            }
+          ],
+          "enemySites": [
+            {
+              "wall": {
+                "column": 47,
+                "row": 25,
+                "columns": 6,
+                "rows": 1
+              },
+              "cannon": {
+                "column": 21,
+                "row": 20,
+                "columns": 2,
+                "rows": 2
+              }
+            },
+            {
+              "wall": {
+                "column": 19,
+                "row": 25,
+                "columns": 6,
+                "rows": 1
+              },
+              "cannon": {
+                "column": 49,
+                "row": 20,
+                "columns": 2,
+                "rows": 2
+              }
+            }
+          ],
           "ally": {
             "side": "left",
             "gap": 13
@@ -348,6 +562,38 @@
               "rows": 2
             }
           ],
+          "sites": [
+            {
+              "wall": {
+                "column": 45,
+                "row": 36,
+                "columns": 6,
+                "rows": 1
+              },
+              "cannon": {
+                "column": 21,
+                "row": 40,
+                "columns": 2,
+                "rows": 2
+              }
+            }
+          ],
+          "enemySites": [
+            {
+              "wall": {
+                "column": 45,
+                "row": 25,
+                "columns": 6,
+                "rows": 1
+              },
+              "cannon": {
+                "column": 21,
+                "row": 20,
+                "columns": 2,
+                "rows": 2
+              }
+            }
+          ],
           "ally": {
             "side": "right",
             "gap": 0
@@ -419,6 +665,38 @@
               "row": 13,
               "columns": 2,
               "rows": 2
+            }
+          ],
+          "sites": [
+            {
+              "wall": {
+                "column": 2,
+                "row": 36,
+                "columns": 6,
+                "rows": 1
+              },
+              "cannon": {
+                "column": 30,
+                "row": 40,
+                "columns": 2,
+                "rows": 2
+              }
+            }
+          ],
+          "enemySites": [
+            {
+              "wall": {
+                "column": 2,
+                "row": 25,
+                "columns": 6,
+                "rows": 1
+              },
+              "cannon": {
+                "column": 30,
+                "row": 20,
+                "columns": 2,
+                "rows": 2
+              }
             }
           ],
           "ally": {

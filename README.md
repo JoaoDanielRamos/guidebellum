@@ -90,9 +90,11 @@ Only what the unit panel shows is counted. A second shot, a shield or a burn sta
 
 ### Board Planner
 
-The battlefield from above, square for square: your field with its two towers, the enemy's field across from it with theirs, and the flanks. Pick 1v1, 2v2 or 2v2 Compact, and in 2v2 which side of the team you are on. Then set squads down the way you would in a match.
+The battlefield from above, square for square: your field with its two towers and the buildings a match starts with, the enemy's field across from it with theirs, and the flanks. Pick 1v1, 2v2 or 2v2 Compact, and in 2v2 which side of the team you are on. Then set squads down the way you would in a match.
 
-A squad takes the squares the game gives it, five by two for a pack of Crawlers and seven by seven for a War Factory, and it can be turned a quarter, which is what the game calls switching formation. As in the game, a squad cannot stand on another squad or on a Command Center or Research Center, and it cannot stick out of a field or a flank.
+A squad takes the squares the game gives it, five by two for a pack of Crawlers and seven by seven for a War Factory, and it can be turned a quarter, which is what the game calls switching formation. As in the game, a squad cannot stand on another squad, on a Command Center or Research Center or on a building, and it cannot stick out of a field or a flank.
+
+A match starts each player with a Defensive Wall, and most with a cannon beside it. The board starts with the wall and a Rapid-Fire Cannon on both sides. Under the unit list you can change the cannon for the Anti-Armor Cannon, take a building down once it is sold, which frees its squares, and stand the buildings the other way round, as the game deals them either way. You and the enemy each have your own.
 
 Blue ground is yours and red ground is the enemy's. Your flanks lie beside the enemy's field. The enemy's lie beside yours, which is where a flank attack on you lands. Nobody can deploy to a flank before round 2. A squad set down on red ground is an enemy squad, so you can lay out what you expect to face and plan against it. While you place or drag a squad it shows green on your ground, red on the enemy's, and yellow hazard stripes where it cannot stand.
 
@@ -102,7 +104,7 @@ Under the plate are the squad's level and item, and the tech and reinforcement c
 
 Two counters add up the squads and what they cost, yours and the enemy's. The layout is kept in the page address with everything set on it, so copying the link shares the board, and the browser brings the last one back on the next visit.
 
-![A 1v1 board with twenty squads on your field and flanks and fifteen enemy squads in red across from them. A Marksman is picked, with its level, tech and item under its plate, and its two range rings reach into the enemy's field: 225 m on the ground and 255 m in the air](docs/screenshots/board.webp)
+![A whole 1v1 board with twenty squads on your field and flank and fifteen enemy squads in red across from them, each side with its two towers, a Defensive Wall and a Rapid-Fire Cannon. A Marksman is picked, with its level, tech and item under its plate, and its two range rings reach into the enemy's field: 225 m on the ground and 255 m in the air](docs/screenshots/board.webp)
 
 ### Counter lists
 
@@ -138,7 +140,7 @@ The lab works its numbers out from the same files. The change each tech, item, c
 
 Two things in the lab come from the game on screen instead of its files. HP and ATK lose their decimals instead of being rounded: an Abyss with 3859 ATK and a tech worth 35% more shows 5209, and the product is 5209.65. And the 200 that each tech adds to the price of the next is nowhere in the files, which only hold a per-unit setting that would replace it and is left at zero in 1v1 and 2v2. Both were checked in the Testing Grounds.
 
-The boards are read from the game's map files: the size of every field and flank, where each player's two towers stand, and the first round a flank can be used. One square of the grid is 10 metres. The files give a squad's size, a tower's size and a range in those metres, which is why a range ring can be drawn on the grid. The ring is drawn from the middle of a squad, and that is a choice of mine: in a squad of many, each unit measures from where it stands. With a level, tech, an item or upgrades on a squad, its range is worked out by the lab's arithmetic, so the two pages cannot disagree. The Siege maps of 2v2 are not on the page, since a player's own side there is laid out as in 1v1.
+The boards are read from the game's map files: the size of every field and flank, where each player's two towers stand, and the first round a flank can be used. The buildings a match starts with come from the same files, with their sizes. The files give where a building stands without saying what that is measured from. The page measures from the middle of a player's field, which puts each cannon in line with a tower. One square of the grid is 10 metres. The files give a squad's size, a tower's size and a range in those metres, which is why a range ring can be drawn on the grid. The ring is drawn from the middle of a squad, and that is a choice of mine: in a squad of many, each unit measures from where it stands. With a level, tech, an item or upgrades on a squad, its range is worked out by the lab's arithmetic, so the two pages cannot disagree. The Siege maps of 2v2 are not on the page, since a player's own side there is laid out as in 1v1.
 
 The two button sounds are the game's own clips, the ones its menus play on a hover and on a press. They are stored without loss, with only the silence at their end cut off. The game does not play a clip the same way twice: it draws a volume and a pitch from a small range each time, and the site draws from the same ranges. The files also give each sound a limit of 7. I read that as the most copies of it that play at once, which is what keeps a pointer swept over a row of buttons from rattling, and the site keeps to it. One number is mine: the press plays at six tenths of the game's level, chosen by ear. The hover is as the game has it, well under the press.
 

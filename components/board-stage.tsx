@@ -13,6 +13,7 @@ import {
   squadKey,
   type Side,
   type Squad,
+  type Standing,
 } from "@/lib/placement";
 import { AGAINST, ringsOf, type Reach } from "@/lib/reach";
 
@@ -21,6 +22,9 @@ const TOWERS = {
   "command-center": { name: "Command Center", image: "/site/command-center.png" },
   "research-center": { name: "Research Center", image: "/site/research-center.png" },
 };
+
+/** How many squares the light around a tower reaches past it. */
+const GLOW = 1.5;
 
 /** Where an area sits on the stage, in grid squares. */
 function at({ column, row, columns, rows }: Area): CSSProperties {
@@ -48,13 +52,20 @@ const GRID: CSSProperties = {
   ].join(","),
 };
 
-/** Blue is the player's and red is the enemy's: ground, towers, squads and rings. */
+/**
+ * Blue is the player's and red is the enemy's: ground, towers, buildings,
+ * squads and rings. What is built has a white frame, which no squad has, and
+ * a tower has a faint light around it as well, so it is found at a glance.
+ */
 const TONES: Record<
   Side,
   {
     ground: string;
     label: string;
     tower: string;
+    glow: string;
+    building: string;
+    wall: string;
     squad: string;
     ring: string;
     reach: string;
@@ -65,7 +76,10 @@ const TONES: Record<
       "bg-panel/70 [--line-bright:rgb(136_176_236/0.4)] [--line:rgb(77_92_128/0.45)]",
     label:
       "text-text-dim/80 [--ground:color-mix(in_srgb,var(--color-panel)_70%,var(--color-void))]",
-    tower: "border-edge-bright bg-signal-deep",
+    tower: "border-white bg-sky",
+    glow: "bg-[radial-gradient(closest-side,rgb(168_200_253/0.3),transparent)]",
+    building: "border-white bg-ice",
+    wall: "border-void bg-linear-to-b from-white to-edge-bright",
     squad: "border-sky bg-ice",
     ring: "border-sky/80 bg-sky/5",
     reach: "border-sky/70 text-sky",
@@ -75,7 +89,11 @@ const TONES: Record<
       "bg-red-500/10 [--line-bright:rgb(248_113_113/0.3)] [--line:rgb(248_113_113/0.16)]",
     label:
       "text-red-300/75 [--ground:color-mix(in_srgb,var(--color-red-500)_10%,var(--color-void))]",
-    tower: "border-red-400 bg-red-950",
+    tower: "border-red-100 bg-red-300",
+    glow: "bg-[radial-gradient(closest-side,rgb(248_113_113/0.3),transparent)]",
+    building:
+      "border-red-100 bg-red-200 after:absolute after:inset-0 after:bg-red-500/25",
+    wall: "border-void bg-linear-to-b from-red-200 to-red-500",
     // The wash goes over the portrait, so a squad of one shows its side too.
     squad:
       "border-red-500 bg-red-200 after:absolute after:inset-0 after:bg-red-500/25",
@@ -260,6 +278,8 @@ type BoardStageProps = {
   metres: number;
   squads: Squad[];
   unitsBySlug: Map<string, BoardUnit>;
+  /** The buildings that stand, beyond the towers. No squad can stand on one. */
+  buildings: Standing[];
   /** The unit being set down, if one is. */
   armed?: { unit: BoardUnit; turned: boolean };
   /** The key of the squad that is picked. */
@@ -287,6 +307,7 @@ export function BoardStage({
   metres,
   squads,
   unitsBySlug,
+  buildings,
   armed,
   selected,
   reachOf,
@@ -310,7 +331,7 @@ export function BoardStage({
   const dragged = placed.find(({ key }) => key === drag?.key);
 
   function free(area: Area, ignore?: string): boolean {
-    const taken = placed.filter(({ key }) => key !== ignore);
+    const taken = [...placed.filter(({ key }) => key !== ignore), ...buildings];
     return isFree(seat, taken.map((other) => other.area), area);
   }
 
@@ -538,25 +559,74 @@ export function BoardStage({
           const name = `${side === "yours" ? "Your" : "Enemy"} ${TOWERS[tower.kind].name}`;
 
           return (
-            <div
-              key={`${side} ${tower.kind}`}
-              title={name}
-              style={at(tower)}
-              className={`absolute border ${TONES[side].tower}`}
-            >
-              <Image
-                src={TOWERS[tower.kind].image}
-                alt={name}
-                width={256}
-                height={256}
-                sizes="2rem"
-                draggable={false}
-                className="size-full object-contain"
+            <div key={`${side} ${tower.kind}`}>
+              <div
+                aria-hidden
+                style={at({
+                  column: tower.column - GLOW,
+                  row: tower.row - GLOW,
+                  columns: tower.columns + GLOW * 2,
+                  rows: tower.rows + GLOW * 2,
+                })}
+                className={`pointer-events-none absolute rounded-full ${TONES[side].glow}`}
               />
+              <div
+                title={name}
+                style={at(tower)}
+                className={`absolute border-2 shadow-[0_0_0_1px_var(--color-void)] ${TONES[side].tower}`}
+              >
+                <Image
+                  src={TOWERS[tower.kind].image}
+                  alt={name}
+                  width={256}
+                  height={256}
+                  sizes="2rem"
+                  draggable={false}
+                  className="size-full object-contain"
+                />
+              </div>
             </div>
           );
         }),
       )}
+
+      {buildings.map(({ building, side, area }) => {
+        const name = `${side === "yours" ? "Your" : "Enemy"} ${building.name}`;
+
+        // One of several pieces is drawn as them, side by side on its squares.
+        return building.blocks > 1 ? (
+          <div
+            key={`${side} ${building.site}`}
+            role="img"
+            aria-label={name}
+            title={name}
+            style={at(area)}
+            className="absolute flex"
+          >
+            {Array.from({ length: building.blocks }, (_, block) => (
+              <span key={block} className={`flex-1 border ${TONES[side].wall}`} />
+            ))}
+          </div>
+        ) : (
+          <div
+            key={`${side} ${building.site}`}
+            title={name}
+            style={at(area)}
+            className={`absolute overflow-hidden border-2 shadow-[0_0_0_1px_var(--color-void)] ${TONES[side].building}`}
+          >
+            <Image
+              src={building.icon}
+              alt={name}
+              width={174}
+              height={174}
+              sizes="2rem"
+              quality={90}
+              draggable={false}
+              className="size-full object-cover"
+            />
+          </div>
+        );
+      })}
 
       {ringed && ringedSide && reach && (
         <RangeRings

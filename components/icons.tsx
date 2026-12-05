@@ -78,6 +78,20 @@ export function PlusIcon({ className }: IconProps) {
   );
 }
 
+/** Two arrows that pass each other: one thing takes the place of another. */
+export function SwapIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
+      <path
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        d="M3 8h17m-5-5 5 5-5 5M21 16H4m5-5-5 5 5 5"
+      />
+    </svg>
+  );
+}
+
 export function ChevronDownIcon({ className }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>

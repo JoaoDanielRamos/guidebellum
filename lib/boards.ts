@@ -5,6 +5,7 @@ import {
   type CenterUpgrade,
 } from "@/lib/centers";
 import { getUnitItems, type Item } from "@/lib/items";
+import { REVERSED, STARTING, UNBUILT } from "@/lib/placement";
 import { changesReach } from "@/lib/reach";
 import { units, type Unit } from "@/lib/units";
 import {
@@ -28,6 +29,29 @@ export type Flank = Area & {
 
 export type Tower = Area & { kind: "command-center" | "research-center" };
 
+/**
+ * A building a match can start a player with beyond the two towers. A player
+ * can sell one, which frees its squares.
+ */
+export type Building = {
+  id: string;
+  name: string;
+  description: string;
+  icon: string;
+  /** The spot it stands on: the wall has one, and the cannons share the other. */
+  site: "wall" | "cannon";
+  /** How many pieces it is, side by side on its squares. */
+  blocks: number;
+  hp: number;
+  /** The supply a player gets for selling it. */
+  sells: number;
+  /** How far a cannon fires, in metres. It fires at ground units only. */
+  range?: number;
+};
+
+/** Where a player's buildings stand, by the spot. */
+export type Sites = Record<Building["site"], Area>;
+
 /** A battlefield as one of its players sees it: that player's side and the side across. */
 export type Seat = {
   id: string;
@@ -45,6 +69,12 @@ export type Seat = {
   towers: Tower[];
   /** The enemy's two, on the enemy's half. */
   enemyTowers: Tower[];
+  /**
+   * Where the player's buildings stand. On a field that is the same both
+   * ways the game can deal them the other way round, and that is the second.
+   */
+  sites: Sites[];
+  enemySites: Sites[];
   /** Where the teammate's field lies in 2v2, and how many squares away. */
   ally?: { side: "left" | "right"; gap: number };
 };
@@ -87,6 +117,9 @@ export const SQUARE: number = boardsData.square;
 
 export const boards = boardsData.boards as Board[];
 
+/** The wall, then the cannons. */
+export const buildings = boardsData.buildings as Building[];
+
 export const armyUpgrades: ArmyUpgrade[] = [
   ...upgrades.filter(({ category }) => category === "army"),
   ...centerUpgrades,
@@ -114,14 +147,36 @@ export const boardUnits: BoardUnit[] = units.map((unit) => {
 });
 
 // A layout is written as text in which a unit's techs and cards share one
-// list, and a unit and an army upgrade share another. Two that went by the
-// same name there could not be told apart, so the build stops on a pair.
-for (const { slug, name, techs, cards } of boardUnits) {
+// list, and a unit, an army upgrade and a building share another. Two that
+// went by the same name there could not be told apart, so the build stops on
+// a pair.
+for (const { name, techs, cards } of boardUnits) {
   const shared = cards.find((card) => techs.some(({ id }) => id === card.id));
   if (shared) {
     throw new Error(`${name} has a tech and a card called "${shared.id}"`);
   }
-  if (armyUpgrades.some(({ id }) => id === slug)) {
-    throw new Error(`An army upgrade is called "${slug}", as a unit is`);
-  }
+}
+
+const named = [
+  ...boardUnits.map(({ slug }) => slug),
+  ...armyUpgrades.map(({ id }) => id),
+  ...buildings.map(({ id }) => id),
+  REVERSED,
+  UNBUILT,
+];
+const twice = named.find((name, index) => named.indexOf(name) !== index);
+if (twice) {
+  throw new Error(`Two things on a side of the board are called "${twice}"`);
+}
+
+// A board starts with buildings the code names. Each has to be one the game
+// has, and no two can be for the same spot.
+const starting = STARTING.map((id) => {
+  const building = buildings.find((other) => other.id === id);
+  if (!building) throw new Error(`No building is called "${id}"`);
+
+  return building.site;
+});
+if (new Set(starting).size !== starting.length) {
+  throw new Error("Two of the starting buildings stand on the same spot");
 }
