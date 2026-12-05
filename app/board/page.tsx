@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { BoardPlanner } from "@/components/board-planner";
-import { boards, boardUnits, SQUARE } from "@/lib/boards";
+import { armyUpgrades, boards, boardUnits, SQUARE } from "@/lib/boards";
+import { levels } from "@/lib/units";
 
 export const metadata: Metadata = {
   title: "Mechabellum Board Planner for 1v1 and 2v2",
@@ -17,9 +18,17 @@ export default function BoardPage() {
       <p className="max-w-prose text-xl text-text">
         Your field and the enemy&apos;s, square for square, with the flanks.
         Set squads down on your side to practice spacing and work out a
-        layout, and on the enemy&apos;s side to plan against theirs.
+        layout, and on the enemy&apos;s side to plan against theirs. Pick a
+        squad to give it a level, tech and an item, and its ring shows how
+        far it then reaches.
       </p>
-      <BoardPlanner boards={boards} units={boardUnits} metres={SQUARE} />
+      <BoardPlanner
+        boards={boards}
+        units={boardUnits}
+        upgrades={armyUpgrades}
+        levels={levels}
+        metres={SQUARE}
+      />
     </>
   );
 }

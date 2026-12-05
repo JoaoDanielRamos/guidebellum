@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState, type CSSProperties, type PointerEvent } from "react";
 import { ChevronDownIcon } from "@/components/icons";
+import { RunningNumber } from "@/components/running-number";
 import type { Area, BoardUnit, Seat, Square } from "@/lib/boards";
 import {
   contains,
@@ -13,6 +14,7 @@ import {
   type Side,
   type Squad,
 } from "@/lib/placement";
+import { AGAINST, ringsOf, type Reach } from "@/lib/reach";
 
 /** The two core buildings, by the names the game gives them. */
 const TOWERS = {
@@ -49,7 +51,14 @@ const GRID: CSSProperties = {
 /** Blue is the player's and red is the enemy's: ground, towers, squads and rings. */
 const TONES: Record<
   Side,
-  { ground: string; label: string; tower: string; squad: string; ring: string }
+  {
+    ground: string;
+    label: string;
+    tower: string;
+    squad: string;
+    ring: string;
+    reach: string;
+  }
 > = {
   yours: {
     ground:
@@ -59,6 +68,7 @@ const TONES: Record<
     tower: "border-edge-bright bg-signal-deep",
     squad: "border-sky bg-ice",
     ring: "border-sky/80 bg-sky/5",
+    reach: "border-sky/70 text-sky",
   },
   enemy: {
     ground:
@@ -70,6 +80,7 @@ const TONES: Record<
     squad:
       "border-red-500 bg-red-200 after:absolute after:inset-0 after:bg-red-500/25",
     ring: "border-red-400/80 bg-red-400/5",
+    reach: "border-red-400/70 text-red-200",
   },
 };
 
@@ -176,31 +187,71 @@ function SquadFace({ unit, turned }: { unit: BoardUnit; turned: boolean }) {
   );
 }
 
-type RangeRingProps = {
-  unit: BoardUnit;
+type RangeRingsProps = {
+  reach: Reach;
   area: Area;
   side: Side;
   /** How many metres a square is. */
   metres: number;
+  /** How many rows the stage has. */
+  rows: number;
+  /**
+   * Set for a squad that stands on the board. Its rings then grow and shrink
+   * to a new reach, where the rings of a squad under the pointer keep up
+   * with it.
+   */
+  settled: boolean;
 };
 
-/** How far a unit reaches, as a circle around the middle of its squad. */
-function RangeRing({ unit, area, side, metres }: RangeRingProps) {
-  if (unit.range === "melee") return null;
+/**
+ * How far a squad reaches, as a circle around its middle with the metres
+ * written on it. A squad that reaches further in the air than on the ground,
+ * or the other way, has a circle for each, and the one for aircraft is dashed.
+ */
+function RangeRings({ reach, area, side, metres, rows, settled }: RangeRingsProps) {
+  const middle = {
+    column: area.column + area.columns / 2,
+    row: area.row + area.rows / 2,
+  };
+  // The metres are written where the ring faces the other half of the board.
+  const facing = middle.row < rows / 2 ? 1 : -1;
+  const glide = settled
+    ? "transition-[left,top,width,height] duration-200 ease-out motion-reduce:transition-none"
+    : "";
 
-  const radius = unit.range / metres;
+  return ringsOf(reach).map(({ against, metres: range }) => {
+    const radius = range / metres;
+    // A ring that runs off the board is named at the board's edge.
+    const row = Math.min(rows - 1, Math.max(1, middle.row + facing * radius));
 
-  return (
-    <div
-      style={at({
-        column: area.column + area.columns / 2 - radius,
-        row: area.row + area.rows / 2 - radius,
-        columns: radius * 2,
-        rows: radius * 2,
-      })}
-      className={`pointer-events-none absolute z-20 rounded-full border ${TONES[side].ring}`}
-    />
-  );
+    return (
+      <div key={against === "air" ? "air" : "main"} aria-hidden>
+        <div
+          style={at({
+            column: middle.column - radius,
+            row: middle.row - radius,
+            columns: radius * 2,
+            rows: radius * 2,
+          })}
+          className={`pointer-events-none absolute z-20 rounded-full border ${
+            against === "air" ? "border-dashed" : ""
+          } ${TONES[side].ring} ${glide}`}
+        />
+        {/* A point on the ring, with the words centred on it. */}
+        <p
+          style={at({ column: middle.column, row, columns: 0, rows: 0 })}
+          className={`pointer-events-none absolute z-30 ${glide}`}
+        >
+          <span
+            className={`absolute -translate-1/2 border bg-void/90 px-1 py-0.5 text-sm leading-none font-semibold whitespace-nowrap ${TONES[side].reach}`}
+          >
+            {AGAINST[against] && `${AGAINST[against]} `}
+            <RunningNumber value={`${range} m`} />
+          </span>
+        </p>
+      </div>
+    );
+  });
 }
 
 type BoardStageProps = {
@@ -213,9 +264,16 @@ type BoardStageProps = {
   armed?: { unit: BoardUnit; turned: boolean };
   /** The key of the squad that is picked. */
   selected?: string;
+  /** How far a squad reaches on a side of the board. Nothing for a melee unit. */
+  reachOf: (
+    squad: Pick<Squad, "unit" | "level" | "item">,
+    side: Side,
+  ) => Reach | undefined;
   onPlace: (square: Square) => void;
   onMove: (key: string, square: Square) => void;
   onSelect: (key?: string) => void;
+  /** Goes to the controls of the squad that is picked. */
+  onEdit: () => void;
 };
 
 /**
@@ -231,9 +289,11 @@ export function BoardStage({
   unitsBySlug,
   armed,
   selected,
+  reachOf,
   onPlace,
   onMove,
   onSelect,
+  onEdit,
 }: BoardStageProps) {
   // The square under the pointer, and the squad being dragged with the
   // squares between its corner and the pointer.
@@ -265,9 +325,16 @@ export function BoardStage({
     };
   }
 
-  // What the pointer would set down, and whether it can.
+  // What the pointer would set down, and whether it can. A squad being moved
+  // keeps its level and its item. One being set down has neither yet.
   let ghost:
-    | { unit: BoardUnit; turned: boolean; area: Area; free: boolean }
+    | {
+        unit: BoardUnit;
+        turned: boolean;
+        area: Area;
+        free: boolean;
+        squad: Pick<Squad, "unit" | "level" | "item">;
+      }
     | undefined;
 
   if (pointer && dragged && drag) {
@@ -281,16 +348,25 @@ export function BoardStage({
       turned: dragged.squad.turned,
       area,
       free: free(area, dragged.key),
+      squad: dragged.squad,
     };
   } else if (pointer && armed) {
     const area = around(pointer, armed.unit, armed.turned);
-    ghost = { ...armed, area, free: free(area) };
+    ghost = {
+      ...armed,
+      area,
+      free: free(area),
+      squad: { unit: armed.unit.slug },
+    };
   }
 
   const picked = placed.find(({ key }) => key === selected);
 
   // A squad that cannot stand where the pointer is reaches nothing from there.
+  // It reaches as its side does, which is the side of the ground under it.
   const ringed = ghost ? (ghost.free ? ghost : undefined) : picked;
+  const ringedSide = ringed && sideOf(seat, ringed.area);
+  const reach = ringed && ringedSide && reachOf(ringed.squad, ringedSide);
   const ghostLook =
     ghost && GHOSTS[ghost.free ? sideOf(seat, ghost.area) : "blocked"];
 
@@ -482,18 +558,25 @@ export function BoardStage({
         }),
       )}
 
-      {ringed && (
-        <RangeRing
-          unit={ringed.unit}
+      {ringed && ringedSide && reach && (
+        <RangeRings
+          // A squad that is picked next starts with rings of its own.
+          key={ghost ? "ghost" : squadKey(ringed.area)}
+          reach={reach}
           area={ringed.area}
-          side={sideOf(seat, ringed.area)}
+          side={ringedSide}
           metres={metres}
+          rows={seat.rows}
+          settled={!ghost}
         />
       )}
 
       {placed.map(({ key, squad, unit, area }) => {
         const side = sideOf(seat, area);
-        const name = side === "enemy" ? `Enemy ${unit.name}` : unit.name;
+        const { level = 1 } = squad;
+        const name = `${side === "enemy" ? "Enemy " : ""}${unit.name}${
+          level > 1 ? `, level ${level}` : ""
+        }`;
 
         return (
           <button
@@ -503,12 +586,23 @@ export function BoardStage({
             aria-label={`${name}, column ${area.column + 1}, row ${area.row + 1}`}
             aria-pressed={key === selected}
             onFocus={() => onSelect(key)}
+            // Pressed from the keyboard, which picked the squad by coming to
+            // it. Tab would pick every squad on the way to the controls.
+            onClick={(event) => {
+              if (event.detail === 0) onEdit();
+            }}
             style={at(area)}
             className={`absolute z-10 touch-none overflow-hidden border shadow-[0_0_0_1px_var(--color-void)] outline-offset-0 aria-pressed:z-30 aria-pressed:outline-2 aria-pressed:outline-white ${TONES[side].squad} ${
               armed ? "pointer-events-none" : "cursor-grab"
             } ${key === dragged?.key ? "opacity-30" : ""}`}
           >
             <SquadFace unit={unit} turned={squad.turned} />
+            {level > 1 && (
+              // The squad's level, in its corner, as large as a square allows.
+              <span className="absolute right-0 bottom-0 z-10 grid min-w-(--cell) place-items-center bg-void/85 px-px text-[length:calc(var(--cell)*0.85)] leading-none font-semibold text-credit-soft tabular-nums">
+                {level}
+              </span>
+            )}
           </button>
         );
       })}
