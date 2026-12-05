@@ -114,11 +114,11 @@ Buttons, tabs and links make the sounds the game's own menus make, one when the 
 
 Every page ends with an invitation to play. Mechabellum has a Free Edition on Steam, and the full game is sold there and on the Epic Games Store. The two buttons are plain links with no referral in them.
 
-The footer below it lists the site's sections and the game's own places: its site, its two store pages and its Discord. It also says who owns what. Guidebellum is a fan project that makes no money, and the game with everything taken from it belongs to Game River and Dreamhaven.
+The footer below it lists the site's sections and the game's own places: its site, its two store pages and its Discord. It also says who owns what: the site is fan made and unofficial, and the game with everything taken from it belongs to Game River and Dreamhaven.
 
 ![The invitation to play above the footer, with a button for Steam and one for the Epic Games Store](docs/screenshots/footer.webp)
 
-The site counts its visits with [PostHog](https://posthog.com): which pages are opened, which country and which site a visitor came from, and what is done with the filters, the lab and the planner. It sets no cookie and keeps nothing in the browser to do it, so there is no consent banner to click away, and a visitor who comes back the next day is counted as a new one. The screen is never recorded. The footer says the same in two sentences.
+The site counts its visits with [PostHog](https://posthog.com): which pages are opened, which country and which site a visitor came from, and what is done with the filters, the lab and the planner. It sets no cookie and keeps nothing in the browser to do it, so there is no consent banner to click away, and a visitor who comes back the next day is counted as a new one. The screen is never recorded.
 
 The site is built to level AA of WCAG 2.2. Everything can be reached and used from the keyboard, and a link at the top of every page skips to its content. A tooltip stays while the pointer is on it, and Escape puts it away. Text and the outlines of controls keep the contrast the guideline asks for. Lighthouse and axe find nothing on any page, but no tool checks every rule, so a report of something that is hard to use is welcome.
 
