@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { Artwork } from "@/components/artwork";
 import { Frame } from "@/components/frame";
 import { CostIcon } from "@/components/icons";
 import type { Upgrade } from "@/lib/upgrades";
@@ -30,7 +30,7 @@ export function UpgradeCard({
             : "bg-row-dim"
         }`}
       >
-        <Image
+        <Artwork
           src={upgrade.icon}
           alt=""
           width={128}

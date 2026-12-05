@@ -1,5 +1,5 @@
-import Image from "next/image";
 import type { ReactNode } from "react";
+import { Artwork } from "@/components/artwork";
 import { frameStyles } from "@/components/frame";
 import type { Unit } from "@/lib/units";
 
@@ -45,8 +45,9 @@ export function UnitArt({
     <div
       className={`${frameStyles({ shape: "card" })} ${CROPS[crop]} ${className}`}
     >
-      <span className="absolute inset-px z-[-1] [clip-path:var(--shape)] transition-[filter] group-hover/card:brightness-110">
-        <Image
+      {/* A band of light crosses the frame for as long as the artwork is on its way. */}
+      <span className="absolute inset-px z-[-1] [clip-path:var(--shape)] transition-[filter] group-hover/card:brightness-110 has-data-pending:bg-linear-105 has-data-pending:from-transparent has-data-pending:from-35% has-data-pending:via-edge-bright/20 has-data-pending:to-transparent has-data-pending:to-65% has-data-pending:bg-size-[300%_100%] motion-safe:has-data-pending:animate-sweep">
+        <Artwork
           src={unit.image}
           alt={alt}
           fill

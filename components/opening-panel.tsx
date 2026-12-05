@@ -1,5 +1,5 @@
-import Image from "next/image";
 import type { ReactNode } from "react";
+import { Artwork } from "@/components/artwork";
 import { frameStyles } from "@/components/frame";
 import { HpChange, hpTone } from "@/components/hp-change";
 import { HpTotal } from "@/components/hp-total";
@@ -106,7 +106,7 @@ export function OpeningPanel({
         <span
           className={`absolute inset-0 overflow-hidden bg-panel ${SLANT_INSIDE}`}
         >
-          <Image
+          <Artwork
             src={specialist.image}
             alt=""
             width={324}

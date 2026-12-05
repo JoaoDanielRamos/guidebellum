@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { Artwork } from "@/components/artwork";
 import { CostIcon } from "@/components/icons";
 import type { Upgrade, UpgradeCategory } from "@/lib/upgrades";
 
@@ -72,7 +73,7 @@ export function ReinforcementCardTints() {
 function Picture({ upgrade }: { upgrade: Upgrade }) {
   if (upgrade.painted) {
     return (
-      <Image
+      <Artwork
         src={upgrade.art}
         alt=""
         width={324}
@@ -86,7 +87,7 @@ function Picture({ upgrade }: { upgrade: Upgrade }) {
   if (upgrade.category === "unit") {
     return (
       <>
-        <Image
+        <Artwork
           src={upgrade.art}
           alt=""
           width={340}
@@ -96,7 +97,7 @@ function Picture({ upgrade }: { upgrade: Upgrade }) {
           className={`${PIECE} top-[calc(var(--u)*42.333)] left-[calc(var(--u)*0.156)] size-[calc(var(--u)*282)]`}
         />
         {/* The mark of the upgrade itself, in the card's corner. */}
-        <Image
+        <Artwork
           src={upgrade.icon}
           alt=""
           width={92}
@@ -109,7 +110,7 @@ function Picture({ upgrade }: { upgrade: Upgrade }) {
 
   if (upgrade.category === "power") {
     return (
-      <Image
+      <Artwork
         src={upgrade.art}
         alt=""
         width={244}
@@ -123,7 +124,7 @@ function Picture({ upgrade }: { upgrade: Upgrade }) {
   return (
     // The game lifts an item's drawing when the text under it is long. Here
     // the name pushes it up, as far as the game lifts it.
-    <Image
+    <Artwork
       src={upgrade.art}
       alt=""
       width={276}

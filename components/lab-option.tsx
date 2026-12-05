@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { Artwork } from "@/components/artwork";
 import { CheckIcon, CostIcon, MinusIcon, PlusIcon } from "@/components/icons";
 import { RunningNumber } from "@/components/running-number";
 import { StepButton } from "@/components/step-button";
@@ -71,7 +71,7 @@ export function LabOption({
           className="flex min-w-0 flex-1 items-stretch text-left aria-disabled:cursor-not-allowed"
         >
           <span className={`relative w-14 shrink-0 ${tile}`}>
-            <Image
+            <Artwork
               src={icon}
               alt=""
               width={128}

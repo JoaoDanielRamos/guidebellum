@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { Artwork } from "@/components/artwork";
 import { Tooltip } from "@/components/tooltip";
 import type { Item } from "@/lib/items";
 
@@ -13,7 +13,7 @@ export function ItemGrid({ items }: { items: Item[] }) {
             placement="beside"
             className="block bg-row p-1.5"
           >
-            <Image
+            <Artwork
               src={item.icon}
               alt={item.name}
               width={128}

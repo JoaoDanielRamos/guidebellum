@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { Artwork } from "@/components/artwork";
 import { Fold } from "@/components/fold";
 import { Frame } from "@/components/frame";
 import { CostIcon } from "@/components/icons";
@@ -43,8 +43,9 @@ export function MatchupList({
                 href={`/units/${unit.slug}`}
                 className="group flex w-20 flex-col items-center gap-1.5 text-center"
               >
-                <Image
+                <Artwork
                   src={unit.thumbnail}
+                  boxed
                   alt=""
                   width={174}
                   height={174}
@@ -95,8 +96,9 @@ export function MatchupList({
                     className="group flex items-start gap-2.5"
                   >
                     {/* Dashed, as a tag is that a unit only has with a tech. */}
-                    <Image
+                    <Artwork
                       src={unit.thumbnail}
+                      boxed
                       alt=""
                       width={174}
                       height={174}
@@ -118,8 +120,9 @@ export function MatchupList({
                             key={`${way} ${tech.id}`}
                             className="mt-1 flex items-center gap-1.5 text-text-dim"
                           >
-                            <Image
+                            <Artwork
                               src={tech.icon}
+                              boxed
                               alt=""
                               width={128}
                               height={128}

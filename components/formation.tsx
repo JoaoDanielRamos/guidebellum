@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { Artwork } from "@/components/artwork";
 import type { Unit } from "@/lib/units";
 
 type FormationProps = {
@@ -17,7 +17,7 @@ export function Formation({ count, formation }: FormationProps) {
         <span>{count}</span>
       </p>
       <figure className="mt-2">
-        <Image
+        <Artwork
           src={formation.image}
           alt=""
           width={formation.width}

@@ -97,6 +97,45 @@ export function CardCarousel({ label, caption, slides }: CardCarouselProps) {
     swiper.current?.update();
   }, [ids]);
 
+  // The browser fetches a picture as it comes onto the screen, which in a row
+  // that moves is too late: a card dragged in fast would arrive bare. So once
+  // the row is within a screen of being seen, it asks for the pictures of the
+  // cards up to two screens away on either side, ahead of their turn. A hard
+  // flick outruns one screen's head start.
+  useEffect(() => {
+    const row = root.current;
+    if (!row) return;
+
+    const ahead = new IntersectionObserver(
+      (entries) => {
+        for (const { isIntersecting, target } of entries) {
+          if (!isIntersecting) continue;
+
+          (target as HTMLImageElement).loading = "eager";
+          ahead.unobserve(target);
+        }
+      },
+      { root: row, rootMargin: "0px 200%" },
+    );
+    const near = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+
+        near.disconnect();
+        for (const img of row.querySelectorAll('img[loading="lazy"]')) {
+          ahead.observe(img);
+        }
+      },
+      { rootMargin: "100% 0px" },
+    );
+    near.observe(row);
+
+    return () => {
+      near.disconnect();
+      ahead.disconnect();
+    };
+  }, [ids]);
+
   return (
     <>
       <div className="mt-3 flex items-end justify-between gap-4">
