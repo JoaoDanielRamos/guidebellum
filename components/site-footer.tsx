@@ -98,9 +98,13 @@ export function SiteFooter() {
           </nav>
         </div>
 
-        <Frame className="mt-10 p-5 sm:p-6">
-          <h2 className={HEADING}>Fan Made and Unofficial</h2>
-          <p className="mt-3 text-base text-text-dim">
+        <Frame className="mt-10 grid lg:grid-cols-[auto_minmax(0,1fr)]">
+          <h2
+            className={`${HEADING} m-px flex items-center bg-linear-to-b from-signal/60 to-signal-deep/60 px-5 py-3 sm:px-6 lg:py-0`}
+          >
+            Fan Made and Unofficial
+          </h2>
+          <p className="px-5 py-4 text-base text-pretty text-text-dim sm:px-6">
             Mechabellum is developed by Game River and published by Dreamhaven.
             The game, its name, logo, artwork and data belong to them and their
             licensors. What is shown here was read from the game, to help people
