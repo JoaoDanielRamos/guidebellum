@@ -1,6 +1,7 @@
 import openingsData from "@/data/openings.json";
 import type { Effects } from "@/lib/effects";
 import { meets, type ItemRequirement } from "@/lib/items";
+import type { Stat } from "@/lib/stats";
 import type { Unit } from "@/lib/units";
 
 export type Mode = "1v1" | "2v2";
@@ -30,6 +31,35 @@ export type Lineup = {
   /** The squads the lineup deploys, by unit slug. */
   squads: { unit: string; count: number }[];
 };
+
+/** What the specialists page shows of a specialist. */
+export type OpeningSpecialist = Pick<
+  Specialist,
+  "id" | "name" | "description" | "image" | "hp"
+>;
+
+/** What the specialists page shows of a unit that a lineup deploys. */
+export type SquadUnit = Pick<
+  Unit,
+  "slug" | "name" | "subname" | "thumbnail"
+> & {
+  /** How many units a squad of it has. */
+  size: number;
+  /** The rows of the unit's panel that a tooltip has room for. */
+  stats: { key: Stat["key"]; label: string; value: string }[];
+};
+
+export type Squad = { unit: SquadUnit; count: number };
+
+/** A starting lineup with its squads spelled out. */
+export type OpeningLineup = Omit<Lineup, "squads"> & {
+  /** Its squads in words, as in "3 Hound, 2 Mustang". */
+  name: string;
+  squads: Squad[];
+};
+
+/** The specialist and the lineup one player opens with, by id. */
+export type OpeningPick = { specialist: string; lineup: string };
 
 /** The HP a player has before the specialist and the lineup change it. */
 export const baseHp: Record<Mode, number> = openingsData.baseHp;

@@ -72,9 +72,11 @@ A filter narrows the page by category and cost. What the Research Center and the
 
 ### Specialists
 
-The 16 specialists a match can open with, each with what it does and how much HP it adds or takes away. Below them are the 29 starting lineups, which change the starting HP as well. Both run from the most starting HP to the least. Pick a specialist and a mode to see the HP each lineup would start you on.
+A match opens with a specialist and a starting lineup, and both move the HP you start on. Pick one of each and the page shows that Initial HP, the sum that gives it, and where it stands between the lowest start and the highest. The specialist you picked is there with its card art and what it does. The lineup has one picture for each unit, with the number of its squads in the corner and the unit's numbers in a tooltip.
 
-![The specialist cards, each with its effect and its change to the starting HP](docs/screenshots/specialists.webp)
+Below are the 16 specialists and the 29 starting lineups as tiles, from the most starting HP to the least. Each tile shows the HP it would start you on in place of your pick, and how far that is from it. Point at a tile and the bar marks where it would put you before you pick it. In 2v2 the page takes an opening for you and one for your teammate, and adds the two up.
+
+![A specialist and a starting lineup picked, the Initial HP they give, and the other specialists as tiles](docs/screenshots/specialists.webp)
 
 ### Unit Lab
 
@@ -128,7 +130,7 @@ Three pictures come from elsewhere. The Mechabellum logo above the footer is the
 
 Fifteen items in those files are left out. The game allows them in 1v1 and 2v2, yet nothing in such a match gives them, neither a card nor a specialist. They are most likely the items of the Experimental Equipment rule in Rift mode, a link the files do not spell out.
 
-Two numbers are worked out from those files instead of read off them. A reinforcement card with no price of its own is priced by its level, using the game's price table. The starting HP adds the specialist's change and the lineup's change to the base HP of the mode.
+Two numbers are worked out from those files instead of read off them. A reinforcement card with no price of its own is priced by its level, using the game's price table. The starting HP adds the specialist's change and the lineup's change to the base HP of the mode. In 2v2 the page also adds the two teammates' HP into a team total. The files give the base HP of each player and say nothing of a total for the team, so that sum is the page's own.
 
 The lab works its numbers out from the same files. The change each tech, item, card, specialist and center upgrade makes is stored there as a number, and a level multiplies HP and ATK. What the files do not say is how several changes to one stat combine. The lab adds bonuses together and multiplies penalties in, which is the rule the [game's wiki](https://mbwiki.dreamhaven.com/mechanics/buffs-debuffs-items/) gives. It also adds seconds to an attack interval before it applies percentages, and that order is my own reading. If a number in the lab disagrees with the game, look there first.
 
