@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { StatIcon } from "@/components/icons";
 import { LevelStepper } from "@/components/level-stepper";
+import { RunningNumber } from "@/components/running-number";
 import { STATS } from "@/lib/stats";
 import type { Level, UnitStats as Stats } from "@/lib/units";
 
@@ -60,7 +61,7 @@ export function UnitStats({ stats, levels }: UnitStatsProps) {
                 {stat.label}
               </dt>
               <dd className={isCost ? "" : "normal-case"}>
-                {stat.format(atLevel)}
+                <RunningNumber value={stat.format(atLevel)} />
               </dd>
             </div>
           );
