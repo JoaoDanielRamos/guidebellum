@@ -195,6 +195,10 @@ lib/          typed access to the data, the stat list, the item rules, the lab's
 public/       artwork, icons and button sounds from the game
 ```
 
+## Releases
+
+The site is deployed from `main` whenever a change is merged, so a release does not put anything live. It gives a state of the site a number, and [CHANGELOG.md](CHANGELOG.md) says what changed since the one before. The numbers follow [Semantic Versioning](https://semver.org): the first goes up when something a visitor relies on stops working, such as a shared board link, the second when there is something new, and the third for fixes. [RELEASING.md](RELEASING.md) has the rules and the steps.
+
 ## Contributing
 
 Issues and pull requests are welcome, especially corrections to the data.
