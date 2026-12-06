@@ -76,7 +76,7 @@ export function BoardLoadout({
       ref={ref}
       role="group"
       aria-label={`${side === "enemy" ? "Enemy " : ""}${unit.name}: level, tech and items`}
-      className="pointer-events-auto relative mt-1.5 flex max-w-full flex-wrap gap-x-5 gap-y-2 border border-edge bg-void/95 px-3 pt-2 pb-2.5 shadow-[0_0.5rem_1.5rem_rgb(0_0_0/0.6)]"
+      className="pointer-events-auto relative mt-1.5 flex max-w-full flex-wrap gap-x-5 gap-y-2 border border-edge bg-void px-3 pt-2 pb-2.5 shadow-[0_0_0_1px_rgb(0_0_0/0.5),0_0.25rem_0.5rem_rgb(0_0_0/0.45),0_0.75rem_2.5rem_0.25rem_rgb(0_0_0/0.8)]"
     >
       <Group label="Level">
         <StepButton
