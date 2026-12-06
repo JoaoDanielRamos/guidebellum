@@ -6,7 +6,7 @@ How Guidebellum is versioned and how a release is made.
 
 The site is deployed from `main` whenever a pull request is merged. A release does not put anything live. It gives a state of the site a number, says in [CHANGELOG.md](CHANGELOG.md) what changed since the one before, and leaves a tag to go back to.
 
-A release is made when there is something worth telling: a feature is finished, the data of a game update is in, or a few fixes have gathered. Not every merge is one.
+A release is made when there is something worth telling: a feature is finished, the data of a game update is in, or a few fixes have gathered. Not every merge is one. A small change waits for the next ones and goes out with them.
 
 ## Version numbers
 
@@ -15,10 +15,12 @@ The numbers follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html), r
 | Number | Goes up when | Examples |
 | --- | --- | --- |
 | Major, `2.0.0` | Something a visitor relies on stops working | A page's address is gone with no redirect. A board link shared earlier no longer opens as it did. |
-| Minor, `1.1.0` | There is something new | A page or a feature. The data of a game update. |
-| Patch, `1.0.1` | Something is put right and nothing is new | A bug. A wrong number. Wording. |
+| Minor, `1.1.0` | There is something new to use | A page. A feature on a page. The data of a game update. |
+| Patch, `1.0.1` | Something is put right, or a page behaves a little differently | A bug. A wrong number. Wording. What a page shows when it is first opened. |
 
 A release takes the highest number its changes call for. A number is never used twice.
+
+What changed for a visitor decides the number, not the title of the pull request. A `feat` that only adjusts a page that was already there is a patch. Release 1.2.0 was numbered before this was settled and would be 1.1.1 today.
 
 ## The changelog
 
