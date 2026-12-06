@@ -6,7 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
-The site is deployed whenever a change is merged, so what is merged after a release is live before it is written up here. Until the next release, it is in [the comparison with 1.1.0][unreleased].
+The site is deployed whenever a change is merged, so what is merged after a release is live before it is written up here. Until the next release, it is in [the comparison with 1.2.0][unreleased].
+
+## [1.2.0] - 2026-12-05
+
+The specialists page starts somewhere new on every visit.
+
+### Changed
+
+- **Specialists.** The page opens on a specialist and a starting lineup drawn by chance, a different pair on every visit, where it used to open on the same pair every time. In 2v2 the teammate is dealt a pair as well, never the same specialist or lineup as yours.
 
 ## [1.1.0] - 2026-12-05
 
@@ -38,6 +46,7 @@ The first release. The data is from version 2.1.0.3 of the game.
 - **Sounds.** The game's own two button sounds, with a switch that is remembered.
 - **Accessibility.** Every page is built to level AA of WCAG 2.2 and can be used from the keyboard.
 
-[unreleased]: https://github.com/JoaoDanielRamos/guidebellum/compare/v1.1.0...HEAD
+[unreleased]: https://github.com/JoaoDanielRamos/guidebellum/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.2.0
 [1.1.0]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.1.0
 [1.0.0]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.0.0
