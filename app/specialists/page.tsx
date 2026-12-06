@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
 import { OpeningBuilder } from "@/components/opening-builder";
+import { items } from "@/lib/items";
 import {
   baseHp,
   lineups,
   specialists,
+  type Gift,
+  type Grant,
   type OpeningLineup,
   type OpeningPick,
+  type SquadUnit,
 } from "@/lib/openings";
 import { STATS } from "@/lib/stats";
-import { getUnit } from "@/lib/units";
+import { getUnit, type Unit } from "@/lib/units";
 
 export const metadata: Metadata = {
   title: "Mechabellum Specialists and Starting Lineups",
@@ -29,6 +33,42 @@ const PICKS: OpeningPick[] = [
   { specialist: "missile-specialist", lineup: "void-eye-sledgehammer" },
 ];
 
+/** What the page shows of a unit in a lineup, or of one a specialist hands out. */
+function toSquadUnit(unit: Unit): SquadUnit {
+  return {
+    slug: unit.slug,
+    name: unit.name,
+    subname: unit.subname,
+    thumbnail: unit.thumbnail,
+    size: unit.stats.unitCount,
+    stats: STATS.filter(({ key }) => SQUAD_STATS.includes(key)).map(
+      ({ key, label, format }) => ({ key, label, value: format(unit.stats) }),
+    ),
+  };
+}
+
+/** What a specialist hands out, with the unit or the items it names spelled out. */
+function toGift(grant: Grant): Gift | [] {
+  if (grant.kind === "power") return grant;
+
+  if (grant.kind === "unit") {
+    const unit = getUnit(grant.unit);
+
+    return unit ? { ...grant, unit: toSquadUnit(unit) } : [];
+  }
+
+  return {
+    kind: "items",
+    items: grant.items.flatMap((id) => {
+      const item = items.find((item) => item.id === id);
+      if (!item) return [];
+
+      const { name, description, icon } = item;
+      return { id, name, description, icon };
+    }),
+  };
+}
+
 /** A lineup with what the page shows of each unit it deploys. */
 function withUnits({
   id,
@@ -37,25 +77,8 @@ function withUnits({
 }: (typeof lineups)[number]): OpeningLineup {
   const listed = squads.flatMap(({ unit: slug, count }) => {
     const unit = getUnit(slug);
-    if (!unit) return [];
 
-    return {
-      count,
-      unit: {
-        slug,
-        name: unit.name,
-        subname: unit.subname,
-        thumbnail: unit.thumbnail,
-        size: unit.stats.unitCount,
-        stats: STATS.filter(({ key }) => SQUAD_STATS.includes(key)).map(
-          ({ key, label, format }) => ({
-            key,
-            label,
-            value: format(unit.stats),
-          }),
-        ),
-      },
-    };
+    return unit ? { count, unit: toSquadUnit(unit) } : [];
   });
 
   return {
@@ -82,12 +105,13 @@ export default function SpecialistsPage() {
         baseHp={baseHp}
         // Only what the page shows goes to the browser.
         specialists={specialists.map(
-          ({ id, name, description, image, hp }) => ({
+          ({ id, name, description, image, hp, gives = [] }) => ({
             id,
             name,
             description,
             image,
             hp,
+            gives: gives.flatMap(toGift),
           }),
         )}
         lineups={lineups.map(withUnits)}

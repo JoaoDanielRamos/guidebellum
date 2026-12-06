@@ -72,7 +72,7 @@ A filter narrows the page by category and by card color, which is the card's lev
 
 ### Specialists
 
-A match opens with a specialist and a starting lineup, and both move the HP you start on. Pick one of each and the page shows that Initial HP, the sum that gives it, and where it stands between the lowest start and the highest. The specialist you picked is there with its card art and what it does. The lineup has one picture for each unit, with the number of its squads in the corner and the unit's numbers in a tooltip.
+A match opens with a specialist and a starting lineup, and both move the HP you start on. Pick one of each and the page shows that Initial HP, the sum that gives it, and where it stands between the lowest start and the highest. The specialist you picked is there with its card art and what it does. Where it hands something out, a power, a free squad or items, that is shown under its description with its picture, the round it comes in and what it is. The Missile Specialist's Heavy Missile Strike is one of these: the game never deals it as a card, so it is on no other page. The lineup has one picture for each unit, with the number of its squads in the corner and the unit's numbers in a tooltip.
 
 Below are the 16 specialists and the 29 starting lineups as tiles, from the most starting HP to the least. Each tile shows what it adds to your starting HP or takes from it. Point at a tile and the page says what it would start you on in place of your pick, and the bar marks where that is before you pick it. In 2v2 the page takes an opening for you and one for your teammate, and adds the two up.
 

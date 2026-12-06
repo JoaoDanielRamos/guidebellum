@@ -5,6 +5,7 @@ import { HpChange, signed } from "@/components/hp-change";
 import { HpTotal } from "@/components/hp-total";
 import { RunningNumber } from "@/components/running-number";
 import { SpecialistPlate } from "@/components/specialist-plate";
+import { SpecialistGifts } from "@/components/specialist-gifts";
 import { SquadPicture } from "@/components/squad-picture";
 import type { OpeningLineup, OpeningSpecialist } from "@/lib/openings";
 
@@ -67,6 +68,7 @@ export function SeatPanel({
         </div>
         <div className="flex min-w-0 flex-[1_1_15rem] flex-col gap-1.5">
           <p>{specialist.description}</p>
+          <SpecialistGifts gifts={specialist.gives} className="mt-1.5" />
           <div className="mt-1.5 flex flex-wrap items-center gap-2.5">
             <ul className="flex gap-2.5">
               {lineup.squads.map((squad) => (

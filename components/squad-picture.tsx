@@ -56,8 +56,9 @@ export function SquadPicture({
         <>
           <p>{unit.subname}</p>
           <p className="text-white">
-            {count} squads, {unit.size} {unit.size === 1 ? "unit" : "units"}{" "}
-            each
+            {count} {count === 1 ? "squad" : "squads"}, {unit.size}{" "}
+            {unit.size === 1 ? "unit" : "units"}
+            {count === 1 ? "" : " each"}
           </p>
           <dl className="mt-2 flex flex-col gap-0.5 border-t border-edge/60 pt-2">
             {unit.stats.map(({ key, label, value }) => (
@@ -83,7 +84,7 @@ export function SquadPicture({
       {linked ? (
         <Link
           href={`/units/${unit.slug}`}
-          aria-label={`${count} squads of ${unit.name}`}
+          aria-label={`${count} ${count === 1 ? "squad" : "squads"} of ${unit.name}`}
           className="relative block"
         >
           {picture}

@@ -4,6 +4,7 @@ import { frameStyles } from "@/components/frame";
 import { HpChange, hpTone } from "@/components/hp-change";
 import { HpTotal } from "@/components/hp-total";
 import { RunningNumber } from "@/components/running-number";
+import { SpecialistGifts } from "@/components/specialist-gifts";
 import { SquadPicture } from "@/components/squad-picture";
 import type { Mode, OpeningLineup, OpeningSpecialist } from "@/lib/openings";
 
@@ -131,6 +132,10 @@ export function OpeningPanel({
         <p className="max-w-[56ch] text-xl leading-tight">
           {specialist.description}
         </p>
+        <SpecialistGifts
+          gifts={specialist.gives}
+          className="mt-1 border-t border-edge/60 pt-3.5"
+        />
         <div className="mt-1 flex flex-col gap-2.5 border-t border-edge/60 pt-3.5">
           <div className="flex items-center justify-between gap-3">
             <p className="text-text-dim">Starting lineup</p>

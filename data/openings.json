@@ -44,7 +44,15 @@
       "description": "Get 1 Rank 3 Marksman squad(s) for free on round 2",
       "image": "/specialists/marksman-specialist.png",
       "icon": "/specialists/small/marksman-specialist.png",
-      "hp": -200
+      "hp": -200,
+      "gives": [
+        {
+          "kind": "unit",
+          "unit": "marksman",
+          "rank": 3,
+          "round": 2
+        }
+      ]
     },
     {
       "id": "elite-specialist",
@@ -60,7 +68,15 @@
       "description": "Get 1 Rank 2 Rhino for free on round 4",
       "image": "/specialists/rhino-specialist.png",
       "icon": "/specialists/small/rhino-specialist.png",
-      "hp": -300
+      "hp": -300,
+      "gives": [
+        {
+          "kind": "unit",
+          "unit": "rhino",
+          "rank": 2,
+          "round": 4
+        }
+      ]
     },
     {
       "id": "cost-control-specialist",
@@ -97,7 +113,15 @@
       ],
       "effects": {
         "techCost": -50
-      }
+      },
+      "gives": [
+        {
+          "kind": "unit",
+          "unit": "sabertooth",
+          "rank": 1,
+          "round": 3
+        }
+      ]
     },
     {
       "id": "fire-badger-specialist",
@@ -111,7 +135,15 @@
       ],
       "effects": {
         "techCost": -50
-      }
+      },
+      "gives": [
+        {
+          "kind": "unit",
+          "unit": "fire-badger",
+          "rank": 1,
+          "round": 3
+        }
+      ]
     },
     {
       "id": "typhoon-specialist",
@@ -119,7 +151,15 @@
       "description": "Get 1 squad(s) of Rank 1 Typhoon for free on round 4",
       "image": "/specialists/typhoon-specialist.png",
       "icon": "/specialists/small/typhoon-specialist.png",
-      "hp": -300
+      "hp": -300,
+      "gives": [
+        {
+          "kind": "unit",
+          "unit": "typhoon",
+          "rank": 1,
+          "round": 4
+        }
+      ]
     },
     {
       "id": "supply-specialist",
@@ -143,7 +183,17 @@
       "description": "Gain 1 Heavy Missile Strike for free on turn 3",
       "image": "/specialists/missile-specialist.png",
       "icon": "/specialists/small/missile-specialist.png",
-      "hp": 100
+      "hp": 100,
+      "gives": [
+        {
+          "kind": "power",
+          "name": "Heavy Missile Strike",
+          "description": "Launches 1 guided missiles that deal 12,000 damage",
+          "icon": "/upgrades/powers/heavy-missile-strike.png",
+          "cooldown": 2,
+          "round": 3
+        }
+      ]
     },
     {
       "id": "training-specialist",
@@ -151,7 +201,17 @@
       "description": "Obtain extra 50 supplies in the first round, and get 1 Intensive Training for free.",
       "image": "/specialists/training-specialist.png",
       "icon": "/specialists/small/training-specialist.png",
-      "hp": 300
+      "hp": 300,
+      "gives": [
+        {
+          "kind": "power",
+          "name": "Intensive Training",
+          "description": "Instantly increases the EXP of the designated squad to the maximum value",
+          "icon": "/upgrades/powers/intensive-training.png",
+          "cooldown": 1,
+          "round": 1
+        }
+      ]
     },
     {
       "id": "basic-equipment-specialist",
@@ -159,7 +219,18 @@
       "description": "At the start of each round, gain 1 random Basic Equipment.",
       "image": "/specialists/basic-equipment-specialist.png",
       "icon": "/specialists/small/basic-equipment-specialist.png",
-      "hp": 0
+      "hp": 0,
+      "gives": [
+        {
+          "kind": "items",
+          "items": [
+            "basic-amplifying-core",
+            "basic-laser-sight",
+            "basic-fire-control-system",
+            "basic-heavy-armor"
+          ]
+        }
+      ]
     }
   ],
   "lineups": [
