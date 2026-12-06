@@ -43,6 +43,8 @@ type Events = {
   board_changed: { board_id: string };
   board_squad_placed: { board_id: string; unit_slug: string; side: string };
   board_squad_moved: { board_id: string; unit_slug: string; side: string };
+  /** Several squads picked together and moved as one. */
+  board_squads_moved: { board_id: string; squad_count: number };
   board_cleared: { board_id: string; squad_count: number };
   /**
    * A level or an item set on a squad in the planner, a tech or a card on its

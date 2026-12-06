@@ -27,10 +27,12 @@ import {
   footprintOf,
   mirrored,
   nextFree,
+  nextShift,
   NO_ARMIES,
   readLayout,
   rebuilt,
   settle,
+  shifted,
   sideOf,
   squadKey,
   standing,
@@ -38,6 +40,7 @@ import {
   type Built,
   type Kit,
   type Layout,
+  type Shift,
   type Side,
   type Squad,
 } from "@/lib/placement";
@@ -151,7 +154,7 @@ export function BoardPlanner({
   const isBlank =
     current === writeLayout({ ...layout, squads: [], armies: NO_ARMIES });
 
-  // Earlier layouts, the unit being set down and the squad that is picked.
+  // Earlier layouts, the unit being set down and the squads that are picked.
   // All three are text: the objects are looked up again on every render. The
   // unit being set down has the level and the item of the next squad of it.
   const [past, setPast] = useState<string[]>([]);
@@ -161,7 +164,7 @@ export function BoardPlanner({
     level?: number;
     item?: string;
   }>();
-  const [selected, setSelected] = useState<string>();
+  const [selected, setSelected] = useState<string[]>([]);
   const [copy, setCopy] = useState<"Copy Link" | "Link Copied" | "Copy Failed">(
     "Copy Link",
   );
@@ -172,7 +175,11 @@ export function BoardPlanner({
   const tray = useRef<HTMLDivElement>(null);
 
   const armedUnit = armed && unitsBySlug.get(armed.unit);
-  const picked = squads.find((squad) => squadKey(squad) === selected);
+  // The squads that are picked. One alone has its controls and its range;
+  // several move together and come off together.
+  const group = squads.filter((squad) => selected.includes(squadKey(squad)));
+  const groupKeys = group.map(squadKey);
+  const picked = group.length === 1 ? group[0] : undefined;
   const pickedUnit = picked && unitsBySlug.get(picked.unit);
   const pickedSide = picked && sideOf(seat, picked);
 
@@ -212,7 +219,9 @@ export function BoardPlanner({
     inHand = {
       // Everything the pill shows is in the layout or in what is set down.
       key: `${
-        armed ? `placing ${armed.unit} ${armed.level} ${armed.item}` : selected
+        armed
+          ? `placing ${armed.unit} ${armed.level} ${armed.item}`
+          : groupKeys[0]
       } ${current}`,
       name,
       thumbnail,
@@ -383,7 +392,8 @@ export function BoardPlanner({
     const next = { ...built, [side]: { ...built[side], ...change } };
     const kept = fitted(seat, squads, unitsBySlug, blockedOn(seat, next));
 
-    if (picked && !kept.includes(picked)) setSelected(undefined);
+    const stays = kept.map(squadKey);
+    setSelected(groupKeys.filter((key) => stays.includes(key)));
     commit({ built: next, squads: kept });
   }
 
@@ -430,10 +440,8 @@ export function BoardPlanner({
     setPast(past.slice(0, -1));
     // A squad that stood where it stands now stays picked, so that taking
     // back a tech or a level leaves its controls where they were.
-    const before = readLayout(previous, catalog).squads;
-    if (!before.some((squad) => squadKey(squad) === selected)) {
-      setSelected(undefined);
-    }
+    const before = readLayout(previous, catalog).squads.map(squadKey);
+    setSelected(groupKeys.filter((key) => before.includes(key)));
     saveLayoutText(previous);
   }
 
@@ -443,7 +451,7 @@ export function BoardPlanner({
 
     const nextSeat = next.seats.find((other) => other.id === seat.id) ?? next.seats[0];
     const nextBuilt = rebuilt(built, nextSeat);
-    setSelected(undefined);
+    setSelected([]);
     commit({
       board: next.id,
       seat: nextSeat.id,
@@ -467,7 +475,7 @@ export function BoardPlanner({
     if (!next || next === seat) return;
 
     const nextBuilt = rebuilt(built, next, { mirrored: true });
-    setSelected(undefined);
+    setSelected([]);
     commit({
       seat: next.id,
       built: nextBuilt,
@@ -482,7 +490,7 @@ export function BoardPlanner({
 
   function toggleArmed(slug: string) {
     setArmed(armed?.unit === slug ? undefined : { unit: slug, turned: false });
-    setSelected(undefined);
+    setSelected([]);
   }
 
   function place(square: Square) {
@@ -514,7 +522,7 @@ export function BoardPlanner({
     if (!square) return;
 
     setArmed(undefined);
-    setSelected(squadKey(square));
+    setSelected([squadKey(square)]);
     commit({ squads: [...squads, { unit: slug, ...square, turned: false }] });
     track("board_squad_placed", {
       board_id: board.id,
@@ -530,28 +538,53 @@ export function BoardPlanner({
     const others = squads.filter((squad) => squad !== picked);
     if (!settle(seat, others, unitsBySlug, next, blocked)) return false;
 
-    setSelected(squadKey(next));
+    setSelected([squadKey(next)]);
     commit({ squads: squads.map((squad) => (squad === picked ? next : squad)) });
     return true;
   }
 
-  function move(key: string, square: Square) {
-    const squad = squads.find((other) => squadKey(other) === key);
-    if (!squad) return;
+  /**
+   * Moves squads together, and stays picked with them. As in the game, if
+   * one of them cannot stand where it is going, none of them moves.
+   */
+  function move(keys: string[], by: Shift) {
+    const moved = shifted(seat, squads, keys, unitsBySlug, by, blocked);
+    if (moved.length === 0 || !moved.every(({ free }) => free)) return;
 
-    setSelected(squadKey(square));
-    commit({
-      squads: squads.map((other) =>
-        other === squad
-          ? { ...squad, column: square.column, row: square.row }
-          : other,
+    const to = new Map(moved.map(({ from, to }) => [from, to]));
+    setSelected(moved.map(({ to }) => squadKey(to)));
+    commit({ squads: squads.map((squad) => to.get(squad) ?? squad) });
+
+    if (moved.length === 1) {
+      track("board_squad_moved", {
+        board_id: board.id,
+        unit_slug: moved[0].to.unit,
+        side: sideOf(seat, moved[0].to),
+      });
+    } else {
+      track("board_squads_moved", {
+        board_id: board.id,
+        squad_count: moved.length,
+      });
+    }
+  }
+
+  /**
+   * Picks every squad of the player's own, or of the enemy's when the squads
+   * picked are all the enemy's.
+   */
+  function selectAll() {
+    const side =
+      group.length > 0 && group.every((squad) => sideOf(seat, squad) === "enemy")
+        ? "enemy"
+        : "yours";
+
+    setArmed(undefined);
+    setSelected(
+      squads.flatMap((squad) =>
+        sideOf(seat, squad) === side ? squadKey(squad) : [],
       ),
-    });
-    track("board_squad_moved", {
-      board_id: board.id,
-      unit_slug: squad.unit,
-      side: sideOf(seat, square),
-    });
+    );
   }
 
   function turn() {
@@ -581,10 +614,10 @@ export function BoardPlanner({
   }
 
   function remove() {
-    if (!picked) return;
+    if (group.length === 0) return;
 
-    setSelected(undefined);
-    commit({ squads: squads.filter((squad) => squad !== picked) });
+    setSelected([]);
+    commit({ squads: squads.filter((squad) => !group.includes(squad)) });
   }
 
   /** The address is the layout, so the link is the address. */
@@ -612,6 +645,13 @@ export function BoardPlanner({
       if (key === "z" && past.length > 0) {
         event.preventDefault();
         undo();
+      } else if (key === "a" && squads.length > 0) {
+        // In a field to type in, it still selects what was typed.
+        if (document.activeElement?.closest("input, textarea, [contenteditable]")) {
+          return;
+        }
+        event.preventDefault();
+        selectAll();
       }
       return;
     }
@@ -634,12 +674,18 @@ export function BoardPlanner({
         return;
       }
       setArmed(undefined);
-      setSelected(undefined);
+      setSelected([]);
     } else if (key === "r" || key === "t") {
       turn();
-    } else if (picked && (key === "delete" || key === "backspace")) {
+    } else if (group.length > 0 && (key === "delete" || key === "backspace")) {
       event.preventDefault();
       remove();
+    } else if (group.length > 1 && steps[key]) {
+      event.preventDefault();
+
+      // The group goes as far as it takes for every squad of it to be clear.
+      const by = nextShift(seat, squads, groupKeys, unitsBySlug, steps[key], blocked);
+      if (by) move(groupKeys, by);
     } else if (picked && pickedUnit && steps[key]) {
       event.preventDefault();
 
@@ -741,7 +787,7 @@ export function BoardPlanner({
 
                 // What the two armies have bought goes with the squads. The
                 // buildings are the board's, and stay.
-                setSelected(undefined);
+                setSelected([]);
                 commit({ squads: [], armies: NO_ARMIES });
                 track("board_cleared", {
                   board_id: board.id,
@@ -805,6 +851,14 @@ export function BoardPlanner({
                   Placing <span className="text-white">{armedUnit.name}</span>.
                   Pick a square to set a squad down.
                 </>
+              ) : group.length > 1 ? (
+                <>
+                  <span className="text-white">{group.length} squads</span>
+                  <span className="text-text-dim">
+                    {" "}
+                    picked. Drag one or use the arrows to move them together.
+                  </span>
+                </>
               ) : picked && pickedUnit ? (
                 <>
                   <span className="text-white">
@@ -822,7 +876,7 @@ export function BoardPlanner({
                 <span className="text-text-dim">
                   {squads.length === 0
                     ? "Pick a unit, then a square to set its squad down."
-                    : "Drag a squad to move it. Select one to turn it or take it off."}
+                    : "Drag a squad to move it, or drag over several to pick them."}
                 </span>
               )}
             </p>
@@ -847,7 +901,7 @@ export function BoardPlanner({
               ) : (
                 <button
                   type="button"
-                  aria-disabled={!picked}
+                  aria-disabled={group.length === 0}
                   onClick={remove}
                   className={BUTTON}
                 >
@@ -866,7 +920,7 @@ export function BoardPlanner({
                 unitsBySlug={unitsBySlug}
                 buildings={stood}
                 armed={armed && armedUnit ? { ...armed, unit: armedUnit } : undefined}
-                selected={selected}
+                selected={groupKeys}
                 reachOf={reachOf}
                 onPlace={place}
                 onMove={move}
@@ -910,6 +964,16 @@ export function BoardPlanner({
                 " The game deals them one way round or the other, and the arrows swap them over."}{" "}
               No squad can stand on a building, so a squad in the way of one
               comes off the board.
+            </li>
+            <li>
+              Drag over empty ground to pick every squad the box touches, or
+              hold Shift, Ctrl or ⌘ and click squads to add them or let them
+              go. Ctrl A or ⌘ A picks all your squads, or all the
+              enemy&apos;s when an enemy squad is picked. Squads picked
+              together move together, by dragging one of them or with the
+              arrow keys, and Delete takes them all off. As in the game, if
+              one of them cannot stand where they are going, none of them
+              moves.
             </li>
             <li>
               A squad you are placing shows green on your ground and red on

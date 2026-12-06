@@ -511,6 +511,57 @@ export function areasOf(
   });
 }
 
+/** How far a group of squads is moved: columns to the right and rows down. */
+export type Shift = { columns: number; rows: number };
+
+/**
+ * The squads of a group where a move puts them, each with whether it can
+ * stand there. A group moves as one, so the move stands only if every one of
+ * them can: one in the way is enough to keep the whole group where it was.
+ * The group does not get in its own way, since all of it moves together.
+ */
+export function shifted(
+  seat: Seat,
+  squads: Squad[],
+  keys: string[],
+  unitsBySlug: Map<string, BoardUnit>,
+  { columns, rows }: Shift,
+  blocked: Area[] = [],
+): { from: Squad; to: Squad; free: boolean }[] {
+  const others = squads.filter((squad) => !keys.includes(squadKey(squad)));
+  const taken = [...areasOf(others, unitsBySlug), ...blocked];
+
+  return squads.flatMap((from) => {
+    const unit = unitsBySlug.get(from.unit);
+    if (!unit || !keys.includes(squadKey(from))) return [];
+
+    const to = { ...from, column: from.column + columns, row: from.row + rows };
+    const free = isFree(seat, taken, { ...to, ...footprintOf(unit, to.turned) });
+    return { from, to, free };
+  });
+}
+
+/**
+ * The nearest move one way that the whole group can make, past whatever is
+ * in the way of any squad of it. Nothing if the group cannot go that way.
+ */
+export function nextShift(
+  seat: Seat,
+  squads: Squad[],
+  keys: string[],
+  unitsBySlug: Map<string, BoardUnit>,
+  [right, down]: [number, number],
+  blocked: Area[] = [],
+): Shift | undefined {
+  const most = right === 0 ? seat.rows : seat.columns;
+
+  for (let step = 1; step < most; step++) {
+    const shift = { columns: right * step, rows: down * step };
+    const moved = shifted(seat, squads, keys, unitsBySlug, shift, blocked);
+    if (moved.length > 0 && moved.every(({ free }) => free)) return shift;
+  }
+}
+
 /** Whether `squad` can join `others` on the seat, clear of the `blocked` squares. */
 export function settle(
   seat: Seat,

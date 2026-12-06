@@ -1,7 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { useState, type CSSProperties, type PointerEvent } from "react";
+import {
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent,
+} from "react";
 import { ChevronDownIcon } from "@/components/icons";
 import { RunningNumber } from "@/components/running-number";
 import type { Area, BoardUnit, Seat, Square } from "@/lib/boards";
@@ -9,8 +14,10 @@ import {
   contains,
   footprintOf,
   isFree,
+  shifted,
   sideOf,
   squadKey,
+  type Shift,
   type Side,
   type Squad,
   type Standing,
@@ -105,9 +112,15 @@ const TONES: Record<
 /**
  * The squad under the pointer, before it is set down: green on the player's
  * ground, red on the enemy's, and hazard stripes over a greyed squad where it
- * cannot stand. Red is taken by the enemy, so it cannot also mean "no".
+ * cannot stand. Red is taken by the enemy, so it cannot also mean "no". In a
+ * group that cannot move, the squads that could stand where they are going
+ * are greyed in the same frame, without the stripes, so the one in the way
+ * is the one that stands out.
  */
-const GHOSTS: Record<Side | "blocked", { frame: string; face: string; wash: string }> = {
+const GHOSTS: Record<
+  Side | "blocked" | "held",
+  { frame: string; face: string; wash: string }
+> = {
   yours: {
     frame: "outline-emerald-400",
     face: "",
@@ -123,7 +136,37 @@ const GHOSTS: Record<Side | "blocked", { frame: string; face: string; wash: stri
     face: "brightness-50 grayscale",
     wash: "bg-[repeating-linear-gradient(135deg,rgb(253_224_71/0.95)_0_0.25rem,rgb(10_10_10/0.85)_0.25rem_0.5rem)]",
   },
+  held: {
+    frame: "outline-yellow-300",
+    face: "brightness-50 grayscale",
+    wash: "",
+  },
 };
+
+/** How far, in squares, the pointer has to go before a press becomes a box. */
+const BOX_AFTER = 0.3;
+
+/** A point on the stage, in squares from its top left, with fractions. */
+type Point = { x: number; y: number };
+
+/** The area between two points, in squares with fractions. */
+function boxOf(from: Point, to: Point): Area {
+  return {
+    column: Math.min(from.x, to.x),
+    row: Math.min(from.y, to.y),
+    columns: Math.abs(to.x - from.x),
+    rows: Math.abs(to.y - from.y),
+  };
+}
+
+function touches(a: Area, b: Area): boolean {
+  return (
+    a.column < b.column + b.columns &&
+    b.column < a.column + a.columns &&
+    a.row < b.row + b.rows &&
+    b.row < a.row + a.rows
+  );
+}
 
 type GroundProps = {
   area: Area;
@@ -340,16 +383,17 @@ type BoardStageProps = {
   buildings: Standing[];
   /** The unit being set down, if one is, with what its next squad is set down with. */
   armed?: { unit: BoardUnit; turned: boolean; level?: number; item?: string };
-  /** The key of the squad that is picked. */
-  selected?: string;
+  /** The keys of the squads that are picked. */
+  selected: string[];
   /** How far a squad reaches on a side of the board. Nothing for a melee unit. */
   reachOf: (
     squad: Pick<Squad, "unit" | "level" | "item">,
     side: Side,
   ) => Reach | undefined;
   onPlace: (square: Square) => void;
-  onMove: (key: string, square: Square) => void;
-  onSelect: (key?: string) => void;
+  /** Moves the squads with these keys, all of them or none. */
+  onMove: (keys: string[], by: Shift) => void;
+  onSelect: (keys: string[]) => void;
   /** Goes to the controls of the squad that is picked. */
   onEdit: () => void;
 };
@@ -374,10 +418,21 @@ export function BoardStage({
   onSelect,
   onEdit,
 }: BoardStageProps) {
-  // The square under the pointer, and the squad being dragged with the
-  // squares between its corner and the pointer.
+  // The square under the pointer; the squads being dragged, from the square
+  // the press was on; and the box being drawn to pick squads, with the ones
+  // that were picked before it if it adds to them.
   const [pointer, setPointer] = useState<Square>();
-  const [drag, setDrag] = useState<{ key: string; dx: number; dy: number }>();
+  const [drag, setDrag] = useState<{
+    keys: string[];
+    from: Square;
+    /** The squad pressed, which is picked alone if the group is not moved. */
+    hit: string;
+    collapse: boolean;
+  }>();
+  const [box, setBox] = useState<{ from: Point; to: Point; kept: string[] }>();
+  // Set while a press is going on, for a squad that gets the focus from it
+  // to leave the picking to the press.
+  const pressing = useRef(false);
 
   const placed = squads.flatMap((squad) => {
     const unit = unitsBySlug.get(squad.unit);
@@ -386,12 +441,45 @@ export function BoardStage({
     const area: Area = { ...squad, ...footprintOf(unit, squad.turned) };
     return { key: squadKey(squad), squad, unit, area };
   });
-  const dragged = placed.find(({ key }) => key === drag?.key);
 
-  function free(area: Area, ignore?: string): boolean {
-    const taken = [...placed.filter(({ key }) => key !== ignore), ...buildings];
+  function free(area: Area): boolean {
+    const taken = [...placed, ...buildings];
     return isFree(seat, taken.map((other) => other.area), area);
   }
+
+  /** How far the squads being dragged are from where they started. */
+  function shiftTo(square: Square, from: Square): Shift {
+    return { columns: square.column - from.column, rows: square.row - from.row };
+  }
+
+  /** Where the squads being dragged would go, with the pointer on `square`. */
+  function movedTo(square: Square) {
+    if (!drag) return [];
+
+    const by = shiftTo(square, drag.from);
+    if (by.columns === 0 && by.rows === 0) return [];
+
+    const blocked = buildings.map(({ area }) => area);
+    return shifted(seat, squads, drag.keys, unitsBySlug, by, blocked);
+  }
+
+  // What a box takes in as it is drawn: the squads it touches, with the ones
+  // it adds to. They show as picked before the button is let go.
+  const boxed =
+    box &&
+    boxOf(box.from, box.to).columns + boxOf(box.from, box.to).rows > BOX_AFTER
+      ? boxOf(box.from, box.to)
+      : undefined;
+  const shown = box
+    ? [
+        ...new Set([
+          ...box.kept,
+          ...placed.flatMap(({ key, area }) =>
+            boxed && touches(boxed, area) ? key : [],
+          ),
+        ]),
+      ]
+    : selected;
 
   /** The block a unit would take with its middle on a square. */
   function around(square: Square, unit: BoardUnit, turned: boolean): Area {
@@ -404,60 +492,65 @@ export function BoardStage({
     };
   }
 
-  // What the pointer would set down, and whether it can. A squad being moved
-  // keeps its level and its item. One being set down has the ones chosen for
-  // it.
-  let ghost:
-    | {
-        unit: BoardUnit;
-        turned: boolean;
-        area: Area;
-        free: boolean;
-        squad: Pick<Squad, "unit" | "level" | "item">;
-      }
-    | undefined;
+  // What the pointer would set down, and whether each can stand there. A
+  // squad being moved keeps its level and its item. One being set down has
+  // the ones chosen for it. A group moves as one, so one squad of it in the
+  // way stops all of them.
+  type Ghost = {
+    unit: BoardUnit;
+    area: Area;
+    free: boolean;
+    squad: Pick<Squad, "unit" | "level" | "item">;
+  };
+  let ghosts: Ghost[] = [];
 
-  if (pointer && dragged && drag) {
-    const area = {
-      ...dragged.area,
-      column: pointer.column - drag.dx,
-      row: pointer.row - drag.dy,
-    };
-    ghost = {
-      unit: dragged.unit,
-      turned: dragged.squad.turned,
-      area,
-      free: free(area, dragged.key),
-      squad: dragged.squad,
-    };
+  if (pointer && drag) {
+    ghosts = movedTo(pointer).flatMap(({ to, free }) => {
+      const unit = unitsBySlug.get(to.unit);
+      return unit
+        ? { unit, area: { ...to, ...footprintOf(unit, to.turned) }, free, squad: to }
+        : [];
+    });
   } else if (pointer && armed) {
     const area = around(pointer, armed.unit, armed.turned);
-    ghost = {
-      unit: armed.unit,
-      turned: armed.turned,
-      area,
-      free: free(area),
-      squad: { unit: armed.unit.slug, level: armed.level, item: armed.item },
-    };
+    ghosts = [
+      {
+        unit: armed.unit,
+        area,
+        free: free(area),
+        squad: { unit: armed.unit.slug, level: armed.level, item: armed.item },
+      },
+    ];
   }
+  const allFree = ghosts.every((ghost) => ghost.free);
 
-  const picked = placed.find(({ key }) => key === selected);
-  // The squad the pointer rests on is named beside it. The one that is picked
-  // is named at the top of the screen already.
+  // One squad picked shows its range and is named at the top of the screen.
+  const picked =
+    selected.length === 1
+      ? placed.find(({ key }) => key === selected[0])
+      : undefined;
+  // The squad the pointer rests on is named beside it, unless it is the one
+  // named at the top of the screen already.
   const hovered =
-    pointer && !ghost
+    pointer && !drag && !box && ghosts.length === 0
       ? placed.find(
-          ({ key, area }) => key !== selected && contains(area, pointer),
+          ({ key, area }) => key !== picked?.key && contains(area, pointer),
         )
       : undefined;
 
   // A squad that cannot stand where the pointer is reaches nothing from there.
-  // It reaches as its side does, which is the side of the ground under it.
-  const ringed = ghost ? (ghost.free ? ghost : undefined) : picked;
+  // It reaches as its side does, which is the side of the ground under it. The
+  // rings of a whole group would hide the board, so a group shows none.
+  const ghost = ghosts.length === 1 ? ghosts[0] : undefined;
+  const ringed =
+    ghosts.length > 0 ? (ghost?.free ? ghost : undefined) : picked;
   const ringedSide = ringed && sideOf(seat, ringed.area);
   const reach = ringed && ringedSide && reachOf(ringed.squad, ringedSide);
-  const ghostLook =
-    ghost && GHOSTS[ghost.free ? sideOf(seat, ghost.area) : "blocked"];
+
+  function lookOf({ free, area }: Ghost) {
+    if (!free) return GHOSTS.blocked;
+    return allFree ? GHOSTS[sideOf(seat, area)] : GHOSTS.held;
+  }
 
   // The strip of ground between the two fields, as wide as they are.
   const between: Area = {
@@ -466,13 +559,24 @@ export function BoardStage({
     rows: seat.field.row - seat.enemy.row - seat.enemy.rows,
   };
 
-  function squareAt(event: PointerEvent<HTMLDivElement>): Square {
-    const box = event.currentTarget.getBoundingClientRect();
-    const size = box.width / seat.columns;
+  /** Where the pointer is on the stage, in squares, kept on the board. */
+  function pointAt(event: PointerEvent<HTMLDivElement>): Point {
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const size = bounds.width / seat.columns;
+    const x = (event.clientX - bounds.left) / size;
+    const y = (event.clientY - bounds.top) / size;
 
     return {
-      column: Math.floor((event.clientX - box.left) / size),
-      row: Math.floor((event.clientY - box.top) / size),
+      x: Math.min(seat.columns, Math.max(0, x)),
+      y: Math.min(seat.rows, Math.max(0, y)),
+    };
+  }
+
+  function squareAt(event: PointerEvent<HTMLDivElement>): Square {
+    const { x, y } = pointAt(event);
+    return {
+      column: Math.min(seat.columns - 1, Math.floor(x)),
+      row: Math.min(seat.rows - 1, Math.floor(y)),
     };
   }
 
@@ -483,17 +587,44 @@ export function BoardStage({
     setPointer(square);
     if (armed) return;
 
+    pressing.current = true;
+    // As with files on a computer, Shift, Ctrl or Cmd adds to what is picked.
+    const adding = event.shiftKey || event.ctrlKey || event.metaKey;
     const hit = placed.find(({ area }) => contains(area, square));
-    if (!hit) return;
 
-    // Keeps the drag going when the pointer leaves the board.
+    if (hit) {
+      const had = selected.includes(hit.key);
+      let keys = selected;
+      if (adding) {
+        keys = had
+          ? selected.filter((key) => key !== hit.key)
+          : [...selected, hit.key];
+        onSelect(keys);
+        // A squad taken out of the group is not dragged.
+        if (had) return;
+      } else if (!had) {
+        keys = [hit.key];
+        onSelect(keys);
+      }
+
+      // Keeps the drag going when the pointer leaves the board.
+      event.currentTarget.setPointerCapture(event.pointerId);
+      setDrag({
+        keys,
+        from: square,
+        hit: hit.key,
+        // Pressed in a group and let go where it was, the squad is picked alone.
+        collapse: !adding && had && keys.length > 1,
+      });
+      return;
+    }
+
+    // A finger on empty ground scrolls the page, so a box is for a mouse or a pen.
+    if (event.pointerType === "touch") return;
+
     event.currentTarget.setPointerCapture(event.pointerId);
-    setDrag({
-      key: hit.key,
-      dx: square.column - hit.area.column,
-      dy: square.row - hit.area.row,
-    });
-    onSelect(hit.key);
+    const point = pointAt(event);
+    setBox({ from: point, to: point, kept: adding ? selected : [] });
   }
 
   function track(event: PointerEvent<HTMLDivElement>) {
@@ -502,6 +633,7 @@ export function BoardStage({
     if (square.column !== pointer?.column || square.row !== pointer?.row) {
       setPointer(square);
     }
+    if (box) setBox({ ...box, to: pointAt(event) });
   }
 
   function release(event: PointerEvent<HTMLDivElement>) {
@@ -509,30 +641,40 @@ export function BoardStage({
 
     const square = squareAt(event);
 
-    if (dragged && drag) {
-      const corner = {
-        column: square.column - drag.dx,
-        row: square.row - drag.dy,
-      };
-      const moved = squadKey(corner) !== dragged.key;
+    if (drag) {
+      const moved = movedTo(square);
 
-      if (moved && free({ ...dragged.area, ...corner }, dragged.key)) {
-        onMove(dragged.key, corner);
+      if (moved.length > 0) {
+        // As in the game, the whole group goes, or it all stays where it was.
+        if (moved.every(({ free }) => free)) {
+          onMove(drag.keys, shiftTo(square, drag.from));
+        }
+      } else if (drag.collapse) {
+        onSelect([drag.hit]);
       }
+    } else if (box) {
+      // A press that drew no box is a click on empty ground, which lets go of
+      // every squad, unless it was meant to add to them.
+      if (boxed || box.kept.length > 0) onSelect(shown);
+      else onSelect([]);
     } else if (armed) {
       const area = around(square, armed.unit, armed.turned);
       if (free(area)) onPlace(area);
     } else if (!placed.some(({ area }) => contains(area, square))) {
-      onSelect(undefined);
+      onSelect([]);
     }
 
+    pressing.current = false;
     setDrag(undefined);
+    setBox(undefined);
     // A finger does not hover, so nothing should stay under it.
     if (event.pointerType !== "mouse") setPointer(undefined);
   }
 
   function leave() {
+    pressing.current = false;
     setDrag(undefined);
+    setBox(undefined);
     setPointer(undefined);
   }
 
@@ -543,6 +685,10 @@ export function BoardStage({
       onPointerUp={release}
       onPointerLeave={leave}
       onPointerCancel={leave}
+      // On a Mac, Ctrl and a click opens the menu a right click does.
+      onContextMenu={(event) => {
+        if (event.ctrlKey) event.preventDefault();
+      }}
       style={
         {
           "--columns": seat.columns,
@@ -550,7 +696,7 @@ export function BoardStage({
         } as CSSProperties
       }
       className={`relative h-[calc(var(--cell)*var(--rows))] w-[calc(var(--cell)*var(--columns))] overflow-hidden bg-void select-none [--cell:max(0.625rem,round(down,min(calc(100cqw/var(--columns)),1.125rem),1px))] ${
-        ghost && !ghost.free
+        ghosts.length > 0 && !allFree
           ? "cursor-not-allowed"
           : armed
             ? "cursor-crosshair"
@@ -705,30 +851,38 @@ export function BoardStage({
           side={ringedSide}
           metres={metres}
           rows={seat.rows}
-          settled={!ghost}
+          settled={ghosts.length === 0}
         />
       )}
 
       {placed.map(({ key, squad, unit, area }) => {
         const side = sideOf(seat, area);
         const { level = 1 } = squad;
+        const dragged = drag?.keys.includes(key) && ghosts.length > 0;
 
         return (
           <button
             key={key}
             type="button"
             aria-label={`${nameOf(unit, squad, side)}, column ${area.column + 1}, row ${area.row + 1}`}
-            aria-pressed={key === selected}
-            onFocus={() => onSelect(key)}
+            aria-pressed={shown.includes(key)}
+            // From the keyboard, coming to a squad picks it. A press picks
+            // for itself, and a squad already picked keeps its group.
+            onFocus={() => {
+              if (!pressing.current && !selected.includes(key)) onSelect([key]);
+            }}
             // Pressed from the keyboard, which picked the squad by coming to
             // it. Tab would pick every squad on the way to the controls.
             onClick={(event) => {
               if (event.detail === 0) onEdit();
             }}
             style={at(area)}
-            className={`absolute z-10 touch-none overflow-hidden border shadow-[0_0_0_1px_var(--color-void)] outline-offset-0 aria-pressed:z-30 aria-pressed:outline-2 aria-pressed:outline-white ${TONES[side].squad} ${
+            // A picked squad has a white ring a little way out from it, with
+            // dark between the two and a light around it, so one picked or
+            // ten stand out from the rest without anything over a portrait.
+            className={`absolute z-10 touch-none overflow-hidden border shadow-[0_0_0_1px_var(--color-void)] outline-offset-0 aria-pressed:z-30 aria-pressed:shadow-[0_0_0_2px_var(--color-void),0_0_0.75rem_0.3rem_rgb(255_255_255/0.55)] aria-pressed:outline-2 aria-pressed:outline-offset-2 aria-pressed:outline-white ${TONES[side].squad} ${
               armed ? "pointer-events-none" : "cursor-grab"
-            } ${key === dragged?.key ? "opacity-30" : ""}`}
+            } ${dragged ? "opacity-30" : ""}`}
           >
             <SquadFace unit={unit} />
             <LevelBadge level={level} />
@@ -745,17 +899,30 @@ export function BoardStage({
         />
       )}
 
-      {ghost && ghostLook && squadKey(ghost.area) !== dragged?.key && (
-        <div
-          style={at(ghost.area)}
-          className={`pointer-events-none absolute z-40 overflow-hidden bg-ice outline-2 ${ghostLook.frame}`}
-        >
-          <div className={`absolute inset-0 ${ghostLook.face}`}>
-            <SquadFace unit={ghost.unit} />
+      {ghosts.map((ghost) => {
+        const look = lookOf(ghost);
+
+        return (
+          <div
+            key={squadKey(ghost.area)}
+            style={at(ghost.area)}
+            className={`pointer-events-none absolute z-40 overflow-hidden bg-ice outline-2 ${look.frame}`}
+          >
+            <div className={`absolute inset-0 ${look.face}`}>
+              <SquadFace unit={ghost.unit} />
+            </div>
+            <div className={`absolute inset-0 ${look.wash}`} />
+            <LevelBadge level={ghost.squad.level} />
           </div>
-          <div className={`absolute inset-0 ${ghostLook.wash}`} />
-          <LevelBadge level={ghost.squad.level} />
-        </div>
+        );
+      })}
+
+      {boxed && (
+        <div
+          aria-hidden
+          style={at(boxed)}
+          className="pointer-events-none absolute z-40 border border-ice bg-ice/10"
+        />
       )}
     </div>
   );
