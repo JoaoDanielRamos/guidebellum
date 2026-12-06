@@ -84,6 +84,8 @@ A calculator for one unit. Pick a unit, set its level, then add tech, reinforcem
 
 It keeps to the game's limits. A unit carries as many techs as the loadout the game hands it, which is four for most units and six for the three titans. Each tech on a unit makes its next one cost 200 more, so the page prices them in the order they are picked. A card the game lets you take more than once has a counter. A unit mounts one item, or two with the Equipment Expansion army upgrade. A match opens with one specialist, so the lab takes one, and it offers only the specialists that change the unit's stats or its tech prices. Where a tech only counts against aircraft or against ground units, that number gets a row of its own, such as ATK vs air.
 
+Under the panel's rows the lab adds one figure the game does not show: damage per second, the ATK over the attack interval, for one unit and for the whole squad. The panel's ATK is that of one hit, so a unit that fires several in one attack, or whose beam grows as it holds, deals more than the figure.
+
 Only what the unit panel shows is counted. A second shot, a shield or a burn stays in the description, and a card that changes none of the panel's numbers or prices is left off the page.
 
 ![Marksman in the lab at level 3 with three techs at rising prices, beside its stats and total cost](docs/screenshots/lab.webp)
