@@ -64,9 +64,9 @@ Between rounds the game offers both players the same reinforcements, and each pi
 - Supply and Support: supply, deployment and devices
 - Equipment, the items to mount on a unit
 
-Each group is a row of cards to drag, swipe or step through. A card is drawn the way the game deals it, with the same frame, the same picture and the color of its level: grey, blue, amber or red. That way a card on the page is the one you will see in a match. Each has the game's description and the cost. A power states its cooldown, and a card that is only offered in some rounds says so. A unit's upgrades run from the cheapest to the most expensive.
+Each group is a row of cards to drag, swipe or step through. A card is drawn the way the game deals it, with the same frame, the same picture and the color of its level: gray, blue, yellow or red. That way a card on the page is the one you will see in a match. Each has the game's description and the cost. A power states its cooldown, and a card that is only offered in some rounds says so. A unit's upgrades run from the cheapest to the most expensive.
 
-A filter narrows the page by category and cost. What the Research Center and the Command Center sell is not on the page. The lab has the part of it that changes a unit's stats.
+A filter narrows the page by category and by card color, which is the card's level and, for most cards, its price. What the Research Center and the Command Center sell is not on the page. The lab has the part of it that changes a unit's stats.
 
 ![Battlefield powers and army upgrades as rows of cards drawn like the game's](docs/screenshots/upgrades.webp)
 

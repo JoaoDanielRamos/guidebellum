@@ -19,8 +19,16 @@ const BACKS: Record<UpgradeCategory, string> = {
   support: "plain",
 };
 
-/** What the game multiplies a unit's picture by, for each level of the card. */
-const UNIT_TINTS = { 1: "#67739c", 2: "#5b9eef", 3: "#e3ab3b", 4: "#f15151" };
+/**
+ * What the game multiplies a unit's picture by, for each level of the card.
+ * These are the four colours a player knows the levels by.
+ */
+export const UNIT_TINTS = {
+  1: "#67739c",
+  2: "#5b9eef",
+  3: "#e3ab3b",
+  4: "#f15151",
+};
 
 /** A piece that sits at a fixed place on the card. */
 const PIECE = "absolute max-w-none";

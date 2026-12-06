@@ -3,14 +3,15 @@
 import type { ReactNode } from "react";
 import { CardCarousel } from "@/components/card-carousel";
 import { FilterBar } from "@/components/filter-bar";
-import { CostIcon } from "@/components/icons";
+import { UNIT_TINTS } from "@/components/reinforcement-card";
 import { SectionTab } from "@/components/section-tab";
 import { useFilters, type Filter } from "@/components/use-filters";
+import type { Upgrade } from "@/lib/upgrades";
 
 type Entry = {
   id: string;
   category: string;
-  cost: number;
+  tier: Upgrade["tier"];
   card: ReactNode;
 };
 
@@ -28,11 +29,19 @@ type Section = {
   groups: Group[];
 };
 
-function buildFilters(sections: Section[], entries: Entry[]): Filter<Entry>[] {
-  const costs = [...new Set(entries.map((entry) => entry.cost))].sort(
-    (a, b) => a - b,
-  );
+/**
+ * The levels of a card, lowest first, under the colour the game deals each
+ * in. A level sets the price of most of its cards, so it stands in for a
+ * filter by price, which had ten options.
+ */
+const TIERS: { tier: Upgrade["tier"]; label: string }[] = [
+  { tier: 1, label: "Gray" },
+  { tier: 2, label: "Blue" },
+  { tier: 3, label: "Yellow" },
+  { tier: 4, label: "Red" },
+];
 
+function buildFilters(sections: Section[]): Filter<Entry>[] {
   return [
     {
       id: "category",
@@ -42,16 +51,20 @@ function buildFilters(sections: Section[], entries: Entry[]): Filter<Entry>[] {
       has: (entry, id) => entry.category === id,
     },
     {
-      id: "cost",
-      label: "Cost",
+      id: "tier",
+      label: "Card Color",
       needs: "any",
-      compact: true,
-      options: costs.map((cost) => ({
-        id: String(cost),
-        label: cost > 0 ? String(cost) : "Free",
-        icon: cost > 0 ? <CostIcon className="size-4" /> : undefined,
+      options: TIERS.map(({ tier, label }) => ({
+        id: String(tier),
+        label,
+        icon: (
+          <span
+            className="size-3.5 border border-white/25"
+            style={{ backgroundColor: UNIT_TINTS[tier] }}
+          />
+        ),
       })),
-      has: (entry, id) => String(entry.cost) === id,
+      has: (entry, id) => String(entry.tier) === id,
     },
   ];
 }
@@ -66,7 +79,7 @@ export function UpgradeList({ sections }: UpgradeListProps) {
   const entries = sections.flatMap((section) =>
     section.groups.flatMap((group) => group.entries),
   );
-  const filters = useFilters(entries, buildFilters(sections, entries));
+  const filters = useFilters(entries, buildFilters(sections));
   const { shown } = filters;
 
   const isShown = (group: Group) =>
