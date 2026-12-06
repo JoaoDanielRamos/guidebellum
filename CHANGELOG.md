@@ -6,7 +6,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
-The site is deployed whenever a change is merged, so what is merged after a release is live before it is written up here. Until the next release, it is in [the comparison with 1.3.0][unreleased].
+The site is deployed whenever a change is merged, so what is merged after a release is live before it is written up here. Until the next release, it is in [the comparison with 1.4.0][unreleased].
+
+## [1.4.0] - 2026-12-06
+
+A board's link is short, and a chat shows the board it leads to.
+
+### Added
+
+- **Board Planner.** A board's link pasted into a chat, such as Discord or Steam, shows the board itself: a picture of both sides' squads, towers and buildings, with the board's name and how many squads each side has.
+
+### Changed
+
+- **Board Planner.** A board's link is several times shorter. The layout is packed into a code after `/board/`, so a late fight of some forty squads makes a link of about 400 characters where it made one of 2,700. Links copied before this still open.
 
 ## [1.3.0] - 2026-12-06
 
@@ -58,7 +70,8 @@ The first release. The data is from version 2.1.0.3 of the game.
 - **Sounds.** The game's own two button sounds, with a switch that is remembered.
 - **Accessibility.** Every page is built to level AA of WCAG 2.2 and can be used from the keyboard.
 
-[unreleased]: https://github.com/JoaoDanielRamos/guidebellum/compare/v1.3.0...HEAD
+[unreleased]: https://github.com/JoaoDanielRamos/guidebellum/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.4.0
 [1.3.0]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.3.0
 [1.2.0]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.2.0
 [1.1.0]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.1.0
