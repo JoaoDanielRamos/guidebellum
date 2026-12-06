@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { BROWSER, DISGUISED } from "./lib/link-previewers";
 
 /** PostHog's servers for the United States, where the site's project is kept. */
 const POSTHOG = {
@@ -15,8 +16,19 @@ const nextConfig: NextConfig = {
     qualities: [75, 90],
   },
   rewrites: async () => [
-    // A board's address is `/board/` and its layout's code. Each of them is
-    // the one board page, which reads the code itself.
+    // A board's address is `/board/` and its layout's code. An app that
+    // fetches it to preview the link is sent the board's card, and a browser
+    // the one board page. See `lib/link-previewers.ts`.
+    {
+      source: "/board/:code",
+      missing: [{ type: "header", key: "user-agent", value: BROWSER }],
+      destination: "/board-card/:code",
+    },
+    {
+      source: "/board/:code",
+      has: [{ type: "header", key: "user-agent", value: DISGUISED }],
+      destination: "/board-card/:code",
+    },
     { source: "/board/:layout+", destination: "/board" },
     // What the browser sends to `/relay` goes on to PostHog. See `lib/analytics.ts`.
     {

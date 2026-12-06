@@ -4,7 +4,7 @@ import localFont from "next/font/local";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { StoreCall } from "@/components/store-call";
-import { SITE_URL } from "@/lib/site";
+import { SHARED, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const xolonium = localFont({
@@ -37,12 +37,7 @@ export const metadata: Metadata = {
   applicationName: "Guidebellum",
   // What a link to the site shows where it is shared. A page's own title and
   // description fill in the rest, and the picture is app/opengraph-image.jpg.
-  openGraph: {
-    type: "website",
-    siteName: "Guidebellum",
-    locale: "en_US",
-    url: "./",
-  },
+  openGraph: { ...SHARED, url: "./" },
   twitter: { card: "summary_large_image" },
 };
 
