@@ -1,10 +1,10 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useState, useSyncExternalStore } from "react";
 import { CONTROL } from "@/components/control";
 import { hpTone } from "@/components/hp-change";
 import { HpGauge } from "@/components/hp-gauge";
-import { OpeningPanel } from "@/components/opening-panel";
+import { OpeningPanel, UndealtPanel } from "@/components/opening-panel";
 import { LineupTile, SpecialistTile } from "@/components/opening-tile";
 import { SectionTab } from "@/components/section-tab";
 import { SeatPanel, TeamTotal } from "@/components/team-opening";
@@ -32,6 +32,42 @@ const TOGGLE = `${CONTROL} px-3.5 aria-pressed:border-edge-bright aria-pressed:b
 
 const TILES = "mt-4 grid gap-3";
 
+/** Takes one out of a list, by chance. */
+function draw<Drawn>(list: Drawn[]): Drawn {
+  return list.splice(Math.floor(Math.random() * list.length), 1)[0];
+}
+
+/**
+ * An opening for each player of a team, drawn by chance. No two players are
+ * dealt the same specialist or the same lineup.
+ */
+function deal(
+  specialists: OpeningSpecialist[],
+  lineups: OpeningLineup[],
+): OpeningPick[] {
+  const left = { specialists: [...specialists], lineups: [...lineups] };
+
+  return SEATS.map(() => ({
+    specialist: draw(left.specialists).id,
+    lineup: draw(left.lineups).id,
+  }));
+}
+
+const never = () => () => {};
+
+/**
+ * Whether the page is the browser's own by now. It is not while the page is
+ * prerendered, nor while the browser takes the prerendered page over, which
+ * has to come out the same as it was sent.
+ */
+function useInBrowser(): boolean {
+  return useSyncExternalStore(
+    never,
+    () => true,
+    () => false,
+  );
+}
+
 /** The picks with one player's changed. */
 function repick(
   picks: OpeningPick[],
@@ -43,52 +79,52 @@ function repick(
   );
 }
 
-/** The tile under the pointer or the focus. */
 /** What the line under the number says while no tile is previewed. */
 const HINT =
   "Hover over a specialist or a lineup below to see how far it would move the total.";
 
+/** The tile under the pointer or the focus. */
 type Preview = { of: "specialist" | "lineup"; id: string };
 
-type OpeningBuilderProps = {
-  /** The HP a player has before the specialist and the lineup change it. */
-  baseHp: Record<Mode, number>;
+/** A player's opening, with the HP it starts that player on. */
+type Opening = {
+  specialist: OpeningSpecialist;
+  lineup: OpeningLineup;
+  total: number;
+};
+
+type StandingProps = {
+  mode: Mode;
+  /** The HP of the mode before the picks change it. */
+  base: number;
   specialists: OpeningSpecialist[];
   lineups: OpeningLineup[];
-  /** What is picked to begin with, for each player of a team. */
-  picks: OpeningPick[];
+  /** The opening of each player of a team. */
+  openings: Opening[];
+  /** The player the tiles pick for. */
+  seat: number;
+  onSeat: (seat: number) => void;
+  preview: Preview | null;
 };
 
 /**
- * The start of a match put together: a specialist and a starting lineup, with
- * the HP they start a player on. Every specialist and lineup is a tile with
- * what it adds to that HP or takes from it.
+ * The openings as they are picked, with the HP they come to: one panel in a
+ * 1v1 match, a panel for each player and the team's total in a 2v2 match.
+ * Under the HP is how the tile under the pointer would move it.
  */
-export function OpeningBuilder({
-  baseHp,
+function Standing({
+  mode,
+  base,
   specialists,
   lineups,
-  picks: firstPicks,
-}: OpeningBuilderProps) {
-  const [mode, setMode] = useState<Mode>("1v1");
-  const [seat, setSeat] = useState(0);
-  // By id. The lists are read again from the props on every render.
-  const [picks, setPicks] = useState(firstPicks);
-  const [preview, setPreview] = useState<Preview | null>(null);
-
+  openings,
+  seat,
+  onSeat,
+  preview,
+}: StandingProps) {
   const isTeam = mode === "2v2";
-  const base = baseHp[mode];
-  const picking = isTeam ? seat : 0;
-  const { who, whose } = SEATS[picking];
-
-  const openings = picks.map((pick) => {
-    const specialist =
-      specialists.find(({ id }) => id === pick.specialist) ?? specialists[0];
-    const lineup = lineups.find(({ id }) => id === pick.lineup) ?? lineups[0];
-
-    return { specialist, lineup, total: base + specialist.hp + lineup.hp };
-  });
-  const current = openings[picking];
+  const { who } = SEATS[seat];
+  const current = openings[seat];
   const team = openings.reduce((sum, { total }) => sum + total, 0);
 
   // What the tile under the pointer would start the player on, unless it is the pick.
@@ -176,18 +212,102 @@ export function OpeningBuilder({
     </>
   );
 
+  return isTeam ? (
+    <div className="mt-5 flex flex-col gap-4">
+      <div className="flex flex-wrap gap-4">
+        {openings.map((opening, index) => (
+          <SeatPanel
+            key={SEATS[index].label}
+            label={SEATS[index].label}
+            idle={SEATS[index].idle}
+            specialist={opening.specialist}
+            lineup={opening.lineup}
+            base={base}
+            total={opening.total}
+            active={index === seat}
+            onSelect={() => onSeat(index)}
+          />
+        ))}
+      </div>
+      <TeamTotal
+        total={team}
+        shares={openings.map(({ total }, index) => ({
+          label: SEATS[index].label,
+          total,
+        }))}
+      >
+        {outlook}
+      </TeamTotal>
+    </div>
+  ) : (
+    <OpeningPanel
+      specialist={current.specialist}
+      lineup={current.lineup}
+      mode={mode}
+      base={base}
+      total={current.total}
+    >
+      {outlook}
+    </OpeningPanel>
+  );
+}
+
+type OpeningBuilderProps = {
+  /** The HP a player has before the specialist and the lineup change it. */
+  baseHp: Record<Mode, number>;
+  specialists: OpeningSpecialist[];
+  lineups: OpeningLineup[];
+};
+
+/**
+ * The start of a match put together: a specialist and a starting lineup, with
+ * the HP they start a player on. Every specialist and lineup is a tile with
+ * what it adds to that HP or takes from it. A visit begins on an opening
+ * drawn by chance.
+ */
+export function OpeningBuilder({
+  baseHp,
+  specialists,
+  lineups,
+}: OpeningBuilderProps) {
+  const [mode, setMode] = useState<Mode>("1v1");
+  const [seat, setSeat] = useState(0);
+  // By id. The lists are read again from the props on every render. The
+  // draw is the browser's: one made while the page is prerendered would be
+  // the same opening for every visitor.
+  const [dealt, setPicks] = useState(() =>
+    typeof window === "undefined" ? null : deal(specialists, lineups),
+  );
+  const picks = useInBrowser() ? dealt : null;
+  const [preview, setPreview] = useState<Preview | null>(null);
+
+  const isTeam = mode === "2v2";
+  const base = baseHp[mode];
+  const picking = isTeam ? seat : 0;
+  const { whose } = SEATS[picking];
+
+  // Nothing is picked on the page as it is prerendered.
+  const openings = picks?.map((pick) => {
+    const specialist =
+      specialists.find(({ id }) => id === pick.specialist) ?? specialists[0];
+    const lineup = lineups.find(({ id }) => id === pick.lineup) ?? lineups[0];
+
+    return { specialist, lineup, total: base + specialist.hp + lineup.hp };
+  });
+  const current = openings?.[picking];
+
   // The tiles are kept from rendering again while only the preview changes,
   // which takes callbacks that stay the same.
   const pickSpecialist = useCallback(
     (id: string) => {
-      setPicks((was) => repick(was, picking, { specialist: id }));
+      setPicks((was) => was && repick(was, picking, { specialist: id }));
       setPreview(null);
     },
     [picking],
   );
   const pickLineup = useCallback(
     (id: string) => {
-      setPicks((was) => repick(was, picking, { lineup: id }));
+      setPicks((was) => was && repick(was, picking, { lineup: id }));
       setPreview(null);
     },
     [picking],
@@ -249,43 +369,19 @@ export function OpeningBuilder({
         )}
       </div>
 
-      {isTeam ? (
-        <div className="mt-5 flex flex-col gap-4">
-          <div className="flex flex-wrap gap-4">
-            {openings.map((opening, index) => (
-              <SeatPanel
-                key={SEATS[index].label}
-                label={SEATS[index].label}
-                idle={SEATS[index].idle}
-                specialist={opening.specialist}
-                lineup={opening.lineup}
-                base={base}
-                total={opening.total}
-                active={index === seat}
-                onSelect={() => choose(() => setSeat(index))}
-              />
-            ))}
-          </div>
-          <TeamTotal
-            total={team}
-            shares={openings.map(({ total }, index) => ({
-              label: SEATS[index].label,
-              total,
-            }))}
-          >
-            {outlook}
-          </TeamTotal>
-        </div>
-      ) : (
-        <OpeningPanel
-          specialist={current.specialist}
-          lineup={current.lineup}
+      {openings ? (
+        <Standing
           mode={mode}
           base={base}
-          total={current.total}
-        >
-          {outlook}
-        </OpeningPanel>
+          specialists={specialists}
+          lineups={lineups}
+          openings={openings}
+          seat={picking}
+          onSeat={(index) => choose(() => setSeat(index))}
+          preview={preview}
+        />
+      ) : (
+        <UndealtPanel />
       )}
 
       <section aria-label="Specialists" className="mt-10">
@@ -302,7 +398,7 @@ export function OpeningBuilder({
             <li key={specialist.id}>
               <SpecialistTile
                 specialist={specialist}
-                picked={specialist.id === current.specialist.id}
+                picked={specialist.id === current?.specialist.id}
                 onPick={pickSpecialist}
                 onPreview={previewSpecialist}
               />
@@ -325,7 +421,7 @@ export function OpeningBuilder({
             <li key={lineup.id}>
               <LineupTile
                 lineup={lineup}
-                picked={lineup.id === current.lineup.id}
+                picked={lineup.id === current?.lineup.id}
                 onPick={pickLineup}
                 onPreview={previewLineup}
               />

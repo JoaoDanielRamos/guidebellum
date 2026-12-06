@@ -8,7 +8,6 @@ import {
   type Gift,
   type Grant,
   type OpeningLineup,
-  type OpeningPick,
   type SquadUnit,
 } from "@/lib/openings";
 import { STATS } from "@/lib/stats";
@@ -22,16 +21,6 @@ export const metadata: Metadata = {
 
 /** The rows of a unit's panel that the tooltip of a squad has room for. */
 const SQUAD_STATS = ["cost", "hp", "attack", "range", "target"];
-
-/**
- * What a visitor finds picked: an opening from the middle of the range, so
- * that the picks around it go both ways. The second one is the teammate's in
- * a 2v2 match.
- */
-const PICKS: OpeningPick[] = [
-  { specialist: "fortified-specialist", lineup: "hound-mustang" },
-  { specialist: "missile-specialist", lineup: "void-eye-sledgehammer" },
-];
 
 /** What the page shows of a unit in a lineup, or of one a specialist hands out. */
 function toSquadUnit(unit: Unit): SquadUnit {
@@ -115,7 +104,6 @@ export default function SpecialistsPage() {
           }),
         )}
         lineups={lineups.map(withUnits)}
-        picks={PICKS}
       />
     </>
   );
