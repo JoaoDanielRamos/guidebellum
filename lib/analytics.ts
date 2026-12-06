@@ -1,4 +1,5 @@
 import type { PostHog } from "posthog-js";
+import { asOneBoardPage } from "@/lib/board-visits";
 import { GAME } from "@/lib/site-links";
 
 /**
@@ -117,9 +118,10 @@ async function load(key: string) {
     capture_performance: { web_vitals: true },
     // PostHog looks no country up for a visit counted this way, so each event
     // carries the one the site was told, under the name PostHog's maps read.
+    // The board's address changes with its layout. See `lib/board-visits.ts`.
     before_send: (event) => {
       if (event && from) event.properties.$geoip_country_code = from;
-      return event;
+      return event && asOneBoardPage(event);
     },
   });
 
