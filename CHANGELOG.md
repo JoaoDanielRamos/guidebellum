@@ -6,7 +6,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
-The site is deployed whenever a change is merged, so what is merged after a release is live before it is written up here. Until the next release, it is in [the comparison with 1.2.0][unreleased].
+The site is deployed whenever a change is merged, so what is merged after a release is live before it is written up here. Until the next release, it is in [the comparison with 1.3.0][unreleased].
+
+## [1.3.0] - 2026-12-06
+
+Several squads can be moved at once on the Board Planner.
+
+### Added
+
+- **Board Planner.** Squads can be picked together and moved as one. Drag over empty ground to draw a box around them, hold Shift, Ctrl or ⌘ to click squads in and out, or press Ctrl A or ⌘ A to pick all of yours. Dragging one of them or pressing the arrow keys moves the whole group, and Delete takes it off. As in the game, the group moves only if every squad can stand where it lands; if one cannot, they all stay where they were.
+
+### Changed
+
+- **Board Planner.** A picked squad stands out with a white ring and a glow, and the controls under its plate stand clear of the board.
 
 ## [1.2.0] - 2026-12-05
 
@@ -46,7 +58,8 @@ The first release. The data is from version 2.1.0.3 of the game.
 - **Sounds.** The game's own two button sounds, with a switch that is remembered.
 - **Accessibility.** Every page is built to level AA of WCAG 2.2 and can be used from the keyboard.
 
-[unreleased]: https://github.com/JoaoDanielRamos/guidebellum/compare/v1.2.0...HEAD
+[unreleased]: https://github.com/JoaoDanielRamos/guidebellum/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.3.0
 [1.2.0]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.2.0
 [1.1.0]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.1.0
 [1.0.0]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.0.0
