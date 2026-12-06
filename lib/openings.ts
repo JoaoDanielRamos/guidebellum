@@ -6,6 +6,26 @@ import type { Unit } from "@/lib/units";
 
 export type Mode = "1v1" | "2v2";
 
+/** A Battlefield Power a specialist hands out, which need not be one the game deals as a card. */
+export type GrantedPower = {
+  kind: "power";
+  name: string;
+  description: string;
+  icon: string;
+  /** The rounds before it can be used again. */
+  cooldown?: number;
+  /** The round it comes in. */
+  round: number;
+};
+
+/** Something a specialist hands out during the match. Its description only names it. */
+export type Grant =
+  | GrantedPower
+  /** A free squad of a unit, by slug, at a rank, in a round. */
+  | { kind: "unit"; unit: string; rank: number; round: number }
+  /** One of these items at random, by id, at the start of each round. */
+  | { kind: "items"; items: string[] };
+
 export type Specialist = {
   id: string;
   name: string;
@@ -22,6 +42,8 @@ export type Specialist = {
   units?: string[];
   /** With effects: what a unit must be for them to reach it. */
   requires?: ItemRequirement[];
+  /** The powers, squads and items the specialist hands out. */
+  gives?: Grant[];
 };
 
 export type Lineup = {
