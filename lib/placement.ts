@@ -76,7 +76,7 @@ export const REVERSED = "reversed";
 export const UNBUILT = "no-buildings";
 
 /** Whether a player has the buildings a board starts with, and no other. */
-function isStarting(ids: string[]): boolean {
+export function isStarting(ids: string[]): boolean {
   return (
     ids.length === STARTING.length && STARTING.every((id) => ids.includes(id))
   );
