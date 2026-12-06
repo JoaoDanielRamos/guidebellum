@@ -1,6 +1,6 @@
 import openingsData from "@/data/openings.json";
 import type { Effects } from "@/lib/effects";
-import { meets, type ItemRequirement } from "@/lib/items";
+import { meets, type Item, type ItemRequirement } from "@/lib/items";
 import type { Stat } from "@/lib/stats";
 import type { Unit } from "@/lib/units";
 
@@ -54,11 +54,20 @@ export type Lineup = {
   squads: { unit: string; count: number }[];
 };
 
+/** What the specialists page shows of an item a specialist hands out. */
+export type GiftItem = Pick<Item, "id" | "name" | "description" | "icon">;
+
+/** What a specialist hands out, with the unit or the items spelled out. */
+export type Gift =
+  | GrantedPower
+  | { kind: "unit"; unit: SquadUnit; rank: number; round: number }
+  | { kind: "items"; items: GiftItem[] };
+
 /** What the specialists page shows of a specialist. */
 export type OpeningSpecialist = Pick<
   Specialist,
   "id" | "name" | "description" | "image" | "hp"
->;
+> & { gives: Gift[] };
 
 /** What the specialists page shows of a unit that a lineup deploys. */
 export type SquadUnit = Pick<
