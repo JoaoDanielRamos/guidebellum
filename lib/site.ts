@@ -2,6 +2,16 @@
 export const SITE_URL = "https://www.guidebellum.com";
 
 /**
+ * What every page says of the site where a link to it is shared, and a
+ * board's card with them. See `lib/board-card.ts`.
+ */
+export const SHARED = {
+  type: "website",
+  siteName: "Guidebellum",
+  locale: "en_US",
+} as const;
+
+/**
  * The way down to a page from its section, as structured data. A search
  * result can show it in place of the page's address.
  */
