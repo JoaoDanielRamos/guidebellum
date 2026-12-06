@@ -5,9 +5,14 @@ import {
   type CenterUpgrade,
 } from "@/lib/centers";
 import { getUnitItems, type Item } from "@/lib/items";
-import { REVERSED, STARTING, UNBUILT } from "@/lib/placement";
+import {
+  REVERSED,
+  STARTING,
+  UNBUILT,
+  type Catalog,
+} from "@/lib/placement";
 import { changesReach } from "@/lib/reach";
-import { units, type Unit } from "@/lib/units";
+import { levels, units, type Unit } from "@/lib/units";
 import {
   getArmyUpgrades,
   getUnitUpgrades,
@@ -145,6 +150,15 @@ export const boardUnits: BoardUnit[] = units.map((unit) => {
       .map(({ id }) => id),
   };
 });
+
+/** What a layout's text is read against, where there is no page to hand it over. */
+export const catalog: Catalog = {
+  boards,
+  units: new Map(boardUnits.map((unit) => [unit.slug, unit])),
+  upgrades: armyUpgrades,
+  buildings,
+  highest: levels.length,
+};
 
 // A layout is written as text in which a unit's techs and cards share one
 // list, and a unit, an army upgrade and a building share another. Two that

@@ -58,6 +58,30 @@ const BITS = {
 /** The most that fits in a part of that many bits. */
 const most = (bits: number) => 2 ** bits - 1;
 
+/**
+ * What a code has room for: how many names each list can hold before there
+ * is no number for the next, and the most a level, a board's side or a count
+ * can be. See `lib/board-guard.ts`.
+ */
+export const ROOM = {
+  boards: 2 ** BITS.board,
+  seats: 2 ** BITS.seat,
+  units: 2 ** BITS.unit,
+  items: 2 ** BITS.item,
+  techs: 2 ** BITS.name,
+  upgrades: 2 ** BITS.name,
+  buildings: BITS.buildings,
+  level: most(BITS.level),
+  /** The squares a board is across, or down. */
+  squares: 2 ** BITS.square,
+  /** The techs of one unit, and its cards. */
+  kit: most(BITS.kit),
+  /** One upgrade, taken again and again. */
+  times: most(BITS.times) + 1,
+  /** The kits one side has, and its upgrades. */
+  bought: most(BITS.bought),
+};
+
 const SIDES: Side[] = ["yours", "enemy"];
 
 type Writer = { put: (value: number, bits: number) => void; text: () => string };
