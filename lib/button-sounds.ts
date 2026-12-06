@@ -24,12 +24,16 @@ const listeners = new Set<() => void>();
 /** The visitor's choice, once read. Storage can be switched off, so it is kept here too. */
 let muted: boolean | undefined;
 
+/**
+ * The sounds are off until a visitor turns them on: a site is not expected to
+ * make sound, so it makes none unasked.
+ */
 function isMuted(): boolean {
   if (muted === undefined) {
     try {
-      muted = window.localStorage.getItem(KEY) === "off";
+      muted = window.localStorage.getItem(KEY) !== "on";
     } catch {
-      muted = false;
+      muted = true;
     }
   }
 
@@ -54,9 +58,9 @@ function subscribe(listener: () => void): () => void {
   };
 }
 
-/** Whether the visitor has turned the sounds off. The page is prerendered with them on. */
+/** Whether the sounds are off. They are until the visitor turns them on, as on the prerendered page. */
 export function useMuted(): boolean {
-  return useSyncExternalStore(subscribe, isMuted, () => false);
+  return useSyncExternalStore(subscribe, isMuted, () => true);
 }
 
 /** Call it from a click, so that turning the sounds on can also start them. */
@@ -64,8 +68,8 @@ export function setMuted(next: boolean) {
   muted = next;
 
   try {
-    if (next) window.localStorage.setItem(KEY, "off");
-    else window.localStorage.removeItem(KEY);
+    if (next) window.localStorage.removeItem(KEY);
+    else window.localStorage.setItem(KEY, "on");
   } catch {
     // The choice then lasts until the page is left.
   }
