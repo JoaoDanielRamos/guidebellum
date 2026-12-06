@@ -114,7 +114,7 @@ Some matchups only hold with a tech, and each list names those apart, under a li
 
 ### On every page
 
-Buttons, tabs and links make the sounds the game's own menus make, one when the pointer comes onto them and one when they are pressed. A browser only lets a page make sound once the visitor has clicked somewhere, so the first hover is silent. The button in the top right corner of the header turns the sounds off and on, and the choice is remembered. Pressing something from the keyboard makes no sound, so nothing talks over a screen reader.
+Buttons, tabs and links can make the sounds the game's own menus make, one when the pointer comes onto them and one when they are pressed. The sounds are off until a visitor asks for them: the button in the top right corner of the header reads "Sound Off", turns them on and off, and the choice is remembered. Pressing something from the keyboard makes no sound, so nothing talks over a screen reader.
 
 Every page ends with an invitation to play. Mechabellum has a Free Edition on Steam, and the full game is sold there and on the Epic Games Store. The two buttons are plain links with no referral in them.
 
