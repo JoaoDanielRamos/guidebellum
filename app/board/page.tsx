@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { BoardPlanner } from "@/components/board-planner";
+import { tables } from "@/lib/board-tables";
 import {
   armyUpgrades,
   boards,
@@ -9,10 +10,18 @@ import {
 } from "@/lib/boards";
 import { levels } from "@/lib/units";
 
+/**
+ * This one page is the board at every address: `/board`, and `/board/` with
+ * a layout's code after it, which `next.config.ts` sends here and the
+ * planner reads in the browser. So search engines are pointed at the bare
+ * address from all of them, and the boards people share do not each become
+ * a result.
+ */
 export const metadata: Metadata = {
   title: "Mechabellum Board Planner for 1v1 and 2v2",
   description:
     "Lay your squads and the enemy's out on the deployment grid of a Mechabellum 1v1 or 2v2 match, flanks included, and share the layout as a link.",
+  alternates: { canonical: "/board" },
 };
 
 export default function BoardPage() {
@@ -37,6 +46,7 @@ export default function BoardPage() {
         buildings={buildings}
         levels={levels}
         metres={SQUARE}
+        tables={tables}
       />
     </div>
   );

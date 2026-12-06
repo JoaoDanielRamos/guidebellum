@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { BoardArmies } from "@/components/board-armies";
 import { BoardBuildings } from "@/components/board-buildings";
@@ -11,6 +12,7 @@ import { Frame, frameStyles } from "@/components/frame";
 import { CostIcon } from "@/components/icons";
 import { RunningNumber } from "@/components/running-number";
 import { track } from "@/lib/analytics";
+import { boardAddress, packLayout, type CodeTables } from "@/lib/board-code";
 import type {
   ArmyUpgrade,
   Board,
@@ -45,7 +47,12 @@ import {
   type Squad,
 } from "@/lib/placement";
 import { ringsOf, squadReach, type Reach } from "@/lib/reach";
-import { saveLayoutText, useLayoutText } from "@/lib/saved-layout";
+import {
+  saveLayoutText,
+  showInAddress,
+  useIsLive,
+  useLayoutText,
+} from "@/lib/saved-layout";
 import type { Level } from "@/lib/units";
 
 /** How many changes can be taken back. */
@@ -96,6 +103,33 @@ function ReachWords({ reach }: { reach?: Reach }) {
   );
 }
 
+/**
+ * Keeps a layout's code in the address where nothing else put it there: on a
+ * visit that brought the layout from the browser's storage or from a link of
+ * before there were codes, and when the header's tab for this page, which
+ * leads to the bare address, is picked.
+ *
+ * It is only rendered in the browser. Reading the address while the page is
+ * prerendered would hold the whole board back until a request came.
+ */
+function AddressKeeper({
+  text,
+  code,
+  tables,
+}: {
+  text: string;
+  code: string;
+  tables: CodeTables;
+}) {
+  const pathname = usePathname();
+
+  useEffect(() => {
+    showInAddress(text, code, tables);
+  }, [text, code, tables, pathname]);
+
+  return null;
+}
+
 type BoardPlannerProps = {
   boards: Board[];
   units: BoardUnit[];
@@ -107,11 +141,14 @@ type BoardPlannerProps = {
   levels: Level[];
   /** How many metres one side of a grid square is. */
   metres: number;
+  /** The names a layout's code stands for. */
+  tables: CodeTables;
 };
 
 /**
  * A deployment grid to lay squads out on. The layout is one piece of text,
- * kept in the page address, so the page holds nothing of its own to save.
+ * kept in the page address as a short code, so the page holds nothing of its
+ * own to save.
  */
 export function BoardPlanner({
   boards,
@@ -120,6 +157,7 @@ export function BoardPlanner({
   buildings,
   levels,
   metres,
+  tables,
 }: BoardPlannerProps) {
   const unitsBySlug = useMemo(
     () => new Map(units.map((unit) => [unit.slug, unit])),
@@ -135,7 +173,8 @@ export function BoardPlanner({
     }),
     [boards, unitsBySlug, upgrades, buildings, levels],
   );
-  const text = useLayoutText();
+  const text = useLayoutText(tables);
+  const isLive = useIsLive();
   const { on: board, at: seat, squads, armies, built } = useMemo(
     () => readLayout(text, catalog),
     [text, catalog],
@@ -153,6 +192,17 @@ export function BoardPlanner({
   const current = writeLayout(layout);
   const isBlank =
     current === writeLayout({ ...layout, squads: [], armies: NO_ARMIES });
+  // The board a first visit opens on. Its address is the page's own, bare.
+  const untouched = useMemo(
+    () => writeLayout(readLayout("", catalog)),
+    [catalog],
+  );
+
+  /** The code a layout has in the address. */
+  function codeOf(layoutText: string, written: Layout): string {
+    return layoutText === untouched ? "" : packLayout(written, tables);
+  }
+  const code = codeOf(current, layout);
 
   // Earlier layouts, the unit being set down and the squads that are picked.
   // All three are text: the objects are looked up again on every render. The
@@ -259,11 +309,12 @@ export function BoardPlanner({
   }
 
   function commit(change: Partial<Layout>) {
-    const nextText = writeLayout({ ...layout, ...change });
+    const next = { ...layout, ...change };
+    const nextText = writeLayout(next);
     if (nextText === current) return;
 
     setPast([...past, current].slice(-UNDO_STEPS));
-    saveLayoutText(nextText);
+    saveLayoutText(nextText, codeOf(nextText, next));
   }
 
   /** The tech and the cards every squad of a unit has on one side. */
@@ -440,9 +491,10 @@ export function BoardPlanner({
     setPast(past.slice(0, -1));
     // A squad that stood where it stands now stays picked, so that taking
     // back a tech or a level leaves its controls where they were.
-    const before = readLayout(previous, catalog).squads.map(squadKey);
+    const earlier = readLayout(previous, catalog);
+    const before = earlier.squads.map(squadKey);
     setSelected(groupKeys.filter((key) => before.includes(key)));
-    saveLayoutText(previous);
+    saveLayoutText(previous, codeOf(previous, earlier));
   }
 
   function chooseBoard(id: string) {
@@ -620,10 +672,10 @@ export function BoardPlanner({
     commit({ squads: squads.filter((squad) => !group.includes(squad)) });
   }
 
-  /** The address is the layout, so the link is the address. */
+  /** A layout's link is the board's address with the layout's code. */
   function copyLink() {
     navigator.clipboard
-      .writeText(window.location.href)
+      .writeText(window.location.origin + boardAddress(code))
       .then(
         () => {
           setCopy("Link Copied");
@@ -709,6 +761,7 @@ export function BoardPlanner({
 
   return (
     <div className="mt-6 flex flex-col gap-5">
+      {isLive && <AddressKeeper text={text} code={code} tables={tables} />}
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <div role="group" aria-label="Board" className="flex flex-wrap gap-1.5">
           {boards.map(({ id, name }) => (
