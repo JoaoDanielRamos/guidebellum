@@ -1,0 +1,53 @@
+import { unpackLayout } from "@/lib/board-code";
+import { headline } from "@/lib/board-headline";
+import { tables } from "@/lib/board-tables";
+import { catalog, type Board, type Seat } from "@/lib/boards";
+import {
+  readLayout,
+  sideOf,
+  writeLayout,
+  type Layout,
+} from "@/lib/placement";
+
+/**
+ * Which look the picture of a shared board has. It is part of the picture's
+ * address, and a picture may be kept for a year wherever it was fetched, so
+ * the links already shared only get a new picture when this changes.
+ */
+export const LOOK = "1";
+
+/** Where the picture of the board with this code is. */
+export function pictureAddress(code: string): string {
+  return `/board-picture/${LOOK}/${code}`;
+}
+
+/** A shared board as its link is previewed. */
+export type Preview = {
+  /** See `headline`. */
+  title: string;
+  layout: Layout & { on: Board; at: Seat };
+  /** How many squads each player has. */
+  yours: number;
+  enemy: number;
+};
+
+/**
+ * What to show for a link to the board with this code. Nothing for a code
+ * that cannot be read, and nothing for a board with no squad on it: such a
+ * link is previewed as the page itself.
+ */
+export function previewOf(code: string): Preview | undefined {
+  const packed = unpackLayout(code, tables);
+  if (!packed) return undefined;
+
+  // Through its text, as the page reads it: a squad that cannot stand where
+  // the code puts it is left out here too.
+  const layout = readLayout(writeLayout(packed), catalog);
+  const yours = layout.squads.filter(
+    (squad) => sideOf(layout.at, squad) === "yours",
+  ).length;
+  const enemy = layout.squads.length - yours;
+  if (yours + enemy === 0) return undefined;
+
+  return { title: headline(layout.on.name, yours, enemy), layout, yours, enemy };
+}

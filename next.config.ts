@@ -31,6 +31,18 @@ const nextConfig: NextConfig = {
   ],
   // PostHog's addresses end in a slash, which Next.js would redirect away.
   skipTrailingSlashRedirect: true,
+  // The picture of a shared board reads these from disk as it draws, which
+  // the build cannot see, so they are named for it to send along.
+  outputFileTracingIncludes: {
+    "/board-picture/**": [
+      "app/fonts/*.ttf",
+      "app/icon.svg",
+      "public/units/square/*.png",
+      "public/buildings/*.png",
+      "public/site/command-center.png",
+      "public/site/research-center.png",
+    ],
+  },
   turbopack: {
     rules: {
       "*.css": {
