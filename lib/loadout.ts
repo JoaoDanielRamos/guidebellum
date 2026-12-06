@@ -111,6 +111,19 @@ function combine(rates: number[]): number {
   return bonus * penalty;
 }
 
+/**
+ * Damage per second, from the two rows of the panel that give it: the ATK of
+ * one hit over the attack interval, for one unit or for a squad of them. The
+ * panel's ATK is that of a single hit, so a unit that fires several in one
+ * attack, or whose beam grows the longer it holds, deals more than this.
+ */
+export function getDps(
+  { attack, attackInterval }: Pick<UnitStats, "attack" | "attackInterval">,
+  units = 1,
+): number {
+  return attackInterval > 0 ? Math.round((attack / attackInterval) * units) : 0;
+}
+
 /** How many items the unit can carry with these cards. */
 export function getItemSlots(unit: Unit, cards: Upgrade[]): number {
   if (!unit.canEquipItems) return 0;
