@@ -106,7 +106,7 @@ Select a squad to see its range as a ring, with the metres written on it. A unit
 
 Under the plate are the squad's level and item, and the tech and reinforcement cards of its unit. The plate of a unit you are placing has the same controls from the moment you take it from the list: a level and an item set there go to the next squad you set down and to that one only, so no squad gets them unseen. As in the game, tech and cards are bought for a unit, so every squad of that unit on the same side has them, while a level and an item belong to one squad. All of a unit's tech is there, and it carries four at once, or six for a titan. The ones that change its reach are marked. Of the items and the cards, only those that change reach are listed, and a squad carries one item. Under the unit list are the upgrades for a whole army that add range, Advanced Targeting System and the Command Center's Enhanced Range, for you and for the enemy. The ring follows all of it.
 
-Two counters add up the squads and what they cost, yours and the enemy's. The layout is kept in the page address with everything set on it, so copying the link shares the board, and the browser brings the last one back on the next visit.
+Two counters add up the squads and what they cost, yours and the enemy's. The layout is kept in the page address with everything set on it, packed into a short code after `/board/`, so copying the link shares the board, and the browser brings the last one back on the next visit. A late fight of some forty squads, with their levels, tech, cards and items, makes a link of about 400 characters, where spelled out it would take 2,700. Pasted into Discord or anywhere else that previews links, it shows a picture of the board with the units of both sides. Links copied before the code existed still open.
 
 ![A whole 1v1 board with twenty squads on your field and flank and fifteen enemy squads in red across from them, each side with its two towers, a Defensive Wall and a Rapid-Fire Cannon. A Marksman is picked, with its level, tech and item under its plate, and its two range rings reach into the enemy's field: 225 m on the ground and 255 m in the air](docs/screenshots/board.webp)
 
@@ -161,7 +161,9 @@ The patch marks are the other. The files hold the numbers as they are now and no
 - [Swiper](https://swiperjs.com) for the rows of cards on the powers and upgrades page.
 - [PostHog](https://posthog.com) to count visits. Its script is fetched after the page has loaded, and it is reached through the site's own address.
 
-The data is plain JSON in `data/`, read through small typed helpers in `lib/`. There is no database. The server answers one question at request time, the country a visit comes from, which the host tells it and the visit count needs.
+The data is plain JSON in `data/`, read through small typed helpers in `lib/`. There is no database. The server does three small things at request time. It answers what country a visit comes from, which the host tells it and the visit count needs. To an app that fetches a board's link to preview it, it answers the board's name and where its picture is, and it draws that picture, both from the code in the link. A browser that opens a board's link is sent the one board page, the same at every address, so opening a board costs the server nothing.
+
+A board link's code counts units, items, tech and upgrades by their place in the lists of `data/board-codes.json`. A new name goes at the end of its list and no name ever moves. The build stops when a change would make a link already shared mean another board. After a name is added it stops once more, until the list is sealed again in `lib/board-guard.ts` with the two values its message gives. It also stops if the game grows past what a code can say, such as a level above 15.
 
 ## Running it locally
 
@@ -180,6 +182,7 @@ Then open [http://localhost:3000](http://localhost:3000).
 | `npm run build` | Builds the site for production |
 | `npm run start` | Serves the production build |
 | `npm run lint` | Runs ESLint |
+| `npm test` | Runs the tests, which needs Node.js 22.18 or newer |
 
 A copy of the site counts nothing. To count visits in yours, make a project at PostHog and put its token in `.env.local`:
 
@@ -192,10 +195,10 @@ The token is public by design, since all it can do is send events. `next.config.
 ## Project layout
 
 ```
-app/          the unit grid, one page per unit, powers and upgrades, specialists, the unit lab, the board planner
+app/          the unit grid, one page per unit, powers and upgrades, specialists, the unit lab, the board planner, and the card and the picture a shared board is previewed with
 components/   interface pieces, styled with Tailwind
-data/         units, tags, items, levels, upgrades, center upgrades, openings, boards, button sounds, matchups and the last patch as JSON
-lib/          typed access to the data, the stat list, the item rules, the lab's arithmetic, the board's placement rules and ranges, the button sounds and the visit count
+data/         units, tags, items, levels, upgrades, center upgrades, openings, boards, the lists behind board links, button sounds, matchups and the last patch as JSON
+lib/          typed access to the data, the stat list, the item rules, the lab's arithmetic, the board's placement rules and ranges, the code of a board link, the button sounds and the visit count
 public/       artwork, icons and button sounds from the game
 ```
 
