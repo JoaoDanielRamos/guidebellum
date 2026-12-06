@@ -14,8 +14,11 @@ const nextConfig: NextConfig = {
     // Unit artwork is small at source, so it is re-encoded above the default 75.
     qualities: [75, 90],
   },
-  // What the browser sends to `/relay` goes on to PostHog. See `lib/analytics.ts`.
   rewrites: async () => [
+    // A board's address is `/board/` and its layout's code. Each of them is
+    // the one board page, which reads the code itself.
+    { source: "/board/:layout+", destination: "/board" },
+    // What the browser sends to `/relay` goes on to PostHog. See `lib/analytics.ts`.
     {
       source: "/relay/static/:path*",
       destination: `${POSTHOG.files}/static/:path*`,
