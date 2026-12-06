@@ -1,0 +1,33 @@
+name: Checks
+
+# The host builds every pull request. This runs what a build leaves out: the
+# linter and the tests, and the type check with them.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Lint, types and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      # The type check reads the route types that Next.js writes.
+      - run: npx next typegen
+      - run: npx tsc --noEmit
+      - run: npm test
