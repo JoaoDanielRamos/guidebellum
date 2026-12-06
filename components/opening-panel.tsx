@@ -54,6 +54,47 @@ function Term({
   );
 }
 
+/** What lies behind the panel: a glow where the art is, and the blueprint paper. */
+function Backdrop() {
+  return (
+    <span
+      aria-hidden="true"
+      className="absolute inset-px -z-1 overflow-hidden [clip-path:var(--shape)]"
+    >
+      <span className="absolute inset-0 bg-[radial-gradient(40%_90%_at_24%_50%,rgb(56_105_177/0.32),transparent_75%)]" />
+      <span
+        className={`absolute inset-y-0 left-50 hidden w-160 mask-r-from-15% mask-r-to-85% lg:block ${BLUEPRINT}`}
+      />
+    </span>
+  );
+}
+
+/** The slanted pane that holds the specialist's art, with its bright edge. */
+function ArtPane({
+  pane,
+  children,
+}: {
+  /** What is in the pane and cut to its slant. */
+  pane?: ReactNode;
+  /** What stands over the pane, clear of the cut. */
+  children?: ReactNode;
+}) {
+  return (
+    <div className="relative m-px min-h-[372px] w-[293px] max-w-[calc(100%-2px)] [grid-area:art]">
+      <span
+        aria-hidden="true"
+        className={`absolute inset-0 bg-edge-bright ${SLANT}`}
+      />
+      <span
+        className={`absolute inset-0 overflow-hidden bg-panel ${SLANT_INSIDE}`}
+      >
+        {pane}
+      </span>
+      {children}
+    </div>
+  );
+}
+
 type OpeningPanelProps = {
   specialist: OpeningSpecialist;
   lineup: OpeningLineup;
@@ -82,15 +123,7 @@ export function OpeningPanel({
       aria-label="Your opening"
       className={`${frameStyles()} mt-5 ${PLACES}`}
     >
-      <span
-        aria-hidden="true"
-        className="absolute inset-px -z-1 overflow-hidden [clip-path:var(--shape)]"
-      >
-        <span className="absolute inset-0 bg-[radial-gradient(40%_90%_at_24%_50%,rgb(56_105_177/0.32),transparent_75%)]" />
-        <span
-          className={`absolute inset-y-0 left-50 hidden w-160 mask-r-from-15% mask-r-to-85% lg:block ${BLUEPRINT}`}
-        />
-      </span>
+      <Backdrop />
 
       {/*
         The specialist's card art, whole and at its own size: the game has no
@@ -99,26 +132,23 @@ export function OpeningPanel({
         its line down the left and its ticks down the right. The art ends in
         the pane's own navy, which carries on below it under the name.
       */}
-      <div className="relative m-px min-h-[372px] w-[293px] max-w-[calc(100%-2px)] [grid-area:art]">
-        <span
-          aria-hidden="true"
-          className={`absolute inset-0 bg-edge-bright ${SLANT}`}
-        />
-        <span
-          className={`absolute inset-0 overflow-hidden bg-panel ${SLANT_INSIDE}`}
-        >
-          <Artwork
-            src={specialist.image}
-            alt=""
-            width={324}
-            height={338}
-            sizes="324px"
-            quality={90}
-            preload
-            className="absolute -top-[38px] -left-[5px] h-[338px] w-[324px] max-w-none"
-          />
-          <span className="absolute inset-x-0 top-[280px] h-5 bg-linear-to-b from-panel/0 to-panel" />
-        </span>
+      <ArtPane
+        pane={
+          <>
+            <Artwork
+              src={specialist.image}
+              alt=""
+              width={324}
+              height={338}
+              sizes="324px"
+              quality={90}
+              preload
+              className="absolute -top-[38px] -left-[5px] h-[338px] w-[324px] max-w-none"
+            />
+            <span className="absolute inset-x-0 top-[280px] h-5 bg-linear-to-b from-panel/0 to-panel" />
+          </>
+        }
+      >
         {/* Clear of the slant, which is at its widest down here. */}
         <div className="absolute right-11 bottom-4 left-4.5">
           <h2 className="font-display text-lg leading-tight text-white">
@@ -126,7 +156,7 @@ export function OpeningPanel({
           </h2>
           <HpChange value={specialist.hp} className="mt-1" />
         </div>
-      </div>
+      </ArtPane>
 
       <div className="flex min-w-0 flex-col gap-2.5 px-6 pt-6 [grid-area:about] sm:pl-7 lg:pr-0">
         <p className="max-w-[56ch] text-xl leading-tight">
@@ -190,5 +220,23 @@ export function OpeningPanel({
         </span>
       </div>
     </section>
+  );
+}
+
+/**
+ * The panel with no opening in it yet: its frame and the empty pane of the
+ * art. The page is prerendered with it, and it stands until the browser has
+ * drawn an opening. It is as tall as the panel of a specialist that hands
+ * nothing out, which most are, so that little below it moves when it fills.
+ */
+export function UndealtPanel() {
+  return (
+    <div
+      aria-busy="true"
+      className={`${frameStyles()} mt-5 min-h-256 sm:min-h-[631px] lg:min-h-[389px] ${PLACES}`}
+    >
+      <Backdrop />
+      <ArtPane />
+    </div>
   );
 }
