@@ -42,7 +42,7 @@ function toEntry(upgrade: Upgrade, heading?: "h4") {
   return {
     id: upgrade.id,
     category: upgrade.category,
-    cost: upgrade.cost,
+    tier: upgrade.tier,
     card: <ReinforcementCard upgrade={upgrade} heading={heading} />,
   };
 }
