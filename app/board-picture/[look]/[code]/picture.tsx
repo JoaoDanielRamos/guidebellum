@@ -4,10 +4,8 @@ import {
   displayWidth,
   roomBeside,
   ROW,
-  textWidth,
   TILE_GAP,
 } from "@/lib/board-bar";
-import { tally } from "@/lib/board-headline";
 import type { Preview } from "@/lib/board-preview";
 import {
   boardUnits,
@@ -644,11 +642,7 @@ const FRAME: CSSProperties = {
  * every line of the grid and the squads' levels, under one row that has the
  * names and the units.
  */
-export async function drawn({
-  layout,
-  yours,
-  enemy,
-}: Preview): Promise<ReactElement> {
+export async function drawn({ layout }: Preview): Promise<ReactElement> {
   const { on, at: seat, squads, built } = layout;
   const withFaces = squads.length <= MOST_PORTRAITS;
 
@@ -717,7 +711,6 @@ export async function drawn({
       : undefined;
 
   const board = { seat, placed, stood, towers };
-  const count = tally(yours, enemy);
   let body: ReactElement;
 
   if (half) {
@@ -729,9 +722,8 @@ export async function drawn({
     // The units have what the row has left between the site's name and the
     // board's, less the room kept clear on each side of them.
     const title = `${on.name.toUpperCase()} BOARD`;
-    const named = Math.max(displayWidth(title, 24), textWidth(count, 26));
     const bar = barOf(
-      roomBeside(named),
+      roomBeside(displayWidth(title, 24)),
       sides.map((side) => rosters[side].length),
     );
 
@@ -784,30 +776,10 @@ export async function drawn({
                 </div>
               ))}
             </div>
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "flex-end",
-                marginLeft: ROW.after,
-              }}
-            >
+            <div style={{ display: "flex", marginLeft: ROW.after }}>
               <Label color="#ffffff" size={24}>
                 {title}
               </Label>
-              <div
-                style={{
-                  display: "flex",
-                  marginTop: 8,
-                  fontFamily: BODY,
-                  fontWeight: 500,
-                  fontSize: 26,
-                  color: SKY,
-                  lineHeight: 1,
-                }}
-              >
-                {count}
-              </div>
             </div>
           </div>
         </div>
@@ -866,19 +838,6 @@ export async function drawn({
               }}
             >
               {`${on.name} Board`}
-            </div>
-            <div
-              style={{
-                display: "flex",
-                marginTop: 12,
-                fontFamily: BODY,
-                fontWeight: 500,
-                fontSize: 32,
-                color: SKY,
-                lineHeight: 1,
-              }}
-            >
-              {count}
             </div>
             {sides.map((side, index) => (
               <div

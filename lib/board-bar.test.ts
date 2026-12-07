@@ -5,7 +5,6 @@ import {
   displayWidth,
   roomBeside,
   ROW,
-  textWidth,
   TILE_GAP,
 } from "./board-bar.ts";
 
@@ -25,12 +24,6 @@ test("a line of the display type is never taken for narrower than it is drawn", 
 
 test("nor is it taken for much wider, which would cost the units their room", () => {
   assert.ok(displayWidth("2V2 COMPACT BOARD", 24) <= 337 + 48);
-});
-
-test("the same holds for the text type", () => {
-  assert.ok(textWidth("22 squads against 16", 26) >= 187);
-  assert.ok(textWidth("130 squads against 120", 26) >= 206.4);
-  assert.ok(textWidth("22 squads against 16", 26) <= 187 + 50);
 });
 
 test("a few units of one side alone are drawn large on one row", () => {

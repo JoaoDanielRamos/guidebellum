@@ -7,8 +7,8 @@ import { SHARED, SITE_URL } from "@/lib/site";
 
 /**
  * What an app is sent when it fetches a board's link to preview it: the
- * board's name, how many squads it has and where its picture is. Such a
- * request for `/board/` and a code is sent here by `next.config.ts`.
+ * board's name and where its picture is. Such a request for `/board/` and a
+ * code is sent here by `next.config.ts`.
  *
  * An address that is not a board with squads on it goes on to the page,
  * and is previewed as the page.
@@ -28,7 +28,7 @@ export async function GET(
     page: `${SITE_URL}/board`,
     open: `/board#${writeLayout(preview.layout)}`,
     picture: SITE_URL + pictureAddress(code),
-    alt: `A Mechabellum board on ${SHARED.siteName}. ${preview.title}.`,
+    alt: `A Mechabellum board on ${SHARED.siteName}. ${preview.words}.`,
     site: SHARED,
   });
 

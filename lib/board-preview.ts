@@ -1,5 +1,5 @@
 import { unpackLayout } from "@/lib/board-code";
-import { headline } from "@/lib/board-headline";
+import { described, headline } from "@/lib/board-headline";
 import { tables } from "@/lib/board-tables";
 import { catalog, type Board, type Seat } from "@/lib/boards";
 import {
@@ -14,7 +14,7 @@ import {
  * address, and a picture may be kept for a year wherever it was fetched, so
  * the links already shared only get a new picture when this changes.
  */
-export const LOOK = "1";
+export const LOOK = "2";
 
 /** Where the picture of the board with this code is. */
 export function pictureAddress(code: string): string {
@@ -25,10 +25,9 @@ export function pictureAddress(code: string): string {
 export type Preview = {
   /** See `headline`. */
   title: string;
+  /** See `described`. */
+  words: string;
   layout: Layout & { on: Board; at: Seat };
-  /** How many squads each player has. */
-  yours: number;
-  enemy: number;
 };
 
 /**
@@ -49,5 +48,9 @@ export function previewOf(code: string): Preview | undefined {
   const enemy = layout.squads.length - yours;
   if (yours + enemy === 0) return undefined;
 
-  return { title: headline(layout.on.name, yours, enemy), layout, yours, enemy };
+  return {
+    title: headline(layout.on.name),
+    words: described(layout.on.name, yours, enemy),
+    layout,
+  };
 }
