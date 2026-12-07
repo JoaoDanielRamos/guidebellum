@@ -1,8 +1,8 @@
 /**
  * The arithmetic of the row above a board that the share picture draws
  * large: the site's name, then each side's units, then the board's name.
- * The drawing cannot measure its own text, so the widths here are the most
- * a line can take, read off the two typefaces.
+ * The drawing cannot measure its own text, so the width here is the most a
+ * line can take, read off the typeface.
  */
 
 /**
@@ -32,8 +32,6 @@ const DISPLAY_LETTER = 0.82;
 const WIDER: Record<string, number> = { M: 1.01, W: 1.16 };
 /** What the picture puts between two letters of the display type. */
 const DISPLAY_SPACING = 0.1;
-/** How wide a digit or a small letter of the text type is at most. */
-const TEXT_LETTER = 0.45;
 
 /** The most pixels a line of capitals and digits takes in the display type. */
 export function displayWidth(text: string, size: number): number {
@@ -43,11 +41,6 @@ export function displayWidth(text: string, size: number): number {
   }
 
   return letters * size;
-}
-
-/** The most pixels a line takes in the text type. */
-export function textWidth(text: string, size: number): number {
-  return text.length * TEXT_LETTER * size;
 }
 
 /**

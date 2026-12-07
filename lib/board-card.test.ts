@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { cardPage } from "./board-card.ts";
 
 const CARD = {
-  title: "2v2 Compact Board: 12 squads | Guidebellum",
+  title: "2v2 Compact Board | Guidebellum",
   description: "Open it to move the squads, change tech and see every range.",
   address: "https://www.guidebellum.com/board/1QAYAGQAEYgA",
   page: "https://www.guidebellum.com/board",
@@ -79,7 +79,7 @@ test("a person who lands on a card finds a way to the board that leads to no car
 
   assert.ok(body.includes(`<a href="${CARD.open}">`));
   assert.ok(!body.includes(`href="${CARD.address}"`));
-  assert.ok(body.includes("2v2 Compact Board: 12 squads"));
+  assert.ok(body.includes(CARD.title));
 });
 
 test("what a card is given is text, never markup", () => {

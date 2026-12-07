@@ -1,6 +1,6 @@
 /** What a card says of one board. Addresses are whole, with the site's own in front. */
 export type Card = {
-  /** The board's name and count of squads, with the site's name after it. */
+  /** The board's name, with the site's name after it. */
   title: string;
   description: string;
   /** Where the board is, and where the page is that search engines are pointed at. */
