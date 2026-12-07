@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { LOOK, previewOf } from "@/lib/board-preview";
+import { LOOK, pictureAddress, previewOf } from "@/lib/board-preview";
 import { fonts } from "./files";
 import { drawn, HEIGHT, WIDTH } from "./picture";
 
@@ -11,14 +11,22 @@ import { drawn, HEIGHT, WIDTH } from "./picture";
  * whatever fetched a picture may keep it for a year: a look that changes is
  * given another number. See `LOOK`. An address that is not a board with
  * squads on it gets no picture and costs nothing to turn away.
+ *
+ * An address with the number of another look is one a chat kept from when
+ * the link was pasted. It is sent on to the picture as it looks now, so a
+ * change of look does not leave old messages with a broken picture.
  */
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: RouteContext<"/board-picture/[look]/[code]">,
 ) {
   const { look, code } = await params;
-  const preview = look === LOOK ? previewOf(code) : undefined;
+  const preview = previewOf(code);
   if (!preview) return new Response("No such picture", { status: 404 });
+
+  if (look !== LOOK) {
+    return Response.redirect(new URL(pictureAddress(code), request.url), 308);
+  }
 
   // Drawn to the end before anything is sent: a drawing that failed halfway
   // would otherwise go out as half a picture, to be kept for a year.
