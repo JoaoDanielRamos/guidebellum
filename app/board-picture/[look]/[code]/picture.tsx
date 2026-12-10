@@ -6,7 +6,7 @@ import {
   ROW,
   TILE_GAP,
 } from "@/lib/board-bar";
-import type { Preview } from "@/lib/board-preview";
+import { THUMB, type Preview } from "@/lib/board-preview";
 import {
   boardUnits,
   buildings,
@@ -23,6 +23,7 @@ import {
   type Squad,
   type Standing,
 } from "@/lib/placement";
+import { isEnemyUntouched } from "@/lib/strategy-parts";
 import { picture } from "./files";
 
 // The drawing is made by a library that reads inline styles and no classes,
@@ -634,16 +635,16 @@ const FRAME: CSSProperties = {
 };
 
 /**
- * The picture of a shared board.
- *
- * A board with squads on both halves is drawn whole, on the right, with the
- * site's name, the board's and each side's units on the left. One with every
- * squad on one half is drawn as that half alone, nearly twice as large, with
- * every line of the grid and the squads' levels, under one row that has the
- * names and the units.
+ * What the board of a layout is drawn from: its squads, its buildings and
+ * the towers, each with its picture. `emptyEnemy` leaves the enemy's
+ * buildings out, for a board whose author set nothing on that side. The two
+ * towers every board has stay.
  */
-export async function drawn({ layout }: Preview): Promise<ReactElement> {
-  const { on, at: seat, squads, built } = layout;
+async function boardOf(
+  layout: Preview["layout"],
+  emptyEnemy = false,
+): Promise<Pick<BoardProps, "seat" | "placed" | "stood" | "towers">> {
+  const { at: seat, squads, built } = layout;
   const withFaces = squads.length <= MOST_PORTRAITS;
 
   const placed: Placed[] = await Promise.all(
@@ -663,10 +664,12 @@ export async function drawn({ layout }: Preview): Promise<ReactElement> {
     }),
   );
   const stood = await Promise.all(
-    standing(seat, built, buildings).map(async (one) => ({
-      ...one,
-      face: await picture(one.building.icon),
-    })),
+    standing(seat, built, buildings)
+      .filter(({ side }) => !(emptyEnemy && side === "enemy"))
+      .map(async (one) => ({
+        ...one,
+        face: await picture(one.building.icon),
+      })),
   );
   const towers = await Promise.all(
     (["yours", "enemy"] as const).flatMap((side) =>
@@ -679,6 +682,55 @@ export async function drawn({ layout }: Preview): Promise<ReactElement> {
       ),
     ),
   );
+
+  return { seat, placed, stood, towers };
+}
+
+/**
+ * The small picture of a board: the whole board and nothing beside it, the
+ * same size for every board, with a narrower board in the middle. A
+ * strategy has it in a list.
+ *
+ * An enemy side the author left as the board starts it is drawn empty,
+ * without its wall and its cannon: the strategy says nothing of the enemy.
+ */
+export async function thumbnail({ layout }: Preview): Promise<ReactElement> {
+  const seat = layout.at;
+  const board = await boardOf(layout, isEnemyUntouched(layout));
+  const cell = Math.min(
+    Math.floor(THUMB.width / seat.columns),
+    Math.floor(THUMB.height / seat.rows),
+  );
+
+  return (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        width: THUMB.width,
+        height: THUMB.height,
+        backgroundColor: VOID,
+      }}
+    >
+      <Board {...board} cell={cell} fine={false} levels={false} />
+    </div>
+  );
+}
+
+/**
+ * The picture of a shared board.
+ *
+ * A board with squads on both halves is drawn whole, on the right, with the
+ * site's name, the board's and each side's units on the left. One with every
+ * squad on one half is drawn as that half alone, nearly twice as large, with
+ * every line of the grid and the squads' levels, under one row that has the
+ * names and the units.
+ */
+export async function drawn({ layout }: Preview): Promise<ReactElement> {
+  const { on, at: seat } = layout;
+  const board = await boardOf(layout);
+  const { placed } = board;
   const icon = await picture("app/icon.svg");
 
   /** A side's units in the order of the game's collection screen. */
@@ -710,7 +762,6 @@ export async function drawn({ layout }: Preview): Promise<ReactElement> {
       ? { from: seat.enemy.row, count: seat.enemy.rows }
       : undefined;
 
-  const board = { seat, placed, stood, towers };
   let body: ReactElement;
 
   if (half) {

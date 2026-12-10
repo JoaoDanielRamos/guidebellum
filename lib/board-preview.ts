@@ -21,6 +21,21 @@ export function pictureAddress(code: string): string {
   return `/board-picture/${LOOK}/${code}`;
 }
 
+/**
+ * Which look the small picture of a board has, the one a strategy has in a
+ * list. It is numbered apart from the picture of a shared link, so either
+ * can change without the other being drawn again.
+ */
+export const THUMB_LOOK = "1";
+
+/** How large the small picture is, whatever the board. */
+export const THUMB = { width: 648, height: 558 };
+
+/** Where the small picture of the board with this code is. */
+export function thumbAddress(code: string): string {
+  return `/board-thumb/${THUMB_LOOK}/${code}`;
+}
+
 /** A shared board as its link is previewed. */
 export type Preview = {
   /** See `headline`. */

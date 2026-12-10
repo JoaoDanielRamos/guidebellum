@@ -7,6 +7,19 @@ const POSTHOG = {
   files: "https://us-assets.i.posthog.com",
 };
 
+/**
+ * What the pictures of a board read from disk as they are drawn. The build
+ * cannot see it, so the files are named for it to send along.
+ */
+const PICTURE_FILES = [
+  "app/fonts/*.ttf",
+  "app/icon.svg",
+  "public/units/square/*.png",
+  "public/buildings/*.png",
+  "public/site/command-center.png",
+  "public/site/research-center.png",
+];
+
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
@@ -43,17 +56,11 @@ const nextConfig: NextConfig = {
   ],
   // PostHog's addresses end in a slash, which Next.js would redirect away.
   skipTrailingSlashRedirect: true,
-  // The picture of a shared board reads these from disk as it draws, which
-  // the build cannot see, so they are named for it to send along.
+  // The picture of a shared board, and the small one a strategy has in a
+  // list.
   outputFileTracingIncludes: {
-    "/board-picture/**": [
-      "app/fonts/*.ttf",
-      "app/icon.svg",
-      "public/units/square/*.png",
-      "public/buildings/*.png",
-      "public/site/command-center.png",
-      "public/site/research-center.png",
-    ],
+    "/board-picture/**": PICTURE_FILES,
+    "/board-thumb/**": PICTURE_FILES,
   },
   turbopack: {
     rules: {
