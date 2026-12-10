@@ -110,9 +110,9 @@ export type BoardUnit = Pick<
   | "techSlots"
   | "techs"
 > & {
-  /** Of the items it can carry, the ones that change its reach. */
+  /** The items it can carry. */
   items: Item[];
-  /** Of the cards that change it and no other unit, the ones that change its reach. */
+  /** The cards that change it and no other unit. */
   cards: Upgrade[];
   /** The ids of the army upgrades that reach it. */
   army: string[];
@@ -144,8 +144,8 @@ export const boardUnits: BoardUnit[] = units.map((unit) => {
     levelCost: unit.levelCost,
     techSlots: unit.techSlots,
     techs: unit.techs,
-    items: getUnitItems(unit).filter(({ effects }) => changesReach(effects)),
-    cards: getUnitUpgrades(unit).filter(({ effects }) => changesReach(effects)),
+    items: getUnitItems(unit),
+    cards: getUnitUpgrades(unit),
     army: armyUpgrades
       .filter((upgrade) => reaching.some(({ id }) => id === upgrade.id))
       .map(({ id }) => id),

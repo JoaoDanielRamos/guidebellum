@@ -307,6 +307,8 @@ export function BoardPlanner({
       reach: reachOf(held, hand.side) ?? "melee",
       tray: (
         <BoardLoadout
+          // A list left open is not carried over to the next squad in hand.
+          key={`${hand.side} ${hand.unit.slug} ${armed ? "placing" : groupKeys[0]}`}
           ref={tray}
           unit={hand.unit}
           side={hand.side}

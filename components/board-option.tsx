@@ -21,14 +21,90 @@ const ART = {
 /** What is picked is lit and ticked in its side's colour. */
 const PICKED: Record<Side, { lit: string; tick: string }> = {
   yours: {
-    lit: "aria-pressed:border-edge-bright aria-pressed:shadow-[0_0_0.5rem_rgb(136_176_236/0.7)]",
+    lit: "border-edge-bright shadow-[0_0_0.5rem_rgb(136_176_236/0.7)]",
     tick: "bg-edge-bright text-void",
   },
   enemy: {
-    lit: "aria-pressed:border-red-400 aria-pressed:shadow-[0_0_0.5rem_rgb(248_113_113/0.7)]",
+    lit: "border-red-400 shadow-[0_0_0.5rem_rgb(248_113_113/0.7)]",
     tick: "bg-red-400 text-void",
   },
 };
+
+type OptionSquareProps = {
+  icon: string;
+  art: keyof typeof ART;
+  /** Whose it is, which colours it once it is picked. */
+  side: Side;
+  picked: boolean;
+  /** Set where the option cannot be added. */
+  unavailable?: boolean;
+  /** Set on an option that changes how far the unit reaches. */
+  reaches?: boolean;
+  /** Set to send the picture's own file, with no resized copy made of it. */
+  asIs?: boolean;
+  /** How large it is. */
+  className?: string;
+};
+
+/**
+ * The square itself, with no button of its own: the picture on its ground,
+ * lit and ticked once picked. It answers to the pointer over the button it is
+ * in, which is marked `group/option`.
+ */
+export function OptionSquare({
+  icon,
+  art,
+  side,
+  picked,
+  unavailable = false,
+  reaches = false,
+  asIs = false,
+  className = "size-9",
+}: OptionSquareProps) {
+  const { tile, image } = ART[art];
+  const { lit, tick } = PICKED[side];
+
+  return (
+    <span
+      className={`relative block shrink-0 border transition-[border-color,box-shadow] ${
+        picked
+          ? lit
+          : unavailable
+            ? "border-transparent"
+            : "border-transparent group-hover/option:border-edge"
+      } ${tile} ${className}`}
+    >
+      <Artwork
+        src={icon}
+        alt=""
+        width={128}
+        height={128}
+        sizes="2.25rem"
+        loading="eager"
+        unoptimized={asIs}
+        className={`size-full transition-opacity ${image} ${
+          unavailable
+            ? "opacity-30"
+            : picked
+              ? ""
+              : "opacity-60 group-hover/option:opacity-100"
+        }`}
+      />
+      {reaches && (
+        <span className="absolute top-0 right-0 grid size-3.5 place-items-center bg-void/85 text-sky">
+          <GameIcon src="/ui/range.png" className="size-3" />
+        </span>
+      )}
+      {picked && (
+        <span
+          className={`absolute right-0 bottom-0 grid size-3.5 place-items-center ${tick}`}
+        >
+          <CheckIcon className="size-2.5" />
+        </span>
+      )}
+    </span>
+  );
+}
 
 type BoardOptionProps = {
   name: string;
@@ -42,6 +118,8 @@ type BoardOptionProps = {
   unavailable?: boolean;
   /** Set on an option that changes how far the unit reaches. */
   reaches?: boolean;
+  /** Set to send the picture's own file, with no resized copy made of it. */
+  asIs?: boolean;
   /** Where its tooltip opens: above the block it is in, or below it. */
   tip: "over" | "under";
   onToggle: () => void;
@@ -61,11 +139,10 @@ export function BoardOption({
   pressed,
   unavailable = false,
   reaches = false,
+  asIs = false,
   tip,
   onToggle,
 }: BoardOptionProps) {
-  const { tile, image } = ART[art];
-  const { lit, tick } = PICKED[side];
   const told = useId();
 
   return (
@@ -77,31 +154,17 @@ export function BoardOption({
         aria-pressed={pressed}
         aria-disabled={unavailable}
         onClick={unavailable ? undefined : onToggle}
-        className={`group/option relative block size-9 border border-transparent transition-[border-color,box-shadow] hover:border-edge aria-disabled:cursor-not-allowed aria-disabled:hover:border-transparent ${lit} ${tile}`}
+        className="group/option block aria-disabled:cursor-not-allowed"
       >
-        <Artwork
-          src={icon}
-          alt=""
-          width={128}
-          height={128}
-          sizes="2.25rem"
-          loading="eager"
-          className={`size-full transition-opacity group-aria-disabled/option:opacity-30 ${image} ${
-            pressed ? "" : "opacity-60 group-hover/option:opacity-100"
-          }`}
+        <OptionSquare
+          icon={icon}
+          art={art}
+          side={side}
+          picked={pressed}
+          unavailable={unavailable}
+          reaches={reaches}
+          asIs={asIs}
         />
-        {reaches && (
-          <span className="absolute top-0 right-0 grid size-3.5 place-items-center bg-void/85 text-sky">
-            <GameIcon src="/ui/range.png" className="size-3" />
-          </span>
-        )}
-        {pressed && (
-          <span
-            className={`absolute right-0 bottom-0 grid size-3.5 place-items-center ${tick}`}
-          >
-            <CheckIcon className="size-2.5" />
-          </span>
-        )}
       </button>
       {/* The tooltip is for the eye. This tells a screen reader the same. */}
       <span id={told} hidden>
