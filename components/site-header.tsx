@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
+import { AccountCorner, SignInLink } from "@/components/account-corner";
 import { SiteNav, SiteNavFallback } from "@/components/site-nav";
 import { SoundToggle } from "@/components/sound-toggle";
 import { units } from "@/lib/units";
@@ -75,20 +76,37 @@ export function SiteHeader() {
         <div className="absolute inset-y-0 -left-[50vw] right-1/2 -z-10 bg-linear-to-r from-void/90 from-50% to-transparent" />
         <div className="absolute -inset-x-[50vw] bottom-0 -z-10 h-16 bg-linear-to-t from-void/90 to-transparent" />
 
-        <div className="pt-5 pb-4 md:pt-8 md:pb-6 lg:pt-10 lg:pb-8">
+        {/*
+         * On a phone the tagline shares its row with the account, and
+         * folds when the account needs the room. From `sm` up the account
+         * leaves the row and joins the sound button in the corner.
+         */}
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 gap-y-1 pt-5 sm:block sm:pb-4 md:pt-8 md:pb-6 lg:pt-10 lg:pb-8">
           <Link
             href="/"
-            className="bg-linear-to-b from-white to-sky bg-clip-text font-display text-2xl font-bold tracking-wide text-transparent uppercase drop-shadow-[0_0_1.5rem_rgb(56_105_177/0.75)] sm:text-4xl lg:text-5xl"
+            className="col-start-1 row-start-1 justify-self-start bg-linear-to-b from-white to-sky bg-clip-text font-display text-2xl font-bold tracking-wide whitespace-nowrap text-transparent uppercase drop-shadow-[0_0_1.5rem_rgb(56_105_177/0.75)] sm:text-4xl lg:text-5xl"
           >
             Guidebellum
           </Link>
-          <p className="mt-1 text-base text-sky sm:text-xl lg:mt-2 lg:text-2xl">
+          <p className="col-start-1 row-start-2 pb-5 text-base text-sky sm:mt-1 sm:pb-0 sm:text-xl lg:mt-2 lg:text-2xl">
             The unofficial field manual for Mechabellum.
           </p>
-        </div>
 
-        {/* After the wordmark for the keyboard, in the corner for the eye. */}
-        <SoundToggle className="absolute! top-3 right-4 sm:right-6 md:top-4" />
+          {/*
+           * After the wordmark for the keyboard, in the corner for the
+           * eye. Side by side where the wordmark leaves room, one under
+           * the other where it does not.
+           */}
+          <div className="contents sm:absolute sm:top-3 sm:right-6 sm:flex sm:flex-col sm:items-end sm:gap-1 md:top-4 lg:flex-row lg:items-start lg:gap-2">
+            <SoundToggle className="max-sm:absolute! max-sm:top-3 max-sm:right-4" />
+            <div className="col-start-2 row-start-2 justify-self-end">
+              {/* The way back it offers depends on the path, as the tabs do. */}
+              <Suspense fallback={<SignInLink />}>
+                <AccountCorner />
+              </Suspense>
+            </div>
+          </div>
+        </div>
 
         {/* Which tab is current depends on the path, and a unit page is
             prerendered once without one. */}

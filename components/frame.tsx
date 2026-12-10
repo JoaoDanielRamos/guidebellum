@@ -41,6 +41,9 @@ const TONES = {
     "before:bg-red-400 after:bg-linear-to-b after:from-red-800 after:to-red-950",
   /** A dark plate edged in red, for what cannot be undone. */
   danger: "before:bg-red-400 after:bg-void",
+  /** The orange of the Verified badge, glowing faintly on a dark plate. */
+  verified:
+    "before:bg-credit after:bg-void after:bg-linear-to-b after:from-credit/28 after:to-credit/12",
 };
 
 type FrameStyle = {
