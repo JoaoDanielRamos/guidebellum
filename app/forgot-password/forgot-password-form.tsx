@@ -1,0 +1,100 @@
+"use client";
+
+import Link from "next/link";
+import { useState, type SubmitEvent } from "react";
+import { Button } from "@/components/button";
+import { TextField } from "@/components/text-field";
+import { authClient, FAILED } from "@/lib/auth-client";
+
+export function ForgotPasswordForm() {
+  const [sent, setSent] = useState(false);
+  const [problem, setProblem] = useState<string>();
+  const [busy, setBusy] = useState(false);
+
+  async function send(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const email = String(new FormData(event.currentTarget).get("email"));
+
+    setBusy(true);
+    setProblem(undefined);
+
+    try {
+      const { error } = await authClient.requestPasswordReset({
+        email,
+        redirectTo: "/reset-password",
+      });
+
+      // The same answer whether or not the email has an account. Only a
+      // limit on asking, or no answer at all, says something else.
+      if (error?.status === 429) {
+        setProblem("That's enough for now. Try again in an hour.");
+      } else if (error && error.status >= 500) {
+        setProblem(FAILED);
+      } else {
+        setSent(true);
+      }
+    } catch {
+      setProblem(FAILED);
+    }
+
+    setBusy(false);
+  }
+
+  if (sent) {
+    return (
+      <div className="mt-6">
+        <p role="status" className="text-xl text-text">
+          If that email has an account, a link is on its way.
+        </p>
+        <p className="mt-3 text-lg text-text-dim">
+          It works for an hour, and only once.
+        </p>
+        <p className="mt-6">
+          <Link
+            href="/sign-in"
+            className="text-base text-sky underline-offset-4 hover:underline"
+          >
+            Back to Sign In
+          </Link>
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-6">
+      <p className="text-lg">
+        Enter the email you signed up with, and we will send a link to set a new
+        password.
+      </p>
+      <form method="post" onSubmit={send} className="mt-4 space-y-4">
+        <TextField
+          label="Email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          placeholder="you@example.com"
+          required
+        />
+
+        {problem && (
+          <p role="alert" className="text-base text-red-300">
+            {problem}
+          </p>
+        )}
+
+        <div className="flex items-center justify-between gap-4">
+          <Link
+            href="/sign-in"
+            className="text-base text-sky underline-offset-4 hover:underline"
+          >
+            Back to Sign In
+          </Link>
+          <Button kind="main" type="submit" disabled={busy} className="px-8">
+            Send Link
+          </Button>
+        </div>
+      </form>
+    </div>
+  );
+}
