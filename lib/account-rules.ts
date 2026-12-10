@@ -127,6 +127,12 @@ export const SERVICE_NAMES: Record<Service, string> = {
   steam: "Steam",
 };
 
+/**
+ * Where a trip to Steam starts. It answers by sending the browser on, so a
+ * link to it is a plain one, followed with a page load.
+ */
+export const STEAM_SIGN_IN = "/api/auth/steam/sign-in";
+
 export function isService(value: unknown): value is Service {
   return SERVICES.some((service) => service === value);
 }
@@ -198,6 +204,25 @@ export function mayAutoLink(existing: { emailVerified: boolean }): boolean {
   return existing.emailVerified;
 }
 
+/** How old a sign-in may be when the ways in to its account are changed. */
+const RECENT_SIGN_IN = 24 * 60 * 60 * 1000;
+
+/**
+ * Whether a sign-in is a day old at most. Adding or removing a way in to an
+ * account asks for that, so that a browser left signed in somewhere is not
+ * enough to keep the account for good.
+ */
+export function isRecentSignIn(
+  signedInAt: Date | string,
+  now = Date.now(),
+): boolean {
+  return now - new Date(signedInAt).getTime() < RECENT_SIGN_IN;
+}
+
+/** Said when a sign-in is too old for what was asked. */
+export const NOT_RECENT =
+  "For this, sign out and sign in again first, then come back here.";
+
 /**
  * What to tell a player whose trip to a service ended without what they went
  * for, from the code the trip came back with and the service it was to. A
@@ -207,11 +232,16 @@ export function serviceProblem(
   code: string,
   tried: string | null | undefined,
 ): string | undefined {
-  const service = isService(tried) ? tried : undefined;
+  const service = isService(tried)
+    ? tried
+    : code.startsWith("steam_")
+      ? "steam"
+      : undefined;
   const name = service ? SERVICE_NAMES[service] : "that service";
 
   switch (code) {
     case "access_denied":
+    case "steam_cancelled":
       return undefined;
     case "account_not_linked":
       return `An account here already uses that email, and ${name} is not connected to it. Sign in with that account's password, or reset it, then connect ${name} on the Account page.`;
@@ -219,12 +249,20 @@ export function serviceProblem(
       return `Your email at ${name} is not confirmed. Confirm it there, then try again.`;
     case "email_not_found":
       return `${name} gave no email address. Add one to your account there, or sign up here with an email.`;
+    case "confirm_first":
     case "email_not_confirmed":
       return "Confirm your email first. An account takes another way to sign in only once its email is confirmed.";
+    case "steam_taken":
     case "account_already_linked_to_different_user":
       return `That ${name} account is connected to another account here.`;
+    case "steam_already":
+      return "A Steam account is connected already. Disconnect it to connect another.";
     case "unable_to_link_account":
       return `${name} could not be connected. If your email there is not confirmed, confirm it and try again.`;
+    case "steam_unreachable":
+      return "Steam did not answer. Try again in a moment.";
+    case "not_recent":
+      return NOT_RECENT;
     default:
       return `That did not go through with ${name}. Try again.`;
   }

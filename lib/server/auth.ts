@@ -21,6 +21,7 @@ import { db } from "./db/index.ts";
 import * as schema from "./db/schema.ts";
 import { confirmEmail, resetPassword, sendEmail } from "./email.ts";
 import { env, serviceKeys } from "./env.ts";
+import { steam } from "./steam-plugin.ts";
 
 const MINUTE = 60;
 const HOUR = 60 * MINUTE;
@@ -319,6 +320,7 @@ const make = () => {
         maxUsernameLength: USERNAME.max,
         usernameValidator: (name) => usernameProblem(name) === undefined,
       }),
+      steam(),
       // Last, so that it sees every cookie the others set.
       nextCookies(),
     ],

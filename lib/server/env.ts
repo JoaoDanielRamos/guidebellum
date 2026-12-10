@@ -30,9 +30,12 @@ export function serviceKeys(service: "discord" | "google") {
     : pair(process.env.GOOGLE_CLIENT_ID, process.env.GOOGLE_CLIENT_SECRET);
 }
 
-/** The services this deployment can sign a player in through. */
+/**
+ * The services this deployment can sign a player in through. Steam asks for
+ * no settings, so it is always one of them.
+ */
 export function servicesSetUp(): Service[] {
   return SERVICES.filter(
-    (service) => service !== "steam" && serviceKeys(service) !== undefined,
+    (service) => service === "steam" || serviceKeys(service) !== undefined,
   );
 }

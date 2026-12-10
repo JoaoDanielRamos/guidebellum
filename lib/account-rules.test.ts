@@ -7,6 +7,7 @@ import {
   RESERVED,
   USERNAME,
   isPlaceholderEmail,
+  isRecentSignIn,
   maskEmail,
   mayAutoLink,
   passwordProblem,
@@ -222,6 +223,7 @@ test("a marked address gives back the path it was made from", () => {
 
 test("a trip to a service that failed is explained, one backed out of is not", () => {
   assert.equal(serviceProblem("access_denied", "google"), undefined);
+  assert.equal(serviceProblem("steam_cancelled", null), undefined);
 
   // The player is told how to get in, and where to connect afterwards.
   const taken = serviceProblem("account_not_linked", "google");
@@ -229,6 +231,9 @@ test("a trip to a service that failed is explained, one backed out of is not", (
   assert.match(taken!, /password, or reset it/);
   assert.match(taken!, /connect Google on the Account page/);
 
+  assert.match(serviceProblem("steam_unreachable", null)!, /Steam did not/);
+  assert.match(serviceProblem("steam_failed", null)!, /with Steam/);
+  assert.match(serviceProblem("steam_taken", undefined)!, /That Steam account/);
   assert.match(
     serviceProblem("email_not_confirmed_there", "discord")!,
     /at Discord is not confirmed/,
@@ -236,4 +241,17 @@ test("a trip to a service that failed is explained, one backed out of is not", (
 
   // A code nobody planned for still names no service it does not know.
   assert.match(serviceProblem("state_mismatch", "<b>")!, /with that service/);
+});
+
+test("a sign-in counts as recent for a day", () => {
+  const now = Date.parse("2026-12-10T12:00:00Z");
+  const hours = (count: number) => new Date(now - count * 60 * 60 * 1000);
+
+  assert.equal(isRecentSignIn(hours(0), now), true);
+  assert.equal(isRecentSignIn(hours(23.9), now), true);
+  assert.equal(isRecentSignIn(hours(24), now), false);
+  assert.equal(isRecentSignIn(hours(24 * 6), now), false);
+  // As the sign-in library hands it over in some places.
+  assert.equal(isRecentSignIn(hours(25).toISOString(), now), false);
+  assert.match(serviceProblem("not_recent", null)!, /sign in again first/);
 });

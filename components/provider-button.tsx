@@ -5,6 +5,7 @@ import { frameStyles } from "@/components/frame";
 import { ServiceLogo } from "@/components/service-logo";
 import {
   SERVICE_NAMES,
+  STEAM_SIGN_IN,
   withNext,
   withVia,
   type Service,
@@ -50,6 +51,15 @@ export function ProviderButton({
   onProblem,
 }: ProviderButtonProps) {
   const [busy, setBusy] = useState(false);
+
+  // Steam is the site's own two addresses, so its button is a plain link.
+  if (provider === "steam") {
+    return (
+      <a href={withNext(STEAM_SIGN_IN, next)} className={PLATE}>
+        <Face provider={provider} verb={verb} />
+      </a>
+    );
+  }
 
   async function leave() {
     // Whole addresses: a path alone may hold only a few characters there.
