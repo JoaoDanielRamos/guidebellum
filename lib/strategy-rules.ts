@@ -6,6 +6,15 @@
  * use the same ones.
  */
 
+// The paths here are written out in full, with no `@/`, so the tests can load
+// this file with nothing but Node.
+import {
+  MAX_CODE,
+  packLayout,
+  unpackLayout,
+  type CodeTables,
+} from "./board-code.ts";
+
 export const TITLE = { min: 3, max: 80 };
 
 export const DESCRIPTION_MAX = 2000;
@@ -78,7 +87,7 @@ export function checkWords(input: {
   }
 
   // Nothing sent for a description is the same as an empty one.
-  const sent: unknown = input.description ?? "";
+  const sent: unknown = input?.description ?? "";
   if (typeof sent !== "string") {
     return { ok: false, field: "description", message: tooLong };
   }
@@ -88,6 +97,34 @@ export function checkWords(input: {
   }
 
   return { ok: true, title, description: description || null };
+}
+
+type Board =
+  { ok: true; code: string; board: string } | { ok: false; message: string };
+
+const UNREADABLE = "That board could not be read.";
+
+/**
+ * A strategy's board, from the code a publish or an edit was sent with: the
+ * board it is laid out on, read from the code and never taken on trust, and
+ * the code as the site itself writes it. The same board can be sent as more
+ * than one text, with something after its end say, and is kept as one. A
+ * board with no squad on it is no strategy.
+ */
+export function readBoard(code: unknown, tables: CodeTables): Board {
+  const layout =
+    typeof code === "string" ? unpackLayout(code, tables) : undefined;
+  if (!layout) return { ok: false, message: UNREADABLE };
+  if (layout.squads.length === 0) {
+    return { ok: false, message: "Place a squad on the board first." };
+  }
+
+  const written = packLayout(layout, tables);
+  if (!written || written.length > MAX_CODE) {
+    return { ok: false, message: UNREADABLE };
+  }
+
+  return { ok: true, code: written, board: layout.board };
 }
 
 /**

@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
+import { packLayout, unpackLayout, type CodeTables } from "./board-code.ts";
+import { EVERY_PART } from "./every-part.ts";
 import {
   DAILY_CAP,
   DESCRIPTION_MAX,
@@ -15,8 +18,13 @@ import {
   lengthOf,
   listQueryString,
   newId,
+  readBoard,
   readListQuery,
 } from "./strategy-rules.ts";
+
+const tables: CodeTables = JSON.parse(
+  readFileSync(new URL("../data/board-codes.json", import.meta.url), "utf8"),
+);
 
 test("the limits are the ones the design names", () => {
   assert.deepEqual([TITLE.min, TITLE.max], [3, 80]);
@@ -136,6 +144,62 @@ test("words that are no text at all are refused, never thrown on", () => {
     description: string;
   };
   assert.equal(checkWords(odd).ok, false);
+});
+
+test("words sent as nothing at all are refused too", () => {
+  const nothing = null as unknown as { title: string; description: string };
+  assert.equal(checkWords(nothing).ok, false);
+});
+
+test("a strategy's board is read from its code, not taken on trust", () => {
+  assert.deepEqual(readBoard(EVERY_PART, tables), {
+    ok: true,
+    code: EVERY_PART,
+    board: unpackLayout(EVERY_PART, tables)!.board,
+  });
+  assert.deepEqual(readBoard("1AACKhUg", tables), {
+    ok: true,
+    code: "1AACKhUg",
+    board: "1v1",
+  });
+});
+
+test("one board is kept as one code, however it was sent", () => {
+  // The same board reads from a code with something after its end.
+  for (const tail of ["A", "AAAA", "_", "9zZ"]) {
+    assert.deepEqual(
+      readBoard(EVERY_PART + tail, tables),
+      readBoard(EVERY_PART, tables),
+      tail,
+    );
+  }
+});
+
+test("a board with no squad, or that is no board, is no strategy", () => {
+  const layout = unpackLayout(EVERY_PART, tables)!;
+  const bare = packLayout({ ...layout, squads: [] }, tables);
+  assert.ok(unpackLayout(bare, tables));
+
+  const empty = readBoard(bare, tables);
+  assert.equal(!empty.ok && empty.message, "Place a squad on the board first.");
+
+  for (const sent of [
+    "",
+    "zzz",
+    "9AACKhUg",
+    `1${"A".repeat(3000)}`,
+    5,
+    null,
+    undefined,
+    ["1AACKhUg"],
+  ]) {
+    const result = readBoard(sent, tables);
+    assert.equal(
+      !result.ok && result.message,
+      "That board could not be read.",
+      String(sent).slice(0, 20),
+    );
+  }
 });
 
 test("publishing and voting need a username and a confirmed email, or Steam", () => {
