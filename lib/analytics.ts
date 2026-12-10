@@ -71,6 +71,7 @@ type Events = {
   /** An account made. Which way in was used, and nothing about whose it is. */
   account_signed_up: { method: SignInMethod };
   account_signed_in: { method: SignInMethod };
+  account_deleted: Record<string, never>;
   /** A link followed to one of the stores that carry the game. */
   store_link_followed: {
     store: "steam" | "epic_games";

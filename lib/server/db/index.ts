@@ -27,3 +27,6 @@ const client = kept.guidebellumDb ?? open();
 if (process.env.NODE_ENV !== "production") kept.guidebellumDb = client;
 
 export const db = drizzle(client, { schema });
+
+/** The database as the site's code holds it, or a test's own. */
+export type Database = typeof db;

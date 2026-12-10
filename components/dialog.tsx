@@ -8,6 +8,8 @@ type DialogProps = {
   open: boolean;
   /** Asked for by Escape. The dialog stays until `open` says otherwise. */
   onClose: () => void;
+  /** Red for what cannot be undone. */
+  tone?: "lit" | "danger";
   children: ReactNode;
 };
 
@@ -17,7 +19,13 @@ type DialogProps = {
  * and puts focus back where it was. Keyboard shortcuts of the page behind
  * look for an open one and stand still.
  */
-export function Dialog({ title, open, onClose, children }: DialogProps) {
+export function Dialog({
+  title,
+  open,
+  onClose,
+  tone = "lit",
+  children,
+}: DialogProps) {
   const box = useRef<HTMLDialogElement>(null);
   const heading = useId();
 
@@ -53,7 +61,7 @@ export function Dialog({ title, open, onClose, children }: DialogProps) {
       className="mx-auto mt-[min(6rem,8vh)] max-h-[calc(100dvh-2rem)] w-xl max-w-[calc(100vw-2rem)] overflow-y-auto bg-transparent text-text backdrop:bg-void/75 backdrop:backdrop-blur-[2px]"
     >
       {open && (
-        <Frame tone="lit" className="p-6">
+        <Frame tone={tone} className="p-6">
           <h2 id={heading} className="font-display text-2xl text-white">
             {title}
           </h2>

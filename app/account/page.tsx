@@ -5,17 +5,30 @@ import { Suspense, type ReactNode } from "react";
 import { Frame } from "@/components/frame";
 import { VerifiedBadge } from "@/components/verified-badge";
 import { isPlaceholderEmail, withNext } from "@/lib/account-rules";
+import { db } from "@/lib/server/db";
 import { currentUser } from "@/lib/server/session";
+import { strategyCount } from "@/lib/server/users";
 import { ChangePassword } from "./change-password";
+import { DeleteAccount } from "./delete-account";
 
 export const metadata: Metadata = {
   title: "Account",
   robots: { index: false },
 };
 
-function Label({ children }: { children: ReactNode }) {
+function Label({
+  danger,
+  children,
+}: {
+  danger?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <h2 className="font-display text-xs tracking-[0.12em] text-sky uppercase">
+    <h2
+      className={`font-display text-xs tracking-[0.12em] uppercase ${
+        danger ? "text-red-300" : "text-sky"
+      }`}
+    >
       {children}
     </h2>
   );
@@ -27,6 +40,13 @@ const MONTH = new Intl.DateTimeFormat("en", {
   timeZone: "UTC",
 });
 
+/** What goes with a deleted account, in words. */
+function taken(strategies: number): string {
+  if (strategies === 0) return "your votes";
+  if (strategies === 1) return "your strategy and your votes";
+  return `your ${strategies} strategies and your votes`;
+}
+
 /** The account of whoever is signed in. Nobody else is shown any of it. */
 async function Body() {
   const user = await currentUser();
@@ -35,6 +55,8 @@ async function Body() {
   const name = user.displayUsername ?? user.username;
   // Someone who came in through another service and has yet to pick a name.
   if (!name) redirect("/welcome");
+
+  const takes = taken(await strategyCount(db, user.id));
 
   return (
     // The page is its owner's name and email all over, so a click on it is
@@ -83,6 +105,17 @@ async function Body() {
             <ChangePassword />
           </li>
         </ul>
+      </Frame>
+
+      <Frame tone="danger" className="p-6">
+        <Label danger>Delete Account</Label>
+        <p className="mt-3 text-lg">
+          Removes your account{takes.includes(" and ") ? ", " : " and "}
+          {takes}. This cannot be undone.
+        </p>
+        <div className="mt-4">
+          <DeleteAccount name={name} takes={takes} />
+        </div>
       </Frame>
     </div>
   );
