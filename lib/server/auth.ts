@@ -18,10 +18,12 @@ import {
 import { SITE_URL } from "../site.ts";
 import { db } from "./db/index.ts";
 import * as schema from "./db/schema.ts";
+import { confirmEmail, resetPassword, sendEmail } from "./email.ts";
 import { env } from "./env.ts";
 
 const MINUTE = 60;
 const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
 
 /**
  * The address this deployment is reached at. A preview has one stable
@@ -72,7 +74,11 @@ function trustedOrigins(address: string): string[] {
   ];
 }
 
-/** Lets work finish after the answer has gone. */
+/**
+ * Lets work finish after the answer has gone. An email is sent this way, so
+ * how long an answer takes says nothing about whether an address has an
+ * account.
+ */
 function later(work: Promise<unknown>) {
   try {
     after(() => work);
@@ -118,6 +124,21 @@ const make = () => {
       requireEmailVerification: false,
       // Whoever resets the password is the only one left signed in.
       revokeSessionsOnPasswordReset: true,
+      sendResetPassword: async ({ user, url }) => {
+        later(
+          sendEmail({ to: user.email, userId: user.id, ...resetPassword(url) }),
+        );
+      },
+    },
+
+    emailVerification: {
+      sendOnSignUp: true,
+      expiresIn: DAY,
+      sendVerificationEmail: async ({ user, url }) => {
+        later(
+          sendEmail({ to: user.email, userId: user.id, ...confirmEmail(url) }),
+        );
+      },
     },
 
     user: {
