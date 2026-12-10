@@ -106,6 +106,14 @@ export function safeNext(next: string | null | undefined): string {
 }
 
 /** The cookie that says a browser is signed in, and nothing more. */
+/** A page's address with the path to go back to afterwards, when there is one. */
+export function withNext(path: string, next: string): string {
+  return next === "/" ? path : `${path}?next=${encodeURIComponent(next)}`;
+}
+
+/** Where the link in a confirmation email lands, having worked or not. */
+export const CONFIRM_LANDING = "/check-your-email?confirmed=1";
+
 export const HINT_COOKIE = "gb_signed_in";
 
 const PLACEHOLDER_DOMAIN = "users.guidebellum.invalid";

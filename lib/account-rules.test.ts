@@ -14,6 +14,7 @@ import {
   placeholderEmail,
   safeNext,
   usernameProblem,
+  withNext,
 } from "./account-rules.ts";
 
 test("a username is 3 to 20 characters", () => {
@@ -144,4 +145,24 @@ test("a masked email of something that is no address shows nothing of it", () =>
 test("a sign-in service links itself only to a confirmed email", () => {
   assert.equal(mayAutoLink({ emailVerified: false }), false);
   assert.equal(mayAutoLink({ emailVerified: true }), true);
+});
+
+test("a page's address carries the way back only when there is one", () => {
+  assert.equal(withNext("/sign-up", "/"), "/sign-up");
+  assert.equal(withNext("/sign-up", "/board"), "/sign-up?next=%2Fboard");
+  assert.equal(
+    withNext("/sign-in", "/board/1AACAKQA?save=1"),
+    "/sign-in?next=%2Fboard%2F1AACAKQA%3Fsave%3D1",
+  );
+});
+
+test("the way back survives being carried in an address", () => {
+  for (const next of [
+    "/board",
+    "/board/1AACAKQA?save=1",
+    "/units/vulcan#tech",
+  ]) {
+    const address = new URL(withNext("/sign-in", next), "https://example.com");
+    assert.equal(safeNext(address.searchParams.get("next")), next);
+  }
 });

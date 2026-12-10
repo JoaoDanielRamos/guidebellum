@@ -16,6 +16,8 @@ const KEY = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
  */
 const RELAY = "/relay";
 
+type SignInMethod = "email" | "discord" | "google" | "steam";
+
 /**
  * What a visitor did with the site's tools. The pages they open, the links
  * they follow and where they came from are recorded without being named here.
@@ -66,6 +68,9 @@ type Events = {
   /** The link to a layout copied, to be sent to someone. */
   board_layout_shared: { board_id: string; squad_count: number };
   sound_toggled: { muted: boolean };
+  /** An account made. Which way in was used, and nothing about whose it is. */
+  account_signed_up: { method: SignInMethod };
+  account_signed_in: { method: SignInMethod };
   /** A link followed to one of the stores that carry the game. */
   store_link_followed: {
     store: "steam" | "epic_games";

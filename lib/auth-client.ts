@@ -10,3 +10,9 @@ import type { Auth } from "./server/auth.ts";
 export const authClient = createAuthClient({
   plugins: [usernameClient(), inferAdditionalFields<Auth>()],
 });
+
+/** Said when the endpoints have had too many requests from one place. */
+export const TOO_MANY = "Too many tries. Wait a little, then try again.";
+
+/** Said when a request got no answer, or one the form has no words for. */
+export const FAILED = "Something went wrong. Try again in a moment.";
