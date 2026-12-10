@@ -11,6 +11,7 @@ import {
 } from "./board-code.ts";
 import {
   NO_ARMIES,
+  NO_PLAN,
   STARTING,
   writeLayout,
   type Army,
@@ -84,6 +85,7 @@ const everything: Layout = {
     yours: { ids: [], reversed: false },
     enemy: { ids: ["defensive-wall", "anti-armor-cannon"], reversed: true },
   },
+  plan: NO_PLAN,
 };
 
 test("a layout comes back from its code as it went in", () => {
@@ -145,6 +147,7 @@ function anyLayout(seed: number): Layout {
     })),
     armies: { yours: army(), enemy: army() },
     built: { yours: built(), enemy: built() },
+    plan: NO_PLAN,
   };
 }
 
@@ -190,6 +193,7 @@ test("what the layout's text leaves out, the code leaves out", () => {
       yours: { ids: STARTING, reversed: false },
       enemy: { ids: STARTING, reversed: false },
     },
+    plan: NO_PLAN,
   };
 
   assert.deepEqual(back(layout)?.armies, NO_ARMIES);
@@ -223,6 +227,7 @@ test("a board of forty squads is a code of under 220 characters", () => {
       yours: { ids: STARTING, reversed: false },
       enemy: { ids: STARTING, reversed: false },
     },
+    plan: NO_PLAN,
   };
   const code = packLayout(layout, tables);
 
@@ -242,6 +247,7 @@ test("one squad on the first board is a code of under 16 characters", () => {
         yours: { ids: STARTING, reversed: false },
         enemy: { ids: STARTING, reversed: false },
       },
+      plan: NO_PLAN,
     },
     tables,
   );

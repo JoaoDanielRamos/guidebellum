@@ -38,12 +38,26 @@ export type Built = {
   reversed: boolean;
 };
 
+/**
+ * What a player means to take that has no place on the board. Nothing here
+ * has an order: the game deals its cards at random between rounds.
+ */
+export type Plan = {
+  /** The ids of the specialists, `MOST_SPECIALISTS` at most. */
+  specialists: string[];
+  /** The ids of the starting lineups. */
+  lineups: string[];
+  /** The ids of the powers and the support cards. */
+  cards: string[];
+};
+
 export type Layout = {
   board: string;
   seat: string;
   squads: Squad[];
   armies: Record<Side, Army>;
   built: Record<Side, Built>;
+  plan: Plan;
 };
 
 /** What a layout is read against. */
@@ -56,12 +70,23 @@ export type Catalog = {
   buildings: Building[];
   /** The highest level a squad can be. */
   highest: number;
+  /** The ids of the specialists a plan can name. */
+  specialists: string[];
+  /** The ids of the starting lineups it can name. */
+  lineups: string[];
+  /** The ids of the powers and the support cards it can name. */
+  planCards: string[];
 };
 
 export const NO_ARMIES: Record<Side, Army> = {
   yours: { upgrades: {}, kits: {} },
   enemy: { upgrades: {}, kits: {} },
 };
+
+export const NO_PLAN: Plan = { specialists: [], lineups: [], cards: [] };
+
+/** The most specialists one plan can name. */
+export const MOST_SPECIALISTS = 3;
 
 /**
  * The buildings a board starts both players with, by their ids: a Defensive
@@ -302,6 +327,12 @@ export function mirrored(
  *
  *   .../defensive-wall_anti-armor-cannon/no-buildings
  *
+ * A plan comes last, where there is one: its specialists, its starting
+ * lineups, then its powers and support cards. The two parts before it are
+ * then written even when they are empty.
+ *
+ *   ...///giant-specialist_marksman-sledgehammer_shield-airdrop.supply-enhancement
+ *
  * Everything goes by name, not by number, so a link survives a patch that
  * adds a unit or a tech.
  */
@@ -311,6 +342,7 @@ export function writeLayout({
   squads,
   armies,
   built,
+  plan,
 }: Layout): string {
   const parts = squads.map(({ unit, column, row, turned, level = 1, item }) =>
     [
@@ -321,10 +353,23 @@ export function writeLayout({
   );
   const yours = writeSide(built.yours, armies.yours);
   const enemy = writeSide(built.enemy, armies.enemy);
+  const planned = writePlan(plan);
   // A layout of squads alone reads as it did before there was anything else.
-  const beyond = enemy ? `/${yours}/${enemy}` : yours ? `/${yours}` : "";
+  const beyond = planned
+    ? `/${yours}/${enemy}/${planned}`
+    : enemy
+      ? `/${yours}/${enemy}`
+      : yours
+        ? `/${yours}`
+        : "";
 
   return `${board}/${seat}/${parts.join("_")}${beyond}`;
+}
+
+function writePlan({ specialists, lineups, cards }: Plan): string {
+  if (specialists.length + lineups.length + cards.length === 0) return "";
+
+  return [specialists.join("."), lineups.join("."), cards.join(".")].join("_");
 }
 
 function writeSide({ ids, reversed }: Built, { upgrades, kits }: Army): string {
@@ -351,13 +396,17 @@ function writeSide({ ids, reversed }: Built, { upgrades, kits }: Army): string {
  * A building the text names takes the squares of a squad. One of the starting
  * buildings that the text leaves unsaid gives way to a squad instead: a link
  * from before the board had buildings keeps every squad it had.
+ *
+ * A plan keeps the names the catalog lists, each once and in the catalog's
+ * order, so one plan has one text however it was put together.
  */
 export function readLayout(
   text: string,
   catalog: Catalog,
 ): Layout & { on: Board; at: Seat } {
   const { boards, units, buildings } = catalog;
-  const [boardId, seatId, parts = "", yours = "", enemy = ""] = text.split("/");
+  const [boardId, seatId, parts = "", yours = "", enemy = "", planned = ""] =
+    text.split("/");
   const on = boards.find(({ id }) => id === boardId) ?? boards[0];
   const at = on.seats.find(({ id }) => id === seatId) ?? on.seats[0];
   const armies = {
@@ -395,7 +444,27 @@ export function readLayout(
     standing(at, built, buildings).map(({ area }) => area),
   );
 
-  return { board: on.id, seat: at.id, squads, armies, built, on, at };
+  const plan = readPlan(planned, catalog);
+
+  return { board: on.id, seat: at.id, squads, armies, built, plan, on, at };
+}
+
+function readPlan(
+  text: string,
+  { specialists, lineups, planCards }: Catalog,
+): Plan {
+  const [first = "", second = "", third = ""] = text.split("_");
+  const among = (known: string[], names: string) => {
+    const said = new Set(names.split("."));
+
+    return known.filter((id) => said.has(id));
+  };
+
+  return {
+    specialists: among(specialists, first).slice(0, MOST_SPECIALISTS),
+    lineups: among(lineups, second),
+    cards: among(planCards, third),
+  };
 }
 
 /**

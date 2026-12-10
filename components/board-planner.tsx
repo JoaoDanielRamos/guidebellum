@@ -139,6 +139,12 @@ type BoardPlannerProps = {
   buildings: Building[];
   /** In ascending order, starting from level 1. */
   levels: Level[];
+  /** The ids of the specialists a plan can name. */
+  specialists: string[];
+  /** The ids of the starting lineups it can name. */
+  lineups: string[];
+  /** The ids of the powers and the support cards it can name. */
+  planCards: string[];
   /** How many metres one side of a grid square is. */
   metres: number;
   /** The names a layout's code stands for. */
@@ -156,6 +162,9 @@ export function BoardPlanner({
   upgrades,
   buildings,
   levels,
+  specialists,
+  lineups,
+  planCards,
   metres,
   tables,
 }: BoardPlannerProps) {
@@ -170,21 +179,38 @@ export function BoardPlanner({
       upgrades,
       buildings,
       highest: levels.length,
+      specialists,
+      lineups,
+      planCards,
     }),
-    [boards, unitsBySlug, upgrades, buildings, levels],
+    [
+      boards,
+      unitsBySlug,
+      upgrades,
+      buildings,
+      levels,
+      specialists,
+      lineups,
+      planCards,
+    ],
   );
   const text = useLayoutText(tables);
   const isLive = useIsLive();
-  const { on: board, at: seat, squads, armies, built } = useMemo(
-    () => readLayout(text, catalog),
-    [text, catalog],
-  );
+  const {
+    on: board,
+    at: seat,
+    squads,
+    armies,
+    built,
+    plan,
+  } = useMemo(() => readLayout(text, catalog), [text, catalog]);
   const layout: Layout = {
     board: board.id,
     seat: seat.id,
     squads,
     armies,
     built,
+    plan,
   };
   // The buildings that stand, and the squares no squad can take for them.
   const stood = standing(seat, built, buildings);

@@ -2,6 +2,7 @@
 // this file with nothing but Node.
 import {
   isStarting,
+  NO_PLAN,
   STARTING,
   type Army,
   type Built,
@@ -325,6 +326,7 @@ export function unpackLayout(
     squads,
     armies: { yours: yours.army, enemy: enemy.army },
     built: { yours: yours.built, enemy: enemy.built },
+    plan: NO_PLAN,
   };
 }
 

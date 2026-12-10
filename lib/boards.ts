@@ -5,6 +5,7 @@ import {
   type CenterUpgrade,
 } from "@/lib/centers";
 import { getUnitItems, type Item } from "@/lib/items";
+import { lineups, specialists } from "@/lib/openings";
 import {
   REVERSED,
   STARTING,
@@ -158,6 +159,11 @@ export const catalog: Catalog = {
   upgrades: armyUpgrades,
   buildings,
   highest: levels.length,
+  specialists: specialists.map(({ id }) => id),
+  lineups: lineups.map(({ id }) => id),
+  planCards: upgrades
+    .filter(({ category }) => category === "power" || category === "support")
+    .map(({ id }) => id),
 };
 
 // A layout is written as text in which a unit's techs and cards share one
