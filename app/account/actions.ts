@@ -3,13 +3,27 @@
 import { updateTag } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { after } from "next/server";
-import { HINT_COOKIE, isPlaceholderEmail } from "@/lib/account-rules";
+import {
+  HINT_COOKIE,
+  isPlaceholderEmail,
+  USERNAME_TAKEN,
+  usernameProblem,
+} from "@/lib/account-rules";
 import { strategyTag } from "@/lib/cache-tags";
 import { auth } from "@/lib/server/auth";
 import { db } from "@/lib/server/db";
 import { accountDeleted, sendEmail } from "@/lib/server/email";
 import { currentUser } from "@/lib/server/session";
-import { removeUser } from "@/lib/server/users";
+import { claimUsername, removeUser } from "@/lib/server/users";
+
+type Refused = { error: string };
+
+const SIGNED_OUT: Refused = {
+  error: "You are signed out. Sign in and try again.",
+};
+const FAILED: Refused = {
+  error: "Something went wrong. Try again in a moment.",
+};
 
 /**
  * Deletes the account of whoever asks, with its strategies and its votes,
@@ -19,7 +33,7 @@ export async function deleteAccount(
   confirmation: string,
 ): Promise<{ error: string } | void> {
   const user = await currentUser();
-  if (!user) return { error: "You are signed out. Sign in and try again." };
+  if (!user) return SIGNED_OUT;
 
   const name = user.displayUsername ?? user.username;
   if (!name || confirmation.trim() !== name) {
@@ -46,4 +60,26 @@ export async function deleteAccount(
   if (!isPlaceholderEmail(user.email)) {
     after(() => sendEmail({ to: user.email, ...accountDeleted() }));
   }
+}
+
+/**
+ * Gives whoever asks the username they picked. It works once, for a player
+ * who came in through a service and has none yet.
+ */
+export async function setUsername(name: string): Promise<Refused | void> {
+  const user = await currentUser();
+  if (!user) return SIGNED_OUT;
+  if (user.username) return { error: "You already have a username." };
+  if (typeof name !== "string") return FAILED;
+
+  const problem = usernameProblem(name);
+  if (problem) return { error: problem };
+
+  const outcome = await claimUsername(db, user.id, name);
+  if (outcome === "taken") return { error: USERNAME_TAKEN };
+  if (outcome === "named") return { error: "You already have a username." };
+
+  // The copy of the session kept in a cookie has no username yet. Asking the
+  // database again writes a new one.
+  await currentUser();
 }

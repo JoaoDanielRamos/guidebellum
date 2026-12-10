@@ -1,8 +1,9 @@
 import "server-only";
 
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
 
+import type { Service } from "../account-rules.ts";
 import { auth } from "./auth.ts";
 import { db } from "./db/index.ts";
 import { accounts } from "./db/schema.ts";
@@ -20,6 +21,8 @@ export type SessionUser = {
   /** Whether the account has the Verified badge. */
   verified: boolean;
   hasSteam: boolean;
+  /** Each way the account can be signed in to, and whether it has it. */
+  ways: Record<Service | "password", boolean>;
   /** When the account was made. */
   joinedAt: Date;
   /** When this sign-in was made. */
@@ -40,11 +43,12 @@ export async function currentUser(): Promise<SessionUser | null> {
   if (!found) return null;
 
   const { user, session } = found;
-  const steam = await db
-    .select({ id: accounts.id })
+  const held = await db
+    .select({ providerId: accounts.providerId })
     .from(accounts)
-    .where(and(eq(accounts.userId, user.id), eq(accounts.providerId, "steam")))
-    .limit(1);
+    .where(eq(accounts.userId, user.id));
+  const has = (provider: string) =>
+    held.some(({ providerId }) => providerId === provider);
 
   return {
     id: user.id,
@@ -53,7 +57,13 @@ export async function currentUser(): Promise<SessionUser | null> {
     email: user.email,
     emailVerified: user.emailVerified,
     verified: user.verifiedAt != null,
-    hasSteam: steam.length > 0,
+    hasSteam: has("steam"),
+    ways: {
+      password: has("credential"),
+      discord: has("discord"),
+      google: has("google"),
+      steam: has("steam"),
+    },
     joinedAt: user.createdAt,
     sessionCreatedAt: session.createdAt,
   };

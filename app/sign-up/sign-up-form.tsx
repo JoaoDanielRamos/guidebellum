@@ -12,6 +12,7 @@ import {
   passwordsProblem,
   safeNext,
   USERNAME,
+  USERNAME_TAKEN,
   usernameProblem,
   withNext,
   type Service,
@@ -19,9 +20,6 @@ import {
 import { track } from "@/lib/analytics";
 import { authClient, FAILED, TOO_MANY } from "@/lib/auth-client";
 import { useQuery } from "@/lib/use-query";
-
-const TAKEN =
-  "That username is taken. Names count as the same whatever the capitals.";
 
 /** How long typing has to rest before a name is asked about. */
 const REST = 400;
@@ -75,7 +73,7 @@ export function SignUpForm({ providers }: SignUpFormProps) {
   const known = answer?.name === name.toLowerCase() ? answer : undefined;
   const nameError = typing
     ? undefined
-    : (rule ?? (known?.free === false ? TAKEN : undefined));
+    : (rule ?? (known?.free === false ? USERNAME_TAKEN : undefined));
   const nameOk = !rule && known?.free ? `${name} is free.` : undefined;
 
   const short = passwordProblem(password);

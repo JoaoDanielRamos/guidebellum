@@ -5,9 +5,17 @@ import { eq } from "drizzle-orm";
 
 import { accounts, sessions, strategies, users, votes } from "./db/schema.ts";
 import { testDb } from "./db/test-db.ts";
-import { removeUser, strategyCount } from "./users.ts";
+import {
+  claimUsername,
+  removeUser,
+  strategyCount,
+  suggestedUsername,
+} from "./users.ts";
 
 const test = testDb();
+
+// One connection for the file, let go of when all of it has run.
+after(() => test?.close());
 
 const player = (id: string, name: string) => ({
   id,
@@ -35,9 +43,7 @@ describe(
   "deleting an account",
   { skip: test ? false : "TEST_DATABASE_URL is not set" },
   () => {
-    const { db, reset, close } = test!;
-
-    after(close);
+    const { db, reset } = test!;
 
     // Alpha owns s1. Bravo owns s2, a copy of s1. Charlie owns s3. Bravo and
     // Charlie voted s1 up, Alpha voted s2 down, Bravo voted s3 up.
@@ -190,6 +196,79 @@ describe(
     it("counts a player's strategies", async () => {
       assert.equal(await strategyCount(db, "a"), 1);
       assert.equal(await strategyCount(db, "nobody"), 0);
+    });
+  },
+);
+
+describe(
+  "picking a username",
+  { skip: test ? false : "TEST_DATABASE_URL is not set" },
+  () => {
+    const { db, reset } = test!;
+
+    /** Someone who came in through a service, by the name they have there. */
+    const arrival = (id: string, name: string) => ({
+      id,
+      name,
+      email: `${id}@example.test`,
+    });
+
+    const row = async (id: string) =>
+      (await db.select().from(users).where(eq(users.id, id)))[0];
+
+    beforeEach(async () => {
+      await reset();
+      await db.insert(users).values(player("a", "Alpha"));
+    });
+
+    it("sets the name in lowercase and as it was typed", async () => {
+      await db.insert(users).values(arrival("n", "Some Name There"));
+
+      assert.equal(await claimUsername(db, "n", "VoidWalker"), "set");
+
+      const { username, displayUsername, name } = await row("n");
+      assert.deepEqual(
+        [username, displayUsername, name],
+        ["voidwalker", "VoidWalker", "VoidWalker"],
+      );
+    });
+
+    it("refuses a name someone has, whatever the capitals", async () => {
+      await db.insert(users).values(arrival("n", ""));
+
+      assert.equal(await claimUsername(db, "n", "ALPHA"), "taken");
+      assert.equal((await row("n")).username, null);
+    });
+
+    it("sets a name once and never again", async () => {
+      assert.equal(await claimUsername(db, "a", "Another"), "named");
+      assert.equal((await row("a")).displayUsername, "Alpha");
+      // Nor does it take the name from whoever might want it.
+      assert.equal(
+        (await db.select().from(users).where(eq(users.username, "another")))
+          .length,
+        0,
+      );
+    });
+
+    it("suggests the name from the service when it would do", async () => {
+      await db
+        .insert(users)
+        .values([
+          arrival("fits", "VoidWalker"),
+          arrival("spaces", "Void Walker"),
+          arrival("taken", "alpha"),
+          arrival("reserved", "Admin"),
+          arrival("none", ""),
+        ]);
+
+      assert.equal(await suggestedUsername(db, "fits"), "VoidWalker");
+      assert.equal(await suggestedUsername(db, "spaces"), undefined);
+      assert.equal(await suggestedUsername(db, "taken"), undefined);
+      assert.equal(await suggestedUsername(db, "reserved"), undefined);
+      assert.equal(await suggestedUsername(db, "none"), undefined);
+      // Whoever has a username is suggested nothing.
+      assert.equal(await suggestedUsername(db, "a"), undefined);
     });
   },
 );

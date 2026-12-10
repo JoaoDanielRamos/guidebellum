@@ -2,6 +2,7 @@ import "server-only";
 
 import { sql } from "drizzle-orm";
 
+import { usernameProblem } from "../account-rules.ts";
 import type { Database } from "./db/index.ts";
 
 export type RemovedUser = {
@@ -86,4 +87,63 @@ export async function strategyCount(
   `);
 
   return count;
+}
+
+/**
+ * The name a new player has at the service they signed in through, when it
+ * would do as a username here and nobody has it. Steam gives none.
+ */
+export async function suggestedUsername(
+  database: Database,
+  userId: string,
+): Promise<string | undefined> {
+  const [row] = await database.execute<{ name: string | null }>(sql`
+    select name from users where id = ${userId} and username is null
+  `);
+  const name = row?.name?.trim() ?? "";
+  if (usernameProblem(name)) return undefined;
+
+  const taken = await database.execute(sql`
+    select 1 from users where username = ${name.toLowerCase()} limit 1
+  `);
+  return taken.length === 0 ? name : undefined;
+}
+
+/** What the database says when a value has to be the only one of its kind. */
+const NOT_THE_ONLY_ONE = "23505";
+
+function errorCode(error: unknown): unknown {
+  return typeof error === "object" && error !== null && "code" in error
+    ? error.code
+    : undefined;
+}
+
+/**
+ * Gives a player without a username the one they picked: in lowercase to be
+ * found by, and as they typed it to be shown. Two players asking for one name
+ * at once are told apart by the database, which holds each name once.
+ */
+export async function claimUsername(
+  database: Database,
+  userId: string,
+  name: string,
+): Promise<"set" | "taken" | "named"> {
+  try {
+    const rows = await database.execute(sql`
+      update users
+      set username = ${name.toLowerCase()},
+          display_username = ${name},
+          name = ${name},
+          updated_at = now()
+      where id = ${userId} and username is null
+      returning id
+    `);
+    return rows.length > 0 ? "set" : "named";
+  } catch (error) {
+    const taken =
+      errorCode(error) === NOT_THE_ONLY_ONE ||
+      (error instanceof Error && errorCode(error.cause) === NOT_THE_ONLY_ONE);
+    if (taken) return "taken";
+    throw error;
+  }
 }

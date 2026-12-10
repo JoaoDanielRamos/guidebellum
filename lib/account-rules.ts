@@ -56,6 +56,10 @@ export function usernameProblem(name: string): string | undefined {
   if (RESERVED.includes(name.toLowerCase())) return "That name is reserved.";
 }
 
+/** Said of a username someone else has. */
+export const USERNAME_TAKEN =
+  "That username is taken. Names count as the same whatever the capitals.";
+
 /** What is wrong with a password, or nothing. */
 export function passwordProblem(password: string): string | undefined {
   if (password.length < PASSWORD_MIN) {
