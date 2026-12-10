@@ -72,6 +72,8 @@ type Events = {
   /** An account made. Which way in was used, and nothing about whose it is. */
   account_signed_up: { method: SignInMethod };
   account_signed_in: { method: SignInMethod };
+  /** A service connected to an account that already had another way in. */
+  account_method_linked: { method: Service };
   account_deleted: Record<string, never>;
   /** A link followed to one of the stores that carry the game. */
   store_link_followed: {

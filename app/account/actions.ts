@@ -1,17 +1,24 @@
 "use server";
 
+import { eq } from "drizzle-orm";
 import { updateTag } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { after } from "next/server";
 import {
   HINT_COOKIE,
   isPlaceholderEmail,
+  isRecentSignIn,
+  isService,
+  NOT_RECENT,
+  SERVICE_NAMES,
   USERNAME_TAKEN,
   usernameProblem,
+  type Service,
 } from "@/lib/account-rules";
 import { strategyTag } from "@/lib/cache-tags";
 import { auth } from "@/lib/server/auth";
 import { db } from "@/lib/server/db";
+import { accounts } from "@/lib/server/db/schema";
 import { accountDeleted, sendEmail } from "@/lib/server/email";
 import { currentUser } from "@/lib/server/session";
 import { claimUsername, removeUser } from "@/lib/server/users";
@@ -82,4 +89,40 @@ export async function setUsername(name: string): Promise<Refused | void> {
   // The copy of the session kept in a cookie has no username yet. Asking the
   // database again writes a new one.
   await currentUser();
+}
+
+/**
+ * Takes a service away from the account as a way in. The last way in stays:
+ * without one nobody could reach the account again.
+ */
+export async function disconnectService(
+  service: Service,
+): Promise<Refused | void> {
+  if (!isService(service)) return FAILED;
+
+  const user = await currentUser();
+  if (!user) return SIGNED_OUT;
+
+  const held = await db
+    .select({ id: accounts.id, providerId: accounts.providerId })
+    .from(accounts)
+    .where(eq(accounts.userId, user.id));
+  const account = held.find(({ providerId }) => providerId === service);
+  if (!account) return;
+
+  if (held.length === 1) {
+    return {
+      error: `${SERVICE_NAMES[service]} is your only way to sign in. Connect another first.`,
+    };
+  }
+  if (!isRecentSignIn(user.sessionCreatedAt)) return { error: NOT_RECENT };
+
+  try {
+    await auth().api.unlinkAccount({
+      body: { accountId: account.id },
+      headers: await headers(),
+    });
+  } catch {
+    return FAILED;
+  }
 }

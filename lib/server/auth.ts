@@ -4,15 +4,21 @@ import { createHmac } from "node:crypto";
 
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { APIError, createAuthMiddleware } from "better-auth/api";
+import {
+  APIError,
+  createAuthMiddleware,
+  getSessionFromCtx,
+} from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { username } from "better-auth/plugins/username";
 import { after } from "next/server";
 
 import {
   HINT_COOKIE,
+  NOT_RECENT,
   PASSWORD_MIN,
   USERNAME,
+  isRecentSignIn,
   mayAutoLink,
   usernameProblem,
 } from "../account-rules.ts";
@@ -271,6 +277,21 @@ const make = () => {
           if (LOCKED.some((field) => field in body)) {
             throw new APIError("BAD_REQUEST", {
               message: "That can't be changed here.",
+            });
+          }
+        }
+
+        // Connecting a service adds a way in, which asks for a recent
+        // sign-in as taking one away does. Asked of the database, not of the
+        // copy of the session kept in a cookie.
+        if (ctx.path === "/link-social") {
+          const session = await getSessionFromCtx(ctx, {
+            disableCookieCache: true,
+          });
+          if (session && !isRecentSignIn(session.session.createdAt)) {
+            throw new APIError("FORBIDDEN", {
+              code: "SESSION_NOT_FRESH",
+              message: NOT_RECENT,
             });
           }
         }

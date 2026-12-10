@@ -3,13 +3,23 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { Frame } from "@/components/frame";
+import { ServiceLogo } from "@/components/service-logo";
 import { VerifiedBadge } from "@/components/verified-badge";
-import { isPlaceholderEmail, withNext } from "@/lib/account-rules";
+import {
+  isPlaceholderEmail,
+  isService,
+  SERVICE_NAMES,
+  SERVICES,
+  serviceProblem,
+  withNext,
+} from "@/lib/account-rules";
 import { db } from "@/lib/server/db";
+import { servicesSetUp } from "@/lib/server/env";
 import { currentUser } from "@/lib/server/session";
 import { strategyCount } from "@/lib/server/users";
 import { ChangePassword } from "./change-password";
 import { DeleteAccount } from "./delete-account";
+import { ConnectService, DisconnectService, TripNoted } from "./sign-in-ways";
 
 export const metadata: Metadata = {
   title: "Account",
@@ -47,9 +57,15 @@ function taken(strategies: number): string {
   return `your ${strategies} strategies and your votes`;
 }
 
+const ROW = "flex flex-wrap items-center gap-x-4 gap-y-3 py-3";
+const MARK =
+  "grid size-10 shrink-0 place-items-center border border-edge bg-panel";
+
 /** The account of whoever is signed in. Nobody else is shown any of it. */
-async function Body() {
-  const user = await currentUser();
+async function Body({
+  searchParams,
+}: Pick<PageProps<"/account">, "searchParams">) {
+  const [user, query] = await Promise.all([currentUser(), searchParams]);
   if (!user) redirect(withNext("/sign-in", "/account"));
 
   const name = user.displayUsername ?? user.username;
@@ -57,6 +73,22 @@ async function Body() {
   if (!name) redirect("/welcome");
 
   const takes = taken(await strategyCount(db, user.id));
+
+  const waysIn = Object.values(user.ways).filter(Boolean).length;
+  const offered = servicesSetUp();
+  // A service that is connected has its row whatever the settings say.
+  const services = SERVICES.filter(
+    (service) => user.ways[service] || offered.includes(service),
+  );
+
+  // A trip to a service that came back here says how it went in the address.
+  const one = (value: string | string[] | undefined) =>
+    typeof value === "string" ? value : undefined;
+  const connected = isService(query.connected) ? query.connected : undefined;
+  const failed = one(query.error);
+  const tripProblem = failed
+    ? serviceProblem(failed, one(query.tried))
+    : undefined;
 
   return (
     // The page is its owner's name and email all over, so a click on it is
@@ -85,11 +117,23 @@ async function Body() {
 
       <Frame className="p-6">
         <Label>Ways to Sign In</Label>
+        <TripNoted connected={connected} />
+        {connected && user.ways[connected] && (
+          <p role="status" className="mt-3 text-base text-ice">
+            {SERVICE_NAMES[connected]} is connected. You can sign in with it
+            from now on.
+          </p>
+        )}
+        {tripProblem && (
+          <p role="alert" className="mt-3 text-base text-red-300">
+            {tripProblem}
+          </p>
+        )}
         <ul className="mt-3 divide-y divide-edge/40">
-          <li className="flex flex-wrap items-center gap-x-4 gap-y-3 py-3">
+          <li className={ROW}>
             <span
               aria-hidden="true"
-              className="grid size-10 shrink-0 place-items-center border border-edge bg-panel font-display text-sky"
+              className={`${MARK} font-display text-sky`}
             >
               @
             </span>
@@ -104,7 +148,35 @@ async function Body() {
             </div>
             <ChangePassword />
           </li>
+
+          {services.map((service) => (
+            <li key={service} className={ROW}>
+              <span className={MARK}>
+                <ServiceLogo service={service} className="size-6" />
+              </span>
+              <div className="min-w-0 flex-1 basis-40">
+                <p className="text-lg text-white">{SERVICE_NAMES[service]}</p>
+                <p className="text-base text-text-dim">
+                  {user.ways[service]
+                    ? waysIn === 1
+                      ? "Connected · your only way to sign in"
+                      : "Connected"
+                    : "Not connected"}
+                </p>
+              </div>
+              {user.ways[service] ? (
+                <DisconnectService service={service} only={waysIn === 1} />
+              ) : (
+                user.emailVerified && <ConnectService service={service} />
+              )}
+            </li>
+          ))}
         </ul>
+        {!user.emailVerified && (
+          <p className="mt-3 text-base text-text-dim">
+            Confirm your email to connect another way to sign in.
+          </p>
+        )}
       </Frame>
 
       <Frame tone="danger" className="p-6">
@@ -121,12 +193,12 @@ async function Body() {
   );
 }
 
-export default function AccountPage() {
+export default function AccountPage({ searchParams }: PageProps<"/account">) {
   return (
     <div className="mx-auto max-w-3xl">
       <h1 className="font-display text-3xl text-white">Account</h1>
       <Suspense>
-        <Body />
+        <Body searchParams={searchParams} />
       </Suspense>
     </div>
   );
