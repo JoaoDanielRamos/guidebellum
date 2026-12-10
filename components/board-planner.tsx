@@ -12,6 +12,7 @@ import { Frame, frameStyles } from "@/components/frame";
 import { CostIcon } from "@/components/icons";
 import { RunningNumber } from "@/components/running-number";
 import { track } from "@/lib/analytics";
+import { withoutOrphans } from "@/lib/army-picks";
 import { boardAddress, packLayout, type CodeTables } from "@/lib/board-code";
 import type {
   ArmyUpgrade,
@@ -133,7 +134,7 @@ function AddressKeeper({
 type BoardPlannerProps = {
   boards: Board[];
   units: BoardUnit[];
-  /** What can be bought for a whole army that changes how far it reaches. */
+  /** What can be bought for a whole army. */
   upgrades: ArmyUpgrade[];
   /** What a match can start a player with beyond the two towers. */
   buildings: Building[];
@@ -449,7 +450,11 @@ export function BoardPlanner({
     commit({
       armies: {
         ...armies,
-        [side]: { ...army, upgrades: { ...army.upgrades, [upgrade.id]: times } },
+        [side]: {
+          ...army,
+          // A II that was bought after the upgrade taken off goes with it.
+          upgrades: withoutOrphans({ ...army.upgrades, [upgrade.id]: times }),
+        },
       },
     });
     track("board_loadout_updated", {
@@ -889,8 +894,10 @@ export function BoardPlanner({
       <div className="grid grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start">
         {/* The units and, under them, what the two armies have bought and
             the buildings they have. Both stay on screen beside the board,
-            the list giving up the height. */}
-        <div className="flex flex-col gap-3 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)]">
+            the list giving up the height. A list of upgrades opens from here
+            over the board, so while one is open this is drawn over the board
+            and what stands on it, though still under the pill. */}
+        <div className="relative flex flex-col gap-3 has-[[role=dialog]]:z-45 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)]">
           {/* The list scrolls inside the frame. The frame draws its outline on
               itself, so if it were the one to scroll, the outline would scroll
               away with the list. */}
@@ -1026,14 +1033,14 @@ export function BoardPlanner({
             <li>
               The pointer names the squad it rests on. Pick a squad to set
               its level and its item, and the tech and the cards of its unit,
-              which every squad of that unit on its side then has. The marked
-              tech changes how far the unit reaches. What a whole army has
-              bought is under the unit list, for you and for the enemy. A
-              unit you are placing has the same controls: a level and an
-              item set there go to the next squad you set down and to that
-              one only, and the tech and the cards are your army&apos;s. From
-              the keyboard, Enter on a squad goes to its controls and Escape
-              comes back.
+              which every squad of that unit on its side then has. A plus
+              opens all there is to add, and what changes how far a unit
+              reaches has a mark on it. What a whole army has bought is under
+              the unit list, for you and for the enemy. A unit you are
+              placing has the same controls: a level and an item set there go
+              to the next squad you set down and to that one only, and the
+              tech and the cards are your army&apos;s. From the keyboard,
+              Enter on a squad goes to its controls and Escape comes back.
             </li>
             <li>
               The board starts both players with a Defensive Wall and a

@@ -93,8 +93,8 @@ export type Board = {
 };
 
 /**
- * Something bought for a whole army that changes how far its units reach: a
- * reinforcement card, or an upgrade from one of the two centers.
+ * Something bought for a whole army: a reinforcement card, or an upgrade from
+ * one of the two centers.
  */
 export type ArmyUpgrade = Upgrade | CenterUpgrade;
 
@@ -114,7 +114,7 @@ export type BoardUnit = Pick<
   items: Item[];
   /** The cards that change it and no other unit. */
   cards: Upgrade[];
-  /** The ids of the army upgrades that reach it. */
+  /** The ids of the army upgrades that change how far it reaches. */
   army: string[];
 };
 
@@ -129,7 +129,7 @@ export const buildings = boardsData.buildings as Building[];
 export const armyUpgrades: ArmyUpgrade[] = [
   ...upgrades.filter(({ category }) => category === "army"),
   ...centerUpgrades,
-].filter(({ effects }) => changesReach(effects));
+];
 
 /** Every unit, in the order of the game's collection screen. */
 export const boardUnits: BoardUnit[] = units.map((unit) => {
@@ -147,7 +147,11 @@ export const boardUnits: BoardUnit[] = units.map((unit) => {
     items: getUnitItems(unit),
     cards: getUnitUpgrades(unit),
     army: armyUpgrades
-      .filter((upgrade) => reaching.some(({ id }) => id === upgrade.id))
+      .filter(
+        (upgrade) =>
+          changesReach(upgrade.effects) &&
+          reaching.some(({ id }) => id === upgrade.id),
+      )
       .map(({ id }) => id),
   };
 });

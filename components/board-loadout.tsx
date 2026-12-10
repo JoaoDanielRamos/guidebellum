@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import { BoardOption, OptionSquare } from "@/components/board-option";
-import { BoardPicker, Price } from "@/components/board-picker";
+import { BoardPicker, Opener, Price } from "@/components/board-picker";
 import { MinusIcon, PlusIcon } from "@/components/icons";
 import { StepButton } from "@/components/step-button";
 import { Tooltip } from "@/components/tooltip";
@@ -33,40 +33,6 @@ function Group({ label, note, className = "", ref, children }: GroupProps) {
       </p>
       <div className="flex flex-wrap items-center gap-1">{children}</div>
     </div>
-  );
-}
-
-type OpenerProps = {
-  label: string;
-  /** Whether the list it opens is open. */
-  open: boolean;
-  onClick: () => void;
-  ref: Ref<HTMLButtonElement>;
-  /** What is in the place already. A plus where there is nothing. */
-  children?: ReactNode;
-};
-
-/**
- * The square that opens the list of what can go in a place: a plus the size
- * of an option, or the option that is there, which the list can change.
- */
-function Opener({ label, open, onClick, ref, children }: OpenerProps) {
-  return (
-    <button
-      ref={ref}
-      type="button"
-      aria-label={label}
-      aria-haspopup="dialog"
-      aria-expanded={open}
-      onClick={onClick}
-      className={
-        children
-          ? "group/option block"
-          : "grid size-9 shrink-0 place-items-center border border-edge bg-panel/70 text-sky transition-colors hover:border-edge-bright hover:text-white aria-expanded:border-edge-bright aria-expanded:bg-signal-deep aria-expanded:text-white"
-      }
-    >
-      {children ?? <PlusIcon className="size-4" />}
-    </button>
   );
 }
 
