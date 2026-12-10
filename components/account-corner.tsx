@@ -22,6 +22,13 @@ const PLATE = `${frameStyles({ shape: "button", tone: "raised" })} flex ${HEIGHT
 const ITEM =
   "block w-full px-4 py-2 text-left text-lg hover:bg-panel hover:text-white";
 
+/**
+ * Visits are counted without knowing who makes them, and a click is recorded
+ * with the words and the address of what was clicked. Here those would be
+ * the player's own name, so the counting skips whatever carries this.
+ */
+const UNCOUNTED = "ph-no-capture";
+
 /** The pages of signing in themselves. Nobody wants to be sent back to one. */
 const ACCOUNT_PAGES = [
   "/sign-in",
@@ -116,7 +123,7 @@ function AccountMenu({ name, slug, verified }: AccountMenuProps) {
         popoverTarget={id}
         aria-expanded={open}
         onBlur={leave}
-        className={`${frameStyles({ shape: "button", tone: open ? "picked" : "raised" })} flex ${HEIGHT} items-center gap-2 pr-3 pl-4 text-lg whitespace-nowrap text-white hover:before:bg-edge-bright`}
+        className={`${UNCOUNTED} ${frameStyles({ shape: "button", tone: open ? "picked" : "raised" })} flex ${HEIGHT} items-center gap-2 pr-3 pl-4 text-lg whitespace-nowrap text-white hover:before:bg-edge-bright`}
       >
         <span className="max-w-24 truncate sm:max-w-40 lg:max-w-none">
           {name}
@@ -145,7 +152,7 @@ function AccountMenu({ name, slug, verified }: AccountMenuProps) {
           menu.style.right = `${document.documentElement.clientWidth - box.right}px`;
         }}
         onToggle={(event) => setOpen(event.newState === "open")}
-        className="fixed inset-auto m-0 w-56 overflow-visible border-0 bg-transparent p-0 text-text drop-shadow-[0_0.75rem_1.5rem_rgb(0_0_0/0.6)]"
+        className={`${UNCOUNTED} fixed inset-auto m-0 w-56 overflow-visible border-0 bg-transparent p-0 text-text drop-shadow-[0_0.75rem_1.5rem_rgb(0_0_0/0.6)]`}
       >
         <Frame tone="lit" className="py-2">
           <Link
