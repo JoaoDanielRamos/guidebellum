@@ -18,6 +18,7 @@ import {
   NOT_RECENT,
   PASSWORD_MIN,
   USERNAME,
+  atPlaceholderDomain,
   isRecentSignIn,
   mayAutoLink,
   usernameProblem,
@@ -228,9 +229,15 @@ const make = () => {
       validateUserInfo: async ({ user, source }, ctx) => {
         if (source.method !== "oauth") return;
 
-        // No account is made from an email its service has not confirmed.
-        if (source.action === "create-user" && user.emailVerified !== true) {
-          return { error: "email_not_confirmed_there" };
+        // No account is made from an email its service has not confirmed,
+        // nor from one of the addresses kept for Steam accounts.
+        if (source.action === "create-user") {
+          if (user.emailVerified !== true) {
+            return { error: "email_not_confirmed_there" };
+          }
+          if (user.email && atPlaceholderDomain(user.email)) {
+            return { error: "email_not_found" };
+          }
         }
 
         // And none takes a new way in before its own email is confirmed.
@@ -300,6 +307,17 @@ const make = () => {
           if (typeof body.username !== "string") {
             throw new APIError("BAD_REQUEST", {
               message: "A username is needed.",
+            });
+          }
+
+          // The addresses kept for Steam accounts are nobody's to sign up
+          // with: one would take the place of the Steam account it names.
+          if (
+            typeof body.email === "string" &&
+            atPlaceholderDomain(body.email)
+          ) {
+            throw new APIError("BAD_REQUEST", {
+              message: "That email address can't be used here.",
             });
           }
 

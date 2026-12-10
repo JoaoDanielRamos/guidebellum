@@ -6,6 +6,7 @@ import {
   PASSWORD_MIN,
   RESERVED,
   USERNAME,
+  atPlaceholderDomain,
   isPlaceholderEmail,
   isRecentSignIn,
   maskEmail,
@@ -254,4 +255,20 @@ test("a sign-in counts as recent for a day", () => {
   // As the sign-in library hands it over in some places.
   assert.equal(isRecentSignIn(hours(25).toISOString(), now), false);
   assert.match(serviceProblem("not_recent", null)!, /sign in again first/);
+});
+
+test("the addresses kept for Steam accounts are told apart from real ones", () => {
+  const kept = placeholderEmail("76561198000000001");
+
+  assert.equal(atPlaceholderDomain(kept), true);
+  assert.equal(atPlaceholderDomain(` ${kept.toUpperCase()} `), true);
+  // Whatever stands before the "@": the whole domain is kept.
+  assert.equal(atPlaceholderDomain("anyone@users.guidebellum.invalid"), true);
+
+  assert.equal(atPlaceholderDomain("player@example.com"), false);
+  assert.equal(
+    atPlaceholderDomain("users.guidebellum.invalid@example.com"),
+    false,
+  );
+  assert.equal(atPlaceholderDomain(""), false);
 });

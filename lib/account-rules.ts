@@ -191,6 +191,15 @@ export function isPlaceholderEmail(email: string): boolean {
   );
 }
 
+/**
+ * Whether an address is in the domain kept for those placeholders. Nobody
+ * signs up with one: it would take the place of the Steam account it names,
+ * whose player could then never sign in.
+ */
+export function atPlaceholderDomain(email: string): boolean {
+  return email.trim().toLowerCase().endsWith(`@${PLACEHOLDER_DOMAIN}`);
+}
+
 /** An email as its owner is shown it: `v•••@gmail.com`. */
 export function maskEmail(email: string): string {
   const at = email.lastIndexOf("@");
