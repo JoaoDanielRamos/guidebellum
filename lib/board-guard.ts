@@ -69,7 +69,7 @@ export const SEALED: Record<string, [names: number, mark: string]> = {
   units: [33, "wukrw3"],
   items: [26, "19temug"],
   techs: [120, "tc6o88"],
-  upgrades: [137, "4fw9ww"],
+  upgrades: [137, "1wi77v9"],
   buildings: [3, "cnczkg"],
   specialists: [16, "hxcmmo"],
   lineups: [29, "1veuqnm"],

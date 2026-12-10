@@ -652,7 +652,7 @@
     }
   },
   {
-    "id": "elite-marksman",
+    "id": "elite-marksman-card",
     "name": "Elite Marksman",
     "description": "Able to immediately recruit Rank 2 Marksman",
     "category": "unit",
