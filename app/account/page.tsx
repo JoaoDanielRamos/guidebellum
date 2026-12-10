@@ -17,7 +17,7 @@ import { db } from "@/lib/server/db";
 import { servicesSetUp } from "@/lib/server/env";
 import { currentUser } from "@/lib/server/session";
 import { strategyCount } from "@/lib/server/users";
-import { ChangePassword } from "./change-password";
+import { PasswordButton } from "./add-password";
 import { DeleteAccount } from "./delete-account";
 import { ConnectService, DisconnectService, TripNoted } from "./sign-in-ways";
 
@@ -74,6 +74,7 @@ async function Body({
 
   const takes = taken(await strategyCount(db, user.id));
 
+  const hasEmail = !isPlaceholderEmail(user.email);
   const waysIn = Object.values(user.ways).filter(Boolean).length;
   const offered = servicesSetUp();
   // A service that is connected has its row whatever the settings say.
@@ -139,14 +140,21 @@ async function Body({
             </span>
             <div className="min-w-0 flex-1 basis-40">
               <p className="text-lg text-white">Email and password</p>
-              {!isPlaceholderEmail(user.email) && (
-                <p className="text-base break-words text-text-dim">
-                  {user.email} ·{" "}
-                  {user.emailVerified ? "confirmed" : "not confirmed"}
-                </p>
-              )}
+              <p className="text-base break-words text-text-dim">
+                {hasEmail
+                  ? `${user.email} · ${
+                      user.ways.password
+                        ? user.emailVerified
+                          ? "confirmed"
+                          : "not confirmed"
+                        : "no password yet"
+                    }`
+                  : "An account made with Steam has no email."}
+              </p>
             </div>
-            <ChangePassword />
+            {(user.ways.password || hasEmail) && (
+              <PasswordButton has={user.ways.password} />
+            )}
           </li>
 
           {services.map((service) => (

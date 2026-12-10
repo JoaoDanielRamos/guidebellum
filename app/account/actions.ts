@@ -10,6 +10,7 @@ import {
   isRecentSignIn,
   isService,
   NOT_RECENT,
+  passwordsProblem,
   SERVICE_NAMES,
   USERNAME_TAKEN,
   usernameProblem,
@@ -89,6 +90,40 @@ export async function setUsername(name: string): Promise<Refused | void> {
   // The copy of the session kept in a cookie has no username yet. Asking the
   // database again writes a new one.
   await currentUser();
+}
+
+/**
+ * Gives an account that is signed in to through a service a password as
+ * well, so that its email becomes a way in. The password is typed twice.
+ */
+export async function addPassword(
+  password: string,
+  confirm: string,
+): Promise<Refused | void> {
+  const user = await currentUser();
+  if (!user) return SIGNED_OUT;
+  if (typeof password !== "string" || typeof confirm !== "string") {
+    return FAILED;
+  }
+
+  // An account made with Steam has no email to sign in with.
+  if (isPlaceholderEmail(user.email)) return FAILED;
+  if (user.ways.password) {
+    return { error: "This account already has a password." };
+  }
+  if (!isRecentSignIn(user.sessionCreatedAt)) return { error: NOT_RECENT };
+
+  const problem = passwordsProblem(password, confirm);
+  if (problem) return { error: problem };
+
+  try {
+    await auth().api.setPassword({
+      body: { newPassword: password },
+      headers: await headers(),
+    });
+  } catch {
+    return FAILED;
+  }
 }
 
 /**
