@@ -730,6 +730,9 @@ export function BoardPlanner({
   }
 
   const onKey = useEffectEvent((event: KeyboardEvent) => {
+    // A dialog over the page takes every key.
+    if (document.querySelector("dialog:modal")) return;
+
     const key = event.key.toLowerCase();
 
     if (event.metaKey || event.ctrlKey) {

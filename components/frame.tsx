@@ -39,6 +39,8 @@ const TONES = {
   /** The lit plate in the enemy's red. */
   enemy:
     "before:bg-red-400 after:bg-linear-to-b after:from-red-800 after:to-red-950",
+  /** A dark plate edged in red, for what cannot be undone. */
+  danger: "before:bg-red-400 after:bg-void",
 };
 
 type FrameStyle = {
