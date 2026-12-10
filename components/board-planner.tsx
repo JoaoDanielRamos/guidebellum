@@ -6,6 +6,7 @@ import { BoardArmies } from "@/components/board-armies";
 import { BoardBuildings } from "@/components/board-buildings";
 import { BoardLoadout } from "@/components/board-loadout";
 import { BoardPill, type PillSubject } from "@/components/board-pill";
+import { BoardPlan } from "@/components/board-plan";
 import { BoardRoster } from "@/components/board-roster";
 import { BoardStage } from "@/components/board-stage";
 import { Frame, frameStyles } from "@/components/frame";
@@ -19,6 +20,9 @@ import type {
   Board,
   BoardUnit,
   Building,
+  PlanCard,
+  PlanLineup,
+  PlanSpecialist,
   Seat,
   Square,
 } from "@/lib/boards";
@@ -32,6 +36,7 @@ import {
   nextFree,
   nextShift,
   NO_ARMIES,
+  NO_PLAN,
   readLayout,
   rebuilt,
   settle,
@@ -140,12 +145,12 @@ type BoardPlannerProps = {
   buildings: Building[];
   /** In ascending order, starting from level 1. */
   levels: Level[];
-  /** The ids of the specialists a plan can name. */
-  specialists: string[];
-  /** The ids of the starting lineups it can name. */
-  lineups: string[];
-  /** The ids of the powers and the support cards it can name. */
-  planCards: string[];
+  /** The specialists a plan can name. */
+  specialists: PlanSpecialist[];
+  /** The starting lineups it can name. */
+  lineups: PlanLineup[];
+  /** The powers and the support cards it can name. */
+  planCards: PlanCard[];
   /** How many metres one side of a grid square is. */
   metres: number;
   /** The names a layout's code stands for. */
@@ -180,9 +185,9 @@ export function BoardPlanner({
       upgrades,
       buildings,
       highest: levels.length,
-      specialists,
-      lineups,
-      planCards,
+      specialists: specialists.map(({ id }) => id),
+      lineups: lineups.map(({ id }) => id),
+      planCards: planCards.map(({ id }) => id),
     }),
     [
       boards,
@@ -218,7 +223,8 @@ export function BoardPlanner({
   const blocked = stood.map(({ area }) => area);
   const current = writeLayout(layout);
   const isBlank =
-    current === writeLayout({ ...layout, squads: [], armies: NO_ARMIES });
+    current ===
+    writeLayout({ ...layout, squads: [], armies: NO_ARMIES, plan: NO_PLAN });
   // The board a first visit opens on. Its address is the page's own, bare.
   const untouched = useMemo(
     () => writeLayout(readLayout("", catalog)),
@@ -871,10 +877,10 @@ export function BoardPlanner({
               onClick={() => {
                 if (isBlank) return;
 
-                // What the two armies have bought goes with the squads. The
-                // buildings are the board's, and stay.
+                // What the two armies have bought goes with the squads, and
+                // so does the plan. The buildings are the board's, and stay.
                 setSelected([]);
-                commit({ squads: [], armies: NO_ARMIES });
+                commit({ squads: [], armies: NO_ARMIES, plan: NO_PLAN });
                 track("board_cleared", {
                   board_id: board.id,
                   squad_count: squads.length,
@@ -1017,6 +1023,14 @@ export function BoardPlanner({
               />
             </div>
           </div>
+
+          <BoardPlan
+            plan={plan}
+            specialists={specialists}
+            lineups={lineups}
+            cards={planCards}
+            onChange={(next) => commit({ plan: next })}
+          />
 
           {/* Fixed to the top of the screen, and after the board in the
               page's order. */}

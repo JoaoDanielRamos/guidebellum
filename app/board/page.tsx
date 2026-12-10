@@ -6,7 +6,9 @@ import {
   boards,
   boardUnits,
   buildings,
-  catalog,
+  planCards,
+  planLineups,
+  planSpecialists,
   SQUARE,
 } from "@/lib/boards";
 import { levels } from "@/lib/units";
@@ -46,9 +48,9 @@ export default function BoardPage() {
         upgrades={armyUpgrades}
         buildings={buildings}
         levels={levels}
-        specialists={catalog.specialists}
-        lineups={catalog.lineups}
-        planCards={catalog.planCards}
+        specialists={planSpecialists}
+        lineups={planLineups}
+        planCards={planCards}
         metres={SQUARE}
         tables={tables}
       />

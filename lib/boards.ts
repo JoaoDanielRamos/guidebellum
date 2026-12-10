@@ -5,7 +5,7 @@ import {
   type CenterUpgrade,
 } from "@/lib/centers";
 import { getUnitItems, type Item } from "@/lib/items";
-import { lineups, specialists } from "@/lib/openings";
+import { lineups, specialists, type Specialist } from "@/lib/openings";
 import {
   REVERSED,
   STARTING,
@@ -156,6 +156,62 @@ export const boardUnits: BoardUnit[] = units.map((unit) => {
   };
 });
 
+/** What a plan shows of a specialist. */
+export type PlanSpecialist = Pick<
+  Specialist,
+  "id" | "name" | "description" | "icon" | "hp"
+>;
+
+/** What a plan shows of a starting lineup. */
+export type PlanLineup = {
+  id: string;
+  /** Its squads in words, as in "3 Hound, 2 Mustang". */
+  name: string;
+  /** What starting with the lineup adds to the starting HP, or takes from it. */
+  hp: number;
+  squads: { unit: string; thumbnail: string; count: number }[];
+};
+
+/** A Battlefield Power or a support card, as a plan shows it. */
+export type PlanCard = Pick<
+  Upgrade,
+  "id" | "name" | "description" | "category" | "cost" | "icon" | "glyph"
+>;
+
+/** The specialists a plan can name, the ones that leave the most HP first. */
+export const planSpecialists: PlanSpecialist[] = specialists.map(
+  ({ id, name, description, icon, hp }) => ({ id, name, description, icon, hp }),
+);
+
+/** The starting lineups a plan can name, in the same order. */
+export const planLineups: PlanLineup[] = lineups.map(({ id, hp, squads }) => {
+  const listed = squads.flatMap(({ unit: slug, count }) => {
+    const unit = units.find((one) => one.slug === slug);
+
+    return unit ? { unit: unit.name, thumbnail: unit.thumbnail, count } : [];
+  });
+
+  return {
+    id,
+    hp,
+    squads: listed,
+    name: listed.map(({ unit, count }) => `${count} ${unit}`).join(", "),
+  };
+});
+
+/** The powers, then the support cards, each in the game's order. */
+export const planCards: PlanCard[] = upgrades
+  .filter(({ category }) => category === "power" || category === "support")
+  .map(({ id, name, description, category, cost, icon, glyph }) => ({
+    id,
+    name,
+    description,
+    category,
+    cost,
+    icon,
+    glyph,
+  }));
+
 /** What a layout's text is read against, where there is no page to hand it over. */
 export const catalog: Catalog = {
   boards,
@@ -163,11 +219,9 @@ export const catalog: Catalog = {
   upgrades: armyUpgrades,
   buildings,
   highest: levels.length,
-  specialists: specialists.map(({ id }) => id),
-  lineups: lineups.map(({ id }) => id),
-  planCards: upgrades
-    .filter(({ category }) => category === "power" || category === "support")
-    .map(({ id }) => id),
+  specialists: planSpecialists.map(({ id }) => id),
+  lineups: planLineups.map(({ id }) => id),
+  planCards: planCards.map(({ id }) => id),
 };
 
 // A layout is written as text in which a unit's techs and cards share one

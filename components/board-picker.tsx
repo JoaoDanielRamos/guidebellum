@@ -16,6 +16,8 @@ type OpenerProps = {
   open: boolean;
   onClick: () => void;
   ref: Ref<HTMLButtonElement>;
+  /** Set where the squares beside the plus are the large ones. */
+  large?: boolean;
   /** What is in the place already. A plus where there is nothing. */
   children?: ReactNode;
 };
@@ -24,7 +26,14 @@ type OpenerProps = {
  * The square that opens the list of what can go in a place: a plus the size
  * of an option, or the option that is there, which the list can change.
  */
-export function Opener({ label, open, onClick, ref, children }: OpenerProps) {
+export function Opener({
+  label,
+  open,
+  onClick,
+  ref,
+  large = false,
+  children,
+}: OpenerProps) {
   return (
     <button
       ref={ref}
@@ -36,10 +45,10 @@ export function Opener({ label, open, onClick, ref, children }: OpenerProps) {
       className={
         children
           ? "group/option block"
-          : "grid size-9 shrink-0 place-items-center border border-edge bg-panel/70 text-sky transition-colors hover:border-edge-bright hover:text-white aria-expanded:border-edge-bright aria-expanded:bg-signal-deep aria-expanded:text-white"
+          : `grid shrink-0 place-items-center border border-edge bg-panel/70 text-sky transition-colors hover:border-edge-bright hover:text-white aria-expanded:border-edge-bright aria-expanded:bg-signal-deep aria-expanded:text-white ${large ? "size-14" : "size-9"}`
       }
     >
-      {children ?? <PlusIcon className="size-4" />}
+      {children ?? <PlusIcon className={large ? "size-5" : "size-4"} />}
     </button>
   );
 }
