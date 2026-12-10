@@ -186,8 +186,10 @@ function AccountMenu({ name, slug, verified }: AccountMenuProps) {
 }
 
 function SignedIn() {
-  const { data, isPending } = authClient.useSession();
-  const nobody = !isPending && !data;
+  const { data, isPending, error } = authClient.useSession();
+  // Only an answer that names nobody says so. A request that failed, or was
+  // cut short by leaving the page, says nothing about who is signed in.
+  const nobody = !isPending && !data && !error;
 
   // The mark outlived its session. Without it the next page asks nothing.
   useEffect(() => {
