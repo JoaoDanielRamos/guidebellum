@@ -20,6 +20,8 @@ export type SessionUser = {
   /** Whether the account has the Verified badge. */
   verified: boolean;
   hasSteam: boolean;
+  /** When the account was made. */
+  joinedAt: Date;
   /** When this sign-in was made. */
   sessionCreatedAt: Date;
 };
@@ -52,6 +54,7 @@ export async function currentUser(): Promise<SessionUser | null> {
     emailVerified: user.emailVerified,
     verified: user.verifiedAt != null,
     hasSteam: steam.length > 0,
+    joinedAt: user.createdAt,
     sessionCreatedAt: session.createdAt,
   };
 }
