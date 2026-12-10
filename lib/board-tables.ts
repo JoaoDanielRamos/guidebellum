@@ -1,11 +1,12 @@
 import codes from "@/data/board-codes.json";
-import type { CodeTables } from "@/lib/board-code";
+import { unpackLayout, type CodeTables } from "@/lib/board-code";
 import { faultIn, outgrown } from "@/lib/board-guard";
 import { boards, buildings, catalog } from "@/lib/boards";
 import { centerUpgrades } from "@/lib/centers";
+import { EVERY_PART, lostParts, PARTS } from "@/lib/every-part";
 import { items } from "@/lib/items";
 import { lineups, specialists } from "@/lib/openings";
-import { timesOf } from "@/lib/placement";
+import { readLayout, timesOf, writeLayout } from "@/lib/placement";
 import { units } from "@/lib/units";
 import { upgrades } from "@/lib/upgrades";
 
@@ -47,3 +48,17 @@ const fault =
     lineups: lineups.length,
   });
 if (fault) throw new Error(fault);
+
+// One board holds one of everything a board can hold. Opened the way the
+// planner opens a link, from its code to its text and from the text to what
+// the game has, it has to come out with all of it: a part the planner drops
+// is a part a shared board would lose.
+const every = unpackLayout(EVERY_PART, tables);
+const opened = every && readLayout(writeLayout(every), catalog);
+const lost =
+  every && opened
+    ? lostParts(every, { ...opened, board: opened.on.id, seat: opened.at.id })
+    : PARTS;
+if (lost.length > 0) {
+  throw new Error(`The every-part board lost: ${lost.join(", ")}`);
+}

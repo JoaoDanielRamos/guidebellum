@@ -1,0 +1,149 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { packLayout, unpackLayout, type CodeTables } from "./board-code.ts";
+import {
+  EVERY_PART,
+  lostParts,
+  PARTS,
+  partsIn,
+  type Part,
+} from "./every-part.ts";
+import type { Layout } from "./placement.ts";
+
+const tables: CodeTables = JSON.parse(
+  readFileSync(new URL("../data/board-codes.json", import.meta.url), "utf8"),
+);
+
+test("the every-part board reads back to its own code", () => {
+  const layout = unpackLayout(EVERY_PART, tables);
+
+  assert.ok(layout);
+  assert.equal(packLayout(layout, tables), EVERY_PART);
+});
+
+test("the every-part board has something in every part", () => {
+  const parts = partsIn(unpackLayout(EVERY_PART, tables)!);
+
+  for (const name of PARTS) {
+    assert.ok(parts[name].length > 0, `nothing in ${name}`);
+  }
+});
+
+/** A board with one of every part, made by hand on the 1v1 board. */
+const full: Layout = {
+  board: "1v1",
+  seat: "solo",
+  squads: [
+    // Two of the player's own, on the lower half, and one of the enemy's.
+    {
+      unit: "marksman",
+      column: 33,
+      row: 41,
+      turned: false,
+      level: 3,
+      item: "laser-sights",
+    },
+    { unit: "fang", column: 23, row: 45, turned: false },
+    { unit: "rhino", column: 20, row: 10, turned: false, item: "heavy-armor" },
+  ],
+  armies: {
+    yours: {
+      upgrades: { "advanced-targeting-system": 2, "attack-enhancement": 1 },
+      kits: {
+        marksman: {
+          techs: ["range-enhancement", "elite-marksman"],
+          cards: ["extended-range-marksman"],
+        },
+      },
+    },
+    enemy: {
+      upgrades: { "advanced-offensive-tactics": 1 },
+      kits: { rhino: { techs: ["whirlwind"], cards: ["berserk-rhino"] } },
+    },
+  },
+  built: {
+    yours: { ids: ["defensive-wall", "anti-armor-cannon"], reversed: false },
+    enemy: { ids: ["defensive-wall", "rapid-fire-cannon"], reversed: false },
+  },
+  plan: {
+    specialists: ["fortified-specialist", "training-specialist"],
+    lineups: ["fang-steel-ball", "hound-mustang"],
+    cards: ["missile-strike", "supply-enhancement"],
+  },
+};
+
+/** A copy to change, so that no test changes the board for the next. */
+const copy = (): Layout => structuredClone(full);
+
+test("the board made by hand has something in every part", () => {
+  const parts = partsIn(full);
+
+  for (const name of PARTS) {
+    assert.ok(parts[name].length > 0, `nothing in ${name}`);
+  }
+});
+
+test("a layout loses nothing against itself", () => {
+  assert.deepEqual(lostParts(full, copy()), []);
+});
+
+test("what a layout has gained is not a loss", () => {
+  const more = copy();
+  more.squads.push({ unit: "crawler", column: 40, row: 50, turned: false });
+  more.armies.enemy.upgrades["enhanced-range"] = 1;
+  more.plan.cards.push("smoke-bomb");
+
+  assert.deepEqual(lostParts(full, more), []);
+});
+
+/** For each part, the change that takes that part away and no other. */
+const WITHOUT: Record<Part, (layout: Layout) => void> = {
+  squads: ({ squads }) => squads.splice(1, 1),
+  levels: ({ squads }) => delete squads[0].level,
+  items: ({ squads }) => delete squads[0].item,
+  "yours.techs": ({ armies }) => armies.yours.kits.marksman.techs.pop(),
+  "yours.cards": ({ armies }) => armies.yours.kits.marksman.cards.pop(),
+  // One taken twice is not the same one taken once.
+  "yours.army": ({ armies }) =>
+    (armies.yours.upgrades["advanced-targeting-system"] = 1),
+  "enemy.techs": ({ armies }) => armies.enemy.kits.rhino.techs.pop(),
+  "enemy.cards": ({ armies }) => armies.enemy.kits.rhino.cards.pop(),
+  "enemy.items": ({ squads }) => delete squads[2].item,
+  "enemy.army": ({ armies }) =>
+    delete armies.enemy.upgrades["advanced-offensive-tactics"],
+  built: ({ built }) =>
+    (built.yours.ids = ["defensive-wall", "rapid-fire-cannon"]),
+  "plan.specialists": ({ plan }) => plan.specialists.pop(),
+  "plan.lineups": ({ plan }) => plan.lineups.pop(),
+  "plan.cards": ({ plan }) => plan.cards.shift(),
+};
+
+for (const name of PARTS) {
+  test(`a layout that lost its ${name} is told so`, () => {
+    const less = copy();
+    WITHOUT[name](less);
+
+    assert.deepEqual(lostParts(full, less), [name]);
+  });
+}
+
+test("every loss is named, in the order of the parts", () => {
+  const less = copy();
+  WITHOUT["plan.cards"](less);
+  WITHOUT["enemy.items"](less);
+  WITHOUT.levels(less);
+
+  assert.deepEqual(lostParts(full, less), [
+    "levels",
+    "enemy.items",
+    "plan.cards",
+  ]);
+});
+
+test("buildings the other way round are not the same buildings", () => {
+  const turned = copy();
+  turned.built.yours.reversed = true;
+
+  assert.deepEqual(lostParts(full, turned), ["built"]);
+});
