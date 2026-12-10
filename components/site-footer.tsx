@@ -18,6 +18,9 @@ const OFFICIAL = [
   { href: GAME.discord, label: "Discord" },
 ];
 
+// What the site says about itself.
+const ABOUT = [{ href: "/privacy", label: "Privacy" }];
+
 const HEADING = "font-display text-base text-white";
 // As a block of its own a link is as tall as its line, which is enough to press.
 const LINK = "inline-block text-text-dim transition-colors hover:text-white";
@@ -119,6 +122,18 @@ export function SiteFooter() {
           Store are trademarks or registered trademarks of Epic Games, Inc. in
           the United States of America and elsewhere.
         </p>
+
+        <nav aria-label="About this site" className="mt-6">
+          <ul className="flex flex-wrap gap-x-6 gap-y-1.5">
+            {ABOUT.map(({ href, label }) => (
+              <li key={href}>
+                <Link href={href} className={LINK}>
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
     </footer>
   );
