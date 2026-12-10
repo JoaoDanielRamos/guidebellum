@@ -1,4 +1,5 @@
 import type { PostHog } from "posthog-js";
+import { HINT_COOKIE, takeVia, type Service } from "@/lib/account-rules";
 import { asOneBoardPage } from "@/lib/board-visits";
 import { GAME } from "@/lib/site-links";
 
@@ -16,7 +17,7 @@ const KEY = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
  */
 const RELAY = "/relay";
 
-type SignInMethod = "email" | "discord" | "google" | "steam";
+type SignInMethod = "email" | Service;
 
 /**
  * What a visitor did with the site's tools. The pages they open, the links
@@ -155,10 +156,33 @@ function noteStoreLink(event: MouseEvent) {
 }
 
 /**
+ * A sign-in through Discord, Google or Steam ends on a page loaded anew,
+ * whose address says which service it was. That is counted once, and the
+ * mark is taken out of the address before anything reads it. Whoever is new
+ * lands on the page where a username is picked.
+ */
+function noteSignIn() {
+  const { pathname, search, hash } = window.location;
+  const taken = takeVia(search);
+  if (taken.search === search) return;
+
+  window.history.replaceState(null, "", pathname + taken.search + hash);
+
+  const signedIn = document.cookie.split("; ").includes(`${HINT_COOKIE}=1`);
+  if (!taken.service || !signedIn) return;
+
+  track(pathname === "/welcome" ? "account_signed_up" : "account_signed_in", {
+    method: taken.service,
+  });
+}
+
+/**
  * Starts counting visits. The library is fetched once the page has loaded and
  * the browser has a quiet moment, so that counting a visit never slows one.
  */
 export function startAnalytics() {
+  noteSignIn();
+
   const key = KEY;
   if (!key) return;
 

@@ -3,14 +3,31 @@
 import Link from "next/link";
 import { useState, type SubmitEvent } from "react";
 import { Button } from "@/components/button";
+import { ProviderButtons } from "@/components/provider-button";
 import { TextField } from "@/components/text-field";
-import { safeNext, withNext } from "@/lib/account-rules";
+import {
+  safeNext,
+  serviceProblem,
+  withNext,
+  type Service,
+} from "@/lib/account-rules";
 import { track } from "@/lib/analytics";
 import { authClient, FAILED, TOO_MANY } from "@/lib/auth-client";
 import { useQuery } from "@/lib/use-query";
 
-export function SignInForm() {
-  const next = safeNext(useQuery().get("next"));
+type SignInFormProps = {
+  /** The services this deployment can sign a player in through. */
+  providers: readonly Service[];
+};
+
+export function SignInForm({ providers }: SignInFormProps) {
+  const query = useQuery();
+  const next = safeNext(query.get("next"));
+  // A trip to a service that ended back here says why in the address.
+  const failed = query.get("error");
+  const tripProblem = failed
+    ? serviceProblem(failed, query.get("tried"))
+    : undefined;
   const [problem, setProblem] = useState<string>();
   const [busy, setBusy] = useState(false);
 
@@ -51,9 +68,14 @@ export function SignInForm() {
   }
 
   return (
-    <>
+    <ProviderButtons
+      providers={providers}
+      next={next}
+      notice={tripProblem}
+      onProblem={setProblem}
+    >
       {/* Posted, so that a form sent before the page is ready puts nothing in the address. */}
-      <form method="post" onSubmit={signIn} className="mt-6 space-y-4">
+      <form method="post" onSubmit={signIn} className="space-y-4">
         <TextField
           label="Email"
           name="email"
@@ -98,6 +120,6 @@ export function SignInForm() {
           Create an account
         </Link>
       </p>
-    </>
+    </ProviderButtons>
   );
 }

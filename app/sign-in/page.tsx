@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AuthPanel } from "@/components/auth-panel";
+import { servicesSetUp } from "@/lib/server/env";
 import { SignInForm } from "./sign-in-form";
 
 export const metadata: Metadata = {
@@ -11,7 +12,7 @@ export default function SignInPage() {
   return (
     <AuthPanel>
       <h1 className="font-display text-3xl text-white">Sign In</h1>
-      <SignInForm />
+      <SignInForm providers={servicesSetUp()} />
     </AuthPanel>
   );
 }

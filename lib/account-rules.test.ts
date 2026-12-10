@@ -13,8 +13,11 @@ import {
   passwordsProblem,
   placeholderEmail,
   safeNext,
+  serviceProblem,
+  takeVia,
   usernameProblem,
   withNext,
+  withVia,
 } from "./account-rules.ts";
 
 test("a username is 3 to 20 characters", () => {
@@ -165,4 +168,72 @@ test("the way back survives being carried in an address", () => {
     const address = new URL(withNext("/sign-in", next), "https://example.com");
     assert.equal(safeNext(address.searchParams.get("next")), next);
   }
+});
+
+test("the service a sign-in came through is marked in the address", () => {
+  assert.equal(withVia("/", "steam"), "/?via=steam");
+  assert.equal(withVia("/board?save=1", "google"), "/board?save=1&via=google");
+  assert.equal(
+    withVia("/units/vulcan#tech", "discord"),
+    "/units/vulcan?via=discord#tech",
+  );
+  assert.equal(
+    withVia("/welcome?next=%2Fboard", "steam"),
+    "/welcome?next=%2Fboard&via=steam",
+  );
+});
+
+test("the mark comes out of an address and leaves the rest as written", () => {
+  assert.deepEqual(takeVia("?via=steam"), { service: "steam", search: "" });
+  assert.deepEqual(takeVia("?save=1&via=google"), {
+    service: "google",
+    search: "?save=1",
+  });
+  assert.deepEqual(takeVia("?via=discord&l=a%20b+c"), {
+    service: "discord",
+    search: "?l=a%20b+c",
+  });
+  assert.deepEqual(takeVia("?a=1&via=steam&b=2"), {
+    service: "steam",
+    search: "?a=1&b=2",
+  });
+
+  // A mark that names no service is taken out and counts for nothing.
+  assert.deepEqual(takeVia("?via=email"), { service: undefined, search: "" });
+  assert.deepEqual(takeVia("?via="), { service: undefined, search: "" });
+
+  // Nothing of the sort.
+  assert.deepEqual(takeVia(""), { service: undefined, search: "" });
+  assert.deepEqual(takeVia("?saved_via=steam"), {
+    service: undefined,
+    search: "?saved_via=steam",
+  });
+});
+
+test("a marked address gives back the path it was made from", () => {
+  for (const path of ["/", "/board?save=1", "/board/1AACAKQA?l=x%2By"]) {
+    const marked = withVia(path, "discord");
+    const queryAt = marked.indexOf("?");
+    const { service, search } = takeVia(marked.slice(queryAt));
+    assert.equal(service, "discord");
+    assert.equal(marked.slice(0, queryAt) + search, path);
+  }
+});
+
+test("a trip to a service that failed is explained, one backed out of is not", () => {
+  assert.equal(serviceProblem("access_denied", "google"), undefined);
+
+  // The player is told how to get in, and where to connect afterwards.
+  const taken = serviceProblem("account_not_linked", "google");
+  assert.match(taken!, /already uses that email/);
+  assert.match(taken!, /password, or reset it/);
+  assert.match(taken!, /connect Google on the Account page/);
+
+  assert.match(
+    serviceProblem("email_not_confirmed_there", "discord")!,
+    /at Discord is not confirmed/,
+  );
+
+  // A code nobody planned for still names no service it does not know.
+  assert.match(serviceProblem("state_mismatch", "<b>")!, /with that service/);
 });

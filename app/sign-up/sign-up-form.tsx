@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type SubmitEvent } from "react";
 import { Button } from "@/components/button";
+import { ProviderButtons } from "@/components/provider-button";
 import { TextField } from "@/components/text-field";
 import {
   CONFIRM_LANDING,
@@ -13,6 +14,7 @@ import {
   USERNAME,
   usernameProblem,
   withNext,
+  type Service,
 } from "@/lib/account-rules";
 import { track } from "@/lib/analytics";
 import { authClient, FAILED, TOO_MANY } from "@/lib/auth-client";
@@ -24,7 +26,12 @@ const TAKEN =
 /** How long typing has to rest before a name is asked about. */
 const REST = 400;
 
-export function SignUpForm() {
+type SignUpFormProps = {
+  /** The services this deployment can sign a player up through. */
+  providers: readonly Service[];
+};
+
+export function SignUpForm({ providers }: SignUpFormProps) {
   const next = safeNext(useQuery().get("next"));
 
   const [name, setName] = useState("");
@@ -122,9 +129,14 @@ export function SignUpForm() {
   }
 
   return (
-    <>
+    <ProviderButtons
+      providers={providers}
+      next={next}
+      verb="Sign up with"
+      onProblem={setProblem}
+    >
       {/* Posted, so that a form sent before the page is ready puts nothing in the address. */}
-      <form method="post" onSubmit={create} className="mt-6 space-y-4">
+      <form method="post" onSubmit={create} className="space-y-4">
         <TextField
           label="Username"
           name="username"
@@ -196,6 +208,6 @@ export function SignUpForm() {
           Sign in
         </Link>
       </p>
-    </>
+    </ProviderButtons>
   );
 }

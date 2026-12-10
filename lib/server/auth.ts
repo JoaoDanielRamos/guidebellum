@@ -13,13 +13,14 @@ import {
   HINT_COOKIE,
   PASSWORD_MIN,
   USERNAME,
+  mayAutoLink,
   usernameProblem,
 } from "../account-rules.ts";
 import { SITE_URL } from "../site.ts";
 import { db } from "./db/index.ts";
 import * as schema from "./db/schema.ts";
 import { confirmEmail, resetPassword, sendEmail } from "./email.ts";
-import { env } from "./env.ts";
+import { env, serviceKeys } from "./env.ts";
 
 const MINUTE = 60;
 const HOUR = 60 * MINUTE;
@@ -97,9 +98,25 @@ const LOCKED = [
   "verifiedAt",
 ];
 
+/**
+ * What a service hands over to act for the player there. The site only needs
+ * to know who signed in, so none of it is kept. Google's would also carry
+ * the player's name and picture.
+ */
+const NOT_KEPT = {
+  accessToken: null,
+  refreshToken: null,
+  idToken: null,
+  accessTokenExpiresAt: null,
+  refreshTokenExpiresAt: null,
+  scope: null,
+};
+
 const make = () => {
   const address = siteAddress();
   const secure = address.startsWith("https://");
+  const discord = serviceKeys("discord");
+  const google = serviceKeys("google");
 
   return betterAuth({
     appName: "Guidebellum",
@@ -141,10 +158,83 @@ const make = () => {
       },
     },
 
+    socialProviders: {
+      ...(discord && {
+        discord: {
+          ...discord,
+          // The name there is kept only until a username is picked here, to
+          // suggest one. No picture is kept.
+          mapProfileToUser: (profile) => ({
+            image: undefined,
+            emailVerified: profile.verified === true,
+          }),
+        },
+      }),
+      ...(google && {
+        google: {
+          ...google,
+          mapProfileToUser: (profile) => ({
+            image: undefined,
+            emailVerified: profile.email_verified === true,
+          }),
+        },
+      }),
+    },
+
+    account: {
+      updateAccountOnSignIn: false,
+      accountLinking: {
+        enabled: true,
+        // A sign-in through a service joins the account that has its email
+        // only when the service has confirmed the email and the account has
+        // too. No service is trusted beyond that: trusting one would let its
+        // unconfirmed emails in.
+        requireLocalEmailVerified: true,
+        // A player connecting a service themselves may use another email
+        // there. An account made with Steam has none at all.
+        allowDifferentEmails: true,
+        allowUnlinkingAll: false,
+      },
+    },
+
+    databaseHooks: {
+      account: {
+        create: {
+          before: async (account) => ({ data: { ...account, ...NOT_KEPT } }),
+        },
+        update: {
+          before: async (account) => ({ data: { ...account, ...NOT_KEPT } }),
+        },
+      },
+    },
+
     user: {
       additionalFields: {
         // The Verified badge. Only the owner's actions write it.
         verifiedAt: { type: "date", required: false, input: false },
+      },
+
+      // An email nobody has confirmed proves nothing about whose it is. Left
+      // alone, someone could make an account with another person's email, or
+      // add a way in to one, and still hold it after the owner of the email
+      // took the account back with a new password.
+      validateUserInfo: async ({ user, source }, ctx) => {
+        if (source.method !== "oauth") return;
+
+        // No account is made from an email its service has not confirmed.
+        if (source.action === "create-user" && user.emailVerified !== true) {
+          return { error: "email_not_confirmed_there" };
+        }
+
+        // And none takes a new way in before its own email is confirmed.
+        if (source.action === "link-account") {
+          const local = user.id
+            ? await ctx.context.internalAdapter.findUserById(user.id)
+            : null;
+          if (!local || !mayAutoLink(local)) {
+            return { error: "email_not_confirmed" };
+          }
+        }
       },
     },
 

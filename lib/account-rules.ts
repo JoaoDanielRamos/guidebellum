@@ -105,7 +105,6 @@ export function safeNext(next: string | null | undefined): string {
   return onSite(next) && onSite(decoded) ? next : "/";
 }
 
-/** The cookie that says a browser is signed in, and nothing more. */
 /** A page's address with the path to go back to afterwards, when there is one. */
 export function withNext(path: string, next: string): string {
   return next === "/" ? path : `${path}?next=${encodeURIComponent(next)}`;
@@ -114,7 +113,57 @@ export function withNext(path: string, next: string): string {
 /** Where the link in a confirmation email lands, having worked or not. */
 export const CONFIRM_LANDING = "/check-your-email?confirmed=1";
 
+/** The cookie that says a browser is signed in, and nothing more. */
 export const HINT_COOKIE = "gb_signed_in";
+
+/** The services a player can sign in through, besides an email and a password. */
+export const SERVICES = ["discord", "google", "steam"] as const;
+
+export type Service = (typeof SERVICES)[number];
+
+export const SERVICE_NAMES: Record<Service, string> = {
+  discord: "Discord",
+  google: "Google",
+  steam: "Steam",
+};
+
+export function isService(value: unknown): value is Service {
+  return SERVICES.some((service) => service === value);
+}
+
+/**
+ * A sign-in through a service ends on a page loaded anew. Its address says
+ * which service it was, so that the sign-in can be counted, and the mark is
+ * taken out of the address at once.
+ */
+const VIA = "via";
+
+/** A path of the site with the mark of the service a sign-in came through. */
+export function withVia(path: string, service: Service): string {
+  const hashAt = path.indexOf("#");
+  const page = hashAt < 0 ? path : path.slice(0, hashAt);
+  const hash = hashAt < 0 ? "" : path.slice(hashAt);
+
+  return `${page}${page.includes("?") ? "&" : "?"}${VIA}=${service}${hash}`;
+}
+
+/**
+ * The mark in what follows the "?" of an address, and the same without it.
+ * Everything else is left as it was written.
+ */
+export function takeVia(search: string): {
+  service: Service | undefined;
+  search: string;
+} {
+  const found = new RegExp(`([?&])${VIA}=([^&]*)(&|$)`).exec(search);
+  if (!found) return { service: undefined, search };
+
+  const [whole, lead, value, tail] = found;
+  return {
+    service: isService(value) ? value : undefined,
+    search: search.replace(whole, tail ? lead : ""),
+  };
+}
 
 const PLACEHOLDER_DOMAIN = "users.guidebellum.invalid";
 
@@ -139,10 +188,44 @@ export function maskEmail(email: string): string {
 }
 
 /**
- * Whether a Discord or Google sign-in may link itself to the account that
- * already has its email. Never to an unconfirmed one: whoever made that
- * account has not shown the address is theirs.
+ * Whether an account may take another way in: a Discord or Google sign-in
+ * linking itself to the account that already has its email, or its player
+ * connecting a service. Never an unconfirmed one: whoever made that account
+ * has not shown the address is theirs, and a way in they add would outlast
+ * the owner of the address taking the account back with a new password.
  */
 export function mayAutoLink(existing: { emailVerified: boolean }): boolean {
   return existing.emailVerified;
+}
+
+/**
+ * What to tell a player whose trip to a service ended without what they went
+ * for, from the code the trip came back with and the service it was to. A
+ * player who backed out there is told nothing.
+ */
+export function serviceProblem(
+  code: string,
+  tried: string | null | undefined,
+): string | undefined {
+  const service = isService(tried) ? tried : undefined;
+  const name = service ? SERVICE_NAMES[service] : "that service";
+
+  switch (code) {
+    case "access_denied":
+      return undefined;
+    case "account_not_linked":
+      return `An account here already uses that email, and ${name} is not connected to it. Sign in with that account's password, or reset it, then connect ${name} on the Account page.`;
+    case "email_not_confirmed_there":
+      return `Your email at ${name} is not confirmed. Confirm it there, then try again.`;
+    case "email_not_found":
+      return `${name} gave no email address. Add one to your account there, or sign up here with an email.`;
+    case "email_not_confirmed":
+      return "Confirm your email first. An account takes another way to sign in only once its email is confirmed.";
+    case "account_already_linked_to_different_user":
+      return `That ${name} account is connected to another account here.`;
+    case "unable_to_link_account":
+      return `${name} could not be connected. If your email there is not confirmed, confirm it and try again.`;
+    default:
+      return `That did not go through with ${name}. Try again.`;
+  }
 }
