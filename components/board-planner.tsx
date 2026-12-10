@@ -66,6 +66,7 @@ import {
   useLayoutText,
 } from "@/lib/saved-layout";
 import { useSignedInHint } from "@/lib/signed-in-hint";
+import { supplyOf } from "@/lib/strategy-parts";
 import { NO_SQUADS } from "@/lib/strategy-rules";
 import type { Level } from "@/lib/units";
 
@@ -379,15 +380,12 @@ export function BoardPlanner({
   }
 
   // Counted apart: a squad is the enemy's when it stands on the enemy's ground.
-  const tally = {
-    yours: { squads: 0, supply: 0 },
-    enemy: { squads: 0, supply: 0 },
+  const counted = (side: Side) => {
+    const its = squads.filter((squad) => sideOf(seat, squad) === side);
+
+    return { squads: its.length, supply: supplyOf(its, unitsBySlug) };
   };
-  for (const squad of squads) {
-    const side = tally[sideOf(seat, squad)];
-    side.squads += 1;
-    side.supply += unitsBySlug.get(squad.unit)?.stats.cost ?? 0;
-  }
+  const tally = { yours: counted("yours"), enemy: counted("enemy") };
 
   function commit(change: Partial<Layout>) {
     const next = { ...layout, ...change };
