@@ -1,0 +1,147 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import {
+  HINT_COOKIE,
+  PASSWORD_MIN,
+  RESERVED,
+  USERNAME,
+  isPlaceholderEmail,
+  maskEmail,
+  mayAutoLink,
+  passwordProblem,
+  passwordsProblem,
+  placeholderEmail,
+  safeNext,
+  usernameProblem,
+} from "./account-rules.ts";
+
+test("a username is 3 to 20 characters", () => {
+  assert.equal(usernameProblem(""), "3 to 20 characters.");
+  assert.equal(usernameProblem("ab"), "3 to 20 characters.");
+  assert.equal(usernameProblem("a".repeat(21)), "3 to 20 characters.");
+  assert.equal(usernameProblem("abc"), undefined);
+  assert.equal(usernameProblem("a".repeat(20)), undefined);
+  assert.deepEqual([USERNAME.min, USERNAME.max], [3, 20]);
+});
+
+test("a username is letters, numbers, _ and - only", () => {
+  for (const name of ["void walker", "void.walker", "voïd", " abc ", "a@b"]) {
+    assert.equal(usernameProblem(name), "Letters, numbers, _ and - only.");
+  }
+  assert.equal(usernameProblem("Void_Walker-2"), undefined);
+});
+
+test("a reserved name is refused whatever its capitals", () => {
+  assert.equal(usernameProblem("Admin"), "That name is reserved.");
+  assert.equal(usernameProblem("sign-in"), "That name is reserved.");
+  for (const name of RESERVED) {
+    if (name.length < USERNAME.min) continue;
+    assert.equal(usernameProblem(name), "That name is reserved.");
+    assert.equal(usernameProblem(name.toUpperCase()), "That name is reserved.");
+  }
+  assert.equal(usernameProblem("administrators"), undefined);
+});
+
+test("the reserved names are the 34 of the design, in lower case", () => {
+  assert.equal(RESERVED.length, 34);
+  assert.equal(new Set(RESERVED).size, 34);
+  for (const name of RESERVED) assert.equal(name, name.toLowerCase());
+  for (const name of ["admin", "guidebellum", "me", "sign-up", "privacy"]) {
+    assert.ok(RESERVED.includes(name), name);
+  }
+});
+
+test("a password is at least 8 characters", () => {
+  assert.equal(PASSWORD_MIN, 8);
+  assert.equal(passwordProblem(""), "At least 8 characters.");
+  assert.equal(passwordProblem("1234567"), "At least 8 characters.");
+  assert.equal(passwordProblem("12345678"), undefined);
+});
+
+test("the two passwords have to match", () => {
+  assert.equal(
+    passwordsProblem("abcdefgh", "abcdefgH"),
+    "The passwords don't match.",
+  );
+  assert.equal(passwordsProblem("abcdefgh", "abcdefgh"), undefined);
+});
+
+test("a short password is told so before the second one is compared", () => {
+  assert.equal(passwordsProblem("abc", "abd"), "At least 8 characters.");
+});
+
+test("a return path that leaves the site becomes the home page", () => {
+  for (const bad of [
+    "//evil.com",
+    "/\\evil.com",
+    "https://evil.com",
+    "javascript:alert(1)",
+    "evil.com",
+    "",
+    null,
+    undefined,
+    "/%2F%2Fevil.com",
+    "/%5Cevil.com",
+    "/\t/evil.com",
+    "/%09/evil.com",
+    "/\n/evil.com",
+    " /board",
+    "/%",
+  ]) {
+    assert.equal(safeNext(bad), "/", String(bad));
+  }
+});
+
+test("a return path on the site is kept as it is", () => {
+  for (const good of [
+    "/",
+    "/board?save=1",
+    "/strategies/AbC123xYz0",
+    "/strategies?board=air&sort=new",
+    "/players/Void_Walker-2",
+    "/board/2BwAYcFBghwBFIDhcRRoAIbAE4RwJAAMVCpTjgl1oOKCiLHcEEeEBDQ",
+  ]) {
+    assert.equal(safeNext(good), good);
+  }
+});
+
+test("the hint cookie has the name the design gives it", () => {
+  assert.equal(HINT_COOKIE, "gb_signed_in");
+});
+
+test("a Steam account gets an address no mail can reach", () => {
+  const email = placeholderEmail("76561197960287930");
+  assert.equal(email, "steam-76561197960287930@users.guidebellum.invalid");
+  assert.equal(isPlaceholderEmail(email), true);
+  assert.equal(isPlaceholderEmail(email.toUpperCase()), true);
+});
+
+test("a real address is not taken for a placeholder", () => {
+  for (const email of [
+    "someone@gmail.com",
+    "steam-1@gmail.com",
+    "steam-1@users.guidebellum.invalid.evil.com",
+    "someone@users.guidebellum.invalid",
+    "",
+  ]) {
+    assert.equal(isPlaceholderEmail(email), false, email);
+  }
+});
+
+test("a masked email keeps its first letter and its domain", () => {
+  assert.equal(maskEmail("voidwalker@gmail.com"), "v•••@gmail.com");
+  assert.equal(maskEmail("k@proton.me"), "k•••@proton.me");
+  assert.equal(maskEmail('"odd@name"@example.com'), '"•••@example.com');
+});
+
+test("a masked email of something that is no address shows nothing of it", () => {
+  assert.equal(maskEmail("no-at-sign"), "•••");
+  assert.equal(maskEmail("@gmail.com"), "•••");
+  assert.equal(maskEmail(""), "•••");
+});
+
+test("a sign-in service links itself only to a confirmed email", () => {
+  assert.equal(mayAutoLink({ emailVerified: false }), false);
+  assert.equal(mayAutoLink({ emailVerified: true }), true);
+});
