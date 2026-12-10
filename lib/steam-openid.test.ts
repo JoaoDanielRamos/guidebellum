@@ -208,6 +208,57 @@ test("Steam is asked about every field it sent, and nothing else", () => {
   assert.equal(sent.get("openid.mode"), "id_res");
 });
 
+test("Steam is not asked about a field under a name that is not its own", () => {
+  const other = "https://steamcommunity.com/openid/id/76561190000000002";
+
+  for (const name of [
+    "openid.claimed_id[]",
+    "openid.claimed_id ",
+    "openid.Claimed_id",
+    "openid.claimed.id",
+    "openid.ns.ext",
+  ]) {
+    const sent = good();
+    sent.append(name, other);
+
+    // The site reads the field Steam names, and asks about that one alone.
+    const result = checkReturn(sent, SITE);
+    assert.equal(result.ok && PLAYER.endsWith(result.steamId), true, name);
+
+    const body = verificationBody(sent);
+    assert.equal(body.has(name), false, name);
+    assert.equal(body.get("openid.claimed_id"), PLAYER, name);
+    assert.equal([...body.keys()].length, 10, name);
+  }
+});
+
+test("Steam is not asked about a field that was sent twice", () => {
+  const twice = good();
+  twice.append(
+    "openid.claimed_id",
+    "https://steamcommunity.com/openid/id/76561190000000002",
+  );
+
+  assert.equal(verificationBody(twice).has("openid.claimed_id"), false);
+});
+
+test("the signed list names Steam's own fields, each once", () => {
+  const signed = good().get("openid.signed")!;
+
+  for (const list of [
+    `${signed},claimed_id`,
+    `${signed},claimed_id[]`,
+    `${signed},`,
+    `${signed},extra`,
+  ]) {
+    const sent = changed("openid.signed", list);
+    // Even when a field by that name came along.
+    sent.set("openid.extra", "x");
+    sent.set("openid.claimed_id[]", PLAYER);
+    assert.equal(checkReturn(sent, SITE).ok, false, list);
+  }
+});
+
 test("only Steam's plain yes counts", () => {
   assert.equal(
     isValidReply("ns:http://specs.openid.net/auth/2.0\nis_valid:true\n"),

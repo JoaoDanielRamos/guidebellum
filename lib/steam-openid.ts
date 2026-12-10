@@ -38,6 +38,25 @@ const MUST_BE_SIGNED = [
   "assoc_handle",
 ] as const;
 
+/**
+ * The fields of a return, by the names Steam gives them. Steam is asked
+ * about these and no others. A field under a name that only looks like one
+ * of them could be read one way here and another way there, and the answer
+ * would then be about something the site never read.
+ */
+const FIELDS = [
+  "ns",
+  "mode",
+  "op_endpoint",
+  "claimed_id",
+  "identity",
+  "return_to",
+  "response_nonce",
+  "assoc_handle",
+  "signed",
+  "sig",
+] as const;
+
 /** Where Steam sends the player back to, carrying the state it left with. */
 function callbackAddress(origin: string, state: string): string {
   const address = new URL(CALLBACK, new URL(origin).origin);
@@ -112,6 +131,13 @@ export function checkReturn(params: URLSearchParams, origin: string): Checked {
   for (const name of MUST_BE_SIGNED) {
     if (!signed.includes(name)) return refused(`${name} is not signed`);
   }
+  // A signed field the site does not send back could not be answered for.
+  if (
+    new Set(signed).size !== signed.length ||
+    signed.some((name) => !FIELDS.some((known) => known === name))
+  ) {
+    return refused("signed lists a field twice, or one Steam does not use");
+  }
   for (const name of signed) {
     if (!fields.has(`openid.${name}`)) return refused(`${name} is missing`);
   }
@@ -120,14 +146,17 @@ export function checkReturn(params: URLSearchParams, origin: string): Checked {
 }
 
 /**
- * What to post to `STEAM_LOGIN` to ask whether Steam wrote this return: every
- * field Steam sent, as it sent it, with the mode changed to the question.
+ * What to post to `STEAM_LOGIN` to ask whether Steam wrote this return: the
+ * fields the site read, under their exact names and as they were sent, with
+ * the mode changed to the question. Anything else that came along is left
+ * out, and so is a field that was sent twice.
  */
 export function verificationBody(params: URLSearchParams): URLSearchParams {
   const body = new URLSearchParams();
-  for (const [name, value] of params) {
-    if (name.startsWith("openid.") && name !== "openid.mode") {
-      body.append(name, value);
+  for (const name of FIELDS) {
+    const values = params.getAll(`openid.${name}`);
+    if (name !== "mode" && values.length === 1) {
+      body.set(`openid.${name}`, values[0]);
     }
   }
   body.set("openid.mode", "check_authentication");
