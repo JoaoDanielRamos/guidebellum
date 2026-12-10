@@ -1,0 +1,307 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import {
+  DAILY_CAP,
+  DESCRIPTION_MAX,
+  MY_VOTES_MAX,
+  PAGE_SIZE,
+  TITLE,
+  canTakePart,
+  checkWords,
+  decodeCursor,
+  encodeCursor,
+  isStrategyId,
+  lengthOf,
+  listQueryString,
+  newId,
+  readListQuery,
+} from "./strategy-rules.ts";
+
+test("the limits are the ones the design names", () => {
+  assert.deepEqual([TITLE.min, TITLE.max], [3, 80]);
+  assert.equal(DESCRIPTION_MAX, 2000);
+  assert.equal(DAILY_CAP, 20);
+  assert.equal(PAGE_SIZE, 24);
+  assert.equal(MY_VOTES_MAX, 2 * PAGE_SIZE);
+});
+
+test("a title and a description are trimmed, and an empty description is none", () => {
+  assert.deepEqual(
+    checkWords({ title: "  Fortress wall  ", description: "  " }),
+    { ok: true, title: "Fortress wall", description: null },
+  );
+  assert.deepEqual(
+    checkWords({ title: "abc", description: "\n  Hold the line.  \n" }),
+    { ok: true, title: "abc", description: "Hold the line." },
+  );
+});
+
+test("a title is 3 to 80 characters", () => {
+  assert.equal(checkWords({ title: "ab", description: "" }).ok, false);
+  assert.equal(checkWords({ title: "  ab  ", description: "" }).ok, false);
+  assert.equal(checkWords({ title: "", description: "" }).ok, false);
+  assert.equal(
+    checkWords({ title: "a".repeat(81), description: "" }).ok,
+    false,
+  );
+  assert.equal(checkWords({ title: "a".repeat(80), description: "" }).ok, true);
+
+  const short = checkWords({ title: "ab", description: "x".repeat(2001) });
+  assert.equal(!short.ok && short.field, "title");
+  assert.equal(!short.ok && short.message, "3 to 80 characters.");
+});
+
+test("a description is up to 2,000 characters, with its line breaks kept", () => {
+  const long = checkWords({ title: "abc", description: "x".repeat(2001) });
+  assert.equal(!long.ok && long.field, "description");
+  assert.equal(!long.ok && long.message, "Up to 2,000 characters.");
+
+  assert.equal(
+    checkWords({ title: "abc", description: "x".repeat(2000) }).ok,
+    true,
+  );
+  assert.deepEqual(
+    checkWords({ title: "abc", description: "line one\n\nline two" }),
+    { ok: true, title: "abc", description: "line one\n\nline two" },
+  );
+  // However the line breaks were sent.
+  assert.deepEqual(
+    checkWords({ title: "abc", description: "line one\r\n\r\nline two\rend" }),
+    { ok: true, title: "abc", description: "line one\n\nline two\nend" },
+  );
+});
+
+test("characters are counted as the database counts them", () => {
+  assert.equal(lengthOf("abc"), 3);
+  assert.equal(lengthOf("🛡️"), 2);
+  assert.equal(lengthOf("😀😀😀"), 3);
+
+  // Three to the database, six to JavaScript's length.
+  assert.equal(checkWords({ title: "😀😀😀", description: "" }).ok, true);
+  // Two to the database, though three to JavaScript's length.
+  assert.equal(checkWords({ title: "😀x", description: "" }).ok, false);
+  assert.equal(
+    checkWords({ title: "😀".repeat(80), description: "😀".repeat(2000) }).ok,
+    true,
+  );
+  assert.equal(
+    checkWords({ title: "😀".repeat(81), description: "" }).ok,
+    false,
+  );
+});
+
+test("a title is one line, and neither text keeps what is no text", () => {
+  assert.deepEqual(
+    checkWords({ title: "Fortress\n\t  wall", description: "a\u0000b\tc" }),
+    { ok: true, title: "Fortress wall", description: "ab\tc" },
+  );
+
+  // A character the database refuses outright never reaches it.
+  const cleaned = checkWords({ title: "ab\u0000", description: "" });
+  assert.equal(cleaned.ok, false);
+
+  // Marks that turn the text around them are taken out.
+  assert.deepEqual(checkWords({ title: "‮abc⁦", description: "x‭y" }), {
+    ok: true,
+    title: "abc",
+    description: "xy",
+  });
+  // The joiner inside an emoji stays.
+  const family = "👨‍👩‍👧 wall";
+  const kept = checkWords({ title: family, description: "" });
+  assert.equal(kept.ok && kept.title, family);
+});
+
+test("words that are no text at all are refused, never thrown on", () => {
+  const sent = { title: 5, description: ["x"] } as unknown as {
+    title: string;
+    description: string;
+  };
+  const result = checkWords(sent);
+  assert.equal(!result.ok && result.field, "title");
+
+  const none = { title: "abc", description: null } as unknown as {
+    title: string;
+    description: string;
+  };
+  assert.deepEqual(checkWords(none), {
+    ok: true,
+    title: "abc",
+    description: null,
+  });
+
+  const odd = { title: "abc", description: 7 } as unknown as {
+    title: string;
+    description: string;
+  };
+  assert.equal(checkWords(odd).ok, false);
+});
+
+test("publishing and voting need a username and a confirmed email, or Steam", () => {
+  assert.equal(
+    canTakePart({ username: null, emailVerified: true, hasSteam: false }),
+    "no-username",
+  );
+  assert.equal(
+    canTakePart({ username: null, emailVerified: false, hasSteam: true }),
+    "no-username",
+  );
+  assert.equal(
+    canTakePart({ username: "a", emailVerified: false, hasSteam: false }),
+    "unconfirmed",
+  );
+  assert.equal(
+    canTakePart({ username: "a", emailVerified: false, hasSteam: true }),
+    "ok",
+  );
+  assert.equal(
+    canTakePart({ username: "a", emailVerified: true, hasSteam: false }),
+    "ok",
+  );
+});
+
+test("a strategy's id is ten letters and digits", () => {
+  for (let count = 0; count < 200; count += 1) {
+    assert.match(newId(), /^[A-Za-z0-9]{10}$/);
+  }
+  assert.notEqual(newId(), newId());
+
+  assert.equal(isStrategyId("AbC123xYz0"), true);
+  assert.equal(isStrategyId("AbC123xYz"), false);
+  assert.equal(isStrategyId("AbC123xYz0a"), false);
+  assert.equal(isStrategyId("AbC123xY-0"), false);
+  assert.equal(isStrategyId(undefined), false);
+});
+
+test("an id is drawn so that every character is as likely as any other", () => {
+  // Bytes of 248 and above are thrown away: 248 is four times the 62
+  // characters, so what is left picks each of them equally often.
+  const bytes = [248, 255, 0, 25, 26, 51, 52, 61, 62, 247, 250, 1];
+  const second = [255, 2, 3];
+  let draws = 0;
+
+  const id = newId((buffer) => {
+    const given = draws === 0 ? bytes : second;
+    draws += 1;
+    // The rest of each draw is thrown away too.
+    return buffer.fill(255).map((byte, at) => given[at] ?? byte);
+  });
+
+  assert.equal(id, "AZaz09A9BC");
+  assert.equal(draws, 2);
+});
+
+test("an id is not waited for forever when no byte can be used", () => {
+  assert.throws(() => newId((buffer) => buffer.fill(255)));
+});
+
+test("the list's filters are read from its address", () => {
+  assert.deepEqual(readListQuery(new URLSearchParams("")), {
+    board: "all",
+    sort: "top",
+    updates: "current",
+  });
+  assert.deepEqual(
+    readListQuery(new URLSearchParams("board=1v1&sort=new&updates=all")),
+    { board: "1v1", sort: "new", updates: "all" },
+  );
+  assert.deepEqual(readListQuery(new URLSearchParams("board=2v2-compact")), {
+    board: "2v2-compact",
+    sort: "top",
+    updates: "current",
+  });
+  // Unknown values fall back to what the list shows by default.
+  assert.deepEqual(
+    readListQuery(new URLSearchParams("board=chess&sort=hot&updates=")),
+    { board: "all", sort: "top", updates: "current" },
+  );
+  assert.deepEqual(
+    readListQuery(new URLSearchParams("board=1V1&board=2v2&sort=__proto__")),
+    { board: "all", sort: "top", updates: "current" },
+  );
+});
+
+test("the filters are written back with the defaults left out", () => {
+  assert.equal(
+    listQueryString({ board: "1v1", sort: "new", updates: "all" }),
+    "board=1v1&sort=new&updates=all",
+  );
+  assert.equal(
+    listQueryString({ board: "all", sort: "top", updates: "current" }),
+    "",
+  );
+  assert.equal(
+    listQueryString({ board: "2v2", sort: "top", updates: "current" }),
+    "board=2v2",
+  );
+
+  for (const text of ["", "board=2v2-compact&sort=new", "updates=all"]) {
+    assert.equal(
+      listQueryString(readListQuery(new URLSearchParams(text))),
+      text,
+    );
+  }
+});
+
+test("a place in the list survives being carried in an address", () => {
+  const c = {
+    score: 3,
+    createdAt: "2026-12-07T10:00:00.000Z",
+    id: "AbC123xYz0",
+  };
+  assert.deepEqual(decodeCursor(encodeCursor(c)), c);
+
+  // A strategy voted down, and a time as exact as the database keeps it.
+  const low = {
+    score: -12,
+    createdAt: "2026-12-07T10:00:00.123456Z",
+    id: "0000000000",
+  };
+  assert.deepEqual(decodeCursor(encodeCursor(low)), low);
+
+  const query = {
+    board: "1v1",
+    sort: "top",
+    updates: "current",
+    after: encodeCursor(low),
+  } as const;
+  const address = new URLSearchParams(listQueryString(query));
+  assert.deepEqual(readListQuery(address), query);
+  assert.deepEqual(decodeCursor(address.get("after")!), low);
+});
+
+test("a place that is not one is no place", () => {
+  const good = encodeCursor({
+    score: 3,
+    createdAt: "2026-12-07T10:00:00.000Z",
+    id: "AbC123xYz0",
+  });
+
+  for (const text of [
+    "not a cursor",
+    "",
+    `${good} `,
+    `${good}.x`,
+    good.replace("AbC123xYz0", "AbC123xYz"),
+    good.replace("AbC123xYz0", "AbC123xY'0"),
+    good.replace("2026-12-07", "2026-13-45"),
+    good.replace("T10:00:00.000Z", "T10:00:00.000"),
+    good.replace(/^3/, "3.5"),
+    good.replace(/^3/, "1e9"),
+    good.replace(/^3/, "99999999999"),
+    good.replace(/^3/, "2147483648"),
+    good.replace(/^3/, ""),
+  ]) {
+    assert.equal(decodeCursor(text), undefined, text);
+  }
+  assert.equal(decodeCursor(undefined as unknown as string), undefined);
+
+  // A place that is none is left out of what the list is asked for.
+  assert.deepEqual(readListQuery(new URLSearchParams("after=nonsense")), {
+    board: "all",
+    sort: "top",
+    updates: "current",
+  });
+  assert.equal(decodeCursor(good.replace(/^3/, "-0"))?.score, 0);
+});
