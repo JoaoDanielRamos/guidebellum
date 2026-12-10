@@ -104,6 +104,9 @@ type Board =
 
 const UNREADABLE = "That board could not be read.";
 
+/** Said of a board with nothing on it, which is no strategy yet. */
+export const NO_SQUADS = "Place a squad on the board first.";
+
 /**
  * A strategy's board, from the code a publish or an edit was sent with: the
  * board it is laid out on, read from the code and never taken on trust, and
@@ -116,7 +119,7 @@ export function readBoard(code: unknown, tables: CodeTables): Board {
     typeof code === "string" ? unpackLayout(code, tables) : undefined;
   if (!layout) return { ok: false, message: UNREADABLE };
   if (layout.squads.length === 0) {
-    return { ok: false, message: "Place a squad on the board first." };
+    return { ok: false, message: NO_SQUADS };
   }
 
   const written = packLayout(layout, tables);
@@ -125,6 +128,41 @@ export function readBoard(code: unknown, tables: CodeTables): Board {
   }
 
   return { ok: true, code: written, board: layout.board };
+}
+
+/**
+ * What a board's plan brings along when the board is saved, in words: "2
+ * specialists, 3 starting lineups and 3 powers and support cards". Nothing
+ * for a plan with nothing in it. `one` says whether it is a single thing, for
+ * the words that follow.
+ */
+export function comesWithBoard(plan: {
+  specialists: readonly unknown[];
+  lineups: readonly unknown[];
+  cards: readonly unknown[];
+}): { what: string; one: boolean } | undefined {
+  const counted = (count: number, one: string, many: string) =>
+    count === 0 ? [] : [`${count} ${count === 1 ? one : many}`];
+
+  const parts = [
+    ...counted(plan.specialists.length, "specialist", "specialists"),
+    ...counted(plan.lineups.length, "starting lineup", "starting lineups"),
+    ...counted(
+      plan.cards.length,
+      "power or support card",
+      "powers and support cards",
+    ),
+  ];
+  if (parts.length === 0) return undefined;
+
+  const last = parts.pop()!;
+  const total =
+    plan.specialists.length + plan.lineups.length + plan.cards.length;
+
+  return {
+    what: parts.length > 0 ? `${parts.join(", ")} and ${last}` : last,
+    one: total === 1,
+  };
 }
 
 /**

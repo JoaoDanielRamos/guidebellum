@@ -11,6 +11,7 @@ import {
   planSpecialists,
   SQUARE,
 } from "@/lib/boards";
+import { patch } from "@/lib/patch";
 import { levels } from "@/lib/units";
 
 /**
@@ -53,6 +54,7 @@ export default function BoardPage() {
         planCards={planCards}
         metres={SQUARE}
         tables={tables}
+        update={patch.name}
       />
     </div>
   );

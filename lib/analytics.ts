@@ -75,6 +75,21 @@ type Events = {
   /** A service connected to an account that already had another way in. */
   account_method_linked: { method: Service };
   account_deleted: Record<string, never>;
+  /** Save Strategy pressed: the save dialog, or the ask to sign in before it. */
+  strategy_save_opened: { board_id: string; signed_in: boolean };
+  /** A board published as a strategy. What it holds, and nothing of whose it is. */
+  strategy_published: {
+    board_id: string;
+    squad_count: number;
+    /** Whether it was saved from someone else's strategy. */
+    copy: boolean;
+    specialist_count: number;
+    lineup_count: number;
+    card_count: number;
+    /** Whether the enemy's side has squads too. */
+    enemy_side: boolean;
+  };
+  strategy_updated: { board_id: string; part: "board" | "words" };
   /** A link followed to one of the stores that carry the game. */
   store_link_followed: {
     store: "steam" | "epic_games";

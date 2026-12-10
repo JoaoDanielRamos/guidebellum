@@ -12,6 +12,11 @@ import { BoardStage } from "@/components/board-stage";
 import { Frame, frameStyles } from "@/components/frame";
 import { CostIcon } from "@/components/icons";
 import { RunningNumber } from "@/components/running-number";
+import {
+  SaveDialog,
+  SignInToSave,
+  type SaveMode,
+} from "@/components/save-dialog";
 import { track } from "@/lib/analytics";
 import { withoutOrphans } from "@/lib/army-picks";
 import { boardAddress, packLayout, type CodeTables } from "@/lib/board-code";
@@ -59,6 +64,8 @@ import {
   useIsLive,
   useLayoutText,
 } from "@/lib/saved-layout";
+import { useSignedInHint } from "@/lib/signed-in-hint";
+import { NO_SQUADS } from "@/lib/strategy-rules";
 import type { Level } from "@/lib/units";
 
 /** How many changes can be taken back. */
@@ -67,6 +74,9 @@ const UNDO_STEPS = 50;
 const SEAT_LABELS: Record<string, string> = { left: "Left", right: "Right" };
 
 const BUTTON = `${frameStyles({ shape: "button", tone: "raised" })} px-4 py-1.5 font-display text-sm uppercase text-ice transition-colors hover:text-white aria-disabled:text-text-dim/50`;
+
+/** The one that publishes, lit among the others. */
+const SAVE = `${frameStyles({ shape: "button", tone: "active" })} px-4 py-1.5 font-display text-sm uppercase text-white transition hover:brightness-125 aria-disabled:opacity-50 aria-disabled:hover:brightness-100`;
 
 function choice(current: boolean): string {
   return `${frameStyles({
@@ -136,6 +146,33 @@ function AddressKeeper({
   return null;
 }
 
+/**
+ * Opens the save dialog for someone who comes back from signing in. The way
+ * back has `?save=1`, which is taken out of the address as it is read, or
+ * every later visit to that address would ask for the dialog again.
+ *
+ * Like the one above, it is only rendered in the browser.
+ */
+function SaveOnReturn({ onSave }: { onSave: () => void }) {
+  const pathname = usePathname();
+  const save = useEffectEvent(onSave);
+
+  useEffect(() => {
+    const address = new URL(window.location.href);
+    if (address.searchParams.get("save") !== "1") return;
+
+    address.searchParams.delete("save");
+    window.history.replaceState(
+      null,
+      "",
+      address.pathname + address.search + address.hash,
+    );
+    save();
+  }, [pathname]);
+
+  return null;
+}
+
 type BoardPlannerProps = {
   boards: Board[];
   units: BoardUnit[];
@@ -155,6 +192,8 @@ type BoardPlannerProps = {
   metres: number;
   /** The names a layout's code stands for. */
   tables: CodeTables;
+  /** The game update a strategy saved from here is saved under. */
+  update: string;
 };
 
 /**
@@ -173,6 +212,7 @@ export function BoardPlanner({
   planCards,
   metres,
   tables,
+  update,
 }: BoardPlannerProps) {
   const unitsBySlug = useMemo(
     () => new Map(units.map((unit) => [unit.slug, unit])),
@@ -251,6 +291,9 @@ export function BoardPlanner({
   const [copy, setCopy] = useState<"Copy Link" | "Link Copied" | "Copy Failed">(
     "Copy Link",
   );
+  // Whether the board is being saved as a strategy.
+  const [saving, setSaving] = useState(false);
+  const signedIn = useSignedInHint();
 
   // The board, and the controls of the squad that is picked, for the keyboard
   // to go from the one to the other.
@@ -729,6 +772,18 @@ export function BoardPlanner({
       .then(() => window.setTimeout(() => setCopy("Copy Link"), 2000));
   }
 
+  /** Opens the save dialog, or the ask to sign in that comes before it. */
+  function saveStrategy() {
+    if (squads.length === 0) return;
+
+    setSaving(true);
+    track("strategy_save_opened", { board_id: board.id, signed_in: signedIn });
+  }
+
+  const saveMode: SaveMode | undefined = saving ? { kind: "new" } : undefined;
+  // Where signing in leads back to: this board, asking to be saved.
+  const wayBack = `${boardAddress(code)}?save=1`;
+
   const onKey = useEffectEvent((event: KeyboardEvent) => {
     // A dialog over the page takes every key.
     if (document.querySelector("dialog:modal")) return;
@@ -804,6 +859,7 @@ export function BoardPlanner({
   return (
     <div className="mt-6 flex flex-col gap-5">
       {isLive && <AddressKeeper text={text} code={code} tables={tables} />}
+      {isLive && <SaveOnReturn onSave={saveStrategy} />}
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <div role="group" aria-label="Board" className="flex flex-wrap gap-1.5">
           {boards.map(({ id, name }) => (
@@ -895,6 +951,15 @@ export function BoardPlanner({
             </button>
             <button type="button" onClick={copyLink} className={BUTTON}>
               <span aria-live="polite">{copy}</span>
+            </button>
+            <button
+              type="button"
+              aria-disabled={squads.length === 0}
+              title={squads.length === 0 ? NO_SQUADS : undefined}
+              onClick={saveStrategy}
+              className={SAVE}
+            >
+              Save Strategy
             </button>
           </div>
         </div>
@@ -1104,6 +1169,26 @@ export function BoardPlanner({
           </ul>
         </div>
       </div>
+
+      <SaveDialog
+        code={code}
+        plan={plan}
+        mode={signedIn ? saveMode : undefined}
+        board={{
+          id: board.id,
+          name: board.name,
+          squads: squads.length,
+          enemySquads: tally.enemy.squads,
+          update,
+        }}
+        specialists={specialists}
+        onClose={() => setSaving(false)}
+      />
+      <SignInToSave
+        open={saving && !signedIn}
+        back={wayBack}
+        onClose={() => setSaving(false)}
+      />
     </div>
   );
 }

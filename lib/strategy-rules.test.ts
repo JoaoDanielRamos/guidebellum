@@ -12,6 +12,7 @@ import {
   TITLE,
   canTakePart,
   checkWords,
+  comesWithBoard,
   decodeCursor,
   encodeCursor,
   isStrategyId,
@@ -200,6 +201,36 @@ test("a board with no squad, or that is no board, is no strategy", () => {
       String(sent).slice(0, 20),
     );
   }
+});
+
+test("what a plan brings along is put in words", () => {
+  const plan = (specialists: number, lineups: number, cards: number) => ({
+    specialists: Array(specialists).fill("s"),
+    lineups: Array(lineups).fill("l"),
+    cards: Array(cards).fill("c"),
+  });
+
+  assert.deepEqual(comesWithBoard(plan(2, 3, 3)), {
+    what: "2 specialists, 3 starting lineups and 3 powers and support cards",
+    one: false,
+  });
+  assert.deepEqual(comesWithBoard(plan(1, 1, 1)), {
+    what: "1 specialist, 1 starting lineup and 1 power or support card",
+    one: false,
+  });
+  assert.deepEqual(comesWithBoard(plan(0, 2, 1)), {
+    what: "2 starting lineups and 1 power or support card",
+    one: false,
+  });
+  assert.deepEqual(comesWithBoard(plan(1, 0, 0)), {
+    what: "1 specialist",
+    one: true,
+  });
+  assert.deepEqual(comesWithBoard(plan(0, 0, 4)), {
+    what: "4 powers and support cards",
+    one: false,
+  });
+  assert.equal(comesWithBoard(plan(0, 0, 0)), undefined);
 });
 
 test("publishing and voting need a username and a confirmed email, or Steam", () => {
