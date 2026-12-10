@@ -9,6 +9,7 @@ import { BoardPill, type PillSubject } from "@/components/board-pill";
 import { BoardPlan } from "@/components/board-plan";
 import { BoardRoster } from "@/components/board-roster";
 import { BoardStage } from "@/components/board-stage";
+import { EditingStrip, type Opened } from "@/components/editing-strip";
 import { Frame, frameStyles } from "@/components/frame";
 import { CostIcon } from "@/components/icons";
 import { RunningNumber } from "@/components/running-number";
@@ -291,8 +292,10 @@ export function BoardPlanner({
   const [copy, setCopy] = useState<"Copy Link" | "Link Copied" | "Copy Failed">(
     "Copy Link",
   );
-  // Whether the board is being saved as a strategy.
+  // Whether the board is being saved as a strategy, and the strategy it was
+  // opened from, which the strip over the board learns from the server.
   const [saving, setSaving] = useState(false);
+  const [opened, setOpened] = useState<Opened>();
   const signedIn = useSignedInHint();
 
   // The board, and the controls of the squad that is picked, for the keyboard
@@ -780,9 +783,14 @@ export function BoardPlanner({
     track("strategy_save_opened", { board_id: board.id, signed_in: signedIn });
   }
 
-  const saveMode: SaveMode | undefined = saving ? { kind: "new" } : undefined;
+  // Saving makes a new strategy. One saved from someone else's says so.
+  const saveMode: SaveMode | undefined = !saving
+    ? undefined
+    : opened && !opened.own
+      ? { kind: "copy", basedOnId: opened.id }
+      : { kind: "new" };
   // Where signing in leads back to: this board, asking to be saved.
-  const wayBack = `${boardAddress(code)}?save=1`;
+  const wayBack = `${boardAddress(code)}?save=1${opened ? `&strategy=${opened.id}` : ""}`;
 
   const onKey = useEffectEvent((event: KeyboardEvent) => {
     // A dialog over the page takes every key.
@@ -860,6 +868,15 @@ export function BoardPlanner({
     <div className="mt-6 flex flex-col gap-5">
       {isLive && <AddressKeeper text={text} code={code} tables={tables} />}
       {isLive && <SaveOnReturn onSave={saveStrategy} />}
+      {isLive && (
+        <EditingStrip
+          code={code}
+          boardId={board.id}
+          empty={squads.length === 0}
+          onOpened={setOpened}
+          onSave={saveStrategy}
+        />
+      )}
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <div role="group" aria-label="Board" className="flex flex-wrap gap-1.5">
           {boards.map(({ id, name }) => (
