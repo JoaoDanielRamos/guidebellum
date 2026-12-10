@@ -4,6 +4,7 @@ import { faultIn, outgrown } from "@/lib/board-guard";
 import { boards, buildings, catalog } from "@/lib/boards";
 import { centerUpgrades } from "@/lib/centers";
 import { items } from "@/lib/items";
+import { lineups, specialists } from "@/lib/openings";
 import { timesOf } from "@/lib/placement";
 import { units } from "@/lib/units";
 import { upgrades } from "@/lib/upgrades";
@@ -27,6 +28,8 @@ const fault =
     techs: units.flatMap(({ techs }) => techs.map(({ id }) => id)),
     upgrades: [...upgrades, ...centerUpgrades].map(({ id }) => id),
     buildings: buildings.map(({ id }) => id),
+    specialists: specialists.map(({ id }) => id),
+    lineups: lineups.map(({ id }) => id),
   }) ??
   outgrown({
     level: catalog.highest,
@@ -40,5 +43,7 @@ const fault =
     times: Math.max(...catalog.upgrades.map(timesOf)),
     units: boardUnits.length,
     upgrades: catalog.upgrades.length,
+    specialists: specialists.length,
+    lineups: lineups.length,
   });
 if (fault) throw new Error(fault);

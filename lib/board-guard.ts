@@ -14,7 +14,7 @@ import { writeLayout } from "./placement.ts";
  */
 
 /**
- * Codes written down when the format was made, each with the text of the
+ * Codes written down when each format was made, each with the text of the
  * layout it stands for. They have to read the same for as long as there are
  * links: one that reads otherwise means a list was reordered or the format
  * changed, and every link shared so far now opens another board.
@@ -35,6 +35,15 @@ export const KNOWN: [code: string, text: string][] = [
   [
     "1RQAAEAAAAESMZAQklZA",
     "2v2-compact/left/stormcaller.12.50_arclight.18.37.9/anti-armor-cannon/no-buildings",
+  ],
+  // The second format: a plan alone, and a plan after squads and armies.
+  [
+    "2AABAcEAEEBjQ",
+    "1v1/solo////giant-specialist.training-specialist_marksman-sledgehammer.fang-steel-ball_shield-airdrop.supply-enhancement",
+  ],
+  [
+    "2LoAIcAIUgOFxFAAgENABQ4AgiBxEABioVKccEuggAw4IDggAggMaA",
+    "2v2/right/marksman.33.41.3.laser-sights_fang.23.32t_crawler.12.28/advanced-targeting-system_marksman.range-enhancement.elite-marksman.extended-range-marksman_crawler.replicate/enhanced-range_fang.range-enhancement.assault-fang/giant-specialist.training-specialist_marksman-sledgehammer.fang-steel-ball_shield-airdrop.supply-enhancement",
   ],
 ];
 
@@ -62,6 +71,8 @@ export const SEALED: Record<string, [names: number, mark: string]> = {
   techs: [120, "tc6o88"],
   upgrades: [137, "4fw9ww"],
   buildings: [3, "cnczkg"],
+  specialists: [16, "hxcmmo"],
+  lineups: [29, "1veuqnm"],
 };
 
 /**
@@ -98,6 +109,8 @@ export function faultIn(
       ["techs", tables.techs, game.techs, ROOM.techs],
       ["upgrades", tables.upgrades, game.upgrades, ROOM.upgrades],
       ["buildings", tables.buildings, game.buildings, ROOM.buildings],
+      ["specialists", tables.specialists, game.specialists, ROOM.specialists],
+      ["lineups", tables.lineups, game.lineups, ROOM.lineups],
     ];
 
   for (const [list, names, wanted, room] of lists) {
@@ -165,6 +178,9 @@ export type Sizes = {
   /** How many units can have a kit, and how many upgrades an army can take. */
   units: number;
   upgrades: number;
+  /** How many specialists there are, and how many starting lineups. */
+  specialists: number;
+  lineups: number;
 };
 
 /**
@@ -181,6 +197,8 @@ export function outgrown(sizes: Sizes): string | undefined {
     [sizes.times, ROOM.times, `an upgrade taken ${sizes.times} times`],
     [sizes.units, ROOM.bought, `${sizes.units} units that can each have a kit`],
     [sizes.upgrades, ROOM.bought, `${sizes.upgrades} upgrades for an army`],
+    [sizes.specialists, ROOM.specialists, `${sizes.specialists} specialists`],
+    [sizes.lineups, ROOM.lineups, `${sizes.lineups} starting lineups`],
   ];
   const over = parts.find(([has, room]) => has > room);
 

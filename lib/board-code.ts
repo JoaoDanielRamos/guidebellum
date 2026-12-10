@@ -7,6 +7,7 @@ import {
   type Army,
   type Built,
   type Layout,
+  type Plan,
   type Side,
   type Squad,
 } from "./placement.ts";
@@ -24,13 +25,21 @@ export type CodeTables = {
   /** The reinforcement cards, then what the two centers sell. */
   upgrades: string[];
   buildings: string[];
+  /** What a plan names, with the powers and support cards among the upgrades. */
+  specialists: string[];
+  lineups: string[];
 };
 
 /** The longest code that is read. It is several times what a full board takes. */
 export const MAX_CODE = 2048;
 
-/** The first character of a code: which way of writing the rest it is. */
-const FORMAT = "1";
+/**
+ * The first character of a code: which way of writing the rest it is. The
+ * second way is the first with a plan after it. A board with no plan is still
+ * written the first way, so it keeps the code it always had.
+ */
+const PLAIN = "1";
+const PLANNED = "2";
 
 /** Each stands for six bits. All of them can be in an address as they are. */
 const ALPHABET =
@@ -54,6 +63,12 @@ const BITS = {
   square: 7,
   level: 4,
   item: 6,
+  /** How many specialists a plan has. */
+  specialists: 2,
+  specialist: 5,
+  /** How many lineups a plan has, and how many cards. */
+  planned: 6,
+  lineup: 6,
 };
 
 /** The most that fits in a part of that many bits. */
@@ -81,6 +96,8 @@ export const ROOM = {
   times: most(BITS.times) + 1,
   /** The kits one side has, and its upgrades. */
   bought: most(BITS.bought),
+  specialists: 2 ** BITS.specialist,
+  lineups: 2 ** BITS.lineup,
 };
 
 const SIDES: Side[] = ["yours", "enemy"];
@@ -147,6 +164,16 @@ function placesOf(names: string[], list: string[], atMost: number): number[] {
   return names
     .map((name) => list.indexOf(name))
     .filter((place) => place >= 0)
+    .slice(0, atMost);
+}
+
+/**
+ * The places of a plan's names, each once and the lowest first, so a plan has
+ * one code however it was put together.
+ */
+function inOrder(names: string[], list: string[], atMost: number): number[] {
+  return [...new Set(placesOf(names, list, Infinity))]
+    .sort((a, b) => a - b)
     .slice(0, atMost);
 }
 
@@ -231,6 +258,36 @@ function takeSide(bits: Reader, tables: CodeTables): { built: Built; army: Army 
   return { built, army };
 }
 
+type Places = { specialists: number[]; lineups: number[]; cards: number[] };
+
+function putPlan(bits: Writer, { specialists, lineups, cards }: Places) {
+  bits.put(specialists.length, BITS.specialists);
+  for (const place of specialists) bits.put(place, BITS.specialist);
+  bits.put(lineups.length, BITS.planned);
+  for (const place of lineups) bits.put(place, BITS.lineup);
+  bits.put(cards.length, BITS.planned);
+  for (const place of cards) bits.put(place, BITS.name);
+}
+
+function takePlan(bits: Reader, tables: CodeTables): Plan {
+  // A place said twice counts once, and what comes back is in the list's order.
+  const named = (list: string[], count: number, each: number) => {
+    const places = new Set<number>();
+
+    for (let left = bits.take(count); left > 0 && !bits.short; left--) {
+      places.add(bits.take(each));
+    }
+
+    return list.filter((_, place) => places.has(place));
+  };
+
+  return {
+    specialists: named(tables.specialists, BITS.specialists, BITS.specialist),
+    lineups: named(tables.lineups, BITS.planned, BITS.lineup),
+    cards: named(tables.upgrades, BITS.planned, BITS.name),
+  };
+}
+
 /**
  * A layout as a short code for the page's address: the same things its text
  * says, as numbers packed six bits to a character. A squad with no level and
@@ -238,6 +295,8 @@ function takeSide(bits: Reader, tables: CodeTables): { built: Built; army: Army 
  *
  * What the text leaves out is left out here, and so is anything the lists do
  * not name. A layout on a board they do not name has no code at all.
+ *
+ * A plan follows the rest, and only a board that has one is written with it.
  */
 export function packLayout(layout: Layout, tables: CodeTables): string {
   const board = tables.boards.findIndex(({ id }) => id === layout.board);
@@ -273,21 +332,40 @@ export function packLayout(layout: Layout, tables: CodeTables): string {
     if (carried >= 0) bits.put(carried, BITS.item);
   }
 
-  return FORMAT + bits.text();
+  const { plan } = layout;
+  const places: Places = {
+    specialists: inOrder(
+      plan.specialists,
+      tables.specialists,
+      most(BITS.specialists),
+    ),
+    lineups: inOrder(plan.lineups, tables.lineups, most(BITS.planned)),
+    cards: inOrder(plan.cards, tables.upgrades, most(BITS.planned)),
+  };
+  const planned =
+    places.specialists.length + places.lineups.length + places.cards.length > 0;
+  if (!planned) return PLAIN + bits.text();
+
+  putPlan(bits, places);
+
+  return PLANNED + bits.text();
 }
 
 /**
  * Reads a code back. Nothing comes back for text that is not a code: one of
  * another format, one with a character no code has, one cut short, one that
- * names a board the lists lack. A squad or anything bought whose number the
- * lists have no name for is left out and the rest kept, as when a link was
- * made by a newer version of the site than the one reading it.
+ * names a board the lists lack. A squad, anything bought or a part of a plan
+ * whose number the lists have no name for is left out and the rest kept, as
+ * when a link was made by a newer version of the site than the one reading it.
  */
 export function unpackLayout(
   code: string,
   tables: CodeTables,
 ): Layout | undefined {
-  if (code.length > MAX_CODE || code[0] !== FORMAT) return undefined;
+  const format = code[0];
+  if (code.length > MAX_CODE || (format !== PLAIN && format !== PLANNED)) {
+    return undefined;
+  }
 
   const bits = reader(code.slice(1));
   if (!bits) return undefined;
@@ -318,6 +396,8 @@ export function unpackLayout(
     }
   }
 
+  const plan = format === PLANNED ? takePlan(bits, tables) : NO_PLAN;
+
   if (bits.short || !board || !seat) return undefined;
 
   return {
@@ -326,7 +406,7 @@ export function unpackLayout(
     squads,
     armies: { yours: yours.army, enemy: enemy.army },
     built: { yours: yours.built, enemy: enemy.built },
-    plan: NO_PLAN,
+    plan,
   };
 }
 
