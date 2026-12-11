@@ -123,9 +123,12 @@ export function squadKey({ column, row }: Square): string {
   return `${column}.${row}`;
 }
 
+/** As much of a unit as says what ground a squad of it takes up. */
+export type Shaped = Pick<BoardUnit, "formation">;
+
 /** The squares a squad of this unit takes up, turned or not. */
 export function footprintOf(
-  unit: BoardUnit,
+  unit: Shaped,
   turned: boolean,
 ): { columns: number; rows: number } {
   const { columns, rows } = unit.formation.footprint;
@@ -572,7 +575,7 @@ function readArmy(text: string, { units, upgrades }: Catalog): Army {
 /** The squares each squad stands on. */
 export function areasOf(
   squads: Squad[],
-  unitsBySlug: Map<string, BoardUnit>,
+  unitsBySlug: Map<string, Shaped>,
 ): Area[] {
   return squads.flatMap((squad) => {
     const unit = unitsBySlug.get(squad.unit);
@@ -593,7 +596,7 @@ export function shifted(
   seat: Seat,
   squads: Squad[],
   keys: string[],
-  unitsBySlug: Map<string, BoardUnit>,
+  unitsBySlug: Map<string, Shaped>,
   { columns, rows }: Shift,
   blocked: Area[] = [],
 ): { from: Squad; to: Squad; free: boolean }[] {
