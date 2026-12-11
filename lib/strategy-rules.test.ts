@@ -20,6 +20,7 @@ import {
   listQueryString,
   newId,
   readBoard,
+  readIds,
   readListQuery,
 } from "./strategy-rules.ts";
 
@@ -399,4 +400,31 @@ test("a place that is not one is no place", () => {
     updates: "current",
   });
   assert.equal(decodeCursor(good.replace(/^3/, "-0"))?.score, 0);
+});
+
+test("the ids of an address are read each once, and all of them or none", () => {
+  const a = "AbC123xYz0";
+  const b = "0000000000";
+
+  assert.deepEqual(readIds(a), [a]);
+  assert.deepEqual(readIds(`${a},${b}`), [a, b]);
+  assert.deepEqual(readIds(`${a},${b},${a}`), [a, b]);
+
+  assert.equal(readIds(null), undefined);
+  assert.equal(readIds(""), undefined);
+  assert.equal(readIds(`${a},`), undefined);
+  assert.equal(readIds(`${a}, ${b}`), undefined);
+  assert.equal(readIds(`${a},nope`), undefined);
+});
+
+test("no more ids are read at once than a page ever holds", () => {
+  const ids = Array.from({ length: MY_VOTES_MAX + 1 }, (_, at) =>
+    String(at).padStart(10, "0"),
+  );
+
+  assert.equal(
+    readIds(ids.slice(0, MY_VOTES_MAX).join(","))?.length,
+    MY_VOTES_MAX,
+  );
+  assert.equal(readIds(ids.join(",")), undefined);
 });

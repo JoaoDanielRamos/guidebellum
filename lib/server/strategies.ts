@@ -1,6 +1,6 @@
 import "server-only";
 
-import { sql } from "drizzle-orm";
+import { sql, type SQL } from "drizzle-orm";
 
 import { DAILY_CAP, newId } from "../strategy-rules.ts";
 import type { Database } from "./db/index.ts";
@@ -224,4 +224,95 @@ export async function strategyForEditingRow(
     authorId: found.author_id,
     author: authorOf(found),
   };
+}
+
+/** A moment as a page is handed it: in UTC, to the millisecond. */
+const told = (column: SQL) =>
+  sql`to_char(${column} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`;
+
+/**
+ * A strategy as its own page shows it, or nothing for one that is hidden or
+ * not there. A copy names the strategy it came from while that one can be
+ * seen.
+ */
+export async function getStrategyPage(
+  database: Database,
+  id: string,
+): Promise<StrategyPage | null> {
+  const [found] = await database.execute<
+    AuthorRow & {
+      id: string;
+      title: string;
+      description: string | null;
+      code: string;
+      board: string;
+      patch: string;
+      score: number;
+      created_at: string;
+      updated_at: string;
+      based_id: string | null;
+      based_title: string | null;
+      based_username: string | null;
+      based_display_username: string | null;
+      based_verified: boolean;
+    }
+  >(sql`
+    select s.id, s.title, s.description, s.code, s.board, s.patch, s.score,
+           ${told(sql`s.created_at`)} as created_at,
+           ${told(sql`s.updated_at`)} as updated_at,
+           u.username, u.display_username,
+           u.verified_at is not null as verified,
+           o.id as based_id, o.title as based_title,
+           ou.username as based_username,
+           ou.display_username as based_display_username,
+           ou.verified_at is not null as based_verified
+    from strategies s
+    join users u on u.id = s.author_id
+    left join strategies o on o.id = s.based_on_id and o.hidden_at is null
+    left join users ou on ou.id = o.author_id
+    where s.id = ${id} and s.hidden_at is null
+  `);
+  if (!found) return null;
+
+  return {
+    id: found.id,
+    title: found.title,
+    description: found.description,
+    author: authorOf(found),
+    board: found.board,
+    patch: found.patch,
+    score: found.score,
+    createdAt: found.created_at,
+    updatedAt: found.updated_at,
+    code: found.code,
+    basedOn:
+      found.based_id === null || found.based_title === null
+        ? null
+        : {
+            id: found.based_id,
+            title: found.based_title,
+            author: authorOf({
+              username: found.based_username,
+              display_username: found.based_display_username,
+              verified: found.based_verified,
+            }),
+          },
+  };
+}
+
+/**
+ * The score of each of these strategies, by its id. One that is hidden or
+ * not there is left out.
+ */
+export async function scoresOf(
+  database: Database,
+  ids: string[],
+): Promise<Record<string, number>> {
+  if (ids.length === 0) return {};
+
+  const found = await database.execute<{ id: string; score: number }>(sql`
+    select id, score from strategies
+    where id in ${ids} and hidden_at is null
+  `);
+  return Object.fromEntries(found.map(({ id, score }) => [id, score]));
 }

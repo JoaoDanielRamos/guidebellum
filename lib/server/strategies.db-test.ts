@@ -8,8 +8,10 @@ import { testDb } from "./db/test-db.ts";
 import {
   countRecent,
   deleteOwnStrategy,
+  getStrategyPage,
   insertStrategy,
   isLive,
+  scoresOf,
   strategyForEditingRow,
   updateBoard,
   updateWords,
@@ -288,6 +290,80 @@ describe(
 
       assert.equal(await strategyForEditingRow(db, "hidden"), null);
       assert.equal(await strategyForEditingRow(db, "nobody"), null);
+    });
+
+    it("reads a strategy for its page, with its author and nothing private", async () => {
+      await db.insert(strategies).values({
+        ...row("s1", "a", {
+          createdAt: new Date("2026-12-01T10:00:00.250Z"),
+          updatedAt: new Date("2026-12-03T08:30:00Z"),
+        }),
+        description: "Hold the middle.\n\nThen push.",
+        score: 7,
+      });
+
+      assert.deepEqual(await getStrategyPage(db, "s1"), {
+        id: "s1",
+        title: "Strategy s1",
+        description: "Hold the middle.\n\nThen push.",
+        author: { username: "alpha", displayUsername: "Alpha", verified: true },
+        board: "1v1",
+        patch: "Update 2.1",
+        score: 7,
+        createdAt: "2026-12-01T10:00:00.250Z",
+        updatedAt: "2026-12-03T08:30:00.000Z",
+        code: "1AACKhUg",
+        basedOn: null,
+      });
+    });
+
+    it("names the strategy a copy came from while that one can be seen", async () => {
+      await db.insert(strategies).values([row("orig", "a")]);
+      await db
+        .insert(strategies)
+        .values([{ ...row("copy", "b"), basedOnId: "orig" }]);
+
+      assert.deepEqual((await getStrategyPage(db, "copy"))?.basedOn, {
+        id: "orig",
+        title: "Strategy orig",
+        author: { username: "alpha", displayUsername: "Alpha", verified: true },
+      });
+
+      await db
+        .update(strategies)
+        .set({ hiddenAt: LONG_AGO })
+        .where(eq(strategies.id, "orig"));
+
+      const copy = await getStrategyPage(db, "copy");
+      assert.equal(copy?.basedOn, null);
+      assert.equal(copy?.title, "Strategy copy");
+    });
+
+    it("has no page for a hidden strategy, or for one that is not there", async () => {
+      await db
+        .insert(strategies)
+        .values([row("hidden", "a", { hiddenAt: LONG_AGO })]);
+
+      assert.equal(await getStrategyPage(db, "hidden"), null);
+      assert.equal(await getStrategyPage(db, "nobody"), null);
+    });
+
+    it("reads the scores of the strategies that can be seen", async () => {
+      await db
+        .insert(strategies)
+        .values([
+          { ...row("up", "a"), score: 12 },
+          { ...row("down", "b"), score: -3 },
+          { ...row("none", "b") },
+          { ...row("hidden", "a", { hiddenAt: LONG_AGO }), score: 40 },
+        ]);
+
+      assert.deepEqual(
+        await scoresOf(db, ["up", "down", "none", "hidden", "nobody"]),
+        { up: 12, down: -3, none: 0 },
+      );
+      assert.deepEqual(await scoresOf(db, ["up"]), { up: 12 });
+      assert.deepEqual(await scoresOf(db, []), {});
     });
   },
 );

@@ -196,6 +196,20 @@ export function isStrategyId(text: unknown): text is string {
 }
 
 /**
+ * The ids a page asks about at once, out of an address: with commas between
+ * them, and each one once. Nothing for a text that names none, that names
+ * something that is no id, or that names more than a page ever holds.
+ */
+export function readIds(text: string | null): string[] | undefined {
+  if (!text) return undefined;
+
+  const ids = [...new Set(text.split(","))];
+  if (ids.length > MY_VOTES_MAX || !ids.every(isStrategyId)) return undefined;
+
+  return ids;
+}
+
+/**
  * A new strategy's id: ten random letters and digits. Two could come out the
  * same, once in a very long while, so whoever stores one tries again then.
  */
