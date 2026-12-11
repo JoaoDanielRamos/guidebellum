@@ -1,0 +1,269 @@
+import type { ReactNode } from "react";
+import { Artwork } from "@/components/artwork";
+import { CostIcon } from "@/components/icons";
+import { PickSquare } from "@/components/recommended-cards";
+import { buildings, catalog } from "@/lib/boards";
+import { centerUpgrades } from "@/lib/centers";
+import { items } from "@/lib/items";
+import type { Built } from "@/lib/placement";
+import type { StrategyParts, UnitLine } from "@/lib/strategy-parts";
+import { upgrades } from "@/lib/upgrades";
+
+const LABEL = "font-display text-xs tracking-[0.12em] uppercase";
+
+/** The levels above the first, the highest first, as in "L3, L2 ×2". */
+function levelsOf(levels: number[]): string {
+  const counts = new Map<number, number>();
+  for (const level of levels) {
+    if (level > 1) counts.set(level, (counts.get(level) ?? 0) + 1);
+  }
+
+  return [...counts]
+    .map(([level, count]) => `L${level}${count > 1 ? ` ×${count}` : ""}`)
+    .join(", ");
+}
+
+/** What the units of a side cost together. */
+function Total({ units }: { units: UnitLine[] }) {
+  return (
+    <p className="flex items-center gap-1 font-display text-sm text-credit-soft">
+      <CostIcon className="size-4" />
+      <span className="sr-only">Cost:</span>
+      {units.reduce((sum, { supply }) => sum + supply, 0)}
+    </p>
+  );
+}
+
+/** A line of small squares with what they are before them. Nothing for an empty one. */
+function Line({ name, children }: { name: string; children: ReactNode[] }) {
+  if (children.length === 0) return null;
+
+  return (
+    <div className="flex items-center gap-2">
+      <span className="w-11 shrink-0 text-sm text-text-dim">{name}</span>
+      <span className="flex flex-wrap gap-1">{children}</span>
+    </div>
+  );
+}
+
+/** The tech of a unit, each one named as it is pointed at. */
+function techOf({ unit: slug, techs }: UnitLine, named: boolean) {
+  const unit = catalog.units.get(slug);
+
+  return techs.flatMap((id) => {
+    const tech = unit?.techs.find((one) => one.id === id);
+
+    return unit && tech ? (
+      <PickSquare
+        key={`${slug} ${id}`}
+        small
+        icon={tech.icon}
+        art="tech"
+        label={named ? `${unit.name}: ${tech.name}` : tech.name}
+      />
+    ) : (
+      []
+    );
+  });
+}
+
+/** The buildings a side has standing. */
+function builtOf({ ids }: Built) {
+  return ids.flatMap((id) => {
+    const building = buildings.find((one) => one.id === id);
+
+    return building ? (
+      <PickSquare
+        key={id}
+        small
+        icon={building.icon}
+        art="picture"
+        label={building.name}
+      />
+    ) : (
+      []
+    );
+  });
+}
+
+/** One of the player's units: its squads counted, their levels, what they cost, and its tech. */
+function UnitRow({ line }: { line: UnitLine }) {
+  const unit = catalog.units.get(line.unit);
+  if (!unit) return null;
+
+  const levels = levelsOf(line.levels);
+
+  return (
+    <li className="flex gap-3 py-2.5">
+      <span className="relative h-fit shrink-0">
+        <Artwork
+          src={unit.thumbnail}
+          alt=""
+          width={174}
+          height={174}
+          unoptimized
+          boxed
+          className="size-11 border border-edge object-cover"
+        />
+        <span className="absolute right-0 bottom-0 bg-void/85 px-1 font-display text-[0.6rem] text-white">
+          ×{line.count}
+        </span>
+      </span>
+      <div className="min-w-0 flex-1 space-y-1">
+        <p className="flex items-baseline justify-between gap-2 text-lg leading-tight">
+          <span className="text-white">{unit.name}</span>
+          <span className="flex shrink-0 items-center gap-1 text-sm text-text-dim">
+            {levels && `${levels} · `}
+            <CostIcon className="size-3.5" />
+            <span className="sr-only">Cost:</span>
+            {line.supply}
+          </span>
+        </p>
+        <Line name="Tech">{techOf(line, false)}</Line>
+      </div>
+    </li>
+  );
+}
+
+/** One of the enemy's units: its picture, with its squads counted and its highest level. */
+function EnemyChip({ line }: { line: UnitLine }) {
+  const unit = catalog.units.get(line.unit);
+  if (!unit) return null;
+
+  const [highest = 1] = line.levels;
+  const name = `${unit.name}${line.count > 1 ? ` ×${line.count}` : ""}${
+    highest > 1 ? `, level ${highest}` : ""
+  }`;
+
+  return (
+    <li className="relative" title={name}>
+      <Artwork
+        src={unit.thumbnail}
+        alt={name}
+        width={174}
+        height={174}
+        unoptimized
+        boxed
+        className="size-11 border border-red-400/80 object-cover"
+      />
+      {line.count > 1 && (
+        <span
+          aria-hidden="true"
+          className="absolute right-0 bottom-0 bg-void/85 px-1 font-display text-[0.6rem] text-white"
+        >
+          ×{line.count}
+        </span>
+      )}
+      {highest > 1 && (
+        <span
+          aria-hidden="true"
+          className="absolute top-0 left-0 bg-void/85 px-1 font-display text-[0.6rem] text-credit-soft"
+        >
+          L{highest}
+        </span>
+      )}
+    </li>
+  );
+}
+
+/** What the enemy took beyond its squads and their tech: cards, items and upgrades, in one line. */
+function takenBy(enemy: NonNullable<StrategyParts["enemy"]>) {
+  const cards = enemy.cards.flatMap((id) => {
+    const card = upgrades.find((one) => one.id === id);
+    if (!card) return [];
+
+    const unit = card.unit && catalog.units.get(card.unit);
+    return (
+      <PickSquare
+        key={`card ${id}`}
+        small
+        icon={card.icon}
+        art={card.glyph ? "glyph" : "picture"}
+        label={unit ? `${unit.name}: ${card.name}` : card.name}
+      />
+    );
+  });
+  const carried = enemy.items.flatMap((id) => {
+    const item = items.find((one) => one.id === id);
+
+    return item ? (
+      <PickSquare
+        key={`item ${id}`}
+        small
+        icon={item.icon}
+        art="item"
+        label={item.name}
+      />
+    ) : (
+      []
+    );
+  });
+  const army = Object.entries(enemy.army).flatMap(([id, times]) => {
+    const upgrade =
+      upgrades.find((one) => one.id === id) ??
+      centerUpgrades.find((one) => one.id === id);
+    if (!upgrade) return [];
+
+    return (
+      <PickSquare
+        key={`army ${id}`}
+        small
+        icon={upgrade.icon}
+        art={"glyph" in upgrade && !upgrade.glyph ? "picture" : "glyph"}
+        label={`${upgrade.name}${times > 1 ? ` ×${times}` : ""}`}
+      />
+    );
+  });
+
+  return [...cards, ...carried, ...army];
+}
+
+/**
+ * Both armies beside a strategy's plan. Yours: each unit with its squads
+ * counted, their levels, what they cost and its tech, then what is built.
+ * The enemy's is shorter: its units, their tech, and everything else it took
+ * in one line. It is left out where the author set nothing on that side.
+ */
+export function StrategyArmies({ parts }: { parts: StrategyParts }) {
+  const { yours, enemy } = parts;
+
+  return (
+    <div className="space-y-4">
+      <section>
+        <div className="flex items-baseline justify-between">
+          <h2 className={`${LABEL} text-sky`}>Yours</h2>
+          <Total units={yours.units} />
+        </div>
+        <ul className="mt-1 divide-y divide-edge/40">
+          {yours.units.map((line) => (
+            <UnitRow key={line.unit} line={line} />
+          ))}
+        </ul>
+        <div className="mt-1 space-y-1.5 border-t border-edge/40 pt-2.5 empty:hidden">
+          <Line name="Built">{builtOf(yours.built)}</Line>
+        </div>
+      </section>
+
+      {enemy && (
+        <section className="border-t border-edge/60 pt-4">
+          <div className="flex items-baseline justify-between">
+            <h2 className={`${LABEL} text-red-300`}>Enemy</h2>
+            <Total units={enemy.units} />
+          </div>
+          <ul className="mt-2 flex flex-wrap gap-1.5 empty:hidden">
+            {enemy.units.map((line) => (
+              <EnemyChip key={line.unit} line={line} />
+            ))}
+          </ul>
+          <div className="mt-2.5 space-y-1.5 empty:hidden">
+            <Line name="Tech">
+              {enemy.units.flatMap((line) => techOf(line, true))}
+            </Line>
+            <Line name="Cards">{takenBy(enemy)}</Line>
+            <Line name="Built">{builtOf(enemy.built)}</Line>
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
