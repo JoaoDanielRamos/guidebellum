@@ -2,7 +2,14 @@ import "server-only";
 
 import { sql, type SQL } from "drizzle-orm";
 
-import { DAILY_CAP, newId } from "../strategy-rules.ts";
+import {
+  DAILY_CAP,
+  PAGE_SIZE,
+  decodeCursor,
+  encodeCursor,
+  newId,
+  type ListQuery,
+} from "../strategy-rules.ts";
 import type { Database } from "./db/index.ts";
 
 /** A player as a page shows them beside a strategy. */
@@ -31,6 +38,15 @@ export type StrategySummary = {
   updatedAt: string;
   code: string;
 };
+
+/** A strategy as a row of a list shows it. */
+export type StrategyListing = StrategySummary & {
+  /** How its plan begins, or nothing where it has none. */
+  firstLine: string | null;
+};
+
+/** A stretch of a list, and the place the next one goes on from, if any. */
+export type StrategyList = { items: StrategyListing[]; next?: string };
 
 /** A strategy as its own page shows it. */
 export type StrategyPage = StrategySummary & {
@@ -315,4 +331,110 @@ export async function scoresOf(
     where id in ${ids} and hidden_at is null
   `);
   return Object.fromEntries(found.map(({ id, score }) => [id, score]));
+}
+
+/** A moment as exactly as the database keeps it, for a place in a list. */
+const exact = (column: SQL) =>
+  sql`to_char(${column} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`;
+
+/** The most a row shows of the first line of a plan. It is cut to one line. */
+const FIRST_LINE = 200;
+
+/**
+ * A stretch of the list: the strategies that can be seen, the best first or
+ * the newest first, of the board and the update that were asked for, and of
+ * one player where a username is given. It goes on from the place the
+ * stretch before it ended on, which holds whatever is voted on or published
+ * in between: nothing is shown twice, and nothing is skipped.
+ */
+export async function listStrategies(
+  database: Database,
+  query: ListQuery,
+  {
+    current,
+    author,
+  }: {
+    /** The game's update of the day, which "current" keeps the list to. */
+    current: string;
+    /** The username of the one player whose strategies are listed. */
+    author?: string;
+  },
+): Promise<StrategyList> {
+  const top = query.sort === "top";
+  const place = query.after ? decodeCursor(query.after) : undefined;
+
+  const asked = [sql`s.hidden_at is null`];
+  if (query.board !== "all") asked.push(sql`s.board = ${query.board}`);
+  if (query.updates === "current") asked.push(sql`s.patch = ${current}`);
+  if (author !== undefined) {
+    asked.push(sql`s.author_id = (
+      select id from users where username = ${author.toLowerCase()}
+    )`);
+  }
+  if (place) {
+    asked.push(
+      top
+        ? sql`(s.score, s.created_at, s.id)
+            < (${place.score}, ${place.createdAt}::timestamptz, ${place.id})`
+        : sql`(s.created_at, s.id)
+            < (${place.createdAt}::timestamptz, ${place.id})`,
+    );
+  }
+
+  // One more than a stretch holds, to know whether another follows.
+  const found = await database.execute<
+    AuthorRow & {
+      id: string;
+      title: string;
+      first_line: string | null;
+      code: string;
+      board: string;
+      patch: string;
+      score: number;
+      created_at: string;
+      updated_at: string;
+      place_at: string;
+    }
+  >(sql`
+    select s.id, s.title, s.code, s.board, s.patch, s.score,
+           left(split_part(s.description, chr(10), 1), ${FIRST_LINE})
+             as first_line,
+           ${told(sql`s.created_at`)} as created_at,
+           ${told(sql`s.updated_at`)} as updated_at,
+           ${exact(sql`s.created_at`)} as place_at,
+           u.username, u.display_username,
+           u.verified_at is not null as verified
+    from strategies s
+    join users u on u.id = s.author_id
+    where ${sql.join(asked, sql` and `)}
+    order by ${top ? sql`s.score desc, ` : sql``}s.created_at desc, s.id desc
+    limit ${PAGE_SIZE + 1}
+  `);
+
+  const shown = found.slice(0, PAGE_SIZE);
+  const last = shown.at(-1);
+
+  return {
+    items: shown.map((row) => ({
+      id: row.id,
+      title: row.title,
+      firstLine: row.first_line,
+      author: authorOf(row),
+      board: row.board,
+      patch: row.patch,
+      score: row.score,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+      code: row.code,
+    })),
+    ...(last && found.length > PAGE_SIZE
+      ? {
+          next: encodeCursor({
+            score: last.score,
+            createdAt: last.place_at,
+            id: last.id,
+          }),
+        }
+      : {}),
+  };
 }

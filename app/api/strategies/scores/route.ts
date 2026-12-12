@@ -1,16 +1,9 @@
 import type { NextRequest } from "next/server";
 import { db } from "@/lib/server/db";
+import { KEPT, NOT_KEPT } from "@/lib/server/kept";
 import { failed } from "@/lib/server/log";
 import { scoresOf } from "@/lib/server/strategies";
 import { readIds } from "@/lib/strategy-rules";
-
-/**
- * How long the host's network hands an answer on before it asks again: a
- * minute, and then the old one for a while longer as a new one is fetched.
- * A score is the same for everyone, so one answer serves every visitor.
- */
-const KEPT = "public, s-maxage=60, stale-while-revalidate=300";
-const NOT_KEPT = "no-store";
 
 /**
  * The scores of the strategies a page shows, by id: `?ids=` with commas

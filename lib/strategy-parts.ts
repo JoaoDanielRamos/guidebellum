@@ -182,6 +182,29 @@ export function partsOf(layout: Seated, data: PartsData): StrategyParts {
   };
 }
 
+/** What a row of a list shows of a strategy's board. */
+export type RowParts = {
+  /**
+   * The player's units, the one most was spent on first, and no more than a
+   * row has room for: its slug, its squads and the highest level among them.
+   */
+  units: { unit: string; count: number; level: number }[];
+  specialists: string[];
+};
+
+/** How many of a strategy's units a row shows. The first three are its strips. */
+export const ROW_UNITS = 4;
+
+/** The little of a strategy's parts that a row of a list shows. */
+export function rowPartsOf(parts: StrategyParts): RowParts {
+  return {
+    units: parts.yours.units
+      .slice(0, ROW_UNITS)
+      .map(({ unit, count, levels }) => ({ unit, count, level: levels[0] })),
+    specialists: parts.specialists,
+  };
+}
+
 /**
  * The parts a strategy has nothing in, by the names `lib/every-part.ts`
  * gives them. The board with one of everything has to come out with none.

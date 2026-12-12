@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { after, beforeEach, describe, it } from "node:test";
 
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
+import { PAGE_SIZE, type ListQuery } from "../strategy-rules.ts";
 import { strategies, users } from "./db/schema.ts";
 import { testDb } from "./db/test-db.ts";
 import {
@@ -11,6 +12,7 @@ import {
   getStrategyPage,
   insertStrategy,
   isLive,
+  listStrategies,
   scoresOf,
   strategyForEditingRow,
   updateBoard,
@@ -364,6 +366,188 @@ describe(
       );
       assert.deepEqual(await scoresOf(db, ["up"]), { up: 12 });
       assert.deepEqual(await scoresOf(db, []), {});
+    });
+
+    const NOON = Date.parse("2026-12-05T12:00:00Z");
+    const everything: ListQuery = { board: "all", sort: "top", updates: "all" };
+    const now = { current: "Update 2.1" };
+
+    /** Every page of a list, one after the other, until none is left. */
+    async function pages(query: ListQuery, more: { author?: string } = {}) {
+      const ids: string[][] = [];
+
+      for (let after = query.after, turns = 0; turns < 10; turns += 1) {
+        const page = await listStrategies(
+          db,
+          { ...query, after },
+          { ...now, ...more },
+        );
+        ids.push(page.items.map(({ id }) => id));
+        if (!page.next) return ids;
+
+        after = page.next;
+      }
+
+      throw new Error("The list never ran out.");
+    }
+
+    /**
+     * Thirty strategies, ten of which share a score and the moment they were
+     * made. By score and by age alike the ten stand where a page ends, so
+     * that only their ids say which of them the next page starts with.
+     */
+    function thirty() {
+      const name = (at: number) => `Strategy${String(at).padStart(2, "0")}`;
+
+      return [
+        ...Array.from({ length: 18 }, (_, at) => ({
+          ...row(name(at), "a", {
+            createdAt: new Date(NOON + (18 - at) * HOUR),
+          }),
+          score: 100 - at,
+        })),
+        ...Array.from({ length: 10 }, (_, at) => ({
+          ...row(name(18 + at), "b", { createdAt: new Date(NOON) }),
+          score: 5,
+        })),
+        {
+          ...row(name(28), "a", { createdAt: new Date(NOON - HOUR) }),
+          score: 3,
+        },
+        {
+          ...row(name(29), "a", { createdAt: new Date(NOON - 2 * HOUR) }),
+          score: 2,
+        },
+      ];
+    }
+
+    it("lists every strategy once and in order, a page at a time", async () => {
+      await db.insert(strategies).values(thirty());
+
+      const tied = Array.from({ length: 10 }, (_, at) => `Strategy${27 - at}`);
+      const inOrder = [
+        ...Array.from(
+          { length: 18 },
+          (_, at) => `Strategy${String(at).padStart(2, "0")}`,
+        ),
+        ...tied,
+        "Strategy28",
+        "Strategy29",
+      ];
+
+      for (const sort of ["top", "new"] as const) {
+        const read = await pages({ ...everything, sort });
+
+        assert.deepEqual(
+          read.map((page) => page.length),
+          [PAGE_SIZE, 30 - PAGE_SIZE],
+          sort,
+        );
+        assert.deepEqual(read.flat(), inOrder, sort);
+      }
+    });
+
+    it("tells apart strategies made in the same thousandth of a second", async () => {
+      const count = PAGE_SIZE + 2;
+      await db.insert(strategies).values(
+        Array.from({ length: count }, (_, at) =>
+          row(`Strategy${String(at).padStart(2, "0")}`, "a", {
+            createdAt: new Date(NOON),
+          }),
+        ),
+      );
+      // Each a millionth of a second after the one before, as the database
+      // keeps them: the first is the oldest.
+      await db.execute(sql`
+        update strategies
+        set created_at = created_at
+          + substring(id from 9)::int * interval '1 microsecond'
+      `);
+
+      const read = await pages({ ...everything, sort: "new" });
+
+      assert.deepEqual(
+        read.flat(),
+        Array.from(
+          { length: count },
+          (_, at) => `Strategy${String(count - 1 - at).padStart(2, "0")}`,
+        ),
+      );
+    });
+
+    it("lists the strategies of one board, of one update and of one player", async () => {
+      await db.insert(strategies).values([
+        { ...row("plain", "a"), score: 4 },
+        { ...row("teams", "a"), board: "2v2", score: 3 },
+        { ...row("old", "b"), patch: "Update 2.0", score: 2 },
+        {
+          ...row("oldteams", "b"),
+          board: "2v2",
+          patch: "Update 2.0",
+          score: 1,
+        },
+      ]);
+
+      const ids = async (query: Partial<ListQuery>, author?: string) =>
+        (await pages({ ...everything, ...query }, { author })).flat();
+
+      assert.deepEqual(await ids({}), ["plain", "teams", "old", "oldteams"]);
+      assert.deepEqual(await ids({ board: "2v2" }), ["teams", "oldteams"]);
+      assert.deepEqual(await ids({ updates: "current" }), ["plain", "teams"]);
+      assert.deepEqual(await ids({ board: "2v2", updates: "current" }), [
+        "teams",
+      ]);
+      assert.deepEqual(await ids({ board: "2v2-compact" }), []);
+      assert.deepEqual(await ids({}, "bravo"), ["old", "oldteams"]);
+      assert.deepEqual(await ids({ updates: "current" }, "bravo"), []);
+      assert.deepEqual(await ids({}, "nobody"), []);
+    });
+
+    it("never lists a hidden strategy", async () => {
+      await db.insert(strategies).values([
+        { ...row("shown", "a"), score: 1 },
+        { ...row("hidden", "a", { hiddenAt: LONG_AGO }), score: 50 },
+      ]);
+
+      for (const sort of ["top", "new"] as const) {
+        assert.deepEqual(await pages({ ...everything, sort }), [["shown"]]);
+      }
+      assert.deepEqual(await pages(everything, { author: "alpha" }), [
+        ["shown"],
+      ]);
+    });
+
+    it("lists a strategy as a row shows it, with the first line of its plan", async () => {
+      await db.insert(strategies).values([
+        {
+          ...row("s1", "a", {
+            createdAt: new Date("2026-12-01T10:00:00.250Z"),
+            updatedAt: new Date("2026-12-03T08:30:00Z"),
+          }),
+          description: "Hold the middle.\n\nThen push.",
+          score: 7,
+        },
+        { ...row("s2", "b"), score: 1 },
+        { ...row("s3", "b"), description: "x".repeat(400), score: 0 },
+      ]);
+
+      const { items, next } = await listStrategies(db, everything, now);
+
+      assert.equal(next, undefined);
+      assert.deepEqual(items[0], {
+        id: "s1",
+        title: "Strategy s1",
+        firstLine: "Hold the middle.",
+        author: { username: "alpha", displayUsername: "Alpha", verified: true },
+        board: "1v1",
+        patch: "Update 2.1",
+        score: 7,
+        createdAt: "2026-12-01T10:00:00.250Z",
+        updatedAt: "2026-12-03T08:30:00.000Z",
+        code: "1AACKhUg",
+      });
+      assert.equal(items[1].firstLine, null);
+      assert.equal(items[2].firstLine, "x".repeat(200));
     });
   },
 );

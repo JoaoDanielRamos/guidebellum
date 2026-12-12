@@ -16,6 +16,7 @@ import {
   partsOf,
   supplyOf,
   type PartsData,
+  rowPartsOf,
 } from "./strategy-parts.ts";
 
 // A real seat, for its grounds. Everything set down on it here is made up.
@@ -400,4 +401,40 @@ test("each part that is empty is named", () => {
     "plan.lineups",
     "plan.cards",
   ]);
+});
+
+test("a row shows the units most was spent on, and the specialists", () => {
+  const parts = partsOf(
+    layout({
+      squads: [
+        mine("crawler", 0),
+        mine("marksman", 6, { level: 2 }),
+        mine("marksman", 12, { level: 3 }),
+        mine("fortress", 18),
+        mine("vulcan", 24),
+        mine("vulcan", 30),
+        mine("sabertooth", 36),
+        theirs("vulcan", 0),
+      ],
+      plan: { ...NO_PLAN, specialists: ["giant-specialist"] },
+    }),
+    {
+      ...data,
+      units: new Map([...data.units, unit("sabertooth", 200)]),
+    },
+  );
+
+  assert.deepEqual(rowPartsOf(parts), {
+    units: [
+      { unit: "vulcan", count: 2, level: 1 },
+      { unit: "fortress", count: 1, level: 1 },
+      { unit: "marksman", count: 2, level: 3 },
+      { unit: "sabertooth", count: 1, level: 1 },
+    ],
+    specialists: ["giant-specialist"],
+  });
+  assert.deepEqual(rowPartsOf(partsOf(layout(), data)), {
+    units: [],
+    specialists: [],
+  });
 });
