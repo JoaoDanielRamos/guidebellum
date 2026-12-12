@@ -5,6 +5,8 @@ import { useEffect, useState, type SubmitEvent } from "react";
 import { Button, buttonStyles } from "@/components/button";
 import { TextField } from "@/components/text-field";
 import {
+  LEAKED_CODE,
+  PASSWORD_LEAKED,
   PASSWORD_MIN,
   passwordProblem,
   passwordsProblem,
@@ -28,6 +30,8 @@ export function ResetPasswordForm() {
   const [confirm, setConfirm] = useState("");
   const [confirmLeft, setConfirmLeft] = useState(false);
   const [tried, setTried] = useState(false);
+  // A password the server refused as leaked, to say so while it is typed.
+  const [leaked, setLeaked] = useState<string>();
   const [state, setState] = useState<"form" | "busy" | "done" | "dead">("form");
   const [problem, setProblem] = useState<string>();
 
@@ -43,7 +47,9 @@ export function ResetPasswordForm() {
 
   const short = passwordProblem(password);
   const pair = passwordsProblem(password, confirm);
-  const passwordError = tried ? short : undefined;
+  const passwordError = tried
+    ? (short ?? (password === leaked ? PASSWORD_LEAKED : undefined))
+    : undefined;
   const confirmError =
     !short && pair && (tried || (confirmLeft && confirm !== ""))
       ? pair
@@ -70,6 +76,12 @@ export function ResetPasswordForm() {
 
       if (!error) {
         setState("done");
+        return;
+      }
+      // The link is not used up by a refused password.
+      if (error.code === LEAKED_CODE) {
+        setLeaked(password);
+        setState("form");
         return;
       }
       if (error.status === 429 || error.status >= 500) {

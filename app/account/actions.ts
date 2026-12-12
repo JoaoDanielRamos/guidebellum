@@ -10,6 +10,7 @@ import {
   isRecentSignIn,
   isService,
   NOT_RECENT,
+  PASSWORD_LEAKED,
   passwordsProblem,
   SERVICE_NAMES,
   USERNAME_SAME,
@@ -25,6 +26,7 @@ import { db } from "@/lib/server/db";
 import { accounts } from "@/lib/server/db/schema";
 import { accountDeleted, sendEmail } from "@/lib/server/email";
 import { isOwner } from "@/lib/owner-rule";
+import { passwordLeaked } from "@/lib/server/password-check";
 import { currentUser } from "@/lib/server/session";
 import { claimUsername, removeUser, renameUser } from "@/lib/server/users";
 
@@ -158,6 +160,9 @@ export async function addPassword(
   if (problem) return { error: problem };
 
   try {
+    // The library checks every other way of setting a password itself.
+    if (await passwordLeaked(password)) return { error: PASSWORD_LEAKED };
+
     await auth().api.setPassword({
       body: { newPassword: password },
       headers: await headers(),

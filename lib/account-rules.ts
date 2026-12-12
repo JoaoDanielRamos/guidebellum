@@ -47,6 +47,13 @@ export const USERNAME = { min: 3, max: 20, pattern: /^[A-Za-z0-9_-]+$/ };
 
 export const PASSWORD_MIN = 8;
 
+/** Said of a password found on the public list of leaked ones. */
+export const PASSWORD_LEAKED =
+  "That password is on a list of leaked passwords. Choose another one.";
+
+/** The sign-in library's code for refusing such a password. */
+export const LEAKED_CODE = "PASSWORD_COMPROMISED";
+
 /** What is wrong with a username, in words for the form, or nothing. */
 export function usernameProblem(name: string): string | undefined {
   if (name.length < USERNAME.min || name.length > USERNAME.max) {

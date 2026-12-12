@@ -7,6 +7,8 @@ import { ProviderButtons } from "@/components/provider-button";
 import { TextField } from "@/components/text-field";
 import {
   CONFIRM_LANDING,
+  LEAKED_CODE,
+  PASSWORD_LEAKED,
   PASSWORD_MIN,
   passwordProblem,
   passwordsProblem,
@@ -41,6 +43,8 @@ export function SignUpForm({ providers }: SignUpFormProps) {
   const [confirm, setConfirm] = useState("");
   const [confirmLeft, setConfirmLeft] = useState(false);
   const [tried, setTried] = useState(false);
+  // A password the server refused as leaked, to say so while it is typed.
+  const [leaked, setLeaked] = useState<string>();
   const [emailProblem, setEmailProblem] = useState<string>();
   const [problem, setProblem] = useState<string>();
   const [busy, setBusy] = useState(false);
@@ -79,7 +83,9 @@ export function SignUpForm({ providers }: SignUpFormProps) {
 
   const short = passwordProblem(password);
   const pair = passwordsProblem(password, confirm);
-  const passwordError = tried ? short : undefined;
+  const passwordError = tried
+    ? (short ?? (password === leaked ? PASSWORD_LEAKED : undefined))
+    : undefined;
   const confirmError =
     !short && pair && (tried || (confirmLeft && confirm !== ""))
       ? pair
@@ -117,6 +123,8 @@ export function SignUpForm({ providers }: SignUpFormProps) {
         setEmailProblem("That email already has an account.");
       } else if (error.code === "INVALID_EMAIL") {
         setEmailProblem("That is not an email address.");
+      } else if (error.code === LEAKED_CODE) {
+        setLeaked(password);
       } else {
         setProblem(error.status === 429 ? TOO_MANY : FAILED);
       }

@@ -5,6 +5,8 @@ import { Button } from "@/components/button";
 import { Dialog } from "@/components/dialog";
 import { TextField } from "@/components/text-field";
 import {
+  LEAKED_CODE,
+  PASSWORD_LEAKED,
   PASSWORD_MIN,
   passwordProblem,
   passwordsProblem,
@@ -19,13 +21,17 @@ function Form({ onDone, onCancel }: FormProps) {
   const [confirm, setConfirm] = useState("");
   const [confirmLeft, setConfirmLeft] = useState(false);
   const [tried, setTried] = useState(false);
+  // A password the server refused as leaked, to say so while it is typed.
+  const [leaked, setLeaked] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [wrong, setWrong] = useState(false);
   const [failed, setFailed] = useState<string>();
 
   const short = passwordProblem(password);
   const pair = passwordsProblem(password, confirm);
-  const passwordError = tried ? short : undefined;
+  const passwordError = tried
+    ? (short ?? (password === leaked ? PASSWORD_LEAKED : undefined))
+    : undefined;
   const confirmError =
     !short && pair && (tried || (confirmLeft && confirm !== ""))
       ? pair
@@ -52,6 +58,7 @@ function Form({ onDone, onCancel }: FormProps) {
       }
 
       if (error.code === "INVALID_PASSWORD") setWrong(true);
+      else if (error.code === LEAKED_CODE) setLeaked(password);
       else setFailed(error.status === 429 ? TOO_MANY : FAILED);
     } catch {
       setFailed(FAILED);
