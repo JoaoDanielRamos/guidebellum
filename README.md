@@ -1,6 +1,6 @@
 # <img src="app/icon.svg" alt="" width="28" height="28"> Guidebellum
 
-An unofficial reference for [Mechabellum](https://store.steampowered.com/app/669330/Mechabellum/), built to make the game easier to learn. Every unit, tech, item, reinforcement card and specialist is on a page you can read outside a match. A calculator, the Unit Lab, puts them on a unit and shows the stats and the cost it ends at. The Board Planner is the deployment grid, to lay out your squads and the enemy's before a match.
+An unofficial reference for [Mechabellum](https://store.steampowered.com/app/669330/Mechabellum/), built to make the game easier to learn. Every unit, tech, item, reinforcement card and specialist is on a page you can read outside a match. A calculator, the Unit Lab, puts them on a unit and shows the stats and the cost it ends at. The Board Planner is the deployment grid, to lay out your squads and the enemy's before a match. Under Strategies, players publish their boards with a plan for each, and vote on one another's.
 
 ![The unit grid with the filter and sort controls above it, a patch mark on the cards of changed units and one tech tooltip open](docs/screenshots/home.webp)
 
@@ -90,7 +90,21 @@ Only what the unit panel shows is counted. A second shot, a shield or a burn sta
 
 ![Marksman in the lab at level 3 with three techs at rising prices, beside its stats and total cost](docs/screenshots/lab.webp)
 
+### Strategies
+
+A strategy is a board from the planner with a title and, if its author wants one, a plan written under it: what to open with, what to build next, what it is meant to beat. Save Strategy in the planner publishes the board that is on it. The strategy gets a page of its own, with the board drawn squad for squad, and a link to share.
+
+The Strategies tab lists them all. The list can be narrowed to one board, 1v1, 2v2 or 2v2 Compact. It shows the strategies of the current update unless the older ones are asked for, and it is sorted by score or by date. Each row has a small picture of the board, the title, the first line of the plan and the author.
+
+A signed-in player votes a strategy up or down, once, and not on their own. The score is the votes added up. A player's page, at `/players/` and their username, has everything they published and what its scores come to.
+
+Anyone can open a strategy in the planner. Edit This Board makes a copy to change, and saving the copy publishes it as a new strategy that names the one it is based on. The author of a strategy can change its title, its plan and its board, or delete it.
+
+Some accounts carry a Verified badge. It says the account belongs to someone known in the community, such as a pro, a caster or a content creator, and it is asked for through the contact box.
+
 ### Board Planner
+
+The planner is opened from the Strategies tab. New Strategy starts an empty board, and Edit This Board on a strategy opens a copy of that one. A board's link opens it as well.
 
 The battlefield from above, square for square: your field with its two towers and the buildings a match starts with, the enemy's field across from it with theirs, and the flanks. Pick 1v1, 2v2 or 2v2 Compact, and in 2v2 which side of the team you are on. Then set squads down the way you would in a match. On a wide screen the board takes the room the screen has, past the column the other pages keep to.
 
@@ -116,13 +130,29 @@ Every unit page names the units it is strong against and the ones it is weak aga
 
 Some matchups only hold with a tech, and each list names those apart, under a line: the units a unit beats only with a tech of its own, and the units that beat it only once they have a tech of theirs. The techs are named beside each one: a line each where any one of them does it, and joined by a plus where it takes them together. A Crawler is strong against a Marksman and weak against a Marksman with Assault Mode, so its page shows both. These are opinion as well.
 
+### Accounts
+
+Everything on the site can be read without an account. An account is for publishing strategies and voting on them, and for nothing else.
+
+An account is made with a username, an email address and a password, or by signing in with Google, Discord or Steam and picking a username. A username is 3 to 20 letters, digits, hyphens and underscores. It counts as the same name whatever its capitals, and it cannot be changed. Publishing and voting wait until the email address is confirmed through the link the site sends. Steam gives no address, so an account made with Steam needs none. A forgotten password is reset through an emailed link.
+
+The account page lists the ways the account can be signed in to. It connects and disconnects the services, adds a password, and deletes the account, which takes its strategies and its votes with it. An email address is shown to its owner alone.
+
+Signing in sets two cookies: one holds the session, and one tells the pages that somebody is signed in. A visitor who never signs in gets none. The [privacy page](https://www.guidebellum.com/privacy) says what is kept and how to have it deleted.
+
+### The contact box and the Admin page
+
+The footer links to a contact box, for a mistake in the guide, an idea, a question, or a request for the Verified badge. A message is kept until it is answered, and the answer comes by email from the site's own address.
+
+The site has an Admin page for its owner alone. It has the messages and the replies to them, the accounts that carry the badge, and the way to hide or delete a strategy and to delete an account. Only the account whose confirmed email address the host's settings name can open it. To everyone else its address answers like any address with nothing at it.
+
 ### On every page
 
 Buttons, tabs and links can make the sounds the game's own menus make, one when the pointer comes onto them and one when they are pressed. The sounds are off until a visitor asks for them: the button in the top right corner of the header reads "Sound Off", turns them on and off, and the choice is remembered. Pressing something from the keyboard makes no sound, so nothing talks over a screen reader.
 
 Every page ends with an invitation to play. Mechabellum has a Free Edition on Steam, and the full game is sold there and on the Epic Games Store. The two buttons are plain links with no referral in them.
 
-The footer below it lists the site's sections and the game's own places: its site, its two store pages and its Discord. It also says who owns what: the site is fan made and unofficial, and the game with everything taken from it belongs to Game River and Dreamhaven.
+The footer below it lists the site's sections and the game's own places: its site, its two store pages and its Discord. It links to the contact box and the privacy page, and it says who owns what: the site is fan made and unofficial, and the game with everything taken from it belongs to Game River and Dreamhaven.
 
 ![The invitation to play above the footer, with a button for Steam and one for the Epic Games Store](docs/screenshots/footer.webp)
 
@@ -154,20 +184,23 @@ The patch marks are the other. The files hold the numbers as they are now and no
 
 ## Built with
 
-- [Next.js](https://nextjs.org) 16 with the App Router. Every page is prerendered at build time.
+- [Next.js](https://nextjs.org) 16 with the App Router. The guide's pages are prerendered at build time. A strategy's page is built when it is first asked for, and kept until something on it changes.
 - React 19 and TypeScript.
 - [Tailwind CSS](https://tailwindcss.com) 4, with the utilities written in the components.
 - Xolonium, the display typeface the game itself uses, and Barlow Condensed for text.
 - [Swiper](https://swiperjs.com) for the rows of cards on the powers and upgrades page.
+- [Postgres](https://www.postgresql.org) for accounts, strategies, votes and messages, read and written through [Drizzle ORM](https://orm.drizzle.team). The site's own database is at [Supabase](https://supabase.com).
+- [Better Auth](https://www.better-auth.com) for accounts and for signing in.
+- [Resend](https://resend.com) for the emails: confirming an address, resetting a password, and the replies from the contact box.
 - [PostHog](https://posthog.com) to count visits. Its script is fetched after the page has loaded, and it is reached through the site's own address.
 
-The data is plain JSON in `data/`, read through small typed helpers in `lib/`. There is no database. The server does three small things at request time. It answers what country a visit comes from, which the host tells it and the visit count needs. To an app that fetches a board's link to preview it, it answers the board's name and where its picture is, and it draws that picture, both from the code in the link. A browser that opens a board's link is sent the one board page, the same at every address, so opening a board costs the server nothing.
+The game's data is plain JSON in `data/`, read through small typed helpers in `lib/`, and the guide needs no database. Accounts, strategies, votes and the messages from the contact box are kept in Postgres. For the guide and the planner the server does three small things at request time. It answers what country a visit comes from, which the host tells it and the visit count needs. To an app that fetches a board's link to preview it, it answers the board's name and where its picture is, and it draws that picture, both from the code in the link. A browser that opens a board's link is sent the one board page, the same at every address, so opening a board costs the server nothing. Strategies add signing in, publishing and voting, and the lists, which the browser fetches and the host's network keeps for a minute.
 
 A board link's code counts units, items, tech and upgrades by their place in the lists of `data/board-codes.json`. A new name goes at the end of its list and no name ever moves. The build stops when a change would make a link already shared mean another board. After a name is added it stops once more, until the list is sealed again in `lib/board-guard.ts` with the two values its message gives. It also stops if the game grows past what a code can say, such as a level above 15.
 
 ## Running it locally
 
-You need Node.js 20.9 or newer.
+You need Node.js 20.12 or newer.
 
 ```bash
 npm install
@@ -176,6 +209,8 @@ npm run dev
 
 Then open [http://localhost:3000](http://localhost:3000).
 
+That is enough for the guide, the lab and the planner. Accounts and Strategies need a Postgres database and the settings further down. So does `npm run build`, which first brings the database's tables up to date from the migrations in `drizzle/`.
+
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Starts the development server |
@@ -183,6 +218,24 @@ Then open [http://localhost:3000](http://localhost:3000).
 | `npm run start` | Serves the production build |
 | `npm run lint` | Runs ESLint |
 | `npm test` | Runs the tests, which needs Node.js 22.18 or newer |
+| `npm run test:db` | Runs the tests that need a database, against the one `TEST_DATABASE_URL` names. They empty its tables, so give them a database of their own |
+| `npm run db:generate` | Writes a migration after a change to `lib/server/db/schema.ts` |
+
+The settings go in `.env.local`, which git ignores:
+
+| Setting | What it is for |
+| --- | --- |
+| `POSTGRES_URL` | The database the site reads and writes, through a connection pooler where there is one |
+| `POSTGRES_URL_NON_POOLING` | The same database over a direct connection, for the migrations |
+| `BETTER_AUTH_SECRET` | A long random text that sessions are signed with |
+| `BETTER_AUTH_URL` | The site's own address, `http://localhost:3000` on your machine |
+| `RESEND_API_KEY`, `EMAIL_FROM` | A [Resend](https://resend.com) key, and the address the site's emails go out from. Without them no email is sent, so a new account's address cannot be confirmed |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Sign-in with Google. Left out, the site does not offer it |
+| `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | Sign-in with Discord, the same way |
+| `OWNER_EMAIL` | The email address of the account that may open the Admin page, and where the notice of a new message goes. Left out, nobody can open the page |
+| `TEST_DATABASE_URL` | A database for `npm run test:db` alone |
+
+Sign-in with Steam needs no setting.
 
 A copy of the site counts nothing. To count visits in yours, make a project at PostHog and put its token in `.env.local`:
 
@@ -195,10 +248,11 @@ The token is public by design, since all it can do is send events. `next.config.
 ## Project layout
 
 ```
-app/          the unit grid, one page per unit, powers and upgrades, specialists, the unit lab, the board planner, and the card and the picture a shared board is previewed with
+app/          the unit grid, one page per unit, powers and upgrades, specialists, the unit lab, strategies and the players' pages, the board planner, signing in and the account page, the contact box, the Admin page, and the card and the picture a shared board is previewed with
 components/   interface pieces, styled with Tailwind
 data/         units, tags, items, levels, upgrades, center upgrades, openings, boards, the lists behind board links, button sounds, matchups and the last patch as JSON
-lib/          typed access to the data, the stat list, the item rules, the lab's arithmetic, the board's placement rules and ranges, the code of a board link, the button sounds and the visit count
+drizzle/      the database's migrations
+lib/          typed access to the data, the stat list, the item rules, the lab's arithmetic, the board's placement rules and ranges, the code of a board link, the button sounds and the visit count, the rules for accounts, strategies and messages, and in `lib/server/` what reads and writes the database, signs players in and sends the emails
 public/       artwork, icons and button sounds from the game
 ```
 
