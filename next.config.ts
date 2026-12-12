@@ -2,12 +2,6 @@ import type { NextConfig } from "next";
 import { BROWSER, DISGUISED } from "./lib/link-previewers";
 import { securityHeaders } from "./lib/security-headers";
 
-/** PostHog's servers for the United States, where the site's project is kept. */
-const POSTHOG = {
-  events: "https://us.i.posthog.com",
-  files: "https://us-assets.i.posthog.com",
-};
-
 /**
  * What the pictures of a board read from disk as they are drawn. The build
  * cannot see it, so the files are named for it to send along.
@@ -73,16 +67,6 @@ const nextConfig: NextConfig = {
     // the one player page, which reads the name in the browser: a page for
     // each name would be stored once for every address anyone opens.
     { source: "/players/:username", destination: "/players" },
-    // What the browser sends to `/relay` goes on to PostHog. See `lib/analytics.ts`.
-    {
-      source: "/relay/static/:path*",
-      destination: `${POSTHOG.files}/static/:path*`,
-    },
-    {
-      source: "/relay/array/:path*",
-      destination: `${POSTHOG.files}/array/:path*`,
-    },
-    { source: "/relay/:path*", destination: `${POSTHOG.events}/:path*` },
   ],
   // PostHog's addresses end in a slash, which Next.js would redirect away.
   skipTrailingSlashRedirect: true,

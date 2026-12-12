@@ -11,9 +11,11 @@ import { GAME } from "@/lib/site-links";
 const KEY = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
 
 /**
- * Events go to PostHog through the site's own address, which `rewrites` in
- * `next.config.ts` passes on. Sent straight to PostHog, a good share of them
- * would be dropped on the way by browser extensions.
+ * Events go to PostHog through the site's own address. Sent straight to
+ * PostHog, a good share of them would be dropped on the way by browser
+ * extensions. The host passes them on, as `vercel.json` tells it to, and
+ * leaves the visitor's cookies behind: a signed-in player's would otherwise
+ * travel with every event.
  */
 const RELAY = "/relay";
 
