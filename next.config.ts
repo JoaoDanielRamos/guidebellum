@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { BROWSER, DISGUISED } from "./lib/link-previewers";
+import { securityHeaders } from "./lib/security-headers";
 
 /** PostHog's servers for the United States, where the site's project is kept. */
 const POSTHOG = {
@@ -36,6 +37,13 @@ const nextConfig: NextConfig = {
     qualities: [75, 90],
   },
   headers: async () => [
+    {
+      source: "/:path*",
+      headers: securityHeaders({
+        development: process.env.NODE_ENV === "development",
+        preview: process.env.VERCEL_ENV === "preview",
+      }),
+    },
     {
       // A copy's address ends in the version of the pictures, so a changed
       // picture has a new one. Without this a browser asks for every picture
