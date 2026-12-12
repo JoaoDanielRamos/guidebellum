@@ -168,7 +168,8 @@ export function insertStrategy(
 
 /**
  * Changes a strategy's title and description, for its author. It says
- * whether there was such a strategy of theirs to change.
+ * whether there was such a strategy of theirs to change. A hidden one is
+ * gone for its author too, so what was hidden is what is shown again.
  */
 export async function updateWords(
   database: Database,
@@ -181,15 +182,16 @@ export async function updateWords(
     set title = ${words.title},
         description = ${words.description},
         updated_at = now()
-    where id = ${id} and author_id = ${authorId}
+    where id = ${id} and author_id = ${authorId} and hidden_at is null
     returning id
   `);
   return changed.length > 0;
 }
 
 /**
- * Changes a strategy's board, for its author. The update it was first saved
- * in stays: the page says when it was made and when it was last changed.
+ * Changes a strategy's board, for its author, unless it is hidden. The
+ * update it was first saved in stays: the page says when it was made and
+ * when it was last changed.
  */
 export async function updateBoard(
   database: Database,
@@ -201,15 +203,16 @@ export async function updateBoard(
   const changed = await database.execute(sql`
     update strategies
     set code = ${code}, board = ${board}, updated_at = now()
-    where id = ${id} and author_id = ${authorId}
+    where id = ${id} and author_id = ${authorId} and hidden_at is null
     returning id
   `);
   return changed.length > 0;
 }
 
 /**
- * Deletes a strategy, for its author. Its votes go with it, and a copy of it
- * stands on its own from then on.
+ * Deletes a strategy, for its author, hidden or not: it is theirs to take
+ * away. Its votes go with it, and a copy of it stands on its own from then
+ * on.
  */
 export async function deleteOwnStrategy(
   database: Database,
