@@ -150,28 +150,36 @@ export function StrategyRow({
                 · <TimeAgo at={createdAt} />
               </span>
             </p>
-            {faces.length > 0 && (
-              <span className="flex gap-1">
-                {faces.map(({ id: specialist, name, face }) => (
-                  <span
-                    key={specialist}
-                    title={name}
-                    className="block size-9 overflow-hidden border border-edge-bright/60"
-                  >
-                    <Artwork
-                      src={face}
-                      alt={name}
-                      width={72}
-                      height={72}
-                      unoptimized
-                      boxed
-                      className="size-full object-cover"
-                    />
+            {/*
+             * The specialists and the units stand side by side, and go to
+             * the next line together where the name leaves them no room.
+             */}
+            {faces.length + units.length > 0 && (
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                {faces.length > 0 && (
+                  <span className="flex gap-1">
+                    {faces.map(({ id: specialist, name, face }) => (
+                      <span
+                        key={specialist}
+                        title={name}
+                        className="block size-9 overflow-hidden border border-edge-bright/60"
+                      >
+                        <Artwork
+                          src={face}
+                          alt={name}
+                          width={72}
+                          height={72}
+                          unoptimized
+                          boxed
+                          className="size-full object-cover"
+                        />
+                      </span>
+                    ))}
                   </span>
-                ))}
-              </span>
+                )}
+                {units.length > 0 && <UnitChips units={units} />}
+              </div>
             )}
-            {units.length > 0 && <UnitChips units={units} />}
           </div>
           <VoteProblem id={id} />
 
