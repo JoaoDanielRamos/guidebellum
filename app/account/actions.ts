@@ -48,9 +48,16 @@ export async function deleteAccount(
 ): Promise<{ error: string } | void> {
   const user = await currentUser();
   if (!user) return SIGNED_OUT;
+  // A sign-in left open long ago, on a shared machine or in a copied cookie,
+  // is not enough to end the account.
+  if (!isRecentSignIn(user.sessionCreatedAt)) return { error: NOT_RECENT };
 
   const name = user.displayUsername ?? user.username;
-  if (!name || confirmation.trim() !== name) {
+  if (
+    !name ||
+    typeof confirmation !== "string" ||
+    confirmation.trim() !== name
+  ) {
     return { error: "That is not your username." };
   }
 
