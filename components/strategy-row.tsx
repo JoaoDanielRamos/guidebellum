@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Artwork } from "@/components/artwork";
 import { frameStyles } from "@/components/frame";
+import { VoteProblem, Voting } from "@/components/my-votes";
 import { TimeAgo } from "@/components/time-ago";
 import { UnitChips } from "@/components/unit-chips";
 import { UnitStrip, UnitStrips } from "@/components/unit-strips";
@@ -29,8 +30,8 @@ type StrategyRowProps = {
 /**
  * A strategy in a list: its board in small, what it is called and how its
  * plan begins, whose it is, the specialists and units it is played with, and
- * its score. Its three main units stand behind it, and light up with the
- * frame and the title under the pointer.
+ * its score with the arrows to vote on it. Its three main units stand behind
+ * it, and light up with the frame and the title under the pointer.
  */
 export function StrategyRow({
   strategy,
@@ -186,18 +187,12 @@ export function StrategyRow({
             )}
             {units.length > 0 && <UnitChips units={units} />}
           </div>
+          <VoteProblem id={id} className="col-span-full" />
         </div>
 
-        <p className="col-start-3 row-start-1 flex shrink-0 flex-col items-center justify-center border border-edge/60 bg-void/80 px-2 py-2 backdrop-blur-sm md:self-center">
-          <span className="sr-only">Score: </span>
-          <span
-            className={`min-w-10 text-center font-display text-lg tabular-nums ${
-              score < 0 ? "text-red-300" : "text-white"
-            }`}
-          >
-            {score}
-          </span>
-        </p>
+        <div className="col-start-3 row-start-1 shrink-0 border border-edge/60 bg-void/80 px-2 py-2 backdrop-blur-sm md:self-center">
+          <Voting id={id} score={score} size="small" />
+        </div>
       </div>
     </article>
   );

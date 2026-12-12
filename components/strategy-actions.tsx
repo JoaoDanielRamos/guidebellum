@@ -3,24 +3,24 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { deleteStrategy, strategyForEditing } from "@/app/strategies/actions";
+import { deleteStrategy } from "@/app/strategies/actions";
 import { Button, buttonStyles } from "@/components/button";
 import { Dialog } from "@/components/dialog";
 import { Frame } from "@/components/frame";
+import { useStand, Voting } from "@/components/my-votes";
 import { SaveDialog, type SavedBoard } from "@/components/save-dialog";
 import { withNext } from "@/lib/account-rules";
 import { track } from "@/lib/analytics";
 import { FAILED } from "@/lib/auth-client";
 import { boardAddress } from "@/lib/board-code";
 import type { Plan } from "@/lib/placement";
-import { useSignedInHint } from "@/lib/signed-in-hint";
 
 /**
- * A strategy's score, beside its title. The page is kept as it is for a long
- * time and the score moves with every vote, so the browser asks for it once
- * the page is open.
+ * A strategy's score with the arrows to vote on it, beside its title. The
+ * page is kept as it is for a long time and the score moves with every
+ * vote, so the browser asks for it once the page is open.
  */
-export function StrategyScore({ id }: { id: string }) {
+export function StrategyVote({ id }: { id: string }) {
   const [found, setFound] = useState<{ id: string; score: number }>();
 
   useEffect(() => {
@@ -45,11 +45,8 @@ export function StrategyScore({ id }: { id: string }) {
   const score = found?.id === id ? found.score : undefined;
 
   return (
-    <Frame className="flex min-w-16 flex-col items-center px-3 py-3">
-      <p className="font-display text-2xl text-white tabular-nums">
-        <span className="sr-only">Score: </span>
-        {score ?? <span aria-hidden="true">–</span>}
-      </p>
+    <Frame className="px-3 py-3">
+      <Voting id={id} score={score} size="large" />
     </Frame>
   );
 }
@@ -67,9 +64,8 @@ type StrategyActionsProps = {
 /**
  * What can be done with a strategy from its page: copy its link, and open
  * its board in the planner. Its author can also change its words and delete
- * it, and whether the visitor is its author is asked of the server once the
- * page is open, and only of a browser that someone signed in on, so the page
- * stays the same for everyone.
+ * it. Whether the visitor is its author, and how they voted, comes from the
+ * `MyVotes` around it, and the line under the buttons says which.
  */
 export function StrategyActions({
   id,
@@ -80,8 +76,7 @@ export function StrategyActions({
   plan,
 }: StrategyActionsProps) {
   const router = useRouter();
-  const signedIn = useSignedInHint();
-  const [asked, setAsked] = useState<{ id: string; own: boolean }>();
+  const { signedIn, known, own, mine, problem: noVote } = useStand(id);
   const [copy, setCopy] = useState<"Copy Link" | "Link Copied" | "Copy Failed">(
     "Copy Link",
   );
@@ -89,26 +84,13 @@ export function StrategyActions({
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string>();
 
-  useEffect(() => {
-    if (!signedIn) return;
-
-    let left = false;
-    strategyForEditing(id).then(
-      (answer) => {
-        if (!left && answer) setAsked({ id, own: answer.isAuthor });
-      },
-      // Without an answer the page is as anyone sees it.
-      () => {},
-    );
-
-    return () => {
-      left = true;
-    };
-  }, [id, signedIn]);
-
-  const answered = signedIn && asked?.id === id;
-  const own = answered && asked.own;
   const address = `/strategies/${id}`;
+  const voted =
+    mine === 1
+      ? "You voted this up. "
+      : mine === -1
+        ? "You voted this down. "
+        : "";
 
   function copyLink() {
     navigator.clipboard
@@ -173,7 +155,11 @@ export function StrategyActions({
         </Link>
       </div>
       <p className="min-h-6 text-right text-base text-text-dim">
-        {own ? (
+        {noVote ? (
+          <span role="alert" className="text-red-300">
+            {noVote}
+          </span>
+        ) : own ? (
           "This is yours. You cannot vote on your own strategy."
         ) : !signedIn ? (
           <>
@@ -187,7 +173,7 @@ export function StrategyActions({
             to vote.
           </>
         ) : (
-          answered && "Edit This Board opens a copy in the Board Planner."
+          known && `${voted}Edit This Board opens a copy in the Board Planner.`
         )}
       </p>
 

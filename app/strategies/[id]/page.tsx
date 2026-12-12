@@ -9,7 +9,8 @@ import { Frame } from "@/components/frame";
 import { HpChange } from "@/components/hp-change";
 import { RecommendedCards } from "@/components/recommended-cards";
 import { SpecialistCards } from "@/components/specialist-card";
-import { StrategyActions, StrategyScore } from "@/components/strategy-actions";
+import { MyVotes } from "@/components/my-votes";
+import { StrategyActions, StrategyVote } from "@/components/strategy-actions";
 import { StrategyArmies } from "@/components/strategy-armies";
 import { TimeAgo } from "@/components/time-ago";
 import { VerifiedBadge } from "@/components/verified-badge";
@@ -181,39 +182,42 @@ async function StrategyById({ params }: Pick<Props, "params">) {
       </nav>
 
       <header className="mt-2 flex flex-wrap items-end gap-6">
-        <StrategyScore id={strategy.id} />
-        <div className="min-w-0 flex-1 basis-80">
-          <h1 className="mt-2 font-display text-3xl leading-tight break-words text-white lg:text-4xl">
-            {strategy.title}
-          </h1>
-          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-lg">
-            <Byline author={strategy.author} />
-            <span className="text-text-dim">
-              · {edited ? "Edited" : "Published"}{" "}
-              <TimeAgo at={strategy.updatedAt} />
-            </span>
-            <span className={TAG}>{board.name}</span>
-            <span className={TAG}>Saved on {strategy.patch}</span>
+        {/* How the visitor voted, and whether this is theirs, for both ends of the line. */}
+        <MyVotes ids={[strategy.id]}>
+          <StrategyVote id={strategy.id} />
+          <div className="min-w-0 flex-1 basis-80">
+            <h1 className="mt-2 font-display text-3xl leading-tight break-words text-white lg:text-4xl">
+              {strategy.title}
+            </h1>
+            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-lg">
+              <Byline author={strategy.author} />
+              <span className="text-text-dim">
+                · {edited ? "Edited" : "Published"}{" "}
+                <TimeAgo at={strategy.updatedAt} />
+              </span>
+              <span className={TAG}>{board.name}</span>
+              <span className={TAG}>Saved on {strategy.patch}</span>
+            </div>
           </div>
-        </div>
-        <StrategyActions
-          // Whatever it had open belongs to the strategy it was opened on.
-          key={strategy.id}
-          id={strategy.id}
-          code={strategy.code}
-          title={strategy.title}
-          description={strategy.description}
-          plan={layout.plan}
-          board={{
-            id: board.id,
-            name: board.name,
-            squads: layout.squads.length,
-            enemySquads:
-              parts.enemy?.units.reduce((sum, { count }) => sum + count, 0) ??
-              0,
-            update: strategy.patch,
-          }}
-        />
+          <StrategyActions
+            // Whatever it had open belongs to the strategy it was opened on.
+            key={strategy.id}
+            id={strategy.id}
+            code={strategy.code}
+            title={strategy.title}
+            description={strategy.description}
+            plan={layout.plan}
+            board={{
+              id: board.id,
+              name: board.name,
+              squads: layout.squads.length,
+              enemySquads:
+                parts.enemy?.units.reduce((sum, { count }) => sum + count, 0) ??
+                0,
+              update: strategy.patch,
+            }}
+          />
+        </MyVotes>
       </header>
 
       <div className="mx-auto mt-6 max-w-5xl">

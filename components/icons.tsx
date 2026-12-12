@@ -126,6 +126,18 @@ export function CloseIcon({ className }: IconProps) {
   );
 }
 
+/** A full arrowhead pointing up, or down: a vote for, or against. */
+export function VoteIcon({
+  className,
+  down = false,
+}: IconProps & { down?: boolean }) {
+  return (
+    <svg viewBox="0 0 12 12" aria-hidden="true" className={className}>
+      <path fill="currentColor" d={down ? "M6 10 1 3h10z" : "M6 2 11 9H1z"} />
+    </svg>
+  );
+}
+
 /**
  * A chevron up over a chevron down, each in a colour of its own: part of a
  * change went one way and part the other. `up` and `down` are text colours.

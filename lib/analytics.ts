@@ -99,6 +99,8 @@ type Events = {
     sort: "top" | "new";
     current_update_only: boolean;
   };
+  /** A vote on a strategy: up, down, or taken back with 0. */
+  strategy_voted: { value: 1 | -1 | 0 };
   /** A link followed to one of the stores that carry the game. */
   store_link_followed: {
     store: "steam" | "epic_games";

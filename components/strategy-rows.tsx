@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/button";
 import { Frame } from "@/components/frame";
+import { MyVotes } from "@/components/my-votes";
 import { StrategyRow } from "@/components/strategy-row";
 import type { ListAnswer, RowArt } from "@/lib/strategy-list";
 
@@ -167,7 +168,7 @@ type StrategyRowsProps = {
 /**
  * What a list of strategies shows under its controls: its rows with Show
  * More, rows that wait while they are fetched, or a few words where there
- * are none or they did not come. A page whose list can be one the server
+ * are none or they did not come. The rows carry the visitor's own votes. A page whose list can be one the server
  * does not know says so itself, in place of all this.
  */
 export function StrategyRows({
@@ -196,7 +197,7 @@ export function StrategyRows({
   if (shown.items.length === 0) return empty;
 
   return (
-    <>
+    <MyVotes ids={shown.items.map(({ id }) => id)}>
       <div className="mt-6 space-y-3">
         {shown.items.map((strategy, at) => (
           <StrategyRow
@@ -229,6 +230,6 @@ export function StrategyRows({
           )}
         </div>
       )}
-    </>
+    </MyVotes>
   );
 }
