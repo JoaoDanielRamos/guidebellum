@@ -74,7 +74,7 @@ import {
 } from "@/lib/saved-layout";
 import { useSignedInHint } from "@/lib/signed-in-hint";
 import { supplyOf } from "@/lib/strategy-parts";
-import { NO_SQUADS } from "@/lib/strategy-rules";
+import { isStrategyId, NO_SQUADS } from "@/lib/strategy-rules";
 import type { Level } from "@/lib/units";
 
 /** How many changes can be taken back. */
@@ -160,13 +160,28 @@ function AddressKeeper({
  * back has `?save=1`, which is taken out of the address as it is read, or
  * every later visit to that address would ask for the dialog again.
  *
+ * A board opened from a strategy waits for the server to say whose it is:
+ * its author, who was signed out and took it for someone else's, is then
+ * asked for the changes to it and not for a second strategy.
+ *
  * Like the one above, it is only rendered in the browser.
  */
-function SaveOnReturn({ onSave }: { onSave: () => void }) {
+function SaveOnReturn({
+  known,
+  onSave,
+}: {
+  /** Whether the server has said whose the strategy in the address is. */
+  known: boolean;
+  onSave: () => void;
+}) {
   const pathname = usePathname();
+  const asked = useSearchParams().get("strategy");
+  const waits = asked !== null && isStrategyId(asked) && !known;
   const save = useEffectEvent(onSave);
 
   useEffect(() => {
+    if (waits) return;
+
     const address = new URL(window.location.href);
     if (address.searchParams.get("save") !== "1") return;
 
@@ -177,7 +192,7 @@ function SaveOnReturn({ onSave }: { onSave: () => void }) {
       address.pathname + address.search + address.hash,
     );
     save();
-  }, [pathname]);
+  }, [pathname, waits]);
 
   return null;
 }
@@ -975,7 +990,12 @@ export function BoardPlanner({
   return (
     <div className="mt-6 flex flex-col gap-5">
       {isLive && <AddressKeeper text={text} code={code} tables={tables} />}
-      {isLive && <SaveOnReturn onSave={saveStrategy} />}
+      {isLive && (
+        <SaveOnReturn
+          known={opened !== undefined}
+          onSave={mine ? saveChanges : saveStrategy}
+        />
+      )}
       {isLive && <StartFresh onFresh={startFresh} />}
       {isLive && (
         <EditingStrip
