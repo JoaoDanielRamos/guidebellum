@@ -1,11 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button, buttonStyles } from "@/components/button";
 import { DeleteStrategy } from "@/components/delete-strategy";
 import { Frame } from "@/components/frame";
+import { ChevronDownIcon } from "@/components/icons";
 import { useStand, Voting } from "@/components/my-votes";
+import {
+  MENU_ITEM,
+  MENU_PANEL,
+  usePopoverMenu,
+} from "@/components/popover-menu";
 import { SaveDialog, type SavedBoard } from "@/components/save-dialog";
 import { withNext } from "@/lib/account-rules";
 import { boardAddress } from "@/lib/board-code";
@@ -59,9 +65,10 @@ type StrategyActionsProps = {
 
 /**
  * What can be done with a strategy from its page: copy its link, and open
- * its board in the planner. Its author can also change its words and delete
- * it. Whether the visitor is its author, and how they voted, comes from the
- * `MyVotes` around it, and the line under the buttons says which.
+ * its board in the planner. Its author gets one Edit in that place, with a
+ * menu for the board and for the words, and can delete it. Whether the
+ * visitor is its author, and how they voted, comes from the `MyVotes`
+ * around it, and the line under the buttons says which.
  */
 export function StrategyActions({
   id,
@@ -72,12 +79,28 @@ export function StrategyActions({
   plan,
 }: StrategyActionsProps) {
   const { signedIn, known, own, mine, problem: noVote } = useStand(id);
+  const menu = usePopoverMenu();
+  const edit = menu.button.ref;
   const [copy, setCopy] = useState<"Copy Link" | "Link Copied" | "Copy Failed">(
     "Copy Link",
   );
   const [open, setOpen] = useState<"words" | "delete">();
 
+  // The window for the words gives the keyboard back to Edit as it closes.
+  const worded = useRef(false);
+  useEffect(() => {
+    if (open === "words") {
+      worded.current = true;
+      return;
+    }
+    if (!worded.current) return;
+
+    worded.current = false;
+    edit.current?.focus();
+  }, [open, edit]);
+
   const address = `/strategies/${id}`;
+  const planner = `${boardAddress(code)}?strategy=${id}`;
   const voted =
     mine === 1
       ? "You voted this up. "
@@ -100,25 +123,54 @@ export function StrategyActions({
     <div className="flex flex-col items-end gap-2">
       <div className="flex flex-wrap justify-end gap-2">
         {own && (
-          <>
-            <Button kind="secondary" onClick={() => setOpen("words")}>
-              Edit Details
-            </Button>
-            <Button kind="danger" onClick={() => setOpen("delete")}>
-              Delete
-            </Button>
-          </>
+          <Button kind="danger" onClick={() => setOpen("delete")}>
+            Delete
+          </Button>
         )}
         <Button kind="secondary" onClick={copyLink}>
           <span aria-live="polite">{copy}</span>
         </Button>
-        <Link
-          href={`${boardAddress(code)}?strategy=${id}`}
-          prefetch={false}
-          className={buttonStyles("main")}
-        >
-          Edit This Board
-        </Link>
+        {own ? (
+          <>
+            <Button {...menu.button} kind="main" className="gap-2">
+              Edit
+              <ChevronDownIcon className="size-3.5 shrink-0" />
+            </Button>
+            <div
+              {...menu.panel}
+              className={`${MENU_PANEL} w-max max-w-[calc(100vw-1rem)]`}
+            >
+              <Frame tone="lit" className="py-2">
+                <Link
+                  href={planner}
+                  prefetch={false}
+                  onClick={menu.close}
+                  className={MENU_ITEM}
+                >
+                  Edit Board
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    menu.close();
+                    setOpen("words");
+                  }}
+                  className={MENU_ITEM}
+                >
+                  Edit Title and Description
+                </button>
+              </Frame>
+            </div>
+          </>
+        ) : (
+          <Link
+            href={planner}
+            prefetch={false}
+            className={buttonStyles("main")}
+          >
+            Edit This Board
+          </Link>
+        )}
       </div>
       <p className="min-h-6 text-right text-base text-text-dim">
         {noVote ? (

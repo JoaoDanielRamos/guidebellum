@@ -297,7 +297,7 @@ export function SaveDialog({ mode, onClose, ...form }: SaveDialogProps) {
     <Dialog
       title={
         mode?.kind === "words"
-          ? "Edit Details"
+          ? "Edit Title and Description"
           : mode?.kind === "changes"
             ? "Save Changes"
             : "Save as Strategy"
