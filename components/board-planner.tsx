@@ -198,6 +198,41 @@ function SaveOnReturn({
 }
 
 /**
+ * The toolbar's own way to save the board as a strategy. A board opened from
+ * a strategy has the strip over it for that, which says what saving makes,
+ * so this one stands aside from the first time it is drawn, and comes back
+ * if the server says the strategy is gone.
+ *
+ * Like those above, it is only rendered in the browser.
+ */
+function ToolbarSave({
+  gone,
+  empty,
+  onSave,
+}: {
+  /** Whether the server said the strategy in the address is gone. */
+  gone: boolean;
+  /** Whether the board has no squads, and so nothing to save. */
+  empty: boolean;
+  onSave: () => void;
+}) {
+  const asked = useSearchParams().get("strategy");
+  if (asked !== null && isStrategyId(asked) && !gone) return null;
+
+  return (
+    <button
+      type="button"
+      aria-disabled={empty}
+      title={empty ? NO_SQUADS : undefined}
+      onClick={onSave}
+      className={SAVE}
+    >
+      Save Strategy
+    </button>
+  );
+}
+
+/**
  * Wipes the board for someone who comes by New Strategy. The way there has
  * `?new=1`, which is taken out of the address as it is read, or every later
  * visit to that address would wipe the board again.
@@ -1100,15 +1135,19 @@ export function BoardPlanner({
             <button type="button" onClick={copyLink} className={BUTTON}>
               <span aria-live="polite">{copy}</span>
             </button>
-            <button
-              type="button"
-              aria-disabled={squads.length === 0}
-              title={squads.length === 0 ? NO_SQUADS : undefined}
-              onClick={saveStrategy}
-              className={SAVE}
-            >
-              Save Strategy
-            </button>
+            {isLive ? (
+              <ToolbarSave
+                gone={opened === null}
+                empty={squads.length === 0}
+                onSave={saveStrategy}
+              />
+            ) : (
+              // The address is not known yet, and it says whether this one
+              // shows. Its place is kept, so nothing moves when it does.
+              <span aria-hidden className={`${SAVE} invisible`}>
+                Save Strategy
+              </span>
+            )}
           </div>
         </div>
       </div>
