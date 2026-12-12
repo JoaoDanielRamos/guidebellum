@@ -1,11 +1,15 @@
 // Makes the copies of the site's pictures that pages are sent: each picture
 // in `public/` as WebP, at its own size and at every smaller step. It also
-// writes down which steps each picture has, for `lib/picture-loader.ts`.
+// writes down which steps each picture has, for `lib/picture-loader.ts`, and
+// a version that changes when any picture does. The version goes in every
+// copy's address, so a browser can keep a copy for good and still be sent a
+// changed picture.
 //
 // The host would resize pictures as they are asked for, but its free plan
 // resizes only so many a month, and past that a picture it has not resized
 // before does not load at all. Copies made here are plain files.
 
+import { createHash } from "node:crypto";
 import {
   copyFile,
   mkdir,
@@ -82,6 +86,7 @@ async function copiesOf(file) {
 
 const files = (await picturesIn(SOURCES)).sort();
 const made = [];
+const version = createHash("sha256");
 
 for (let from = 0; from < files.length; from += AT_ONCE) {
   made.push(
@@ -89,12 +94,17 @@ for (let from = 0; from < files.length; from += AT_ONCE) {
   );
 }
 
+for (const [index, file] of files.entries()) {
+  version.update(made[index][0]);
+  version.update(await readFile(file));
+}
+
 // One picture a line, so that a change to the pictures reads as one in a diff.
 const lines = made.map(
   ([address, steps]) =>
-    `  ${JSON.stringify(address)}: ${JSON.stringify(steps)}`,
+    `    ${JSON.stringify(address)}: ${JSON.stringify(steps)}`,
 );
-const list = `{\n${lines.join(",\n")}\n}\n`;
+const list = `{\n  "version": "${version.digest("hex").slice(0, 10)}",\n  "copies": {\n${lines.join(",\n")}\n  }\n}\n`;
 const before = await readFile(MADE, "utf8").catch(() => "");
 if (list !== before) await writeFile(MADE, list);
 

@@ -35,6 +35,17 @@ const nextConfig: NextConfig = {
     // ask for 90 go on asking.
     qualities: [75, 90],
   },
+  headers: async () => [
+    {
+      // A copy's address ends in the version of the pictures, so a changed
+      // picture has a new one. Without this a browser asks for every picture
+      // again on every page, and the host's free plan counts each asking.
+      source: "/_pictures/:path*",
+      headers: [
+        { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+      ],
+    },
+  ],
   rewrites: async () => [
     // A board's address is `/board/` and its layout's code. An app that
     // fetches it to preview the link is sent the board's card, and a browser
