@@ -3,13 +3,16 @@ import "server-only";
 import { sql, type SQL } from "drizzle-orm";
 
 import { USERNAME } from "../account-rules.ts";
+import type { CodeTables } from "../board-code.ts";
 import {
   DAILY_CAP,
   PAGE_SIZE,
+  checkWords,
   decodeCursor,
   encodeCursor,
   isStrategyId,
   newId,
+  readBoard,
   type ListQuery,
 } from "../strategy-rules.ts";
 import type { Database } from "./db/index.ts";
@@ -215,6 +218,43 @@ export async function updateBoard(
  * away. Its votes go with it, and a copy of it stands on its own from then
  * on.
  */
+/** What is wrong with a save that was sent, and which field it is about. */
+export type Unsaved = { message: string; field?: "title" | "description" };
+
+/**
+ * Saves the board and the words of a strategy of its author, as one. Both
+ * are checked before anything is written, and they are written in one
+ * statement, so a strategy is never half saved. The update it was first
+ * saved in stays.
+ *
+ * Answers with what is wrong with what was sent, or else with whether the
+ * strategy was there to change and theirs.
+ */
+export async function saveWhole(
+  database: Database,
+  id: string,
+  authorId: string,
+  sent: { title: string; description: string; code: string },
+  tables: CodeTables,
+): Promise<boolean | Unsaved> {
+  const words = checkWords(sent);
+  if (!words.ok) return { message: words.message, field: words.field };
+  const board = readBoard(sent?.code, tables);
+  if (!board.ok) return { message: board.message };
+
+  const changed = await database.execute(sql`
+    update strategies
+    set title = ${words.title},
+        description = ${words.description},
+        code = ${board.code},
+        board = ${board.board},
+        updated_at = now()
+    where id = ${id} and author_id = ${authorId} and hidden_at is null
+    returning id
+  `);
+  return changed.length > 0;
+}
+
 export async function deleteOwnStrategy(
   database: Database,
   id: string,

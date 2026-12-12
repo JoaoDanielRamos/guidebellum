@@ -3,6 +3,10 @@ import { after, beforeEach, describe, it } from "node:test";
 
 import { eq, sql } from "drizzle-orm";
 
+import { readFileSync } from "node:fs";
+
+import type { CodeTables } from "../board-code.ts";
+import { EVERY_PART } from "../every-part.ts";
 import { PAGE_SIZE, type ListQuery } from "../strategy-rules.ts";
 import { strategies, users } from "./db/schema.ts";
 import { testDb } from "./db/test-db.ts";
@@ -17,6 +21,7 @@ import {
   insertStrategy,
   isLive,
   listStrategies,
+  saveWhole,
   scoresOf,
   strategyForEditingRow,
   updateBoard,
@@ -28,6 +33,11 @@ const test = testDb();
 
 // One connection for the file, let go of when all of it has run.
 after(() => test?.close());
+
+/** What a board's code stands for, as the site reads it. */
+const tables: CodeTables = JSON.parse(
+  readFileSync("data/board-codes.json", "utf8"),
+);
 
 const HOUR = 60 * 60 * 1000;
 const LONG_AGO = new Date("2026-01-01T00:00:00Z");
@@ -213,6 +223,110 @@ describe(
       // An emptied description is none.
       await updateWords(db, "s1", "a", { title: "Hold", description: null });
       assert.equal((await stored("s1")).description, null);
+    });
+
+    it("saves the board and the words of a strategy together", async () => {
+      await db
+        .insert(strategies)
+        .values(row("s1", "a", { createdAt: LONG_AGO, updatedAt: LONG_AGO }));
+
+      const saved = await saveWhole(
+        db,
+        "s1",
+        "a",
+        {
+          title: "  Hold the line ",
+          description: "Two walls.\nThen the giants.",
+          // The same board can be sent as more than one text.
+          code: EVERY_PART + "AAAA",
+        },
+        tables,
+      );
+
+      assert.equal(saved, true);
+      const changed = await stored("s1");
+      assert.equal(changed.title, "Hold the line");
+      assert.equal(changed.description, "Two walls.\nThen the giants.");
+      assert.equal(changed.code, EVERY_PART);
+      assert.notEqual(changed.board, "");
+      assert.equal(changed.patch, "Update 2.1");
+      assert.ok(changed.updatedAt > LONG_AGO);
+      assert.deepEqual(changed.createdAt, LONG_AGO);
+    });
+
+    it("saves neither the board nor the words when one of them is refused", async () => {
+      await db
+        .insert(strategies)
+        .values(row("s1", "a", { createdAt: LONG_AGO, updatedAt: LONG_AGO }));
+      const good = {
+        title: "Hold the line",
+        description: "",
+        code: EVERY_PART,
+      };
+      const untouched = async () => {
+        const kept = await stored("s1");
+        assert.equal(kept.title, "Strategy s1");
+        assert.equal(kept.description, null);
+        assert.equal(kept.code, "1AACKhUg");
+        assert.equal(kept.board, "1v1");
+        assert.deepEqual(kept.updatedAt, LONG_AGO);
+      };
+
+      // Words that will not do, with a board that would.
+      assert.deepEqual(
+        await saveWhole(db, "s1", "a", { ...good, title: "ab" }, tables),
+        { message: "3 to 80 characters.", field: "title" },
+      );
+      await untouched();
+      assert.deepEqual(
+        await saveWhole(
+          db,
+          "s1",
+          "a",
+          { ...good, description: "x".repeat(2001) },
+          tables,
+        ),
+        { message: "Up to 2,000 characters.", field: "description" },
+      );
+      await untouched();
+
+      // A board that will not do, with words that would.
+      assert.deepEqual(
+        await saveWhole(
+          db,
+          "s1",
+          "a",
+          { ...good, code: "not a board" },
+          tables,
+        ),
+        { message: "That board could not be read." },
+      );
+      await untouched();
+    });
+
+    it("saves nothing to a strategy that is someone else's, hidden or gone", async () => {
+      await db
+        .insert(strategies)
+        .values([
+          row("s1", "a", { createdAt: LONG_AGO, updatedAt: LONG_AGO }),
+          row("hidden", "a", { hiddenAt: LONG_AGO, updatedAt: LONG_AGO }),
+        ]);
+      const sent = {
+        title: "Hold the line",
+        description: "",
+        code: EVERY_PART,
+      };
+
+      assert.equal(await saveWhole(db, "s1", "b", sent, tables), false);
+      assert.equal(await saveWhole(db, "hidden", "a", sent, tables), false);
+      assert.equal(await saveWhole(db, "nobody", "a", sent, tables), false);
+
+      for (const id of ["s1", "hidden"]) {
+        const kept = await stored(id);
+        assert.equal(kept.title, `Strategy ${id}`);
+        assert.equal(kept.code, "1AACKhUg");
+        assert.deepEqual(kept.updatedAt, LONG_AGO);
+      }
     });
 
     it("lets the author change the board, which keeps its update", async () => {

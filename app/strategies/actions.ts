@@ -11,6 +11,7 @@ import {
   deleteOwnStrategy,
   insertStrategy,
   isLive,
+  saveWhole,
   strategyForEditingRow,
   updateBoard,
   updateWords,
@@ -152,6 +153,31 @@ export async function updateStrategyBoard(
     if (!changed) return NOT_YOURS;
   } catch (error) {
     failed("Changing a strategy's board", error);
+    return NOT_SAVING;
+  }
+
+  updateTag(strategyTag(id));
+}
+
+/**
+ * Changes the board and the words of a strategy of whoever is asking, as
+ * one: both are saved, or neither is. Each is checked as its own action
+ * checks it, and refused in the same words.
+ */
+export async function updateStrategy(
+  id: string,
+  input: { title: string; description: string; code: string },
+): Promise<Refused | void> {
+  const user = await currentUser();
+  if (!user) return SIGNED_OUT;
+  if (!isStrategyId(id)) return NOT_YOURS;
+
+  try {
+    const saved = await saveWhole(db, id, user.id, input, tables);
+    if (saved === false) return NOT_YOURS;
+    if (saved !== true) return { error: saved.message, field: saved.field };
+  } catch (error) {
+    failed("Changing a strategy's board and words", error);
     return NOT_SAVING;
   }
 
