@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Button, buttonStyles } from "@/components/button";
 import { DeleteStrategy } from "@/components/delete-strategy";
 import { Frame } from "@/components/frame";
@@ -53,6 +53,8 @@ export function StrategyVote({ id }: { id: string }) {
   );
 }
 
+const never = () => () => {};
+
 type StrategyActionsProps = {
   id: string;
   /** The code of the strategy's board, as the planner's address has it. */
@@ -78,7 +80,14 @@ export function StrategyActions({
   board,
   plan,
 }: StrategyActionsProps) {
-  const { signedIn, known, own, mine, problem: noVote } = useStand(id);
+  const { signedIn, known, waiting, own, mine, problem: noVote } = useStand(id);
+  // The page is built as for a visitor who is not signed in, and stays so
+  // until it is live.
+  const live = useSyncExternalStore(
+    never,
+    () => true,
+    () => false,
+  );
   const menu = usePopoverMenu();
   const edit = menu.button.ref;
   const [copy, setCopy] = useState<"Copy Link" | "Link Copied" | "Copy Failed">(
@@ -162,11 +171,19 @@ export function StrategyActions({
               </Frame>
             </div>
           </>
+        ) : waiting ? (
+          // Whose strategy it is decides what this one says. Its place is
+          // kept until then, so no label shows that is about to change.
+          <span aria-hidden className={`${buttonStyles("main")} invisible`}>
+            Edit This Board
+          </span>
         ) : (
           <Link
             href={planner}
             prefetch={false}
-            className={buttonStyles("main")}
+            // A visitor who is signed in has it held back until the page
+            // is live and asks whose strategy it is.
+            className={`${buttonStyles("main")} ${live ? "" : "in-data-signed-in:invisible"}`}
           >
             Edit This Board
           </Link>

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed } from "next/font/google";
 import localFont from "next/font/local";
 import { SiteFooter } from "@/components/site-footer";
+import { SignedInMark } from "@/components/signed-in-mark";
 import { SiteHeader } from "@/components/site-header";
 import { StoreCall } from "@/components/store-call";
 import { SHARED, SITE_URL } from "@/lib/site";
@@ -51,8 +52,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       // Below `lg` a tooltip and the lab's totals are pinned to the bottom of
       // the screen. The padding keeps what the keyboard moves to clear of them.
       className={`${xolonium.variable} ${barlowCondensed.variable} h-full scroll-pb-24 scheme-dark bg-hull antialiased lg:scroll-pb-0`}
+      // `SignedInMark` writes on this tag before the page is live.
+      suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col bg-[radial-gradient(120%_80%_at_50%_-10%,rgb(41_73_124/0.22),transparent_60%)] font-sans text-lg leading-snug text-text">
+        <SignedInMark />
+
         {/* The first stop for the keyboard, out of sight until it is one. */}
         <a
           href="#content"

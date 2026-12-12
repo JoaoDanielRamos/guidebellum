@@ -31,6 +31,8 @@ type Held = {
   scores: Record<string, number>;
   /** Why the last vote on a strategy was not taken. */
   problems: Record<string, string>;
+  /** The strategies the server was asked about and gave no answer on. */
+  unanswered: Record<string, true>;
 };
 
 type Votes = Held & {
@@ -39,7 +41,7 @@ type Votes = Held & {
   cast: (id: string, value: Vote, mine: Vote, shown?: number) => void;
 };
 
-const NOTHING: Held = { stands: {}, scores: {}, problems: {} };
+const NOTHING: Held = { stands: {}, scores: {}, problems: {}, unanswered: {} };
 
 const VotesContext = createContext<Votes>({
   ...NOTHING,
@@ -95,6 +97,13 @@ export function MyVotes({ ids, children }: MyVotesProps) {
         // Without an answer the page is as anyone sees it, and may ask again.
         () => {
           for (const id of some) asked.current.delete(id);
+          setHeld((now) => ({
+            ...now,
+            unanswered: {
+              ...now.unanswered,
+              ...Object.fromEntries(some.map((id) => [id, true as const])),
+            },
+          }));
         },
       );
     }
@@ -117,6 +126,7 @@ export function MyVotes({ ids, children }: MyVotesProps) {
           else delete problems[id];
 
           return {
+            ...now,
             stands: { ...now.stands, [id]: stand },
             scores:
               score === undefined ? now.scores : { ...now.scores, [id]: score },
@@ -154,13 +164,15 @@ export function MyVotes({ ids, children }: MyVotesProps) {
 
 /** How the visitor stands to a strategy, as far as the page knows. */
 export function useStand(id: string) {
-  const { signedIn, stands, problems } = use(VotesContext);
+  const { signedIn, stands, problems, unanswered } = use(VotesContext);
   const stand = stands[id];
 
   return {
     signedIn,
     /** Whether the server has answered about this strategy. */
     known: stand !== undefined,
+    /** Whether its answer is still on the way, for a visitor it is asked for. */
+    waiting: signedIn && stand === undefined && !unanswered[id],
     own: stand === "own",
     mine: (stand === 1 || stand === -1 ? stand : 0) as Vote,
     /** Why the visitor's last vote on it was not taken. */
