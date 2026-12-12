@@ -262,12 +262,12 @@ export function newId(
 }
 
 const BOARDS = ["all", "1v1", "2v2", "2v2-compact"] as const;
-const SORTS = ["top", "new"] as const;
+const SORTS = ["new", "top"] as const;
 const UPDATES = ["current", "all"] as const;
 
 /**
  * What the list is asked for. The first of each is what it shows when its
- * address says nothing: every board, the best first, the current update.
+ * address says nothing: every board, the newest first, the current update.
  */
 export type ListQuery = {
   board: (typeof BOARDS)[number];

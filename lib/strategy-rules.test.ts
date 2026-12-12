@@ -297,44 +297,44 @@ test("an id is not waited for forever when no byte can be used", () => {
 test("the list's filters are read from its address", () => {
   assert.deepEqual(readListQuery(new URLSearchParams("")), {
     board: "all",
-    sort: "top",
+    sort: "new",
     updates: "current",
   });
   assert.deepEqual(
-    readListQuery(new URLSearchParams("board=1v1&sort=new&updates=all")),
-    { board: "1v1", sort: "new", updates: "all" },
+    readListQuery(new URLSearchParams("board=1v1&sort=top&updates=all")),
+    { board: "1v1", sort: "top", updates: "all" },
   );
   assert.deepEqual(readListQuery(new URLSearchParams("board=2v2-compact")), {
     board: "2v2-compact",
-    sort: "top",
+    sort: "new",
     updates: "current",
   });
   // Unknown values fall back to what the list shows by default.
   assert.deepEqual(
     readListQuery(new URLSearchParams("board=chess&sort=hot&updates=")),
-    { board: "all", sort: "top", updates: "current" },
+    { board: "all", sort: "new", updates: "current" },
   );
   assert.deepEqual(
     readListQuery(new URLSearchParams("board=1V1&board=2v2&sort=__proto__")),
-    { board: "all", sort: "top", updates: "current" },
+    { board: "all", sort: "new", updates: "current" },
   );
 });
 
 test("the filters are written back with the defaults left out", () => {
   assert.equal(
-    listQueryString({ board: "1v1", sort: "new", updates: "all" }),
-    "board=1v1&sort=new&updates=all",
+    listQueryString({ board: "1v1", sort: "top", updates: "all" }),
+    "board=1v1&sort=top&updates=all",
   );
   assert.equal(
-    listQueryString({ board: "all", sort: "top", updates: "current" }),
+    listQueryString({ board: "all", sort: "new", updates: "current" }),
     "",
   );
   assert.equal(
-    listQueryString({ board: "2v2", sort: "top", updates: "current" }),
+    listQueryString({ board: "2v2", sort: "new", updates: "current" }),
     "board=2v2",
   );
 
-  for (const text of ["", "board=2v2-compact&sort=new", "updates=all"]) {
+  for (const text of ["", "board=2v2-compact&sort=top", "updates=all"]) {
     assert.equal(
       listQueryString(readListQuery(new URLSearchParams(text))),
       text,
@@ -398,7 +398,7 @@ test("a place that is not one is no place", () => {
   // A place that is none is left out of what the list is asked for.
   assert.deepEqual(readListQuery(new URLSearchParams("after=nonsense")), {
     board: "all",
-    sort: "top",
+    sort: "new",
     updates: "current",
   });
   assert.equal(decodeCursor(good.replace(/^3/, "-0"))?.score, 0);

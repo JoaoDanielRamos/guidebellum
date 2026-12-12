@@ -78,7 +78,7 @@ function SortBy({ sort, onChange }: SortByProps) {
           className={`${CONTROL} min-w-36 appearance-none pr-8 pl-3 text-base text-white`}
         >
           <option value="new">New</option>
-          <option value="top">Top</option>
+          <option value="top">Top Rated</option>
         </select>
         <ChevronDownIcon className="pointer-events-none absolute top-1/2 right-2.5 size-3.5 -translate-y-1/2 text-sky" />
       </span>
