@@ -10,8 +10,13 @@
  * inline scripts are why `'unsafe-inline'` stays.
  */
 
+import { POSTHOG } from "./analytics-hosts.ts";
+
 type Where = {
-  /** While the site is worked on, the framework's tools build code from text. */
+  /**
+   * While the site is worked on, the framework's tools build code from text,
+   * and analytics goes to PostHog itself. See `analytics-hosts.ts`.
+   */
   development?: boolean;
   /** A test copy on the host, which adds its own toolbar to the page. */
   preview?: boolean;
@@ -33,12 +38,15 @@ function policy({ development = false, preview = false }: Where): string {
     "script-src": [
       "'self'",
       "'unsafe-inline'",
-      ...(development ? ["'unsafe-eval'"] : []),
+      ...(development ? ["'unsafe-eval'", POSTHOG.files] : []),
     ],
     "style-src": ["'self'", "'unsafe-inline'"],
     "img-src": ["'self'", "blob:", "data:"],
     "font-src": ["'self'"],
-    "connect-src": ["'self'"],
+    "connect-src": [
+      "'self'",
+      ...(development ? [POSTHOG.events, POSTHOG.files] : []),
+    ],
     "frame-src": ["'none'"],
     "object-src": ["'none'"],
     "base-uri": ["'self'"],

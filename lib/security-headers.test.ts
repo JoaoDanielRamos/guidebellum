@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { POSTHOG } from "./analytics-hosts.ts";
 import { securityHeaders } from "./security-headers.ts";
 
 const value = (headers: { key: string; value: string }[], name: string) =>
@@ -50,6 +51,25 @@ test("lets the framework's own tools run while the site is worked on", () => {
 
   assert.equal(read.get("script-src")?.includes("'unsafe-eval'"), true);
   assert.deepEqual(read.get("frame-ancestors"), ["'none'"]);
+});
+
+test("lets analytics reach PostHog itself while the site is worked on", () => {
+  const read = policy(securityHeaders({ development: true }));
+
+  assert.equal(read.get("script-src")?.includes(POSTHOG.files), true);
+  assert.deepEqual(read.get("connect-src"), [
+    "'self'",
+    POSTHOG.events,
+    POSTHOG.files,
+  ]);
+
+  // Everywhere else it goes through the site's own address.
+  for (const headers of [live, securityHeaders({ preview: true })]) {
+    assert.equal(
+      value(headers, "Content-Security-Policy")?.includes("posthog"),
+      false,
+    );
+  }
 });
 
 test("lets the host's toolbar in on a test copy and nowhere else", () => {

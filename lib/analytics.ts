@@ -1,5 +1,6 @@
 import type { PostHog } from "posthog-js";
 import { HINT_COOKIE, takeVia, type Service } from "@/lib/account-rules";
+import { analyticsHost } from "@/lib/analytics-hosts";
 import { asOneBoardPage } from "@/lib/board-visits";
 import { GAME } from "@/lib/site-links";
 
@@ -11,13 +12,13 @@ import { GAME } from "@/lib/site-links";
 const KEY = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
 
 /**
- * Events go to PostHog through the site's own address. Sent straight to
- * PostHog, a good share of them would be dropped on the way by browser
- * extensions. The host passes them on, as `vercel.json` tells it to, and
- * leaves the visitor's cookies behind: a signed-in player's would otherwise
- * travel with every event.
+ * Events go to PostHog through the site's own address, without the
+ * visitor's cookies: a signed-in player's would otherwise travel with every
+ * event. See `lib/analytics-hosts.ts`.
  */
-const RELAY = "/relay";
+const RELAY = analyticsHost({
+  development: process.env.NODE_ENV === "development",
+});
 
 type SignInMethod = "email" | Service;
 
