@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { after, beforeEach, describe, it } from "node:test";
 
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 import { accounts, sessions, strategies, users, votes } from "./db/schema.ts";
 import { testDb } from "./db/test-db.ts";
@@ -9,6 +9,7 @@ import {
   claimUsername,
   findPlayer,
   removeUser,
+  renameUser,
   setBadge,
   strategiesOf,
   strategyCount,
@@ -411,6 +412,157 @@ describe(
         strategyIds: [],
       });
       assert.equal(await strategiesOf(db, "delta"), undefined);
+    });
+  },
+);
+
+describe(
+  "changing a username",
+  { skip: test ? false : "TEST_DATABASE_URL is not set" },
+  () => {
+    const { db, reset } = test!;
+
+    // Alpha owns s1 and s2. Bravo owns s3, a copy of s1.
+    beforeEach(async () => {
+      await reset();
+      await db
+        .insert(users)
+        .values([player("a", "Alpha"), player("b", "Bravo")]);
+      // Both accounts are old enough for a change.
+      await db.execute(
+        sql`update users set created_at = now() - interval '30 days'`,
+      );
+      await db
+        .insert(strategies)
+        .values([
+          strategy("s1", "a"),
+          strategy("s2", "a"),
+          strategy("s3", "b", { basedOnId: "s1" }),
+        ]);
+    });
+
+    const kept = async (id: string) => {
+      const [row] = await db.select().from(users).where(eq(users.id, id));
+      return row;
+    };
+
+    it("gives the new name, in lowercase to be found by and as typed to be shown", async () => {
+      assert.deepEqual(await renameUser(db, "a", "Kestrel_9"), {
+        renamed: { name: "Kestrel_9", strategyIds: ["s1", "s2"] },
+      });
+
+      const alpha = await kept("a");
+      assert.equal(alpha.username, "kestrel_9");
+      assert.equal(alpha.displayUsername, "Kestrel_9");
+      assert.equal(alpha.name, "Kestrel_9");
+      assert.ok(alpha.usernameChangedAt instanceof Date);
+      assert.equal((await kept("b")).usernameChangedAt, null);
+    });
+
+    it("leaves the old name free for anyone", async () => {
+      await renameUser(db, "a", "Kestrel");
+
+      assert.deepEqual(await renameUser(db, "b", "alpha"), {
+        renamed: { name: "alpha", strategyIds: ["s3"] },
+      });
+    });
+
+    it("refuses a name another player has, whatever the capitals", async () => {
+      assert.deepEqual(await renameUser(db, "a", "BRAVO"), {
+        refused: "taken",
+      });
+
+      const alpha = await kept("a");
+      assert.equal(alpha.username, "alpha");
+      assert.equal(alpha.usernameChangedAt, null);
+    });
+
+    it("refuses the name the player has, and takes other capitals for a change", async () => {
+      assert.deepEqual(await renameUser(db, "a", "Alpha"), { refused: "same" });
+      assert.equal((await kept("a")).usernameChangedAt, null);
+
+      assert.deepEqual(await renameUser(db, "a", "ALPHA"), {
+        renamed: { name: "ALPHA", strategyIds: ["s1", "s2"] },
+      });
+      assert.equal((await kept("a")).username, "alpha");
+    });
+
+    it("holds the name of a new account for 15 days", async () => {
+      await db.execute(sql`
+        update users set created_at = now() - interval '14 days 23 hours'
+        where id = 'a'
+      `);
+      const early = await renameUser(db, "a", "Kestrel");
+      assert.ok("refused" in early && early.refused === "held");
+      assert.equal((await kept("a")).username, "alpha");
+
+      await db.execute(sql`
+        update users set created_at = now() - interval '15 days 1 minute'
+        where id = 'a'
+      `);
+      assert.ok("renamed" in (await renameUser(db, "a", "Kestrel")));
+    });
+
+    it("holds a changed name for 15 days", async () => {
+      await renameUser(db, "a", "Kestrel");
+
+      const again = await renameUser(db, "a", "Osprey");
+      assert.ok("refused" in again && again.refused === "held");
+      const changed = (await kept("a")).usernameChangedAt!.getTime();
+      const days = (new Date(again.until).getTime() - changed) / 86_400_000;
+      assert.ok(Math.abs(days - 15) < 0.001, `held for ${days} days`);
+      assert.equal((await kept("a")).username, "kestrel");
+
+      await db.execute(sql`
+        update users
+        set username_changed_at = now() - interval '14 days 23 hours'
+        where id = 'a'
+      `);
+      const early = await renameUser(db, "a", "Osprey");
+      assert.ok("refused" in early && early.refused === "held");
+
+      await db.execute(sql`
+        update users
+        set username_changed_at = now() - interval '15 days 1 minute'
+        where id = 'a'
+      `);
+      assert.ok("renamed" in (await renameUser(db, "a", "Osprey")));
+      assert.equal((await kept("a")).username, "osprey");
+    });
+
+    it("refuses a player with the Verified badge", async () => {
+      await setBadge(db, "alpha", true);
+
+      assert.deepEqual(await renameUser(db, "a", "Kestrel"), {
+        refused: "verified",
+      });
+      assert.equal((await kept("a")).username, "alpha");
+    });
+
+    it("refuses an account with no username yet, and one that is not there", async () => {
+      await db
+        .insert(users)
+        .values({ id: "n", name: "New", email: "n@example.test" });
+
+      assert.deepEqual(await renameUser(db, "n", "Kestrel"), {
+        refused: "unnamed",
+      });
+      assert.deepEqual(await renameUser(db, "nobody", "Kestrel"), {
+        refused: "unnamed",
+      });
+    });
+
+    it("gives a name two players ask for at once to one of them", async () => {
+      const outcomes = await Promise.all([
+        renameUser(db, "a", "Kestrel"),
+        renameUser(db, "b", "kestrel"),
+      ]);
+
+      assert.equal(outcomes.filter((one) => "renamed" in one).length, 1);
+      assert.deepEqual(
+        outcomes.filter((one) => "refused" in one),
+        [{ refused: "taken" }],
+      );
     });
   },
 );

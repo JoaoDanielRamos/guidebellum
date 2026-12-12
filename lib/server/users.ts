@@ -2,7 +2,11 @@ import "server-only";
 
 import { sql } from "drizzle-orm";
 
-import { USERNAME, usernameProblem } from "../account-rules.ts";
+import {
+  USERNAME,
+  USERNAME_HOLD_DAYS,
+  usernameProblem,
+} from "../account-rules.ts";
 import type { Database } from "./db/index.ts";
 
 export type RemovedUser = {
@@ -123,6 +127,14 @@ function errorCode(error: unknown): unknown {
     : undefined;
 }
 
+/** Whether the database refused a name because another player has it. */
+function isTaken(error: unknown): boolean {
+  return (
+    errorCode(error) === NOT_THE_ONLY_ONE ||
+    (error instanceof Error && errorCode(error.cause) === NOT_THE_ONLY_ONE)
+  );
+}
+
 /**
  * Gives a player without a username the one they picked: in lowercase to be
  * found by, and as they typed it to be shown. Two players asking for one name
@@ -145,10 +157,7 @@ export async function claimUsername(
     `);
     return rows.length > 0 ? "set" : "named";
   } catch (error) {
-    const taken =
-      errorCode(error) === NOT_THE_ONLY_ONE ||
-      (error instanceof Error && errorCode(error.cause) === NOT_THE_ONLY_ONE);
-    if (taken) return "taken";
+    if (isTaken(error)) return "taken";
     throw error;
   }
 }
@@ -306,6 +315,71 @@ export async function strategiesOf(
   `);
 
   return { name: player.name, strategyIds: ids(own) };
+}
+
+/** How a change of username went. */
+export type Renamed =
+  | { renamed: PlayerPages }
+  | { refused: "taken" | "same" | "verified" | "unnamed" }
+  | { refused: "held"; until: string };
+
+/**
+ * The moment a username may be changed: so many days after it was picked,
+ * which is when the account was made or the name was last changed.
+ */
+const HELD_UNTIL = `(coalesce(username_changed_at, created_at) + interval '${USERNAME_HOLD_DAYS} days')`;
+
+/**
+ * Gives a player another username in place of the one they have, and names
+ * the strategies whose kept pages show the old one. The name they leave is
+ * free for anyone from then on. It is refused while the name is under 15
+ * days old, for a player with the Verified badge, whose name the badge
+ * vouches for, and for a name another player has. Two changes asked at once
+ * are told apart by the database.
+ */
+export async function renameUser(
+  database: Database,
+  userId: string,
+  name: string,
+): Promise<Renamed> {
+  try {
+    return await database.transaction(async (tx) => {
+      const [player] = await tx.execute<{
+        username: string | null;
+        shown: string | null;
+        verified: boolean;
+        held: boolean;
+        until: string;
+      }>(sql`
+        select username, coalesce(display_username, username) as shown,
+               verified_at is not null as verified,
+               ${sql.raw(HELD_UNTIL)} > now() as held,
+               ${told(HELD_UNTIL)} as until
+        from users where id = ${userId}
+        for update
+      `);
+      if (!player?.username) return { refused: "unnamed" };
+      if (player.verified) return { refused: "verified" };
+      if (player.held) return { refused: "held", until: player.until };
+      if (player.shown === name) return { refused: "same" };
+
+      await tx.execute(sql`
+        update users
+        set username = ${name.toLowerCase()},
+            display_username = ${name},
+            name = ${name},
+            username_changed_at = now(),
+            updated_at = now()
+        where id = ${userId}
+      `);
+
+      const pages = await strategiesOf(tx, name);
+      return { renamed: pages ?? { name, strategyIds: [] } };
+    });
+  } catch (error) {
+    if (isTaken(error)) return { refused: "taken" };
+    throw error;
+  }
 }
 
 /**
