@@ -3,7 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type SubmitEvent } from "react";
-import { publishStrategy, updateStrategyWords } from "@/app/strategies/actions";
+import {
+  publishStrategy,
+  updateStrategy,
+  updateStrategyWords,
+} from "@/app/strategies/actions";
 import { Artwork } from "@/components/artwork";
 import { Button, buttonStyles } from "@/components/button";
 import { Dialog } from "@/components/dialog";
@@ -22,11 +26,29 @@ import {
   TITLE,
 } from "@/lib/strategy-rules";
 
-/** What saving makes: a new strategy, a copy of someone's, or new words for one. */
+/** A strategy's title and description, as they stand in the form. */
+type Typed = { title: string; description: string };
+
+/**
+ * What saving makes: a new strategy, a copy of someone's, new words for one,
+ * or the changes to one, which are its board and its words together.
+ */
 export type SaveMode =
-  | { kind: "new" }
+  /** The words are what the form starts with, for a strategy made of one's own. */
+  | { kind: "new"; title?: string; description?: string }
   | { kind: "copy"; basedOnId: string }
-  | { kind: "words"; id: string; title: string; description: string | null };
+  | { kind: "words"; id: string; title: string; description: string | null }
+  | ({
+      kind: "changes";
+      id: string;
+      /** Which of the two differs from what is saved, for the count of it. */
+      part: "board" | "words" | "both";
+      /**
+       * The words are kept by whoever opened the form, and outlive it: this
+       * is told each one that is typed.
+       */
+      onWords: (words: Typed) => void;
+    } & Typed);
 
 /** What the dialog says of the board, and what is counted of it. */
 export type SavedBoard = {
@@ -108,12 +130,17 @@ function SaveForm({
   onClose,
 }: FormProps) {
   const router = useRouter();
-  const [title, setTitle] = useState(mode.kind === "words" ? mode.title : "");
-  const [description, setDescription] = useState(
-    mode.kind === "words" ? (mode.description ?? "") : "",
-  );
+  const [own, setOwn] = useState<Typed>({
+    title: mode.kind === "copy" ? "" : (mode.title ?? ""),
+    description: mode.kind === "copy" ? "" : (mode.description ?? ""),
+  });
+  // The changes to a strategy keep their words outside the form.
+  const { title, description } = mode.kind === "changes" ? mode : own;
+  const type = mode.kind === "changes" ? mode.onWords : setOwn;
   const [problem, setProblem] = useState<Problem>();
   const [busy, setBusy] = useState(false);
+  // Whether a strategy that is published is being changed, not one made.
+  const changes = mode.kind === "words" || mode.kind === "changes";
 
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -137,6 +164,19 @@ function SaveForm({
         if (!refused) {
           track("strategy_updated", { board_id: board.id, part: "words" });
           onClose();
+          return;
+        }
+        setProblem(refused);
+      } else if (mode.kind === "changes") {
+        const refused = await updateStrategy(mode.id, {
+          title,
+          description,
+          code,
+        });
+        if (!refused) {
+          track("strategy_updated", { board_id: board.id, part: mode.part });
+          // The dialog stays as it is until the strategy's page takes over.
+          router.push(`/strategies/${mode.id}`);
           return;
         }
         setProblem(refused);
@@ -171,10 +211,16 @@ function SaveForm({
 
   return (
     <form method="post" onSubmit={submit} noValidate>
-      {mode.kind !== "words" && (
+      {mode.kind === "changes" ? (
         <p className="mt-1 text-lg text-text-dim">
-          Strategies are public: anyone can open it, copy it and vote on it.
+          The board and these words are saved together.
         </p>
+      ) : (
+        mode.kind !== "words" && (
+          <p className="mt-1 text-lg text-text-dim">
+            Strategies are public: anyone can open it, copy it and vote on it.
+          </p>
+        )
       )}
 
       <div className="mt-5 space-y-4">
@@ -185,7 +231,7 @@ function SaveForm({
           required
           value={title}
           onChange={(event) => {
-            setTitle(event.target.value);
+            type({ title: event.target.value, description });
             if (problem?.field === "title") setProblem(undefined);
           }}
           counter={{ value: lengthOf(title), max: TITLE.max }}
@@ -197,7 +243,7 @@ function SaveForm({
           placeholder="What is the plan? What does it beat, and what beats it?"
           value={description}
           onChange={(event) => {
-            setDescription(event.target.value);
+            type({ title, description: event.target.value });
             if (problem?.field === "description") setProblem(undefined);
           }}
           counter={{ value: lengthOf(description), max: DESCRIPTION_MAX }}
@@ -206,9 +252,7 @@ function SaveForm({
         />
       </div>
 
-      {mode.kind !== "words" && (
-        <ComesWith plan={plan} specialists={specialists} />
-      )}
+      {!changes && <ComesWith plan={plan} specialists={specialists} />}
 
       <p role="alert" className="mt-4 text-base text-red-300 empty:hidden">
         {problem && !problem.field ? problem.error : undefined}
@@ -227,9 +271,9 @@ function SaveForm({
             kind="main"
             type="submit"
             disabled={busy}
-            className={mode.kind === "words" ? "" : "px-8"}
+            className={changes ? "" : "px-8"}
           >
-            {mode.kind === "words" ? "Save Changes" : "Publish"}
+            {changes ? "Save Changes" : "Publish"}
           </Button>
         </div>
       </div>
@@ -245,13 +289,19 @@ type SaveDialogProps = Omit<FormProps, "mode"> & {
 /**
  * Asks for the two things a board lacks to be a strategy, a title and a
  * description, and publishes it. Everything else a strategy holds is on the
- * board already and travels in its code. The same form changes the words of
- * a strategy that is published.
+ * board already and travels in its code. The same form changes a strategy
+ * that is published: its words alone, or its board and its words together.
  */
 export function SaveDialog({ mode, onClose, ...form }: SaveDialogProps) {
   return (
     <Dialog
-      title={mode?.kind === "words" ? "Edit Details" : "Save as Strategy"}
+      title={
+        mode?.kind === "words"
+          ? "Edit Details"
+          : mode?.kind === "changes"
+            ? "Save Changes"
+            : "Save as Strategy"
+      }
       open={mode !== undefined}
       onClose={onClose}
     >

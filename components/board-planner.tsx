@@ -330,10 +330,18 @@ export function BoardPlanner({
   const [copy, setCopy] = useState<"Copy Link" | "Link Copied" | "Copy Failed">(
     "Copy Link",
   );
-  // Whether the board is being saved as a strategy, and the strategy it was
-  // opened from, which the strip over the board learns from the server.
-  const [saving, setSaving] = useState(false);
-  const [opened, setOpened] = useState<Opened>();
+  // Whether the board is being saved, as a new strategy or as the changes to
+  // the one it was opened from. The strip over the board learns of that one
+  // from the server: nothing while it asks, and null once it is known gone.
+  const [saving, setSaving] = useState<"new" | "changes">();
+  const [opened, setOpened] = useState<Opened | null>();
+  // The words typed into Save Changes that are not saved yet. They outlive
+  // the window, and name their strategy so they never show on another.
+  const [typed, setTyped] = useState<{
+    id: string;
+    title: string;
+    description: string;
+  }>();
   const signedIn = useSignedInHint();
 
   // The board, and the controls of the squad that is picked, for the keyboard
@@ -823,20 +831,72 @@ export function BoardPlanner({
     saveLayoutText(untouched, "");
   }
 
+  // The author's own strategy, as it is saved, and its words as they stand:
+  // the ones typed for it, or else the saved ones.
+  const mine = opened?.saved
+    ? {
+        id: opened.id,
+        title: opened.title,
+        description: opened.saved.description ?? "",
+        code: opened.saved.code,
+        patch: opened.saved.patch,
+      }
+    : undefined;
+  const words = mine && typed?.id === mine.id ? typed : mine;
+  const wordsWait =
+    mine !== undefined &&
+    words !== undefined &&
+    (words.title !== mine.title || words.description !== mine.description);
+
   /** Opens the save dialog, or the ask to sign in that comes before it. */
   function saveStrategy() {
     if (squads.length === 0) return;
 
-    setSaving(true);
+    setSaving("new");
     track("strategy_save_opened", { board_id: board.id, signed_in: signedIn });
   }
 
-  // Saving makes a new strategy. One saved from someone else's says so.
-  const saveMode: SaveMode | undefined = !saving
-    ? undefined
-    : opened && !opened.own
-      ? { kind: "copy", basedOnId: opened.id }
-      : { kind: "new" };
+  /** Opens the window that saves the board and the words to the strategy. */
+  function saveChanges() {
+    if (squads.length === 0 || !mine) return;
+
+    setSaving("changes");
+  }
+
+  /** What the strip says of the strategy in the address, as it learns it. */
+  function strategyOpened(next: Opened | null | undefined) {
+    setOpened(next);
+    // Leaving a strategy drops what was typed for it, as it drops what was
+    // changed on its board.
+    if (next === undefined) {
+      setTyped(undefined);
+      setSaving(undefined);
+    }
+  }
+
+  // Saving makes a new strategy, which starts with the words of the author's
+  // own. One saved from someone else's says so, and starts with none: their
+  // words are theirs. The changes to a strategy go back to it.
+  const saveMode: SaveMode | undefined =
+    saving === undefined
+      ? undefined
+      : saving === "changes"
+        ? mine &&
+          words && {
+            kind: "changes",
+            id: mine.id,
+            title: words.title,
+            description: words.description,
+            part: !wordsWait ? "board" : code === mine.code ? "words" : "both",
+            onWords: (next) => setTyped({ id: mine.id, ...next }),
+          }
+        : opened && !opened.isAuthor
+          ? { kind: "copy", basedOnId: opened.id }
+          : {
+              kind: "new",
+              title: words?.title,
+              description: words?.description,
+            };
   // Where signing in leads back to: this board, asking to be saved.
   const wayBack = `${boardAddress(code)}?save=1${opened ? `&strategy=${opened.id}` : ""}`;
 
@@ -919,11 +979,13 @@ export function BoardPlanner({
       {isLive && <StartFresh onFresh={startFresh} />}
       {isLive && (
         <EditingStrip
-          code={code}
           boardId={board.id}
           empty={squads.length === 0}
-          onOpened={setOpened}
+          wordsWait={wordsWait}
+          opened={opened}
+          onOpened={strategyOpened}
           onSave={saveStrategy}
+          onSaveChanges={saveChanges}
         />
       )}
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -1246,15 +1308,16 @@ export function BoardPlanner({
           name: board.name,
           squads: squads.length,
           enemySquads: tally.enemy.squads,
-          update,
+          // A strategy stays in the update it was first saved in.
+          update: saving === "changes" && mine ? mine.patch : update,
         }}
         specialists={specialists}
-        onClose={() => setSaving(false)}
+        onClose={() => setSaving(undefined)}
       />
       <SignInToSave
-        open={saving && !signedIn}
+        open={saving !== undefined && !signedIn}
         back={wayBack}
-        onClose={() => setSaving(false)}
+        onClose={() => setSaving(undefined)}
       />
     </div>
   );

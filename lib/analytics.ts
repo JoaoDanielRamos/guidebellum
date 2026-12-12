@@ -89,7 +89,7 @@ type Events = {
     /** Whether the enemy's side has squads too. */
     enemy_side: boolean;
   };
-  strategy_updated: { board_id: string; part: "board" | "words" };
+  strategy_updated: { board_id: string; part: "board" | "words" | "both" };
   strategy_deleted: { board_id: string };
   /** A strategy opened in the planner, by its author or by someone else. */
   strategy_opened_in_planner: { own: boolean };

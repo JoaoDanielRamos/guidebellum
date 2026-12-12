@@ -98,7 +98,7 @@ The Strategies tab lists them all. The list can be narrowed to one board, 1v1, 2
 
 A signed-in player votes a strategy up or down, once, and not on their own. The score is the votes added up. A player's page, at `/players/` and their username, has everything they published and what its scores come to.
 
-Anyone can open a strategy in the planner. Edit This Board makes a copy to change, and saving the copy publishes it as a new strategy that names the one it is based on. The author of a strategy can change its title, its plan and its board, or delete it.
+Anyone can open a strategy in the planner. Edit This Board makes a copy to change, and saving the copy publishes it as a new strategy that names the one it is based on. The author of a strategy opens the strategy itself that way. Save Changes then saves the board, the title and the plan together, and Delete Strategy deletes it. The title and the plan can also be changed, and the strategy deleted, from its own page.
 
 Some accounts carry a Verified badge. It says the account belongs to someone known in the community, such as a pro, a caster or a content creator, and it is asked for through the contact box.
 

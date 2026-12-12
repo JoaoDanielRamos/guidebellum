@@ -1,61 +1,65 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useEffectEvent, useState } from "react";
-import {
-  strategyForEditing,
-  updateStrategyBoard,
-} from "@/app/strategies/actions";
+import { strategyForEditing, type ForEditing } from "@/app/strategies/actions";
 import { Button, buttonStyles } from "@/components/button";
+import { DeleteStrategy } from "@/components/delete-strategy";
 import { Frame } from "@/components/frame";
 import { VerifiedBadge } from "@/components/verified-badge";
 import { track } from "@/lib/analytics";
-import { FAILED } from "@/lib/auth-client";
 import { isStrategyId, NO_SQUADS } from "@/lib/strategy-rules";
 
-/** The strategy a board was opened from, and whether it is the visitor's own. */
-export type Opened = { id: string; own: boolean };
-
-type Found = NonNullable<Awaited<ReturnType<typeof strategyForEditing>>> & {
-  id: string;
-};
+/**
+ * The strategy a board was opened from, as the server last said of it: its
+ * title, whose it is, whether that is the visitor, and for its author what
+ * can be changed from the planner.
+ */
+export type Opened = ForEditing & { id: string };
 
 const LABEL = "font-display text-xs tracking-[0.12em] uppercase text-sky";
 
 type EditingStripProps = {
-  /** The code of the board as it now stands. */
-  code: string;
   boardId: string;
   /** Whether the board has no squads, and so nothing to save. */
   empty: boolean;
-  /** Told which strategy is open once the server has said, and when none is. */
-  onOpened: (opened: Opened | undefined) => void;
+  /** Whether the author typed a title or a description that is not saved yet. */
+  wordsWait: boolean;
+  /**
+   * The strategy in the address, as this strip last told of it: nothing
+   * while the server is asked, and null when it is gone.
+   */
+  opened: Opened | null | undefined;
+  /** Told what the server says of it, and nothing when the board leaves it. */
+  onOpened: (opened: Opened | null | undefined) => void;
   /** Asks for the save dialog, which makes a new strategy. */
   onSave: () => void;
+  /** Asks for the window that saves the board and the words to this one. */
+  onSaveChanges: () => void;
 };
 
 /**
  * The strip over a board that was opened from a strategy, which the address
- * names after `?strategy=`. Its author can save the board back to it. Anyone
- * else can save a copy, which is a strategy of their own.
+ * names after `?strategy=`. Its author can save the board and the words back
+ * to it, and delete it. Anyone else can save a copy, which is a strategy of
+ * their own.
  *
  * It is only rendered in the browser: the server is asked whose strategy it
  * is once the page is on screen, so the page stays the same for everyone.
  */
 export function EditingStrip({
-  code,
   boardId,
   empty,
+  wordsWait,
+  opened,
   onOpened,
   onSave,
+  onSaveChanges,
 }: EditingStripProps) {
-  const router = useRouter();
   const asked = useSearchParams().get("strategy");
   const id = asked && isStrategyId(asked) ? asked : undefined;
-  const [found, setFound] = useState<Found>();
-  const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState<string>();
+  const [deleting, setDeleting] = useState(false);
   const tell = useEffectEvent(onOpened);
 
   useEffect(() => {
@@ -64,14 +68,17 @@ export function EditingStrip({
     let left = false;
     strategyForEditing(id).then(
       (answer) => {
-        if (left || !answer) return;
+        if (left) return;
 
-        setFound({ ...answer, id });
-        tell({ id, own: answer.isAuthor });
-        track("strategy_opened_in_planner", { own: answer.isAuthor });
+        tell(answer && { ...answer, id });
+        if (answer) {
+          track("strategy_opened_in_planner", { own: answer.isAuthor });
+        }
       },
       // Without an answer the board is a board like any other.
-      () => {},
+      () => {
+        if (!left) tell(null);
+      },
     );
 
     return () => {
@@ -80,30 +87,10 @@ export function EditingStrip({
     };
   }, [id]);
 
-  const strategy = found?.id === id ? found : undefined;
+  const strategy = opened?.id === id ? opened : undefined;
   if (!strategy) return null;
 
   const page = `/strategies/${strategy.id}`;
-
-  async function saveChanges() {
-    if (busy || empty || !strategy) return;
-
-    setFailed(undefined);
-    setBusy(true);
-    try {
-      const refused = await updateStrategyBoard(strategy.id, { code });
-      if (!refused) {
-        track("strategy_updated", { board_id: boardId, part: "board" });
-        router.push(page);
-        return;
-      }
-      setFailed(refused.error);
-    } catch {
-      setFailed(FAILED);
-    }
-    setBusy(false);
-  }
-
   const nothing = empty ? NO_SQUADS : undefined;
 
   return (
@@ -117,10 +104,25 @@ export function EditingStrip({
           <span className="min-w-0 font-display text-lg wrap-anywhere text-white">
             {strategy.title}
           </span>
-          <span className="text-base text-text-dim">
-            Changes are not saved until you save them.
-          </span>
-          <div className="ml-auto flex flex-wrap gap-2">
+          {wordsWait ? (
+            <span className="text-base text-credit-soft">
+              Your new title and description wait for Save Changes.
+            </span>
+          ) : (
+            <span className="text-base text-text-dim">
+              Save Changes also lets you change the title and description.
+            </span>
+          )}
+          {/* On a phone the one that saves comes first and the one that
+              deletes last, each across the bar. */}
+          <div className="ml-auto grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap">
+            <Button
+              kind="danger"
+              className="order-last col-span-2 sm:order-none sm:mr-2"
+              onClick={() => setDeleting(true)}
+            >
+              Delete Strategy
+            </Button>
             <Link href="/board" className={buttonStyles("secondary")}>
               Stop Editing
             </Link>
@@ -134,13 +136,26 @@ export function EditingStrip({
             </Button>
             <Button
               kind="main"
-              aria-disabled={empty || busy}
+              className="order-first col-span-2 sm:order-none"
+              aria-disabled={empty}
               title={nothing}
-              onClick={saveChanges}
+              onClick={onSaveChanges}
             >
               Save Changes
             </Button>
           </div>
+          <DeleteStrategy
+            id={strategy.id}
+            boardId={boardId}
+            open={deleting}
+            onClose={() => setDeleting(false)}
+            keepsWayBack
+            onDeleted={() => {
+              // The board stays, as a board like any other.
+              setDeleting(false);
+              onOpened(null);
+            }}
+          />
         </>
       ) : (
         <>
@@ -178,10 +193,6 @@ export function EditingStrip({
           </div>
         </>
       )}
-
-      <p role="alert" className="w-full text-base text-red-300 empty:hidden">
-        {failed}
-      </p>
     </Frame>
   );
 }
