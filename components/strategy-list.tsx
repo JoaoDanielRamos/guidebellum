@@ -2,45 +2,29 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useId, useState } from "react";
-import { Button } from "@/components/button";
+import { useId } from "react";
 import { CONTROL } from "@/components/control";
-import { Frame, frameStyles } from "@/components/frame";
+import { frameStyles } from "@/components/frame";
 import { CheckIcon, ChevronDownIcon } from "@/components/icons";
-import { StrategyRow, type RowArt } from "@/components/strategy-row";
+import {
+  Notice,
+  StrategyRows,
+  useStrategyRows,
+  WaitingRows,
+} from "@/components/strategy-rows";
 import { track } from "@/lib/analytics";
-import type { ListAnswer, ListedStrategy } from "@/lib/strategy-list";
+import type { RowArt } from "@/lib/strategy-list";
 import {
   listQueryString,
   readListQuery,
   type ListQuery,
 } from "@/lib/strategy-rules";
 
-/** How many rows have their pictures fetched at once: the ones seen first. */
-const FIRST_ROWS = 4;
-
-/** How many rows stand in for a list that is on its way. */
-const WAITING_ROWS = 4;
-
 const PILL =
   "px-4 py-1.5 font-display text-sm uppercase transition duration-150 hover:brightness-125";
 
-/** Where a stretch of the list is asked for. */
-const addressOf = (query: ListQuery) => {
-  const text = listQueryString(query);
-  return `/api/strategies${text && `?${text}`}`;
-};
-
-/** A stretch of the list, or a refusal when the server has none to give. */
-async function stretchOf(query: ListQuery): Promise<ListAnswer> {
-  const answer = await fetch(addressOf(query));
-  if (!answer.ok) throw new Error(`The list answered ${answer.status}.`);
-
-  return answer.json();
-}
-
 /** The link to the planner, where a strategy starts. */
-function NewStrategy({ className = "" }: { className?: string }) {
+export function NewStrategy({ className = "" }: { className?: string }) {
   return (
     <Link
       href="/board"
@@ -48,19 +32,6 @@ function NewStrategy({ className = "" }: { className?: string }) {
     >
       + New Strategy
     </Link>
-  );
-}
-
-/** Rows that hold the place of a list on its way, with a light crossing them. */
-function WaitingRows() {
-  return (
-    <div className="mt-6 space-y-3" aria-hidden="true">
-      {Array.from({ length: WAITING_ROWS }, (_, at) => (
-        <Frame key={at} className="h-52 md:h-58">
-          <div className="absolute inset-px bg-linear-105 from-transparent from-35% via-edge-bright/10 to-transparent to-65% bg-size-[300%_100%] motion-safe:animate-sweep" />
-        </Frame>
-      ))}
-    </div>
   );
 }
 
@@ -162,9 +133,6 @@ export function StrategyListWaiting(props: StrategyListWaitingProps) {
 
 type StrategyListProps = StrategyListWaitingProps & { art: RowArt };
 
-/** What has come of a list: for which address, and where it goes on from. */
-type Loaded = { key: string; items: ListedStrategy[]; next?: string };
-
 /**
  * The list of strategies, with the board, the update and the order it is
  * narrowed and sorted by. Those are in the address, so a view of the list
@@ -182,35 +150,7 @@ export function StrategyList({ current, boards, art }: StrategyListProps) {
     updates: asked.updates,
   };
   const key = listQueryString(query);
-
-  const [loaded, setLoaded] = useState<Loaded>();
-  /** The address whose list did not come, and which try at it that was. */
-  const [failed, setFailed] = useState<{ key: string; tries: number }>();
-  const [tries, setTries] = useState(0);
-  /** The place Show More is fetching from, or the one it could not fetch. */
-  const [more, setMore] = useState<{ at: string; state: "busy" | "failed" }>();
-
-  useEffect(() => {
-    let left = false;
-
-    stretchOf(readListQuery(new URLSearchParams(key))).then(
-      (answer) => {
-        if (!left) setLoaded({ key, items: answer.items, next: answer.next });
-      },
-      () => {
-        if (!left) setFailed({ key, tries });
-      },
-    );
-
-    return () => {
-      left = true;
-    };
-  }, [key, tries]);
-
-  const shown = loaded?.key === key ? loaded : undefined;
-  const hasFailed = !shown && failed?.key === key && failed.tries === tries;
-  const place = shown?.next ? `${key}#${shown.next}` : undefined;
-  const moreState = more && more.at === place ? more.state : undefined;
+  const rows = useStrategyRows(key);
 
   /** Changes what the list shows, by changing its address. */
   function show(change: Change) {
@@ -230,108 +170,28 @@ export function StrategyList({ current, boards, art }: StrategyListProps) {
     });
   }
 
-  function showMore() {
-    if (!shown?.next || !place || moreState === "busy") return;
-
-    setMore({ at: place, state: "busy" });
-    stretchOf({ ...query, after: shown.next }).then(
-      (answer) => {
-        // A strategy can have moved down the list since the rows above were
-        // fetched, and would come a second time.
-        setLoaded((now) => {
-          if (now !== shown) return now;
-
-          const have = new Set(now.items.map(({ id }) => id));
-          return {
-            key: now.key,
-            items: [
-              ...now.items,
-              ...answer.items.filter(({ id }) => !have.has(id)),
-            ],
-            next: answer.next,
-          };
-        });
-        setMore(undefined);
-      },
-      () => setMore({ at: place, state: "failed" }),
-    );
-  }
-
-  const boardName = (id: string) =>
-    boards.find((board) => board.id === id)?.name ?? id;
+  const board = boards.find(({ id }) => id === query.board)?.name;
 
   return (
-    <div aria-busy={!shown && !hasFailed}>
+    <div aria-busy={!rows.shown && !rows.problem}>
       <Toolbar query={query} current={current} boards={boards} show={show} />
-
-      {hasFailed ? (
-        <div className="mt-10 grid place-items-center py-16 text-center">
-          <Frame className="max-w-lg p-8">
-            <p className="font-display text-xl text-white">
-              The strategies did not load
-            </p>
+      <StrategyRows
+        rows={rows}
+        ranked={query.sort === "top"}
+        current={current}
+        boards={boards}
+        art={art}
+        empty={
+          <Notice title="No strategies here yet">
             <p className="mt-2 text-lg">
-              Something went wrong on the way. Try again in a moment.
-            </p>
-            <Button
-              kind="secondary"
-              className="mt-5"
-              onClick={() => setTries(tries + 1)}
-            >
-              Try Again
-            </Button>
-          </Frame>
-        </div>
-      ) : !shown ? (
-        <WaitingRows />
-      ) : shown.items.length === 0 ? (
-        <div className="mt-10 grid place-items-center py-16 text-center">
-          <Frame className="max-w-lg p-8">
-            <p className="font-display text-xl text-white">
-              No strategies here yet
-            </p>
-            <p className="mt-2 text-lg">
-              Nobody has shared a{" "}
-              {query.board === "all" ? "" : `${boardName(query.board)} `}board
+              Nobody has shared a {board ? `${board} ` : ""}board
               {query.updates === "current" ? ` on ${current}` : " yet"}. Be the
               first.
             </p>
             <NewStrategy className="mt-5 inline-block" />
-          </Frame>
-        </div>
-      ) : (
-        <>
-          <div className="mt-6 space-y-3">
-            {shown.items.map((strategy, at) => (
-              <StrategyRow
-                key={strategy.id}
-                strategy={strategy}
-                rank={query.sort === "top" ? at + 1 : undefined}
-                board={boardName(strategy.board)}
-                current={current}
-                art={art}
-                first={at < FIRST_ROWS}
-              />
-            ))}
-          </div>
-          {shown.next && (
-            <div className="mt-8 flex flex-col items-center gap-3">
-              <Button
-                kind="secondary"
-                disabled={moreState === "busy"}
-                onClick={showMore}
-              >
-                {moreState === "busy" ? "Loading" : "Show More"}
-              </Button>
-              {moreState === "failed" && (
-                <p role="status" className="text-base text-red-300">
-                  The next ones did not load. Try again in a moment.
-                </p>
-              )}
-            </div>
-          )}
-        </>
-      )}
+          </Notice>
+        }
+      />
     </div>
   );
 }

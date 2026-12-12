@@ -11,3 +11,11 @@ export type ListedStrategy = Omit<StrategyListing, "code"> &
 
 /** A stretch of a list, and the place the next one goes on from, if any. */
 export type ListAnswer = { items: ListedStrategy[]; next?: string };
+
+/** The pictures and names a row draws, by the ids a listed strategy has. */
+export type RowArt = {
+  units: Record<string, { name: string; strip: string; chip: string }>;
+  specialists: Record<string, { name: string; face: string }>;
+  /** How large the small picture of a board is. */
+  thumb: { width: number; height: number };
+};

@@ -5,15 +5,7 @@ import { TimeAgo } from "@/components/time-ago";
 import { UnitChips } from "@/components/unit-chips";
 import { UnitStrip, UnitStrips } from "@/components/unit-strips";
 import { VerifiedBadge } from "@/components/verified-badge";
-import type { ListedStrategy } from "@/lib/strategy-list";
-
-/** The pictures and names a row draws, by the ids a listed strategy has. */
-export type RowArt = {
-  units: Record<string, { name: string; strip: string; chip: string }>;
-  specialists: Record<string, { name: string; face: string }>;
-  /** How large the small picture of a board is. */
-  thumb: { width: number; height: number };
-};
+import type { ListedStrategy, RowArt } from "@/lib/strategy-list";
 
 /** How many of a strategy's units stand behind its row as slices of their art. */
 const STRIPS = 3;
