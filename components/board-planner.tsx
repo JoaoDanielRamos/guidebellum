@@ -220,6 +220,8 @@ export function BoardPlanner({
     () => new Map(units.map((unit) => [unit.slug, unit])),
     [units],
   );
+  // The plan lays its lineups out by unit, in the order the units come in.
+  const unitNames = useMemo(() => units.map(({ name }) => name), [units]);
   const catalog = useMemo(
     () => ({
       boards,
@@ -1111,6 +1113,7 @@ export function BoardPlanner({
             plan={plan}
             specialists={specialists}
             lineups={lineups}
+            order={unitNames}
             cards={planCards}
             onChange={(next) => commit({ plan: next })}
           />

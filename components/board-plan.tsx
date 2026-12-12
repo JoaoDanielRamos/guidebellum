@@ -1,4 +1,11 @@
-import { useId, useRef, useState, type ReactNode } from "react";
+import {
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { Artwork } from "@/components/artwork";
 import { OptionSquare } from "@/components/board-option";
 import { BoardPicker, Opener, Price } from "@/components/board-picker";
@@ -7,6 +14,7 @@ import { hpTone, signed } from "@/components/hp-change";
 import { CheckIcon } from "@/components/icons";
 import { Tooltip } from "@/components/tooltip";
 import type { PlanCard, PlanLineup, PlanSpecialist } from "@/lib/boards";
+import { lineupTable } from "@/lib/lineup-table";
 import { MOST_SPECIALISTS, type Plan } from "@/lib/placement";
 
 /** The three lists of a plan, each with a list to pick from. */
@@ -39,12 +47,20 @@ function Tick() {
   );
 }
 
+type SquadsProps = Pick<PlanLineup, "squads"> & {
+  /** Set where the two share the room there is, up to their full size. */
+  fit?: boolean;
+};
+
 /** The two units of a starting lineup, each with how many squads of it. */
-function Squads({ squads }: Pick<PlanLineup, "squads">) {
+function Squads({ squads, fit = false }: SquadsProps) {
   return (
-    <span className="flex gap-1.5">
+    <span className={`flex gap-1.5 ${fit ? "w-full max-w-23.5" : ""}`}>
       {squads.map(({ unit, thumbnail, count }) => (
-        <span key={unit} className="relative block shrink-0">
+        <span
+          key={unit}
+          className={`relative block ${fit ? "min-w-0 flex-1" : "shrink-0"}`}
+        >
           <Artwork
             src={thumbnail}
             alt=""
@@ -52,7 +68,9 @@ function Squads({ squads }: Pick<PlanLineup, "squads">) {
             height={174}
             unoptimized
             boxed
-            className="size-11 border border-edge bg-void object-cover"
+            className={`border border-edge bg-void object-cover ${
+              fit ? "aspect-square w-full" : "size-11"
+            }`}
           />
           <span
             aria-hidden
@@ -173,6 +191,8 @@ type BoardPlanProps = {
   specialists: PlanSpecialist[];
   /** Every starting lineup. */
   lineups: PlanLineup[];
+  /** The units' names in the game's order, which the list of lineups keeps. */
+  order: string[];
   /** Every Battlefield Power and support card. */
   cards: PlanCard[];
   onChange: (plan: Plan) => void;
@@ -188,6 +208,7 @@ export function BoardPlan({
   plan,
   specialists,
   lineups,
+  order,
   cards,
   onChange,
 }: BoardPlanProps) {
@@ -230,9 +251,27 @@ export function BoardPlan({
   const powers = cards.filter(({ category }) => category === "power");
   const support = cards.filter(({ category }) => category !== "power");
 
+  const table = useMemo(() => lineupTable(lineups, order), [lineups, order]);
+
   const shownSpecialist = specialists.find(({ id }) => id === shown);
   const shownLineup = lineups.find(({ id }) => id === shown);
   const shownCard = cards.find(({ id }) => id === shown);
+
+  const lineupTile = ({ id, name, hp, squads }: PlanLineup) => (
+    <li key={id}>
+      <button
+        type="button"
+        aria-pressed={plan.lineups.includes(id)}
+        aria-label={`${name}, ${hpText(hp)}`}
+        onClick={() => pick("lineups", id)}
+        {...shows(id)}
+        className="relative flex w-full justify-center border border-edge/70 bg-void p-1.5 hover:border-edge-bright aria-pressed:border-edge-bright aria-pressed:bg-signal-deep/50"
+      >
+        <Squads squads={squads} fit />
+        {plan.lineups.includes(id) && <Tick />}
+      </button>
+    </li>
+  );
 
   const cardRow = (card: PlanCard) => (
     <li key={card.id}>
@@ -458,7 +497,7 @@ export function BoardPlan({
         onClose={close}
         returnTo={lineupsOpener}
         place={`${OVER} left-0`}
-        className="w-[58rem]"
+        className="w-[54rem]"
         footer={
           <Told room="min-h-[1lh]">
             {shownLineup ? (
@@ -474,23 +513,61 @@ export function BoardPlan({
           </Told>
         }
       >
-        <ul className="grid grid-cols-[repeat(auto-fill,minmax(6.75rem,1fr))] gap-1.5">
-          {lineups.map(({ id, name, hp, squads }) => (
-            <li key={id}>
-              <button
-                type="button"
-                aria-pressed={plan.lineups.includes(id)}
-                aria-label={`${name}, ${hpText(hp)}`}
-                onClick={() => pick("lineups", id)}
-                {...shows(id)}
-                className="relative flex w-full justify-center border border-edge/70 bg-void p-1.5 hover:border-edge-bright aria-pressed:border-edge-bright aria-pressed:bg-signal-deep/50"
+        {/*
+         * A row for each unit a lineup opens with and a column for each unit
+         * that goes with one, so a lineup is found by its row and then along
+         * it. Where there is no room for the columns, a row's lineups stand
+         * under its name, three abreast.
+         */}
+        <div className="@container">
+          <div
+            style={{ "--across": table.columns.length } as CSSProperties}
+            className="grid gap-x-1.5 gap-y-3 @[40rem]:grid-cols-[auto_repeat(var(--across),minmax(0,1fr))] @[40rem]:items-center @[40rem]:gap-y-1.5"
+          >
+            <div
+              aria-hidden
+              className="hidden text-center text-sm text-text-dim @[40rem]:contents"
+            >
+              <span />
+              {table.columns.map((unit) => (
+                <span key={unit}>{unit}</span>
+              ))}
+            </div>
+            {table.rows.map(({ unit, cells }) => (
+              <div
+                key={unit}
+                role="group"
+                aria-label={`${unit} lineups`}
+                className="grid gap-1.5 @[40rem]:col-span-full @[40rem]:grid-cols-subgrid @[40rem]:items-center"
               >
-                <Squads squads={squads} />
-                {plan.lineups.includes(id) && <Tick />}
-              </button>
-            </li>
-          ))}
-        </ul>
+                <p
+                  aria-hidden
+                  className="text-sm text-text-dim @[40rem]:pr-1.5"
+                >
+                  {unit}
+                </p>
+                <ul className="grid grid-cols-3 gap-1.5 @[40rem]:col-[2/-1] @[40rem]:grid-cols-subgrid">
+                  {cells.map((lineup, at) =>
+                    lineup ? (
+                      lineupTile(lineup)
+                    ) : (
+                      <li
+                        key={table.columns[at]}
+                        aria-hidden
+                        className="hidden @[40rem]:block"
+                      />
+                    ),
+                  )}
+                </ul>
+              </div>
+            ))}
+            {table.rest.length > 0 && (
+              <ul className="grid grid-cols-3 gap-1.5 @[40rem]:col-span-full @[40rem]:grid-cols-6">
+                {table.rest.map(lineupTile)}
+              </ul>
+            )}
+          </div>
+        </div>
       </BoardPicker>
 
       <BoardPicker
