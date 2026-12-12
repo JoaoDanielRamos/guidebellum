@@ -28,6 +28,18 @@ export const PAGE_SIZE = 24;
 /** The most strategies a player's own votes are asked about at once. */
 export const MY_VOTES_MAX = 2 * PAGE_SIZE;
 
+/** How many times one player may do something within a stretch of time. */
+export type Limit = { windowMs: number; max: number };
+
+/** Votes in a minute: more than a page of strategies, less than a script. */
+export const VOTE_LIMIT: Limit = { windowMs: 60_000, max: 30 };
+
+/** Changes to a player's own strategies in a minute, deleting included. */
+export const EDIT_LIMIT: Limit = { windowMs: 60_000, max: 30 };
+
+/** Said to a player who is over either. */
+export const TOO_FAST = "That's a lot at once. Wait a minute, then try again.";
+
 /** A vote as it is cast: up, down, or taken back. */
 export type Vote = 1 | -1 | 0;
 

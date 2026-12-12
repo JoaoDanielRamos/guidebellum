@@ -5,6 +5,7 @@ import { tables } from "@/lib/board-tables";
 import { strategyTag } from "@/lib/cache-tags";
 import { patch } from "@/lib/patch";
 import { db } from "@/lib/server/db";
+import { withinLimit } from "@/lib/server/limits";
 import { failed } from "@/lib/server/log";
 import { currentUser, type SessionUser } from "@/lib/server/session";
 import {
@@ -22,10 +23,13 @@ import {
   canTakePart,
   checkWords,
   DAILY_CAP,
+  EDIT_LIMIT,
   isStrategyId,
   isVote,
   MY_VOTES_MAX,
   readBoard,
+  TOO_FAST,
+  VOTE_LIMIT,
   type Vote,
 } from "@/lib/strategy-rules";
 
@@ -47,6 +51,14 @@ const NOT_YOURS: Refused = {
 const NO_VOTE: Refused = {
   error: "That strategy is gone, or it is your own.",
 };
+const SLOW_DOWN: Refused = { error: TOO_FAST };
+
+/**
+ * Whether a player may change one of their strategies now, counting this
+ * change. Votes are counted apart from changes.
+ */
+const mayEdit = (userId: string) =>
+  withinLimit(db, `site|edit|${userId}`, EDIT_LIMIT);
 
 /** Why whoever is asking may not publish or vote, or nothing when they may. */
 function barred(user: SessionUser | null): Refused | undefined {
@@ -124,6 +136,7 @@ export async function updateStrategyWords(
   if (!words.ok) return { error: words.message, field: words.field };
 
   try {
+    if (!(await mayEdit(user.id))) return SLOW_DOWN;
     if (!(await updateWords(db, id, user.id, words))) return NOT_YOURS;
   } catch (error) {
     failed("Changing a strategy's words", error);
@@ -149,6 +162,8 @@ export async function updateStrategyBoard(
   if (!board.ok) return { error: board.message };
 
   try {
+    if (!(await mayEdit(user.id))) return SLOW_DOWN;
+
     const changed = await updateBoard(db, id, user.id, board.code, board.board);
     if (!changed) return NOT_YOURS;
   } catch (error) {
@@ -173,6 +188,8 @@ export async function updateStrategy(
   if (!isStrategyId(id)) return NOT_YOURS;
 
   try {
+    if (!(await mayEdit(user.id))) return SLOW_DOWN;
+
     const saved = await saveWhole(db, id, user.id, input, tables);
     if (saved === false) return NOT_YOURS;
     if (saved !== true) return { error: saved.message, field: saved.field };
@@ -191,6 +208,7 @@ export async function deleteStrategy(id: string): Promise<Refused | void> {
   if (!isStrategyId(id)) return NOT_YOURS;
 
   try {
+    if (!(await mayEdit(user.id))) return SLOW_DOWN;
     if (!(await deleteOwnStrategy(db, id, user.id))) return NOT_YOURS;
   } catch (error) {
     failed("Deleting a strategy", error);
@@ -264,6 +282,10 @@ export async function vote(
   if (!isStrategyId(id) || !isVote(value)) return NO_VOTE;
 
   try {
+    if (!(await withinLimit(db, `site|vote|${user.id}`, VOTE_LIMIT))) {
+      return SLOW_DOWN;
+    }
+
     const score = await castVote(db, id, user.id, value);
 
     return score === null ? NO_VOTE : { score };
