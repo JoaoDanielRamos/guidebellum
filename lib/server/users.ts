@@ -57,8 +57,13 @@ export function removeUser(
 
     await tx.execute(sql`delete from users where id = ${userId}`);
 
-    // The same count a vote makes, for each strategy that lost one.
+    // The same count a vote makes, for each strategy that lost one. The row
+    // is held first, as a vote holds it, so that the count that follows sees
+    // every vote written by whoever held the row before.
     for (const { id } of voted) {
+      await tx.execute(sql`
+        select 1 from strategies where id = ${id} for update
+      `);
       await tx.execute(sql`
         update strategies
         set score = coalesce(
