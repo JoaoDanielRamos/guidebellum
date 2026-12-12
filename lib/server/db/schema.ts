@@ -17,6 +17,7 @@ import {
 } from "drizzle-orm/pg-core";
 
 import { MAX_CODE } from "../../board-code.ts";
+import { TOPICS } from "../../contact-rules.ts";
 
 const moment = (name: string) => timestamp(name, { withTimezone: true });
 const made = () => moment("created_at").defaultNow().notNull();
@@ -221,9 +222,6 @@ export const votes = pgTable(
     check("votes_value", sql`${table.value} in (-1, 1)`),
   ],
 ).enableRLS();
-
-/** What a message to the site is about. */
-export const TOPICS = ["verified", "other"] as const;
 
 export const messages = pgTable(
   "messages",

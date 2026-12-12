@@ -61,8 +61,9 @@ function cleanTitle(title: string): string {
 /**
  * A description keeps its line breaks, however they were sent, and its tabs.
  * Whatever else is no text is taken out: the database refuses some of it.
+ * A message to the site is cleaned the same way.
  */
-function cleanDescription(description: string): string {
+export function cleanDescription(description: string): string {
   return description
     .replace(/\r\n?/g, "\n")
     .replace(TURNS, "")
