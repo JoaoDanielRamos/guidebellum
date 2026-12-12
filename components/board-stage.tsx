@@ -272,8 +272,32 @@ function nameOf(unit: StageUnit, { level = 1 }: Squad, side: Side): string {
 /** How many squares from the board's edge a name is centred, at the nearest. */
 const TAG_ROOM = 5;
 
+/** A tech or an item under a squad's name: what it is called, and its picture. */
+export type NotePick = { name: string; icon: string };
+
 /** What a board that is only looked at says of a squad, under its name. */
-export type SquadNote = { techs: string[]; item?: string };
+export type SquadNote = { techs: NotePick[]; item?: NotePick };
+
+/** The ground under a pick's picture, as the lists beside the board have it. */
+const NOTE_GROUND = { tech: "bg-steel", item: "bg-row" };
+
+/** A pick's picture in a small square, before its name. */
+function NoteIcon({ icon, art }: { icon: string; art: keyof typeof NOTE_GROUND }) {
+  return (
+    <span
+      className={`block size-7 shrink-0 border border-edge/70 p-0.5 ${NOTE_GROUND[art]}`}
+    >
+      <Image
+        src={icon}
+        alt=""
+        width={128}
+        height={128}
+        unoptimized
+        className="size-full object-contain"
+      />
+    </span>
+  );
+}
 
 type NameTagProps = {
   name: string;
@@ -291,7 +315,7 @@ type NameTagProps = {
 function NameTag({ name, note, area, side, columns }: NameTagProps) {
   const lines = (note?.techs.length ?? 0) + (note?.item ? 1 : 0);
   // A tag with lines under the name is tall, and needs more room over it.
-  const under = area.row < 2 + lines * 2;
+  const under = area.row < 2 + lines * 3;
   const middle = area.column + area.columns / 2;
 
   return (
@@ -312,13 +336,20 @@ function NameTag({ name, note, area, side, columns }: NameTagProps) {
       >
         {name}
         {note?.techs.map((tech) => (
-          <span key={tech} className="mt-1 block font-normal text-text">
-            {tech}
+          <span
+            key={tech.name}
+            className="mt-1 flex items-center gap-1.5 font-normal text-text"
+          >
+            <NoteIcon icon={tech.icon} art="tech" />
+            {tech.name}
           </span>
         ))}
         {note?.item && (
-          <span className="mt-1 block font-normal text-text">
-            <span className="text-text-dim">Item</span> {note.item}
+          <span className="mt-1 flex items-center gap-1.5 font-normal text-text">
+            <NoteIcon icon={note.item.icon} art="item" />
+            <span>
+              <span className="text-text-dim">Item</span> {note.item.name}
+            </span>
           </span>
         )}
       </span>
@@ -929,8 +960,8 @@ export function BoardStage(props: BoardStageProps) {
           const note = notes?.[key];
           const said = [
             nameOf(unit, squad, side),
-            ...(note?.techs ?? []),
-            ...(note?.item ? [`item ${note.item}`] : []),
+            ...(note?.techs.map(({ name }) => name) ?? []),
+            ...(note?.item ? [`item ${note.item.name}`] : []),
             `column ${area.column + 1}`,
             `row ${area.row + 1}`,
           ];

@@ -149,15 +149,18 @@ async function StrategyById({ params }: Pick<Props, "params">) {
       return [[slug, { slug, name, thumbnail, formation }] as const];
     }),
   );
-  // What each squad's name tag adds: its unit's tech, and the item it carries.
+  // What each squad's name tag adds: its unit's tech and the item it carries,
+  // each with its picture.
   const notes: Record<string, SquadNote> = {};
   for (const squad of layout.squads) {
     const unit = catalog.units.get(squad.unit);
     const kit = layout.armies[sideOf(layout.at, squad)].kits[squad.unit];
-    const techs = (kit?.techs ?? []).flatMap(
-      (tech) => unit?.techs.find((one) => one.id === tech)?.name ?? [],
-    );
-    const item = items.find((one) => one.id === squad.item)?.name;
+    const techs = (kit?.techs ?? []).flatMap((id) => {
+      const tech = unit?.techs.find((one) => one.id === id);
+      return tech ? [{ name: tech.name, icon: tech.icon }] : [];
+    });
+    const carried = items.find((one) => one.id === squad.item);
+    const item = carried && { name: carried.name, icon: carried.icon };
 
     if (techs.length > 0 || item) notes[squadKey(squad)] = { techs, item };
   }
