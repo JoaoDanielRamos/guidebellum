@@ -1,7 +1,14 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import {
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { BoardArmies } from "@/components/board-armies";
 import { BoardBuildings } from "@/components/board-buildings";
 import { BoardLoadout } from "@/components/board-loadout";
@@ -171,6 +178,34 @@ function SaveOnReturn({ onSave }: { onSave: () => void }) {
     );
     save();
   }, [pathname]);
+
+  return null;
+}
+
+/**
+ * Wipes the board for someone who comes by New Strategy. The way there has
+ * `?new=1`, which is taken out of the address as it is read, or every later
+ * visit to that address would wipe the board again.
+ *
+ * It is done before the browser draws, so the board that was kept is not
+ * seen first. Like those above, it is only rendered in the browser.
+ */
+function StartFresh({ onFresh }: { onFresh: () => void }) {
+  const asked = useSearchParams().get("new") === "1";
+  const fresh = useEffectEvent(onFresh);
+
+  useLayoutEffect(() => {
+    if (!asked) return;
+
+    const address = new URL(window.location.href);
+    address.searchParams.delete("new");
+    window.history.replaceState(
+      null,
+      "",
+      address.pathname + address.search + address.hash,
+    );
+    fresh();
+  }, [asked]);
 
   return null;
 }
@@ -775,6 +810,19 @@ export function BoardPlanner({
       .then(() => window.setTimeout(() => setCopy("Copy Link"), 2000));
   }
 
+  /**
+   * Leaves the board as a first visit finds it, for a new strategy to start
+   * on. Undo brings back the board that was there.
+   */
+  function startFresh() {
+    setArmed(undefined);
+    setSelected([]);
+    if (current === untouched) return;
+
+    setPast([...past, current].slice(-UNDO_STEPS));
+    saveLayoutText(untouched, "");
+  }
+
   /** Opens the save dialog, or the ask to sign in that comes before it. */
   function saveStrategy() {
     if (squads.length === 0) return;
@@ -868,6 +916,7 @@ export function BoardPlanner({
     <div className="mt-6 flex flex-col gap-5">
       {isLive && <AddressKeeper text={text} code={code} tables={tables} />}
       {isLive && <SaveOnReturn onSave={saveStrategy} />}
+      {isLive && <StartFresh onFresh={startFresh} />}
       {isLive && (
         <EditingStrip
           code={code}
