@@ -9,8 +9,11 @@ import { testDb } from "./db/test-db.ts";
 import {
   countRecent,
   deleteOwnStrategy,
+  deleteStrategyRow,
+  findStrategy,
   getPlayer,
   getStrategyPage,
+  hideStrategy,
   insertStrategy,
   isLive,
   listStrategies,
@@ -686,6 +689,89 @@ describe(
       assert.equal(await deleteOwnStrategy(db, "hidden", "b"), false);
       assert.equal(await deleteOwnStrategy(db, "hidden", "a"), true);
       assert.deepEqual(await all(), []);
+    });
+  },
+);
+
+describe(
+  "the owner's view of strategies",
+  { skip: test ? false : "TEST_DATABASE_URL is not set" },
+  () => {
+    const { db, reset } = test!;
+
+    const one = async (id: string) =>
+      (await db.select().from(strategies).where(eq(strategies.id, id)))[0];
+
+    beforeEach(async () => {
+      await reset();
+      await db
+        .insert(users)
+        .values([
+          player("a", "Alpha", { verifiedAt: LONG_AGO }),
+          player("b", "Bravo"),
+        ]);
+      await db.insert(strategies).values([
+        { ...row("shown00001", "a"), title: "Fortress wall", score: -4 },
+        { ...row("hidden0001", "b", { hiddenAt: LONG_AGO }), score: 7 },
+        { ...row("copy000001", "b"), basedOnId: "shown00001" },
+      ]);
+    });
+
+    it("finds a strategy by its id, hidden or not, with no email", async () => {
+      assert.deepEqual(await findStrategy(db, "shown00001"), {
+        id: "shown00001",
+        title: "Fortress wall",
+        author: { username: "alpha", displayUsername: "Alpha", verified: true },
+        board: "1v1",
+        patch: "Update 2.1",
+        score: -4,
+        hidden: false,
+      });
+
+      const hidden = await findStrategy(db, "hidden0001");
+      assert.deepEqual(
+        [hidden?.hidden, hidden?.score, hidden?.author.displayUsername],
+        [true, 7, "Bravo"],
+      );
+      assert.doesNotMatch(JSON.stringify(hidden), /example\.test/);
+    });
+
+    it("finds nothing for an id no strategy has", async () => {
+      assert.equal(await findStrategy(db, "nothing001"), null);
+      assert.equal(await findStrategy(db, "not an id"), null);
+    });
+
+    it("hides a strategy and shows it again, and leaves its dates alone", async () => {
+      const before = await one("shown00001");
+
+      assert.equal(await hideStrategy(db, "shown00001", true), true);
+      assert.equal(await isLive(db, "shown00001"), false);
+      const hidden = await one("shown00001");
+      assert.ok(hidden.hiddenAt);
+      assert.deepEqual(hidden.updatedAt, before.updatedAt);
+
+      assert.equal(await hideStrategy(db, "shown00001", false), true);
+      assert.equal(await isLive(db, "shown00001"), true);
+      assert.deepEqual((await one("shown00001")).updatedAt, before.updatedAt);
+    });
+
+    it("keeps the moment a strategy was hidden when it is hidden again", async () => {
+      await hideStrategy(db, "hidden0001", true);
+
+      assert.deepEqual((await one("hidden0001")).hiddenAt, LONG_AGO);
+    });
+
+    it("has nothing to hide or delete where there is no strategy", async () => {
+      assert.equal(await hideStrategy(db, "nothing001", true), false);
+      assert.equal(await deleteStrategyRow(db, "nothing001"), false);
+    });
+
+    it("deletes anyone's strategy, and a copy of it stands on its own", async () => {
+      assert.equal(await deleteStrategyRow(db, "shown00001"), true);
+
+      assert.equal(await findStrategy(db, "shown00001"), null);
+      assert.equal((await one("copy000001")).basedOnId, null);
+      assert.equal(await deleteStrategyRow(db, "hidden0001"), true);
     });
   },
 );

@@ -2,7 +2,7 @@ import "server-only";
 
 import { sql } from "drizzle-orm";
 
-import { usernameProblem } from "../account-rules.ts";
+import { USERNAME, usernameProblem } from "../account-rules.ts";
 import type { Database } from "./db/index.ts";
 
 export type RemovedUser = {
@@ -146,4 +146,186 @@ export async function claimUsername(
     if (taken) return "taken";
     throw error;
   }
+}
+
+/** A username as the database keeps it, or nothing for what cannot be one. */
+function asKept(username: string): string | undefined {
+  if (
+    typeof username !== "string" ||
+    username.length < USERNAME.min ||
+    username.length > USERNAME.max ||
+    !USERNAME.pattern.test(username)
+  ) {
+    return undefined;
+  }
+
+  return username.toLowerCase();
+}
+
+const told = (column: string) =>
+  sql.raw(
+    `to_char(${column} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`,
+  );
+
+/** A player as the site's owner finds them on the Admin page. No email. */
+export type FoundPlayer = {
+  /** For the server, to tell the owner's own account by. It goes to no page. */
+  id: string;
+  /** In lowercase. */
+  username: string;
+  /** As the player typed it. */
+  displayUsername: string;
+  verified: boolean;
+  joinedAt: string;
+  /** How many strategies they have, hidden ones included. */
+  strategies: number;
+  /** How many of those are hidden. */
+  hidden: number;
+  /** What the scores of the ones that can be seen add up to. */
+  score: number;
+  /** How the account is signed in to, as the sign-ins are kept. */
+  ways: string[];
+};
+
+/**
+ * A player by their username, in whatever capitals, for the site's owner.
+ * Nothing where nobody has that name.
+ */
+export async function findPlayer(
+  database: Database,
+  username: string,
+): Promise<FoundPlayer | null> {
+  const kept = asKept(username);
+  if (!kept) return null;
+
+  const [found] = await database.execute<{
+    id: string;
+    username: string;
+    display_username: string | null;
+    verified: boolean;
+    joined_at: string;
+    strategies: number;
+    hidden: number;
+    score: number;
+    ways: string[];
+  }>(sql`
+    select u.id, u.username, u.display_username,
+           u.verified_at is not null as verified,
+           ${told("u.created_at")} as joined_at,
+           (select count(*)::int from strategies s where s.author_id = u.id)
+             as strategies,
+           (select count(*)::int from strategies s
+            where s.author_id = u.id and s.hidden_at is not null) as hidden,
+           (select coalesce(sum(s.score), 0)::int from strategies s
+            where s.author_id = u.id and s.hidden_at is null) as score,
+           array(select a.provider_id from accounts a
+                 where a.user_id = u.id order by a.provider_id) as ways
+    from users u
+    where u.username = ${kept}
+  `);
+  if (!found) return null;
+
+  return {
+    id: found.id,
+    username: found.username,
+    displayUsername: found.display_username ?? found.username,
+    verified: found.verified,
+    joinedAt: found.joined_at,
+    strategies: found.strategies,
+    hidden: found.hidden,
+    score: found.score,
+    ways: found.ways,
+  };
+}
+
+/** A player who has the Verified badge, as the Admin page lists them. */
+export type VerifiedPlayer = {
+  username: string;
+  displayUsername: string;
+  /** When the badge was given. */
+  verifiedAt: string;
+  /** How many of their strategies can be seen. */
+  strategies: number;
+};
+
+/** Everyone who has the Verified badge, whoever got it last first. */
+export async function verifiedPlayers(
+  database: Database,
+): Promise<VerifiedPlayer[]> {
+  const found = await database.execute<{
+    username: string;
+    display_username: string | null;
+    verified_at: string;
+    strategies: number;
+  }>(sql`
+    select u.username, u.display_username,
+           ${told("u.verified_at")} as verified_at,
+           (select count(*)::int from strategies s
+            where s.author_id = u.id and s.hidden_at is null) as strategies
+    from users u
+    where u.verified_at is not null and u.username is not null
+    order by u.verified_at desc, u.username
+  `);
+
+  return found.map((row) => ({
+    username: row.username,
+    displayUsername: row.display_username ?? row.username,
+    verifiedAt: row.verified_at,
+    strategies: row.strategies,
+  }));
+}
+
+/** A player by the name they typed, and every strategy of theirs. */
+export type PlayerPages = { name: string; strategyIds: string[] };
+
+/**
+ * Every strategy of a player, hidden ones too: the pages that show the
+ * player, and so are out of date once something about the player changes.
+ * Nothing where nobody has that name.
+ */
+export async function strategiesOf(
+  database: Pick<Database, "execute">,
+  username: string,
+): Promise<PlayerPages | undefined> {
+  const kept = asKept(username);
+  if (!kept) return undefined;
+
+  const [player] = await database.execute<{ id: string; name: string }>(sql`
+    select id, coalesce(display_username, username) as name
+    from users where username = ${kept}
+  `);
+  if (!player) return undefined;
+
+  const own = await database.execute<{ id: string }>(sql`
+    select id from strategies where author_id = ${player.id} order by id
+  `);
+
+  return { name: player.name, strategyIds: ids(own) };
+}
+
+/**
+ * Gives a player the Verified badge, or takes it away, and names the
+ * strategies that show it. A badge given twice keeps its first day. Nothing
+ * where nobody has that name.
+ */
+export function setBadge(
+  database: Database,
+  username: string,
+  on: boolean,
+): Promise<PlayerPages | undefined> {
+  return database.transaction(async (tx) => {
+    const kept = asKept(username);
+    if (!kept) return undefined;
+
+    await tx.execute(
+      on
+        ? sql`
+            update users set verified_at = coalesce(verified_at, now())
+            where username = ${kept}
+          `
+        : sql`update users set verified_at = null where username = ${kept}`,
+    );
+
+    return strategiesOf(tx, kept);
+  });
 }

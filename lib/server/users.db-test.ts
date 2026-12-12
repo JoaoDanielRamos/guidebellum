@@ -7,9 +7,13 @@ import { accounts, sessions, strategies, users, votes } from "./db/schema.ts";
 import { testDb } from "./db/test-db.ts";
 import {
   claimUsername,
+  findPlayer,
   removeUser,
+  setBadge,
+  strategiesOf,
   strategyCount,
   suggestedUsername,
+  verifiedPlayers,
 } from "./users.ts";
 
 const test = testDb();
@@ -269,6 +273,144 @@ describe(
       assert.equal(await suggestedUsername(db, "none"), undefined);
       // Whoever has a username is suggested nothing.
       assert.equal(await suggestedUsername(db, "a"), undefined);
+    });
+  },
+);
+
+describe(
+  "the owner's view of players",
+  { skip: test ? false : "TEST_DATABASE_URL is not set" },
+  () => {
+    const { db, reset } = test!;
+
+    const GIVEN = new Date("2026-12-06T10:00:00Z");
+
+    // Alpha has the badge and three strategies, one of them hidden. Bravo
+    // has one strategy. Charlie has none.
+    beforeEach(async () => {
+      await reset();
+      await db
+        .insert(users)
+        .values([
+          { ...player("a", "Alpha"), verifiedAt: GIVEN },
+          player("b", "Bravo"),
+          player("c", "Charlie"),
+        ]);
+      await db
+        .insert(strategies)
+        .values([
+          strategy("s1", "a", { score: 2 }),
+          strategy("s2", "a", { score: -5 }),
+          { ...strategy("s3", "a", { score: 40 }), hiddenAt: new Date() },
+          strategy("s4", "b", { score: 1 }),
+        ]);
+      await db.insert(accounts).values([
+        { id: "a1", accountId: "a", providerId: "discord", userId: "a" },
+        { id: "a2", accountId: "a", providerId: "credential", userId: "a" },
+      ]);
+    });
+
+    it("finds a player by name, whatever the capitals, with no email", async () => {
+      const found = await findPlayer(db, "ALPHA");
+
+      assert.deepEqual(found && { ...found, joinedAt: "" }, {
+        id: "a",
+        username: "alpha",
+        displayUsername: "Alpha",
+        verified: true,
+        joinedAt: "",
+        strategies: 3,
+        hidden: 1,
+        // The hidden one's score is left out, as it is on their page.
+        score: -3,
+        ways: ["credential", "discord"],
+      });
+      assert.match(found!.joinedAt, /^\d{4}-\d\d-\d\dT[\d:.]+Z$/);
+      assert.doesNotMatch(JSON.stringify(found), /example\.test/);
+    });
+
+    it("finds nobody for a name nobody has, or for what is no name", async () => {
+      assert.equal(await findPlayer(db, "delta"), null);
+      assert.equal(await findPlayer(db, "a@example.test"), null);
+      assert.equal(await findPlayer(db, ""), null);
+    });
+
+    it("finds a player who has nothing yet", async () => {
+      const found = await findPlayer(db, "charlie");
+
+      assert.deepEqual(
+        [found?.verified, found?.strategies, found?.hidden, found?.score],
+        [false, 0, 0, 0],
+      );
+      assert.deepEqual(found?.ways, []);
+    });
+
+    it("lists who has the badge, whoever got it last first", async () => {
+      await db
+        .update(users)
+        .set({ verifiedAt: new Date("2026-12-07T10:00:00Z") })
+        .where(eq(users.id, "c"));
+
+      assert.deepEqual(await verifiedPlayers(db), [
+        {
+          username: "charlie",
+          displayUsername: "Charlie",
+          verifiedAt: "2026-12-07T10:00:00.000Z",
+          strategies: 0,
+        },
+        {
+          username: "alpha",
+          displayUsername: "Alpha",
+          verifiedAt: "2026-12-06T10:00:00.000Z",
+          // The hidden one is not counted.
+          strategies: 2,
+        },
+      ]);
+    });
+
+    it("gives the badge and takes it away, and names the strategies it shows on", async () => {
+      assert.deepEqual(await setBadge(db, "BRAVO", true), {
+        name: "Bravo",
+        strategyIds: ["s4"],
+      });
+      assert.equal((await findPlayer(db, "bravo"))?.verified, true);
+
+      assert.deepEqual(await setBadge(db, "alpha", false), {
+        name: "Alpha",
+        strategyIds: ["s1", "s2", "s3"],
+      });
+      assert.equal((await findPlayer(db, "alpha"))?.verified, false);
+      assert.deepEqual(
+        (await verifiedPlayers(db)).map(({ username }) => username),
+        ["bravo"],
+      );
+    });
+
+    it("keeps the day a badge was given when it is given again", async () => {
+      await setBadge(db, "alpha", true);
+
+      const [{ verifiedAt }] = await db
+        .select({ verifiedAt: users.verifiedAt })
+        .from(users)
+        .where(eq(users.id, "a"));
+      assert.equal(verifiedAt?.toISOString(), GIVEN.toISOString());
+    });
+
+    it("has no badge to give to a name nobody has", async () => {
+      assert.equal(await setBadge(db, "delta", true), undefined);
+      assert.equal(await setBadge(db, "not a name", false), undefined);
+    });
+
+    it("names every strategy of a player, hidden ones too", async () => {
+      assert.deepEqual(await strategiesOf(db, "Alpha"), {
+        name: "Alpha",
+        strategyIds: ["s1", "s2", "s3"],
+      });
+      assert.deepEqual(await strategiesOf(db, "charlie"), {
+        name: "Charlie",
+        strategyIds: [],
+      });
+      assert.equal(await strategiesOf(db, "delta"), undefined);
     });
   },
 );

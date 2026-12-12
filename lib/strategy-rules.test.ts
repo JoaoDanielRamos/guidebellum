@@ -5,24 +5,25 @@ import { test } from "node:test";
 import { packLayout, unpackLayout, type CodeTables } from "./board-code.ts";
 import { EVERY_PART } from "./every-part.ts";
 import {
-  DAILY_CAP,
-  DESCRIPTION_MAX,
-  MY_VOTES_MAX,
-  PAGE_SIZE,
-  TITLE,
   canTakePart,
   checkWords,
   comesWithBoard,
+  DAILY_CAP,
   decodeCursor,
+  DESCRIPTION_MAX,
   encodeCursor,
   isStrategyId,
   isVote,
   lengthOf,
   listQueryString,
+  MY_VOTES_MAX,
   newId,
+  PAGE_SIZE,
   readBoard,
   readIds,
   readListQuery,
+  strategyIdIn,
+  TITLE,
 } from "./strategy-rules.ts";
 
 const tables: CodeTables = JSON.parse(
@@ -434,5 +435,38 @@ test("a vote is up, down or taken back, and nothing else", () => {
   for (const value of [1, -1, 0]) assert.equal(isVote(value), true);
   for (const value of [2, -2, 0.5, "1", null, undefined, true, NaN, [1]]) {
     assert.equal(isVote(value), false);
+  }
+});
+
+test("a strategy's id is read out of its address, or taken as it is", () => {
+  const id = "AbC123xYz0";
+
+  for (const text of [
+    id,
+    `  ${id}  `,
+    `guidebellum.com/strategies/${id}`,
+    `https://www.guidebellum.com/strategies/${id}`,
+    `https://www.guidebellum.com/strategies/${id}/`,
+    `https://www.guidebellum.com/strategies/${id}?from=list#plan`,
+    `/strategies/${id}`,
+    `https://www.guidebellum.com/board/Xy12?strategy=${id}`,
+  ]) {
+    assert.equal(strategyIdIn(text), id, text);
+  }
+});
+
+test("a text that names no strategy has no id in it", () => {
+  for (const text of [
+    "",
+    "Fortress wall",
+    "AbC123xYz",
+    "AbC123xYz01",
+    "guidebellum.com/strategies/",
+    "guidebellum.com/strategies/AbC123xYz01",
+    "guidebellum.com/players/AbC123xYz0",
+    undefined,
+    12,
+  ]) {
+    assert.equal(strategyIdIn(text), undefined, String(text));
   }
 });

@@ -205,6 +205,24 @@ export function isStrategyId(text: unknown): text is string {
 }
 
 /**
+ * The id of the strategy a text names: the id itself, or the address of the
+ * strategy's page or of its board in the planner, as it is copied out of a
+ * browser. Nothing for a text that names none.
+ */
+export function strategyIdIn(text: unknown): string | undefined {
+  if (typeof text !== "string") return undefined;
+
+  const typed = text.trim();
+  if (ID.test(typed)) return typed;
+
+  const named =
+    /\/strategies\/([A-Za-z0-9]+)\/?(?:[?#]|$)/.exec(typed) ??
+    /[?&]strategy=([A-Za-z0-9]+)(?:[&#]|$)/.exec(typed);
+
+  return named && ID.test(named[1]) ? named[1] : undefined;
+}
+
+/**
  * The ids a page asks about at once, out of an address: with commas between
  * them, and each one once. Nothing for a text that names none, that names
  * something that is no id, or that names more than a page ever holds.

@@ -8,6 +8,7 @@ import {
   PAGE_SIZE,
   decodeCursor,
   encodeCursor,
+  isStrategyId,
   newId,
   type ListQuery,
 } from "../strategy-rules.ts";
@@ -223,6 +224,92 @@ export async function deleteOwnStrategy(
     delete from strategies
     where id = ${id} and author_id = ${authorId}
     returning id
+  `);
+  return gone.length > 0;
+}
+
+/** A strategy as the site's owner finds it on the Admin page, hidden or not. */
+export type FoundStrategy = {
+  id: string;
+  title: string;
+  author: Author;
+  board: string;
+  patch: string;
+  score: number;
+  hidden: boolean;
+};
+
+/** A strategy by its id, for the site's owner: a hidden one is found too. */
+export async function findStrategy(
+  database: Database,
+  id: string,
+): Promise<FoundStrategy | null> {
+  if (!isStrategyId(id)) return null;
+
+  const [found] = await database.execute<
+    AuthorRow & {
+      id: string;
+      title: string;
+      board: string;
+      patch: string;
+      score: number;
+      hidden: boolean;
+    }
+  >(sql`
+    select s.id, s.title, s.board, s.patch, s.score,
+           s.hidden_at is not null as hidden,
+           u.username, u.display_username,
+           u.verified_at is not null as verified
+    from strategies s
+    join users u on u.id = s.author_id
+    where s.id = ${id}
+  `);
+  if (!found) return null;
+
+  return {
+    id: found.id,
+    title: found.title,
+    author: authorOf(found),
+    board: found.board,
+    patch: found.patch,
+    score: found.score,
+    hidden: found.hidden,
+  };
+}
+
+/**
+ * Hides a strategy from everyone, or shows it again, for the site's owner.
+ * Its votes and its dates stay as they are, and one hidden twice keeps the
+ * moment it was first hidden. It says whether there was such a strategy.
+ */
+export async function hideStrategy(
+  database: Database,
+  id: string,
+  hidden: boolean,
+): Promise<boolean> {
+  const changed = await database.execute(
+    hidden
+      ? sql`
+          update strategies set hidden_at = coalesce(hidden_at, now())
+          where id = ${id} returning id
+        `
+      : sql`
+          update strategies set hidden_at = null where id = ${id} returning id
+        `,
+  );
+  return changed.length > 0;
+}
+
+/**
+ * Deletes a strategy whoever wrote it, for the site's owner. Its votes go
+ * with it, and a copy of it stands on its own from then on.
+ */
+export async function deleteStrategyRow(
+  database: Database,
+  id: string,
+): Promise<boolean> {
+  const gone = await database.execute(sql`
+    delete from strategies where id = ${id} returning id
   `);
   return gone.length > 0;
 }
