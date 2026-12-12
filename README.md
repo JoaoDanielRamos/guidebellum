@@ -94,7 +94,7 @@ Only what the unit panel shows is counted. A second shot, a shield or a burn sta
 
 A strategy is a board from the planner with a title and, if its author wants one, a plan written under it: what to open with, what to build next, what it is meant to beat. Save Strategy in the planner publishes the board that is on it. The strategy gets a page of its own, with the board drawn squad for squad, and a link to share.
 
-The Strategies tab lists them all. The list can be narrowed to one board, 1v1, 2v2 or 2v2 Compact. It shows the strategies of the current update unless the older ones are asked for, and it is sorted by score or by date. Each row has a small picture of the board, the title, the first line of the plan and the author.
+The Strategies tab lists them all. The list can be narrowed to one board, 1v1, 2v2 or 2v2 Compact. It shows the strategies of the current update unless the older ones are asked for, and it is sorted by score or by date. Each strategy is a card with its board seen the way a match shows it, from the player's end and from above, beside the title, the first line of the plan and the author. Every card looks at its board from the same place, and a 2v2 Compact board has the teammate's side beside it, dimmed.
 
 A signed-in player votes a strategy up or down, once, and not on their own. The score is the votes added up. A player's page, at `/players/` and their username, has everything they published and what its scores come to.
 
