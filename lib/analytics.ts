@@ -93,6 +93,12 @@ type Events = {
   strategy_deleted: { board_id: string };
   /** A strategy opened in the planner, by its author or by someone else. */
   strategy_opened_in_planner: { own: boolean };
+  /** The list of strategies narrowed or sorted another way: what it shows now. */
+  strategies_filtered: {
+    board: string;
+    sort: "top" | "new";
+    current_update_only: boolean;
+  };
   /** A link followed to one of the stores that carry the game. */
   store_link_followed: {
     store: "steam" | "epic_games";

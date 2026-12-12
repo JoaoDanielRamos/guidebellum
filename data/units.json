@@ -9,6 +9,8 @@
     "canEquipItems": true,
     "image": "/units/crawler.png",
     "thumbnail": "/units/square/crawler.png",
+    "strip": "/units/strip/crawler.webp",
+    "chip": "/units/chip/crawler.webp",
     "formation": {
       "image": "/formations/crawler.png",
       "width": 293,
@@ -119,6 +121,8 @@
     "canEquipItems": true,
     "image": "/units/fang.png",
     "thumbnail": "/units/square/fang.png",
+    "strip": "/units/strip/fang.webp",
+    "chip": "/units/chip/fang.webp",
     "formation": {
       "image": "/formations/fang.png",
       "width": 293,
@@ -237,6 +241,8 @@
     "canEquipItems": true,
     "image": "/units/hound.png",
     "thumbnail": "/units/square/hound.png",
+    "strip": "/units/strip/hound.webp",
+    "chip": "/units/chip/hound.webp",
     "formation": {
       "image": "/formations/hound.png",
       "width": 234,
@@ -345,6 +351,8 @@
     "canEquipItems": true,
     "image": "/units/void-eye.png",
     "thumbnail": "/units/square/void-eye.png",
+    "strip": "/units/strip/void-eye.webp",
+    "chip": "/units/chip/void-eye.webp",
     "formation": {
       "image": "/formations/void-eye.png",
       "width": 234,
@@ -482,6 +490,8 @@
     "canEquipItems": true,
     "image": "/units/arclight.png",
     "thumbnail": "/units/square/arclight.png",
+    "strip": "/units/strip/arclight.webp",
+    "chip": "/units/chip/arclight.webp",
     "formation": {
       "image": "/formations/arclight.png",
       "width": 116,
@@ -637,6 +647,8 @@
     "canEquipItems": true,
     "image": "/units/marksman.png",
     "thumbnail": "/units/square/marksman.png",
+    "strip": "/units/strip/marksman.webp",
+    "chip": "/units/chip/marksman.webp",
     "formation": {
       "image": "/formations/marksman.png",
       "width": 116,
@@ -804,6 +816,8 @@
     "canEquipItems": true,
     "image": "/units/vortex.png",
     "thumbnail": "/units/square/vortex.png",
+    "strip": "/units/strip/vortex.webp",
+    "chip": "/units/chip/vortex.webp",
     "formation": {
       "image": "/formations/vortex.png",
       "width": 116,
@@ -932,6 +946,8 @@
     "canEquipItems": true,
     "image": "/units/mustang.png",
     "thumbnail": "/units/square/mustang.png",
+    "strip": "/units/strip/mustang.webp",
+    "chip": "/units/chip/mustang.webp",
     "formation": {
       "image": "/formations/mustang.png",
       "width": 293,
@@ -1054,6 +1070,8 @@
     "canEquipItems": true,
     "image": "/units/sledgehammer.png",
     "thumbnail": "/units/square/sledgehammer.png",
+    "strip": "/units/strip/sledgehammer.webp",
+    "chip": "/units/chip/sledgehammer.webp",
     "formation": {
       "image": "/formations/sledgehammer.png",
       "width": 293,
@@ -1181,6 +1199,8 @@
     "canEquipItems": true,
     "image": "/units/stormcaller.png",
     "thumbnail": "/units/square/stormcaller.png",
+    "strip": "/units/strip/stormcaller.webp",
+    "chip": "/units/chip/stormcaller.webp",
     "formation": {
       "image": "/formations/stormcaller.png",
       "width": 293,
@@ -1302,6 +1322,8 @@
     "canEquipItems": true,
     "image": "/units/steel-ball.png",
     "thumbnail": "/units/square/steel-ball.png",
+    "strip": "/units/strip/steel-ball.webp",
+    "chip": "/units/chip/steel-ball.webp",
     "formation": {
       "image": "/formations/steel-ball.png",
       "width": 293,
@@ -1423,6 +1445,8 @@
     "canEquipItems": true,
     "image": "/units/fire-badger.png",
     "thumbnail": "/units/square/fire-badger.png",
+    "strip": "/units/strip/fire-badger.webp",
+    "chip": "/units/chip/fire-badger.webp",
     "formation": {
       "image": "/formations/fire-badger.png",
       "width": 256,
@@ -1543,6 +1567,8 @@
     "canEquipItems": true,
     "image": "/units/sabertooth.png",
     "thumbnail": "/units/square/sabertooth.png",
+    "strip": "/units/strip/sabertooth.webp",
+    "chip": "/units/chip/sabertooth.webp",
     "formation": {
       "image": "/formations/sabertooth.png",
       "width": 175,
@@ -1655,6 +1681,8 @@
     "canEquipItems": true,
     "image": "/units/tarantula.png",
     "thumbnail": "/units/square/tarantula.png",
+    "strip": "/units/strip/tarantula.webp",
+    "chip": "/units/chip/tarantula.webp",
     "formation": {
       "image": "/formations/tarantula.png",
       "width": 128,
@@ -1797,6 +1825,8 @@
     "canEquipItems": true,
     "image": "/units/rhino.png",
     "thumbnail": "/units/square/rhino.png",
+    "strip": "/units/strip/rhino.webp",
+    "chip": "/units/chip/rhino.webp",
     "formation": {
       "image": "/formations/rhino.png",
       "width": 175,
@@ -1937,6 +1967,8 @@
     "canEquipItems": true,
     "image": "/units/hacker.png",
     "thumbnail": "/units/square/hacker.png",
+    "strip": "/units/strip/hacker.webp",
+    "chip": "/units/chip/hacker.webp",
     "formation": {
       "image": "/formations/hacker.png",
       "width": 175,
@@ -2030,6 +2062,8 @@
     "canEquipItems": true,
     "image": "/units/wasp.png",
     "thumbnail": "/units/square/wasp.png",
+    "strip": "/units/strip/wasp.webp",
+    "chip": "/units/chip/wasp.webp",
     "formation": {
       "image": "/formations/wasp.png",
       "width": 293,
@@ -2214,6 +2248,8 @@
     "canEquipItems": true,
     "image": "/units/phoenix.png",
     "thumbnail": "/units/square/phoenix.png",
+    "strip": "/units/strip/phoenix.webp",
+    "chip": "/units/chip/phoenix.webp",
     "formation": {
       "image": "/formations/phoenix.png",
       "width": 234,
@@ -2372,6 +2408,8 @@
     "canEquipItems": true,
     "image": "/units/phantom-ray.png",
     "thumbnail": "/units/square/phantom-ray.png",
+    "strip": "/units/strip/phantom-ray.webp",
+    "chip": "/units/chip/phantom-ray.webp",
     "formation": {
       "image": "/formations/phantom-ray.png",
       "width": 293,
@@ -2513,6 +2551,8 @@
     "canEquipItems": true,
     "image": "/units/wraith.png",
     "thumbnail": "/units/square/wraith.png",
+    "strip": "/units/strip/wraith.webp",
+    "chip": "/units/chip/wraith.webp",
     "formation": {
       "image": "/formations/wraith.png",
       "width": 175,
@@ -2641,6 +2681,8 @@
     "canEquipItems": true,
     "image": "/units/typhoon.png",
     "thumbnail": "/units/square/typhoon.png",
+    "strip": "/units/strip/typhoon.webp",
+    "chip": "/units/chip/typhoon.webp",
     "formation": {
       "image": "/formations/typhoon.png",
       "width": 234,
@@ -2751,6 +2793,8 @@
     "canEquipItems": true,
     "image": "/units/farseer.png",
     "thumbnail": "/units/square/farseer.png",
+    "strip": "/units/strip/farseer.webp",
+    "chip": "/units/chip/farseer.webp",
     "formation": {
       "image": "/formations/farseer.png",
       "width": 175,
@@ -2878,6 +2922,8 @@
     "canEquipItems": true,
     "image": "/units/scorpion.png",
     "thumbnail": "/units/square/scorpion.png",
+    "strip": "/units/strip/scorpion.webp",
+    "chip": "/units/chip/scorpion.webp",
     "formation": {
       "image": "/formations/scorpion.png",
       "width": 175,
@@ -3006,6 +3052,8 @@
     "canEquipItems": true,
     "image": "/units/centurion.png",
     "thumbnail": "/units/square/centurion.png",
+    "strip": "/units/strip/centurion.webp",
+    "chip": "/units/chip/centurion.webp",
     "formation": {
       "image": "/formations/centurion.png",
       "width": 175,
@@ -3115,6 +3163,8 @@
     "canEquipItems": true,
     "image": "/units/vulcan.png",
     "thumbnail": "/units/square/vulcan.png",
+    "strip": "/units/strip/vulcan.webp",
+    "chip": "/units/chip/vulcan.webp",
     "formation": {
       "image": "/formations/vulcan.png",
       "width": 234,
@@ -3229,6 +3279,8 @@
     "canEquipItems": true,
     "image": "/units/melting-point.png",
     "thumbnail": "/units/square/melting-point.png",
+    "strip": "/units/strip/melting-point.webp",
+    "chip": "/units/chip/melting-point.webp",
     "formation": {
       "image": "/formations/melting-point.png",
       "width": 234,
@@ -3348,6 +3400,8 @@
     "canEquipItems": true,
     "image": "/units/fortress.png",
     "thumbnail": "/units/square/fortress.png",
+    "strip": "/units/strip/fortress.webp",
+    "chip": "/units/chip/fortress.webp",
     "formation": {
       "image": "/formations/fortress.png",
       "width": 234,
@@ -3528,6 +3582,8 @@
     "canEquipItems": true,
     "image": "/units/sandworm.png",
     "thumbnail": "/units/square/sandworm.png",
+    "strip": "/units/strip/sandworm.webp",
+    "chip": "/units/chip/sandworm.webp",
     "formation": {
       "image": "/formations/sandworm.png",
       "width": 234,
@@ -3665,6 +3721,8 @@
     "canEquipItems": true,
     "image": "/units/raiden.png",
     "thumbnail": "/units/square/raiden.png",
+    "strip": "/units/strip/raiden.webp",
+    "chip": "/units/chip/raiden.webp",
     "formation": {
       "image": "/formations/raiden.png",
       "width": 234,
@@ -3781,6 +3839,8 @@
     "canEquipItems": true,
     "image": "/units/overlord.png",
     "thumbnail": "/units/square/overlord.png",
+    "strip": "/units/strip/overlord.webp",
+    "chip": "/units/chip/overlord.webp",
     "formation": {
       "image": "/formations/overlord.png",
       "width": 234,
@@ -3932,6 +3992,8 @@
     "canEquipItems": false,
     "image": "/units/war-factory.png",
     "thumbnail": "/units/square/war-factory.png",
+    "strip": "/units/strip/war-factory.webp",
+    "chip": "/units/chip/war-factory.webp",
     "formation": {
       "image": "/formations/war-factory.png",
       "width": 234,
@@ -4076,6 +4138,8 @@
     "canEquipItems": false,
     "image": "/units/abyss.png",
     "thumbnail": "/units/square/abyss.png",
+    "strip": "/units/strip/abyss.webp",
+    "chip": "/units/chip/abyss.webp",
     "formation": {
       "image": "/formations/abyss.png",
       "width": 234,
@@ -4196,6 +4260,8 @@
     "canEquipItems": false,
     "image": "/units/mountain.png",
     "thumbnail": "/units/square/mountain.png",
+    "strip": "/units/strip/mountain.webp",
+    "chip": "/units/chip/mountain.webp",
     "formation": {
       "image": "/formations/mountain.png",
       "width": 234,

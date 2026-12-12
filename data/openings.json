@@ -10,6 +10,7 @@
       "description": "Decreases unlock cost of Giant and Titan units by 200",
       "image": "/specialists/giant-specialist.png",
       "icon": "/specialists/small/giant-specialist.png",
+      "face": "/specialists/face/giant-specialist.webp",
       "hp": 0
     },
     {
@@ -18,6 +19,7 @@
       "description": "Decreases unlock cost of Aerial units by 200, Increases their ATK by 13% and HP by 13%",
       "image": "/specialists/aerial-specialist.png",
       "icon": "/specialists/small/aerial-specialist.png",
+      "face": "/specialists/face/aerial-specialist.webp",
       "hp": 400,
       "requires": [
         "air"
@@ -33,6 +35,7 @@
       "description": "Increases the movement speed of all units by 3",
       "image": "/specialists/speed-specialist.png",
       "icon": "/specialists/small/speed-specialist.png",
+      "face": "/specialists/face/speed-specialist.webp",
       "hp": 300,
       "effects": {
         "speed": 3
@@ -44,6 +47,7 @@
       "description": "Get 1 Rank 3 Marksman squad(s) for free on round 2",
       "image": "/specialists/marksman-specialist.png",
       "icon": "/specialists/small/marksman-specialist.png",
+      "face": "/specialists/face/marksman-specialist.webp",
       "hp": -200,
       "gives": [
         {
@@ -60,6 +64,7 @@
       "description": "Obtain extra 100 supplies in the first round, able to immediately recruit Rank 2 units",
       "image": "/specialists/elite-specialist.png",
       "icon": "/specialists/small/elite-specialist.png",
+      "face": "/specialists/face/elite-specialist.webp",
       "hp": 500
     },
     {
@@ -68,6 +73,7 @@
       "description": "Get 1 Rank 2 Rhino for free on round 4",
       "image": "/specialists/rhino-specialist.png",
       "icon": "/specialists/small/rhino-specialist.png",
+      "face": "/specialists/face/rhino-specialist.webp",
       "hp": -300,
       "gives": [
         {
@@ -84,6 +90,7 @@
       "description": "Grants 100 additional supplies per round but decreases the ATK of all units by 11% and HP by 11%",
       "image": "/specialists/cost-control-specialist.png",
       "icon": "/specialists/small/cost-control-specialist.png",
+      "face": "/specialists/face/cost-control-specialist.webp",
       "hp": 100,
       "effects": {
         "hp": -0.11,
@@ -96,6 +103,7 @@
       "description": "Increases the HP of all units by 17%",
       "image": "/specialists/fortified-specialist.png",
       "icon": "/specialists/small/fortified-specialist.png",
+      "face": "/specialists/face/fortified-specialist.webp",
       "hp": 300,
       "effects": {
         "hp": 0.17
@@ -107,6 +115,7 @@
       "description": "Decreases Sabertooth’s Tech Upgrade cost by 50. Get 1 Rank 1 Sabertooth on Round 3.",
       "image": "/specialists/sabertooth-specialist.png",
       "icon": "/specialists/small/sabertooth-specialist.png",
+      "face": "/specialists/face/sabertooth-specialist.webp",
       "hp": 0,
       "units": [
         "sabertooth"
@@ -129,6 +138,7 @@
       "description": "Decreases Fire Badger’s Tech Upgrade cost by 50. Get 1 squad of Rank 1 Fire Badger on Round 3.",
       "image": "/specialists/fire-badger-specialist.png",
       "icon": "/specialists/small/fire-badger-specialist.png",
+      "face": "/specialists/face/fire-badger-specialist.webp",
       "hp": 0,
       "units": [
         "fire-badger"
@@ -151,6 +161,7 @@
       "description": "Get 1 squad(s) of Rank 1 Typhoon for free on round 4",
       "image": "/specialists/typhoon-specialist.png",
       "icon": "/specialists/small/typhoon-specialist.png",
+      "face": "/specialists/face/typhoon-specialist.webp",
       "hp": -300,
       "gives": [
         {
@@ -167,6 +178,7 @@
       "description": "Obtain 50 additional supplies per round",
       "image": "/specialists/supply-specialist.png",
       "icon": "/specialists/small/supply-specialist.png",
+      "face": "/specialists/face/supply-specialist.webp",
       "hp": -600
     },
     {
@@ -175,6 +187,7 @@
       "description": "Obtain 200 supplies in the first round",
       "image": "/specialists/quick-supply-specialist.png",
       "icon": "/specialists/small/quick-supply-specialist.png",
+      "face": "/specialists/face/quick-supply-specialist.webp",
       "hp": -500
     },
     {
@@ -183,6 +196,7 @@
       "description": "Gain 1 Heavy Missile Strike for free on turn 3",
       "image": "/specialists/missile-specialist.png",
       "icon": "/specialists/small/missile-specialist.png",
+      "face": "/specialists/face/missile-specialist.webp",
       "hp": 100,
       "gives": [
         {
@@ -201,6 +215,7 @@
       "description": "Obtain extra 50 supplies in the first round, and get 1 Intensive Training for free.",
       "image": "/specialists/training-specialist.png",
       "icon": "/specialists/small/training-specialist.png",
+      "face": "/specialists/face/training-specialist.webp",
       "hp": 300,
       "gives": [
         {
@@ -219,6 +234,7 @@
       "description": "At the start of each round, gain 1 random Basic Equipment.",
       "image": "/specialists/basic-equipment-specialist.png",
       "icon": "/specialists/small/basic-equipment-specialist.png",
+      "face": "/specialists/face/basic-equipment-specialist.webp",
       "hp": 0,
       "gives": [
         {

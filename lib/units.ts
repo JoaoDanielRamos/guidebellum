@@ -51,6 +51,10 @@ export type Unit = {
   image: string;
   /** Square portrait, 174x174. */
   thumbnail: string;
+  /** The tall artwork again, light enough for a page of list rows. */
+  strip: string;
+  /** The square portrait again at 72x72, as a list row draws it. */
+  chip: string;
   formation: {
     image: string;
     width: number;
