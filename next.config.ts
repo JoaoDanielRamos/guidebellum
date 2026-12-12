@@ -25,7 +25,14 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   images: {
-    // Unit artwork is small at source, so it is re-encoded above the default 75.
+    // Pictures are resized when the site is built, by `scripts/pictures.mjs`,
+    // and sent as plain files. The host's free plan resizes only so many
+    // pictures a month, and once those are used up a picture it has not
+    // resized before does not load at all.
+    loader: "custom",
+    loaderFile: "./lib/picture-loader.ts",
+    // Every copy is made at one quality. This only lets the pictures that
+    // ask for 90 go on asking.
     qualities: [75, 90],
   },
   rewrites: async () => [
