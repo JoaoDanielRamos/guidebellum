@@ -5,6 +5,7 @@ import { AccountCorner, SignInLink } from "@/components/account-corner";
 import { ConfirmStrip } from "@/components/confirm-strip";
 import { SiteNav, SiteNavFallback } from "@/components/site-nav";
 import { SoundToggle } from "@/components/sound-toggle";
+import { UnitStrip, UnitStrips } from "@/components/unit-strips";
 import { units } from "@/lib/units";
 
 // The units lined up in the header, from cool colours to warm. The first ones
@@ -17,9 +18,6 @@ const ROSTER = [
   { slug: "fire-badger", show: "" },
   { slug: "vulcan", show: "" },
 ];
-
-// A slice of unit art leans this way: a parallelogram.
-const SLANT = "[clip-path:polygon(34%_0,100%_0,66%_100%,0_100%)]";
 
 /**
  * The top of every page: the wordmark over a battlefield, with the site's
@@ -49,30 +47,23 @@ export function SiteHeader() {
         <div className="absolute inset-0 -z-30 bg-signal-deep mix-blend-color" />
 
         <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6">
-          {/* Slices of unit art, cut on the slant and packed edge to edge. */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-y-0 right-0 -z-20 hidden mask-l-from-70% mask-l-to-100% pl-13 md:flex"
-          >
+          <UnitStrips className="absolute inset-y-0 right-0 -z-20 hidden mask-l-from-70% mask-l-to-100% md:flex">
             {roster.map(({ unit, show }, index) => (
-              // The outer shape is the bright edge, the inner one the picture.
-              <div
+              <UnitStrip
                 key={unit.slug}
                 style={{ animationDelay: `${index * 70}ms` }}
-                className={`relative -ml-13 h-full w-40 bg-edge-bright motion-safe:animate-deploy ${SLANT} ${show}`}
+                className={`bg-edge-bright motion-safe:animate-deploy ${show}`}
               >
-                <div className={`absolute inset-x-0.5 inset-y-0 ${SLANT}`}>
-                  <Image
-                    src={unit.image}
-                    alt=""
-                    fill
-                    sizes="10rem"
-                    className="object-cover object-[50%_14%]"
-                  />
-                </div>
-              </div>
+                <Image
+                  src={unit.image}
+                  alt=""
+                  fill
+                  sizes="10rem"
+                  className="object-cover object-[50%_14%]"
+                />
+              </UnitStrip>
             ))}
-          </div>
+          </UnitStrips>
 
           {/* Shade behind the wordmark and above the tabs, over all the art. */}
           <div className="absolute inset-y-0 -left-[50vw] right-1/2 -z-10 bg-linear-to-r from-void/90 from-50% to-transparent" />
