@@ -10,6 +10,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { isOwnerNow } from "@/app/account/actions";
 import { Frame, frameStyles } from "@/components/frame";
 import { ChevronDownIcon } from "@/components/icons";
 import { VerifiedBadge } from "@/components/verified-badge";
@@ -75,11 +76,19 @@ type AccountMenuProps = {
   verified: boolean;
 };
 
+/**
+ * Whether the signed-in player is the site's owner, asked once for as long
+ * as the page stays loaded, when the menu is first opened. Signing out
+ * loads the page anew, so the answer never outlives its account.
+ */
+let ownerAsked: Promise<boolean> | undefined;
+
 function AccountMenu({ name, verified }: AccountMenuProps) {
   const id = useId();
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
+  const [owner, setOwner] = useState(false);
 
   // The menu is pinned to the screen and its button is not, so it does not
   // outlast a scroll or a change of the window's size.
@@ -149,7 +158,14 @@ function AccountMenu({ name, verified }: AccountMenuProps) {
           menu.style.top = `${box.bottom + 8}px`;
           menu.style.right = `${document.documentElement.clientWidth - box.right}px`;
         }}
-        onToggle={(event) => setOpen(event.newState === "open")}
+        onToggle={(event) => {
+          const opened = event.newState === "open";
+          setOpen(opened);
+          if (!opened) return;
+
+          ownerAsked ??= isOwnerNow().catch(() => false);
+          void ownerAsked.then(setOwner);
+        }}
         className={`${UNCOUNTED} fixed inset-auto m-0 w-56 overflow-visible border-0 bg-transparent p-0 text-text drop-shadow-[0_0.75rem_1.5rem_rgb(0_0_0/0.6)]`}
       >
         <Frame tone="lit" className="py-2">
@@ -161,6 +177,16 @@ function AccountMenu({ name, verified }: AccountMenuProps) {
           >
             My Strategies
           </Link>
+          {owner && (
+            <Link
+              href="/admin"
+              prefetch={false}
+              onClick={close}
+              className={`${ITEM} text-credit-soft`}
+            >
+              Admin
+            </Link>
+          )}
           <Link
             href="/account"
             prefetch={false}

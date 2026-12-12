@@ -21,6 +21,7 @@ import { auth } from "@/lib/server/auth";
 import { db } from "@/lib/server/db";
 import { accounts } from "@/lib/server/db/schema";
 import { accountDeleted, sendEmail } from "@/lib/server/email";
+import { isOwner } from "@/lib/owner-rule";
 import { currentUser } from "@/lib/server/session";
 import { claimUsername, removeUser } from "@/lib/server/users";
 
@@ -159,5 +160,17 @@ export async function disconnectService(
     });
   } catch {
     return FAILED;
+  }
+}
+
+/**
+ * Whether it is the site's owner asking, for the menu under their name. To
+ * anyone else it says no, and it says nothing of who the owner is.
+ */
+export async function isOwnerNow(): Promise<boolean> {
+  try {
+    return isOwner(await currentUser(), process.env.OWNER_EMAIL);
+  } catch {
+    return false;
   }
 }
