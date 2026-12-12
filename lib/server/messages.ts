@@ -146,6 +146,8 @@ export type ListedMessage = {
   answeredAt: string | null;
   /** Where the answer goes, as `k•••@proton.me`. */
   email: string;
+  /** Whether that address is the sender's own. See `PROVEN`. */
+  proven: boolean;
   /** The player who sent it, when it was sent signed in. */
   sender: {
     username: string;
@@ -153,6 +155,17 @@ export type ListedMessage = {
     verified: boolean;
   } | null;
 };
+
+/**
+ * Whether the address a message is answered at is known to be its sender's:
+ * it was sent signed in, and it is the account's address, which the account
+ * confirmed. Anything else is only what somebody typed, and may be the
+ * address of a person who never wrote. For a join of `messages m` to
+ * `users u`.
+ */
+const PROVEN = sql`(
+  u.id is not null and u.email_verified and lower(u.email) = lower(m.email)
+)`;
 
 const told = (column: string) =>
   sql.raw(
@@ -173,11 +186,12 @@ export async function listMessages(
     created_at: string;
     answered_at: string | null;
     email: string;
+    proven: boolean;
     username: string | null;
     display_username: string | null;
     verified: boolean;
   }>(sql`
-    select m.id, m.topic, m.body, m.email,
+    select m.id, m.topic, m.body, m.email, ${PROVEN} as proven,
            ${told("m.created_at")} as created_at,
            ${told("m.answered_at")} as answered_at,
            u.username, u.display_username,
@@ -194,6 +208,7 @@ export async function listMessages(
     createdAt: row.created_at,
     answeredAt: row.answered_at,
     email: maskEmail(row.email),
+    proven: row.proven,
     sender:
       row.username === null
         ? null
@@ -205,26 +220,28 @@ export async function listMessages(
   }));
 }
 
+/** A message as the reply to it needs it. */
+export type MessageToAnswer = {
+  /** Where the answer goes, in full. It is for sending that one email. */
+  email: string;
+  /** Whether that address is the sender's own. See `PROVEN`. */
+  proven: boolean;
+  topic: Topic;
+  body: string;
+  /** The sender's name as they typed it, when it was sent signed in. */
+  username: string | null;
+};
+
 /**
- * A message as the reply to it needs it: the words, and the address the
- * answer goes to in full. This is for sending that one email, and the
- * address goes nowhere else. `username` is the sender's name as they typed
- * it, when the message was sent signed in.
+ * A message with the address its answer goes to, for sending the reply. The
+ * address goes nowhere else.
  */
 export async function messageToAnswer(
   database: Database,
   id: string,
-): Promise<
-  | { email: string; topic: Topic; body: string; username: string | null }
-  | undefined
-> {
-  const [found] = await database.execute<{
-    email: string;
-    topic: Topic;
-    body: string;
-    username: string | null;
-  }>(sql`
-    select m.email, m.topic, m.body,
+): Promise<MessageToAnswer | undefined> {
+  const [found] = await database.execute<MessageToAnswer>(sql`
+    select m.email, ${PROVEN} as proven, m.topic, m.body,
            coalesce(u.display_username, u.username) as username
     from messages m
     left join users u on u.id = m.user_id
@@ -237,6 +254,7 @@ export async function messageToAnswer(
         topic: found.topic,
         body: found.body,
         username: found.username,
+        proven: found.proven,
       }
     : undefined;
 }

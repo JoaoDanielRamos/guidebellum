@@ -144,15 +144,24 @@ export function contactNotice(
 }
 
 /**
- * The owner's answer to a message from the contact box, with the message it
- * answers quoted under it. It goes out from the site's own address, which
- * takes no mail, so it says how to write back.
+ * The owner's answer to a message from the contact box. It goes out from
+ * the site's own address, which takes no mail, so it says how to write
+ * back.
+ *
+ * The message it answers is quoted under it only when `quoted` hands it
+ * over, which is when the address is known to be the sender's own. An
+ * address that somebody only typed may belong to a person who never wrote,
+ * and the site does not carry a stranger's words to them: that email says
+ * where it comes from instead.
  */
-export function reply(answer: string, message: string): Email {
+export function reply(answer: string, quoted: string | null): Email {
   return written("An answer from Guidebellum", [
     answer,
-    "You wrote:",
-    { quote: message },
+    ...(quoted === null
+      ? [
+          "This answers a message sent through the Guidebellum contact box, which gave this address for the answer. If it was not you, ignore this email.",
+        ]
+      : ["You wrote:", { quote: quoted }]),
     "This address takes no replies. To write back, use the contact box:",
     { link: `${SITE_URL}/contact` },
   ]);

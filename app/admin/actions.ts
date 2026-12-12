@@ -179,8 +179,9 @@ export async function deleteUserAsOwner(
 
 /**
  * Answers a message from the contact box. The reply goes out from the
- * site's own address with the message quoted under it, and the message is
- * marked as answered once it went.
+ * site's own address, and the message is marked as answered once it went.
+ * The message is quoted under the reply only when its address is known to
+ * be the sender's own.
  */
 export async function replyToMessage(
   messageId: string,
@@ -201,7 +202,7 @@ export async function replyToMessage(
 
     const sent = await sendEmail({
       to: message.email,
-      ...reply(answer, message.body),
+      ...reply(answer, message.proven ? message.body : null),
     });
     if (!sent) {
       return { error: "The reply could not be sent. Try again in a moment." };

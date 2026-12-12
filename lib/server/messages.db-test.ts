@@ -68,12 +68,11 @@ describe(
 
     beforeEach(async () => {
       await reset();
-      await db
-        .insert(users)
-        .values([
-          player("a", "Alpha", { verifiedAt: new Date() }),
-          player("b", "Bravo"),
-        ]);
+      await db.insert(users).values([
+        // Alpha's address is confirmed. Bravo's is not.
+        player("a", "Alpha", { verifiedAt: new Date(), emailVerified: true }),
+        player("b", "Bravo"),
+      ]);
     });
 
     it("stores a message under an id of its own", async () => {
@@ -219,8 +218,14 @@ describe(
         createdAt: "2026-12-01T05:00:00.000Z",
         answeredAt: null,
         email: "a•••@example.test",
+        proven: true,
         sender: { username: "alpha", displayUsername: "Alpha", verified: true },
       });
+      // Bravo never confirmed theirs, and a visitor's is only what they typed.
+      assert.deepEqual(
+        listed.map(({ proven }) => proven),
+        [true, false, true, false],
+      );
       assert.deepEqual(
         [listed[2].answeredAt, listed[3].email, listed[3].sender],
         ["2026-12-01T04:00:00.000Z", "k•••@proton.test", null],
@@ -251,13 +256,34 @@ describe(
         topic: "verified",
         body: "It is me.",
         username: "Alpha",
+        proven: true,
       });
       const visitor = await messageToAnswer(db, "m2");
       assert.deepEqual(
-        [visitor?.email, visitor?.username],
-        ["Kestrel@proton.test", null],
+        [visitor?.email, visitor?.username, visitor?.proven],
+        ["Kestrel@proton.test", null, false],
       );
       assert.equal(await messageToAnswer(db, "nothing"), undefined);
+    });
+
+    it("takes an address as the sender's own only when their account confirmed it", async () => {
+      await db.insert(messages).values([
+        // Signed in, with an address nobody confirmed.
+        { id: "m1", ...from("b") },
+        // Signed in, answered at another address than the account's.
+        { id: "m2", ...from("a", { email: "someone@else.test" }) },
+        // The account's own, in other capitals.
+        { id: "m3", ...from("a", { email: "A@Example.Test" }) },
+      ]);
+
+      assert.deepEqual(
+        await Promise.all(
+          ["m1", "m2", "m3"].map(
+            async (id) => (await messageToAnswer(db, id))?.proven,
+          ),
+        ),
+        [false, false, true],
+      );
     });
   },
 );

@@ -127,6 +127,11 @@ export function AdminMessages({ messages, from }: AdminMessagesProps) {
                       forget();
                     }}
                     counter={{ value: lengthOf(draft), max: MESSAGE_MAX }}
+                    hint={
+                      message.proven
+                        ? undefined
+                        : "Nobody confirmed this address, so the reply goes without their message under it."
+                    }
                     error={
                       said?.at === id && said.wrong ? said.words : undefined
                     }
