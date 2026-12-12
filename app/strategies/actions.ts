@@ -16,12 +16,16 @@ import {
   updateWords,
   type Author,
 } from "@/lib/server/strategies";
+import { castVote, votesOf, type Stand } from "@/lib/server/votes";
 import {
   canTakePart,
   checkWords,
   DAILY_CAP,
   isStrategyId,
+  isVote,
+  MY_VOTES_MAX,
   readBoard,
+  type Vote,
 } from "@/lib/strategy-rules";
 
 /** Why an action did nothing, and which of the form's fields it is about. */
@@ -39,8 +43,11 @@ const NOT_SAVING: Refused = {
 const NOT_YOURS: Refused = {
   error: "That strategy is gone, or it is not yours to change.",
 };
+const NO_VOTE: Refused = {
+  error: "That strategy is gone, or it is your own.",
+};
 
-/** Why whoever is asking may not publish, or nothing when they may. */
+/** Why whoever is asking may not publish or vote, or nothing when they may. */
 function barred(user: SessionUser | null): Refused | undefined {
   if (!user) return SIGNED_OUT;
 
@@ -190,5 +197,56 @@ export async function strategyForEditing(
   } catch (error) {
     failed("Reading a strategy for the planner", error);
     return null;
+  }
+}
+
+/**
+ * Casts the vote of whoever is asking on a strategy: up, down, or taken
+ * back with 0. It answers with the new score, which is counted from the
+ * votes as this one is written. Nothing kept is thrown away for it: what
+ * other visitors see catches up within the minute their answers are kept.
+ */
+export async function vote(
+  id: string,
+  value: Vote,
+): Promise<{ score: number } | Refused> {
+  const user = await currentUser();
+  if (!user) return { error: "Sign in to vote." };
+  const refused = barred(user);
+  if (refused) return refused;
+  if (!isStrategyId(id) || !isVote(value)) return NO_VOTE;
+
+  try {
+    const score = await castVote(db, id, user.id, value);
+
+    return score === null ? NO_VOTE : { score };
+  } catch (error) {
+    failed("Voting", error);
+    return FAILED;
+  }
+}
+
+/**
+ * How whoever is asking stands to the strategies a page shows: the vote
+ * they cast on each, or that it is their own. A page asks from a browser
+ * that someone signed in on, and gets nothing for anyone else, so the page
+ * itself stays the same for everyone.
+ */
+export async function myVotes(ids: string[]): Promise<Record<string, Stand>> {
+  if (
+    !Array.isArray(ids) ||
+    ids.length > MY_VOTES_MAX ||
+    !ids.every(isStrategyId)
+  ) {
+    return {};
+  }
+
+  try {
+    const user = await currentUser();
+
+    return user ? await votesOf(db, user.id, [...new Set(ids)]) : {};
+  } catch (error) {
+    failed("Reading a player's votes", error);
+    return {};
   }
 }

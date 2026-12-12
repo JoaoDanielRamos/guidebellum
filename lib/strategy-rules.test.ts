@@ -16,6 +16,7 @@ import {
   decodeCursor,
   encodeCursor,
   isStrategyId,
+  isVote,
   lengthOf,
   listQueryString,
   newId,
@@ -427,4 +428,11 @@ test("no more ids are read at once than a page ever holds", () => {
     MY_VOTES_MAX,
   );
   assert.equal(readIds(ids.join(",")), undefined);
+});
+
+test("a vote is up, down or taken back, and nothing else", () => {
+  for (const value of [1, -1, 0]) assert.equal(isVote(value), true);
+  for (const value of [2, -2, 0.5, "1", null, undefined, true, NaN, [1]]) {
+    assert.equal(isVote(value), false);
+  }
 });

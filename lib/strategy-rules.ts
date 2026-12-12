@@ -28,6 +28,14 @@ export const PAGE_SIZE = 24;
 /** The most strategies a player's own votes are asked about at once. */
 export const MY_VOTES_MAX = 2 * PAGE_SIZE;
 
+/** A vote as it is cast: up, down, or taken back. */
+export type Vote = 1 | -1 | 0;
+
+/** Whether a value is a vote. What a browser sends is not known to be one. */
+export function isVote(value: unknown): value is Vote {
+  return value === 1 || value === -1 || value === 0;
+}
+
 /**
  * How long a text is, as the database counts it: by character, where an
  * emoji is one and not the two that a string's own length makes of it.
