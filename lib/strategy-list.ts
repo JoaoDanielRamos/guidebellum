@@ -1,4 +1,4 @@
-import type { StrategyListing } from "./server/strategies.ts";
+import type { Player, StrategyListing } from "./server/strategies.ts";
 import type { RowParts } from "./strategy-parts.ts";
 
 /**
@@ -9,8 +9,15 @@ import type { RowParts } from "./strategy-parts.ts";
 export type ListedStrategy = Omit<StrategyListing, "code"> &
   RowParts & { thumb: string };
 
-/** A stretch of a list, and the place the next one goes on from, if any. */
-export type ListAnswer = { items: ListedStrategy[]; next?: string };
+/**
+ * A stretch of a list, and the place the next one goes on from, if any. A
+ * list of one player's strategies says who the player is.
+ */
+export type ListAnswer = {
+  items: ListedStrategy[];
+  next?: string;
+  player?: Player;
+};
 
 /** The pictures and names a row draws, by the ids a listed strategy has. */
 export type RowArt = {

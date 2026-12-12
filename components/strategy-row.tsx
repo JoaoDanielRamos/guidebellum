@@ -152,7 +152,7 @@ export function StrategyRow({
           <div className="col-span-full flex flex-wrap items-center gap-x-5 gap-y-2 text-base">
             <p className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
               <Link
-                href={`/players/${author.username}`}
+                href={`/players/${author.displayUsername}`}
                 prefetch={false}
                 className="text-sky underline-offset-4 hover:underline"
               >

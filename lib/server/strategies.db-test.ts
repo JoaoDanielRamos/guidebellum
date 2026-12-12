@@ -9,6 +9,7 @@ import { testDb } from "./db/test-db.ts";
 import {
   countRecent,
   deleteOwnStrategy,
+  getPlayer,
   getStrategyPage,
   insertStrategy,
   isLive,
@@ -548,6 +549,54 @@ describe(
       });
       assert.equal(items[1].firstLine, null);
       assert.equal(items[2].firstLine, "x".repeat(200));
+    });
+
+    it("reads a player for their page, whatever capitals the name comes in", async () => {
+      await db.insert(strategies).values([
+        { ...row("one", "a"), score: 12 },
+        { ...row("two", "a"), score: -2 },
+        { ...row("hidden", "a", { hiddenAt: LONG_AGO }), score: 40 },
+        { ...row("theirs", "b"), score: 5 },
+      ]);
+      await db
+        .update(users)
+        .set({ createdAt: new Date("2026-11-30T23:30:00Z") })
+        .where(eq(users.id, "a"));
+
+      const alpha = {
+        displayUsername: "Alpha",
+        verified: true,
+        joinedAt: "2026-11-30T23:30:00.000Z",
+        count: 2,
+        total: 10,
+      };
+      assert.deepEqual(await getPlayer(db, "alpha"), alpha);
+      assert.deepEqual(await getPlayer(db, "ALPHA"), alpha);
+
+      const bravo = await getPlayer(db, "Bravo");
+      assert.deepEqual(
+        { ...bravo, joinedAt: "" },
+        {
+          displayUsername: "Bravo",
+          verified: false,
+          joinedAt: "",
+          count: 1,
+          total: 5,
+        },
+      );
+    });
+
+    it("has no player for a name nobody has, or for what is no name", async () => {
+      await db
+        .insert(users)
+        .values([{ id: "c", name: "Nameless", email: "c@example.test" }]);
+
+      assert.equal(await getPlayer(db, "charlie"), null);
+      assert.equal(await getPlayer(db, ""), null);
+      assert.equal(await getPlayer(db, "al"), null);
+      assert.equal(await getPlayer(db, "a".repeat(21)), null);
+      assert.equal(await getPlayer(db, "alpha'; --"), null);
+      assert.equal(await getPlayer(db, "a@example.test"), null);
     });
   },
 );

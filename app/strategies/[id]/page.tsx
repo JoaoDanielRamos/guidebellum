@@ -117,7 +117,7 @@ function Byline({ author }: { author: Author }) {
   return (
     <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
       <Link
-        href={`/players/${author.username}`}
+        href={`/players/${author.displayUsername}`}
         prefetch={false}
         className={LINK}
       >

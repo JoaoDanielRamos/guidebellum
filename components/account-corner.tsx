@@ -70,14 +70,12 @@ function SignedOut() {
 }
 
 type AccountMenuProps = {
-  /** The username as its owner typed it. */
+  /** The username as its owner typed it, which is how their page's address has it. */
   name: string;
-  /** The same in small letters, as addresses have it. */
-  slug: string;
   verified: boolean;
 };
 
-function AccountMenu({ name, slug, verified }: AccountMenuProps) {
+function AccountMenu({ name, verified }: AccountMenuProps) {
   const id = useId();
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -156,7 +154,7 @@ function AccountMenu({ name, slug, verified }: AccountMenuProps) {
       >
         <Frame tone="lit" className="py-2">
           <Link
-            href={`/players/${slug}`}
+            href={`/players/${name}`}
             prefetch={false}
             onClick={close}
             className={ITEM}
@@ -211,7 +209,6 @@ function SignedIn() {
   return (
     <AccountMenu
       name={user.displayUsername ?? user.username}
-      slug={user.username}
       verified={Boolean(user.verifiedAt)}
     />
   );

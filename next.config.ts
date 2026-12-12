@@ -43,6 +43,10 @@ const nextConfig: NextConfig = {
       destination: "/board-card/:code",
     },
     { source: "/board/:layout+", destination: "/board" },
+    // A player's address is `/players/` and their username. All of them are
+    // the one player page, which reads the name in the browser: a page for
+    // each name would be stored once for every address anyone opens.
+    { source: "/players/:username", destination: "/players" },
     // What the browser sends to `/relay` goes on to PostHog. See `lib/analytics.ts`.
     {
       source: "/relay/static/:path*",

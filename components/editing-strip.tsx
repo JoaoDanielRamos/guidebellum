@@ -155,7 +155,7 @@ export function EditingStrip({
             <span>
               by{" "}
               <Link
-                href={`/players/${strategy.author.username}`}
+                href={`/players/${strategy.author.displayUsername}`}
                 className="ph-no-capture text-sky hover:text-white"
               >
                 {strategy.author.displayUsername}
