@@ -67,19 +67,31 @@ const escaped = (text: string) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-/** An email of a few plain paragraphs, any of which may be a link. */
-function written(subject: string, parts: (string | { link: string })[]): Email {
+/** Words with the lines they were written in. */
+const inLines = (text: string) => escaped(text).replace(/\n/g, "<br>");
+
+type Part = string | { link: string } | { quote: string };
+
+/**
+ * An email of a few plain paragraphs, any of which may be a link, or words
+ * of someone else's set apart as a quote.
+ */
+function written(subject: string, parts: Part[]): Email {
   return {
     subject,
     text: parts
-      .map((part) => (typeof part === "string" ? part : part.link))
+      .map((part) => {
+        if (typeof part === "string") return part;
+        return "link" in part ? part.link : part.quote.replace(/^/gm, "> ");
+      })
       .join("\n\n"),
     html: parts
-      .map((part) =>
-        typeof part === "string"
-          ? `<p>${escaped(part)}</p>`
-          : `<p><a href="${escaped(part.link)}">${escaped(part.link)}</a></p>`,
-      )
+      .map((part) => {
+        if (typeof part === "string") return `<p>${inLines(part)}</p>`;
+        return "link" in part
+          ? `<p><a href="${escaped(part.link)}">${escaped(part.link)}</a></p>`
+          : `<blockquote>${inLines(part.quote)}</blockquote>`;
+      })
       .join("\n"),
   };
 }
@@ -128,5 +140,20 @@ export function contactNotice(
       : `${who} sent a message through the contact box.`,
     "Read and answer it on the Admin page:",
     { link: adminUrl },
+  ]);
+}
+
+/**
+ * The owner's answer to a message from the contact box, with the message it
+ * answers quoted under it. It goes out from the site's own address, which
+ * takes no mail, so it says how to write back.
+ */
+export function reply(answer: string, message: string): Email {
+  return written("An answer from Guidebellum", [
+    answer,
+    "You wrote:",
+    { quote: message },
+    "This address takes no replies. To write back, use the contact box:",
+    { link: `${SITE_URL}/contact` },
   ]);
 }

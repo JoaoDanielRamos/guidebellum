@@ -13,6 +13,7 @@ import {
   insertMessage,
   listMessages,
   markAnswered,
+  messageToAnswer,
   recentCount,
 } from "./messages.ts";
 
@@ -237,6 +238,26 @@ describe(
       assert.equal(await deleteMessageRow(db, "nothing"), false);
       assert.equal(await deleteMessageRow(db, "m1"), true);
       assert.deepEqual(await all(), []);
+    });
+
+    it("hands a message over to be answered, with where the answer goes", async () => {
+      await db.insert(messages).values([
+        { id: "m1", ...from("a", { topic: "verified", body: "It is me." }) },
+        { id: "m2", ...from(null, { email: "Kestrel@proton.test" }) },
+      ]);
+
+      assert.deepEqual(await messageToAnswer(db, "m1"), {
+        email: "a@example.test",
+        topic: "verified",
+        body: "It is me.",
+        username: "Alpha",
+      });
+      const visitor = await messageToAnswer(db, "m2");
+      assert.deepEqual(
+        [visitor?.email, visitor?.username],
+        ["Kestrel@proton.test", null],
+      );
+      assert.equal(await messageToAnswer(db, "nothing"), undefined);
     });
   },
 );

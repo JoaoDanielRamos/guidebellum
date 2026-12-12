@@ -205,6 +205,42 @@ export async function listMessages(
   }));
 }
 
+/**
+ * A message as the reply to it needs it: the words, and the address the
+ * answer goes to in full. This is for sending that one email, and the
+ * address goes nowhere else. `username` is the sender's name as they typed
+ * it, when the message was sent signed in.
+ */
+export async function messageToAnswer(
+  database: Database,
+  id: string,
+): Promise<
+  | { email: string; topic: Topic; body: string; username: string | null }
+  | undefined
+> {
+  const [found] = await database.execute<{
+    email: string;
+    topic: Topic;
+    body: string;
+    username: string | null;
+  }>(sql`
+    select m.email, m.topic, m.body,
+           coalesce(u.display_username, u.username) as username
+    from messages m
+    left join users u on u.id = m.user_id
+    where m.id = ${id}
+  `);
+
+  return found
+    ? {
+        email: found.email,
+        topic: found.topic,
+        body: found.body,
+        username: found.username,
+      }
+    : undefined;
+}
+
 /** Notes that a message was answered. It says whether there was such a message. */
 export async function markAnswered(
   database: Database,
