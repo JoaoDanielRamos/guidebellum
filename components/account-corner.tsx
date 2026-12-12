@@ -2,17 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  type FocusEvent,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { isOwnerNow } from "@/app/account/actions";
 import { Frame, frameStyles } from "@/components/frame";
 import { ChevronDownIcon } from "@/components/icons";
+import {
+  MENU_ITEM as ITEM,
+  MENU_PANEL,
+  usePopoverMenu,
+} from "@/components/popover-menu";
 import { VerifiedBadge } from "@/components/verified-badge";
 import { withNext } from "@/lib/account-rules";
 import { authClient } from "@/lib/auth-client";
@@ -20,8 +18,6 @@ import { forgetHint, useSignedInHint } from "@/lib/signed-in-hint";
 
 const HEIGHT = "h-9 sm:h-10";
 const PLATE = `${frameStyles({ shape: "button", tone: "raised" })} flex ${HEIGHT} items-center px-3 font-display text-sm whitespace-nowrap text-sky transition-colors hover:text-white hover:before:bg-edge-bright sm:px-4`;
-const ITEM =
-  "block w-full px-4 py-2 text-left text-lg hover:bg-panel hover:text-white";
 
 /**
  * Visits are counted without knowing who makes them, and a click is recorded
@@ -84,34 +80,8 @@ type AccountMenuProps = {
 let ownerAsked: Promise<boolean> | undefined;
 
 function AccountMenu({ name, verified }: AccountMenuProps) {
-  const id = useId();
-  const button = useRef<HTMLButtonElement>(null);
-  const panel = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState(false);
+  const { open, close, button, panel } = usePopoverMenu();
   const [owner, setOwner] = useState(false);
-
-  // The menu is pinned to the screen and its button is not, so it does not
-  // outlast a scroll or a change of the window's size.
-  useEffect(() => {
-    if (!open) return;
-
-    const close = () => panel.current?.hidePopover();
-    window.addEventListener("scroll", close, { passive: true });
-    window.addEventListener("resize", close);
-    return () => {
-      window.removeEventListener("scroll", close);
-      window.removeEventListener("resize", close);
-    };
-  }, [open]);
-
-  const close = () => panel.current?.hidePopover();
-
-  // Moving on with the keyboard puts the menu away, as a press elsewhere does.
-  function leave(event: FocusEvent) {
-    const to = event.relatedTarget;
-    if (!(to instanceof Node)) return;
-    if (to !== button.current && !panel.current?.contains(to)) close();
-  }
 
   async function signOut() {
     try {
@@ -125,11 +95,8 @@ function AccountMenu({ name, verified }: AccountMenuProps) {
   return (
     <>
       <button
-        ref={button}
+        {...button}
         type="button"
-        popoverTarget={id}
-        aria-expanded={open}
-        onBlur={leave}
         className={`${UNCOUNTED} ${frameStyles({ shape: "button", tone: open ? "picked" : "raised" })} flex ${HEIGHT} items-center gap-2 pr-3 pl-4 text-lg whitespace-nowrap text-white hover:before:bg-edge-bright`}
       >
         <span className="max-w-24 truncate sm:max-w-40 lg:max-w-none">
@@ -140,33 +107,17 @@ function AccountMenu({ name, verified }: AccountMenuProps) {
         <ChevronDownIcon className="size-3.5 shrink-0 text-sky" />
       </button>
 
-      {/*
-       * The browser's own popover: it lies over the whole page, where the
-       * header cannot cut it off, closes on Escape or a press elsewhere, and
-       * comes right after its button for the keyboard.
-       */}
+      {/* The header cannot cut it off: it lies over the whole page. */}
       <div
-        ref={panel}
-        id={id}
-        popover="auto"
-        onBlur={leave}
-        onBeforeToggle={(event) => {
-          if (event.newState !== "open" || !button.current) return;
-
-          const box = button.current.getBoundingClientRect();
-          const menu = event.currentTarget;
-          menu.style.top = `${box.bottom + 8}px`;
-          menu.style.right = `${document.documentElement.clientWidth - box.right}px`;
-        }}
+        {...panel}
         onToggle={(event) => {
-          const opened = event.newState === "open";
-          setOpen(opened);
-          if (!opened) return;
+          panel.onToggle(event);
+          if (event.newState !== "open") return;
 
           ownerAsked ??= isOwnerNow().catch(() => false);
           void ownerAsked.then(setOwner);
         }}
-        className={`${UNCOUNTED} fixed inset-auto m-0 w-56 overflow-visible border-0 bg-transparent p-0 text-text drop-shadow-[0_0.75rem_1.5rem_rgb(0_0_0/0.6)]`}
+        className={`${UNCOUNTED} ${MENU_PANEL} w-56`}
       >
         <Frame tone="lit" className="py-2">
           <Link
