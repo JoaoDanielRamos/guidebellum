@@ -4,7 +4,12 @@ import { useEffect, useState, type SubmitEvent } from "react";
 import { setUsername } from "@/app/account/actions";
 import { Button } from "@/components/button";
 import { TextField } from "@/components/text-field";
-import { USERNAME, USERNAME_TAKEN, usernameProblem } from "@/lib/account-rules";
+import {
+  USERNAME,
+  USERNAME_HOLD_DAYS,
+  USERNAME_TAKEN,
+  usernameProblem,
+} from "@/lib/account-rules";
 import { authClient, FAILED } from "@/lib/auth-client";
 
 /** How long typing has to rest before a name is asked about. */
@@ -113,7 +118,7 @@ export function WelcomeForm({ next, suggestion = "" }: WelcomeFormProps) {
         onBlur={() => setNameLeft(true)}
         error={nameError}
         ok={nameOk}
-        hint={`${USERNAME.min} to ${USERNAME.max} letters, numbers, _ or -. It cannot be changed later.`}
+        hint={`${USERNAME.min} to ${USERNAME.max} letters, numbers, _ or -. It can be changed after ${USERNAME_HOLD_DAYS} days.`}
       />
 
       {problem && (

@@ -11,6 +11,9 @@ import {
   SERVICE_NAMES,
   SERVICES,
   serviceProblem,
+  USERNAME_HOLD_DAYS,
+  usernameHeld,
+  usernameHeldUntil,
   withNext,
 } from "@/lib/account-rules";
 import { db } from "@/lib/server/db";
@@ -18,6 +21,7 @@ import { servicesSetUp } from "@/lib/server/env";
 import { currentUser } from "@/lib/server/session";
 import { strategyCount } from "@/lib/server/users";
 import { PasswordButton } from "./add-password";
+import { ChangeUsername } from "./change-username";
 import { DeleteAccount } from "./delete-account";
 import { ConnectService, DisconnectService, TripNoted } from "./sign-in-ways";
 
@@ -73,6 +77,8 @@ async function Body({
   if (!name) redirect("/welcome");
 
   const takes = taken(await strategyCount(db, user.id));
+  // A username stays for a while from when it was picked.
+  const heldUntil = usernameHeldUntil(user.usernameChangedAt ?? user.joinedAt);
 
   const hasEmail = !isPlaceholderEmail(user.email);
   const waysIn = Object.values(user.ways).filter(Boolean).length;
@@ -97,12 +103,32 @@ async function Body({
     <div className="ph-no-capture mt-6 space-y-5">
       <Frame className="p-6">
         <Label>Profile</Label>
-        <p className="mt-4 flex flex-wrap items-center gap-2 font-display text-2xl text-white">
-          {name}
-          {user.verified && <VerifiedBadge />}
-        </p>
-        <p className="text-base text-text-dim">
-          Joined {MONTH.format(user.joinedAt)} · Usernames cannot be changed.
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+          <p className="flex flex-wrap items-center gap-2 font-display text-2xl text-white">
+            {name}
+            {user.verified && <VerifiedBadge />}
+          </p>
+          {!user.verified && !heldUntil && <ChangeUsername current={name} />}
+        </div>
+        <p className="mt-1 text-base text-text-dim">
+          Joined {MONTH.format(user.joinedAt)} ·{" "}
+          {user.verified ? (
+            <>
+              A verified username stays as it is. To change it,{" "}
+              <Link
+                href="/contact"
+                prefetch={false}
+                className="text-sky underline underline-offset-4 hover:text-white"
+              >
+                write to us
+              </Link>
+              .
+            </>
+          ) : heldUntil ? (
+            usernameHeld(heldUntil)
+          ) : (
+            `A changed username stays for ${USERNAME_HOLD_DAYS} days.`
+          )}
         </p>
         <p className="mt-4 text-base text-text-dim">
           Known in the community?{" "}

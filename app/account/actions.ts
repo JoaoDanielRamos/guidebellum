@@ -12,7 +12,10 @@ import {
   NOT_RECENT,
   passwordsProblem,
   SERVICE_NAMES,
+  USERNAME_SAME,
   USERNAME_TAKEN,
+  USERNAME_VERIFIED,
+  usernameHeld,
   usernameProblem,
   type Service,
 } from "@/lib/account-rules";
@@ -23,7 +26,7 @@ import { accounts } from "@/lib/server/db/schema";
 import { accountDeleted, sendEmail } from "@/lib/server/email";
 import { isOwner } from "@/lib/owner-rule";
 import { currentUser } from "@/lib/server/session";
-import { claimUsername, removeUser } from "@/lib/server/users";
+import { claimUsername, removeUser, renameUser } from "@/lib/server/users";
 
 type Refused = { error: string };
 
@@ -89,6 +92,43 @@ export async function setUsername(name: string): Promise<Refused | void> {
   if (outcome === "named") return { error: "You already have a username." };
 
   // The copy of the session kept in a cookie has no username yet. Asking the
+  // database again writes a new one.
+  await currentUser();
+}
+
+/**
+ * Gives whoever asks another username in place of the one they have. A
+ * name stays for 15 days from when it was picked, and a verified one until
+ * the badge goes.
+ */
+export async function changeUsername(name: string): Promise<Refused | void> {
+  const user = await currentUser();
+  if (!user) return SIGNED_OUT;
+  if (typeof name !== "string") return FAILED;
+
+  const problem = usernameProblem(name);
+  if (problem) return { error: problem };
+
+  const outcome = await renameUser(db, user.id, name);
+  if ("refused" in outcome) {
+    switch (outcome.refused) {
+      case "taken":
+        return { error: USERNAME_TAKEN };
+      case "same":
+        return { error: USERNAME_SAME };
+      case "verified":
+        return { error: USERNAME_VERIFIED };
+      case "held":
+        return { error: usernameHeld(new Date(outcome.until)) };
+      default:
+        return FAILED;
+    }
+  }
+
+  // Every kept page that names the player.
+  for (const id of outcome.renamed.strategyIds) updateTag(strategyTag(id));
+
+  // The copy of the session kept in a cookie has the old name. Asking the
   // database again writes a new one.
   await currentUser();
 }

@@ -12,6 +12,7 @@ import {
   passwordsProblem,
   safeNext,
   USERNAME,
+  USERNAME_HOLD_DAYS,
   USERNAME_TAKEN,
   usernameProblem,
   withNext,
@@ -147,7 +148,7 @@ export function SignUpForm({ providers }: SignUpFormProps) {
           onBlur={() => setNameLeft(true)}
           error={nameError}
           ok={nameOk}
-          hint={`${USERNAME.min} to ${USERNAME.max} letters, numbers, _ or -. It cannot be changed later.`}
+          hint={`${USERNAME.min} to ${USERNAME.max} letters, numbers, _ or -. It can be changed after ${USERNAME_HOLD_DAYS} days.`}
         />
         <TextField
           label="Email"
