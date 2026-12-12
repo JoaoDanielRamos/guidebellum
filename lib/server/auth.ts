@@ -39,7 +39,7 @@ const DAY = 24 * HOUR;
  * address per branch, which the host gives, so only local work and
  * production have to set theirs.
  */
-function siteAddress(): string {
+export function siteAddress(): string {
   if (process.env.BETTER_AUTH_URL?.trim()) return env("BETTER_AUTH_URL");
 
   const branch = process.env.VERCEL_BRANCH_URL?.trim();

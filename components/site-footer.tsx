@@ -19,7 +19,10 @@ const OFFICIAL = [
 ];
 
 // What the site says about itself.
-const ABOUT = [{ href: "/privacy", label: "Privacy" }];
+const ABOUT = [
+  { href: "/contact", label: "Contact" },
+  { href: "/privacy", label: "Privacy" },
+];
 
 const HEADING = "font-display text-base text-white";
 // As a block of its own a link is as tall as its line, which is enough to press.

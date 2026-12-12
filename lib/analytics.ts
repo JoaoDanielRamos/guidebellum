@@ -101,6 +101,8 @@ type Events = {
   };
   /** A vote on a strategy: up, down, or taken back with 0. */
   strategy_voted: { value: 1 | -1 | 0 };
+  /** A message sent through the contact box. */
+  contact_sent: { topic: "verified" | "other"; signed_in: boolean };
   /** A link followed to one of the stores that carry the game. */
   store_link_followed: {
     store: "steam" | "epic_games";

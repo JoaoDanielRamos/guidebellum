@@ -2,6 +2,7 @@ import "server-only";
 
 import { Resend } from "resend";
 
+import type { Topic } from "../contact-rules.ts";
 import { SITE_URL } from "../site.ts";
 import { env } from "./env.ts";
 
@@ -107,5 +108,25 @@ export function accountDeleted(): Email {
     "Your Guidebellum account was deleted, with its strategies and its votes. Nothing of it is kept.",
     "If you did not ask for this, tell us through the contact box:",
     { link: `${SITE_URL}/contact` },
+  ]);
+}
+
+/**
+ * Sent to the site's owner when a message comes in through the contact box.
+ * It says that there is one and where to read it, and holds neither the
+ * message nor the address of whoever sent it. `from` is a player's name.
+ */
+export function contactNotice(
+  message: { topic: Topic; from: string | null },
+  adminUrl: string,
+): Email {
+  const who = message.from ?? "A visitor";
+
+  return written("New message on Guidebellum", [
+    message.topic === "verified"
+      ? `${who} asked for the Verified badge.`
+      : `${who} sent a message through the contact box.`,
+    "Read and answer it on the Admin page:",
+    { link: adminUrl },
   ]);
 }
