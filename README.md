@@ -106,7 +106,7 @@ Some accounts carry a Verified badge. It says the account belongs to someone kno
 
 The planner is opened from the Strategies tab. New Strategy starts an empty board, and Edit This Board on a strategy opens a copy of that one. A board's link opens it as well.
 
-The battlefield from above, square for square: your field with its two towers and the buildings a match starts with, the enemy's field across from it with theirs, and the flanks. Pick 1v1, 2v2 or 2v2 Compact, and in 2v2 which side of the team you are on. Then set squads down the way you would in a match. On a wide screen the board takes the room the screen has, past the column the other pages keep to.
+The battlefield from above, square for square: your field with its two towers and the buildings a match starts with, the enemy's field across from it with theirs, and the flanks. Pick 1v1, 2v2 or 2v2 Compact, and in 2v2 which side of the team you are on. Then set squads down the way you would in a match. A square is 10 m, and the ground is marked the way the game marks its own: a landing pad between the two towers, and a line down the middle of each field with arrowheads towards the other side. On a wide screen the board takes the room the screen has, past the column the other pages keep to.
 
 A squad takes the squares the game gives it, five by two for a pack of Crawlers and seven by seven for a War Factory, and it can be turned a quarter, which is what the game calls switching formation. It shows its unit's portrait, and the board names the squad the pointer rests on. As in the game, a squad cannot stand on another squad, on a Command Center or Research Center or on a building, and it cannot stick out of a field or a flank.
 
