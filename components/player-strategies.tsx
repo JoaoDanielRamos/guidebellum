@@ -217,7 +217,6 @@ export function PlayerStrategies({
 
       <StrategyRows
         rows={rows}
-        ranked={sort === "top"}
         current={current}
         boards={boards}
         art={art}

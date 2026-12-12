@@ -16,8 +16,6 @@ const TAG =
 
 type StrategyRowProps = {
   strategy: ListedStrategy;
-  /** Its place in a list that has the best first. */
-  rank?: number;
   /** The name of its board. */
   board: string;
   /** The game's update of the day. One saved in an older update says so quietly. */
@@ -35,7 +33,6 @@ type StrategyRowProps = {
  */
 export function StrategyRow({
   strategy,
-  rank,
   board,
   current,
   art,
@@ -75,20 +72,9 @@ export function StrategyRow({
       {/*
        * On a phone the picture, the title and the score share the first
        * line, and the rest runs under them at the row's full width. From
-       * `md` up it is one line: rank, picture, words, score.
+       * `md` up it is one line: picture, words, score.
        */}
       <div className="relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2.5 p-3 md:flex md:items-stretch md:gap-5 md:pr-4">
-        {rank !== undefined && (
-          <p
-            className={`hidden w-11 shrink-0 items-center justify-center font-display text-4xl md:flex ${
-              rank <= STRIPS ? "text-ice" : "text-edge"
-            }`}
-          >
-            <span className="sr-only">Number </span>
-            {rank}
-          </p>
-        )}
-
         {/* The title beside it is the link a keyboard and a screen reader take. */}
         <Link
           href={href}
@@ -111,14 +97,6 @@ export function StrategyRow({
         <div className="contents md:flex md:min-w-0 md:flex-1 md:flex-col md:justify-center md:gap-2.5 md:pr-6">
           <div className="flex min-w-0 flex-col gap-2 md:gap-2.5">
             <p className="flex flex-wrap gap-1.5">
-              {rank !== undefined && (
-                <span
-                  aria-hidden="true"
-                  className={`${TAG} border-edge-bright/60 text-ice md:hidden`}
-                >
-                  #{rank}
-                </span>
-              )}
               <span className={`${TAG} border-edge text-text-dim`}>
                 {board}
               </span>

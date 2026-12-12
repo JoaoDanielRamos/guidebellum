@@ -177,7 +177,6 @@ export function StrategyList({ current, boards, art }: StrategyListProps) {
       <Toolbar query={query} current={current} boards={boards} show={show} />
       <StrategyRows
         rows={rows}
-        ranked={query.sort === "top"}
         current={current}
         boards={boards}
         art={art}

@@ -154,8 +154,6 @@ export function Notice({
 
 type StrategyRowsProps = {
   rows: Rows;
-  /** Set where the best come first: each row then says its place. */
-  ranked: boolean;
   /** The name of the game's update of the day. */
   current: string;
   /** The boards a strategy can be on, for their names. */
@@ -173,7 +171,6 @@ type StrategyRowsProps = {
  */
 export function StrategyRows({
   rows,
-  ranked,
   current,
   boards,
   art,
@@ -203,7 +200,6 @@ export function StrategyRows({
           <StrategyRow
             key={strategy.id}
             strategy={strategy}
-            rank={ranked ? at + 1 : undefined}
             board={
               boards.find(({ id }) => id === strategy.board)?.name ??
               strategy.board
