@@ -5,7 +5,7 @@ import { tables } from "@/lib/board-tables";
 import { strategyTag } from "@/lib/cache-tags";
 import { patch } from "@/lib/patch";
 import { db } from "@/lib/server/db";
-import { withinLimit } from "@/lib/server/limits";
+import { limitKey, withinLimit } from "@/lib/server/limits";
 import { failed } from "@/lib/server/log";
 import { currentUser, type SessionUser } from "@/lib/server/session";
 import {
@@ -58,7 +58,7 @@ const SLOW_DOWN: Refused = { error: TOO_FAST };
  * change. Votes are counted apart from changes.
  */
 const mayEdit = (userId: string) =>
-  withinLimit(db, `site|edit|${userId}`, EDIT_LIMIT);
+  withinLimit(db, limitKey("edit", userId), EDIT_LIMIT);
 
 /** Why whoever is asking may not publish or vote, or nothing when they may. */
 function barred(user: SessionUser | null): Refused | undefined {
@@ -282,7 +282,7 @@ export async function vote(
   if (!isStrategyId(id) || !isVote(value)) return NO_VOTE;
 
   try {
-    if (!(await withinLimit(db, `site|vote|${user.id}`, VOTE_LIMIT))) {
+    if (!(await withinLimit(db, limitKey("vote", user.id), VOTE_LIMIT))) {
       return SLOW_DOWN;
     }
 

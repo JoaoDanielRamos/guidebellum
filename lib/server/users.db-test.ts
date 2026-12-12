@@ -3,8 +3,17 @@ import { after, beforeEach, describe, it } from "node:test";
 
 import { eq, sql } from "drizzle-orm";
 
-import { accounts, sessions, strategies, users, votes } from "./db/schema.ts";
+import { EDIT_LIMIT, VOTE_LIMIT } from "../strategy-rules.ts";
+import {
+  accounts,
+  rateLimits,
+  sessions,
+  strategies,
+  users,
+  votes,
+} from "./db/schema.ts";
 import { testDb } from "./db/test-db.ts";
+import { limitKey, withinLimit } from "./limits.ts";
 import {
   claimUsername,
   findPlayer,
@@ -191,6 +200,24 @@ describe(
         .from(strategies)
         .where(eq(strategies.id, "s2"));
       assert.deepEqual(after.updatedAt, before.updatedAt);
+    });
+
+    it("takes the counts of how fast the player acted, and no one else's", async () => {
+      const address = "203.0.113.7|/sign-in/email";
+      await withinLimit(db, limitKey("vote", "a"), VOTE_LIMIT);
+      await withinLimit(db, limitKey("edit", "a"), EDIT_LIMIT);
+      await withinLimit(db, limitKey("vote", "b"), VOTE_LIMIT);
+      await db
+        .insert(rateLimits)
+        .values({ id: "address", key: address, count: 1, lastRequest: 1 });
+
+      await removeUser(db, "a");
+
+      const left = await db.select({ key: rateLimits.key }).from(rateLimits);
+      assert.deepEqual(
+        left.map(({ key }) => key).sort(),
+        [address, limitKey("vote", "b")].sort(),
+      );
     });
 
     it("does nothing for an account that is not there", async () => {

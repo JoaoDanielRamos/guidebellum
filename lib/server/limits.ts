@@ -8,14 +8,25 @@ import type { Limit } from "../strategy-rules.ts";
 import type { Database } from "./db/index.ts";
 import { rateLimits } from "./db/schema.ts";
 
+/** What the site counts for each player. */
+export const LIMITED = ["vote", "edit"] as const;
+
+/**
+ * The key one player's count of one kind of action is kept under. It begins
+ * with `site|`, where the sign-in library's own keys begin with an address,
+ * so the two never meet.
+ */
+export function limitKey(kind: (typeof LIMITED)[number], userId: string) {
+  return `site|${kind}|${userId}`;
+}
+
 /**
  * Counts one more action under a key, and answers whether it is still
  * within the limit. The sign-in library limits by address, which one player
  * can change; this counts by the account, which they cannot.
  *
- * The count is kept in the library's own table, under keys that begin with
- * `site|`, where the library's begin with an address. A window opens with
- * its first action, which `last_request` holds for these keys, and closes
+ * The count is kept in the library's own table. A window opens with its
+ * first action, which `last_request` holds for these keys, and closes
  * after `windowMs`. It is one statement, so actions that come at the same
  * moment are each counted.
  */

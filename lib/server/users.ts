@@ -8,6 +8,7 @@ import {
   usernameProblem,
 } from "../account-rules.ts";
 import type { Database } from "./db/index.ts";
+import { LIMITED, limitKey } from "./limits.ts";
 
 export type RemovedUser = {
   /** The name the account had, as its owner typed it. */
@@ -60,6 +61,13 @@ export function removeUser(
     `);
 
     await tx.execute(sql`delete from users where id = ${userId}`);
+
+    // How fast they voted and edited is counted under their id, in a table
+    // that knows nothing of accounts, so nothing else would take it away.
+    const keys = LIMITED.map((kind) => sql`${limitKey(kind, userId)}`);
+    await tx.execute(sql`
+      delete from rate_limits where key in (${sql.join(keys, sql`, `)})
+    `);
 
     // The same count a vote makes, for each strategy that lost one. The row
     // is held first, as a vote holds it, so that the count that follows sees
