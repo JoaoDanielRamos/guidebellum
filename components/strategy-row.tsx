@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Artwork } from "@/components/artwork";
-import { frameStyles } from "@/components/frame";
+import { Frame, frameStyles } from "@/components/frame";
 import { VoteProblem, Voting } from "@/components/my-votes";
 import { TimeAgo } from "@/components/time-ago";
 import { UnitChips } from "@/components/unit-chips";
@@ -26,10 +26,14 @@ type StrategyRowProps = {
 };
 
 /**
- * A strategy in a list: its board in small, what it is called and how its
- * plan begins, whose it is, the specialists and units it is played with, and
- * its score with the arrows to vote on it. Its three main units stand behind
- * it, and light up with the frame and the title under the pointer.
+ * A strategy in a list: its board as a match shows one, what it is called
+ * and how its plan begins, whose it is, the specialists and units it is
+ * played with, and its score with the arrows to vote on it.
+ *
+ * A narrow card has the board across its top and the rest under it. One wide
+ * enough is a row, with the board at its left edge, and then the strategy's
+ * three main units stand behind it and light up with the frame and the title
+ * under the pointer. Which it is goes by the card's own width.
  */
 export function StrategyRow({
   strategy,
@@ -51,10 +55,10 @@ export function StrategyRow({
 
   return (
     <article
-      className={`${frameStyles()} group overflow-hidden before:transition-colors before:duration-300 hover:before:bg-edge-bright`}
+      className={`${frameStyles()} group @container/card flex flex-col overflow-hidden before:transition-colors before:duration-300 hover:before:bg-edge-bright`}
     >
       {/* Inside the frame's line, and cut at its corner as the frame is. */}
-      <UnitStrips className="pointer-events-none absolute inset-y-px right-px hidden mask-l-from-55% mask-l-to-100% opacity-60 transition duration-300 [clip-path:polygon(0_0,100%_0,100%_calc(100%_-_0.7rem),calc(100%_-_0.7rem)_100%,0_100%)] group-hover:opacity-100 md:flex">
+      <UnitStrips className="pointer-events-none absolute inset-y-px right-px hidden mask-l-from-55% mask-l-to-100% opacity-60 transition duration-300 [clip-path:polygon(0_0,100%_0,100%_calc(100%_-_0.7rem),calc(100%_-_0.7rem)_100%,0_100%)] group-hover:opacity-100 @6xl/card:flex">
         {units.slice(0, STRIPS).map(({ slug, strip }) => (
           <UnitStrip key={slug} className="bg-edge-bright/80">
             <Artwork
@@ -69,66 +73,71 @@ export function StrategyRow({
         ))}
       </UnitStrips>
 
-      {/*
-       * On a phone the picture, the title and the score share the first
-       * line, and the rest runs under them at the row's full width. From
-       * `md` up it is one line: picture, words, score.
-       */}
-      <div className="relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2.5 p-3 md:flex md:items-stretch md:gap-5 md:pr-4">
-        {/* The title beside it is the link a keyboard and a screen reader take. */}
+      {/* All of it lies inside the frame's line, the board right up against it. */}
+      <div className="relative m-px flex flex-1 flex-col @6xl/card:flex-row @6xl/card:items-center">
+        {/*
+         * The board, seen as the game's camera sees a match: from the
+         * player's end and from above, with the far end of the enemy's side
+         * out of the picture. Every card looks from the same place, whatever
+         * its board and however many squads are on it. The measures are
+         * shares of the picture's width, so the view is the same at any size.
+         *
+         * The title beside it is the link a keyboard and a screen reader take.
+         */}
         <Link
           href={href}
           prefetch={false}
           tabIndex={-1}
           aria-hidden="true"
-          className="w-28 shrink-0 md:w-60 md:self-center"
+          className="@container block shrink-0 @6xl/card:w-[31.875rem] @6xl/card:self-start"
         >
-          <Artwork
-            src={strategy.thumb}
-            alt=""
-            width={art.thumb.width}
-            height={art.thumb.height}
-            unoptimized
-            loading={first ? "eager" : "lazy"}
-            className="block h-auto w-full transition duration-300 group-hover:brightness-125"
-          />
+          <span className="relative flex aspect-[510/234] items-center justify-center overflow-hidden perspective-[176.471cqw] perspective-origin-[50%_30%]">
+            {/* The light the board rests on. */}
+            <span className="absolute top-[27.451cqw] -left-[5.882cqw] h-[33.333cqw] w-[111.765cqw] bg-[radial-gradient(closest-side,rgb(56_105_177/0.45),rgb(56_105_177/0.1)_65%,transparent)]" />
+            <Artwork
+              src={strategy.thumb}
+              alt=""
+              width={art.thumb.width}
+              height={art.thumb.height}
+              unoptimized
+              loading={first ? "eager" : "lazy"}
+              className="relative h-[72.941cqw] w-[84.706cqw] max-w-none shrink-0 [transform:translateY(-8.941cqw)_rotateX(42deg)] transition duration-300 group-hover:brightness-125"
+            />
+          </span>
         </Link>
 
-        <div className="contents md:flex md:min-w-0 md:flex-1 md:flex-col md:justify-center md:gap-2.5 md:pr-6">
-          <div className="flex min-w-0 flex-col gap-2 md:gap-2.5">
-            <p className="flex flex-wrap gap-1.5">
-              <span className={`${TAG} border-edge text-text-dim`}>
-                {board}
-              </span>
-              <span
-                className={`${TAG} ${
-                  patch === current
-                    ? "border-edge text-text-dim"
-                    : "border-edge/50 text-text-dim/60"
-                }`}
-              >
-                {patch}
-              </span>
-            </p>
-            <h2 className="font-display text-lg leading-tight md:text-2xl">
-              <Link
-                href={href}
-                prefetch={false}
-                className="text-white group-hover:text-sky"
-              >
-                {title}
-              </Link>
-            </h2>
-          </div>
+        <div className="flex min-w-0 flex-1 flex-col gap-2.5 px-3 pt-2.5 pb-3 @6xl/card:max-w-[25.875rem] @6xl/card:py-0 @6xl/card:pr-0 @6xl/card:pl-6">
+          <p className="flex flex-wrap gap-1.5">
+            <span className={`${TAG} border-edge text-text-dim`}>{board}</span>
+            <span
+              className={`${TAG} ${
+                patch === current
+                  ? "border-edge text-text-dim"
+                  : "border-edge/50 text-text-dim/60"
+              }`}
+            >
+              {patch}
+            </span>
+          </p>
+          <h2 className="line-clamp-2 font-display text-lg leading-[1.15] font-bold @6xl/card:text-2xl">
+            <Link
+              href={href}
+              prefetch={false}
+              className="text-white group-hover:text-sky"
+            >
+              {title}
+            </Link>
+          </h2>
 
           {firstLine && (
-            <p className="col-span-full line-clamp-2 max-w-2xl text-base text-text md:line-clamp-1 md:text-lg">
+            <p className="line-clamp-2 text-base text-text @6xl/card:line-clamp-1 @6xl/card:text-lg">
               {firstLine}
             </p>
           )}
 
-          <div className="col-span-full flex flex-wrap items-center gap-x-5 gap-y-2 text-base">
-            <p className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-base">
+            {/* On a narrow card the name has a line to itself. */}
+            <p className="inline-flex w-full flex-wrap items-center gap-x-2 gap-y-1 @6xl/card:w-auto">
               <Link
                 href={`/players/${author.displayUsername}`}
                 prefetch={false}
@@ -164,11 +173,21 @@ export function StrategyRow({
             )}
             {units.length > 0 && <UnitChips units={units} />}
           </div>
-          <VoteProblem id={id} className="col-span-full" />
-        </div>
+          <VoteProblem id={id} />
 
-        <div className="col-start-3 row-start-1 shrink-0 border border-edge/60 bg-void/80 px-2 py-2 backdrop-blur-sm md:self-center">
-          <Voting id={id} score={score} size="small" />
+          {/*
+           * A plate with nothing showing through it. A narrow card has it on
+           * a line of its own at the foot, and in a row it lies over the
+           * units' art, in the corner the frame has cut.
+           */}
+          <div className="mt-auto self-end @6xl/card:absolute @6xl/card:right-5.5 @6xl/card:bottom-5">
+            <Frame
+              shape="button"
+              className="px-2 py-1.25 @6xl/card:px-3 @6xl/card:py-1.75"
+            >
+              <Voting id={id} score={score} size="small" across />
+            </Frame>
+          </div>
         </div>
       </div>
     </article>

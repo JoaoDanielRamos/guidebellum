@@ -14,6 +14,14 @@ const FIRST_ROWS = 4;
 const WAITING_ROWS = 4;
 
 /**
+ * How the cards of a list stand, by the list's own width. One wide enough
+ * has a row for each. A narrower one has them one under the other, and two
+ * abreast where there is room, so that a card which is not a row is never
+ * much wider than a phone.
+ */
+const ROWS = "grid gap-3 @2xl:grid-cols-2 @6xl:grid-cols-1";
+
+/**
  * A stretch of a list, by what is asked of the server for it, or nothing
  * where the server knows no such list. Any other refusal is thrown.
  */
@@ -124,12 +132,18 @@ export function useStrategyRows(search: string): Rows {
 /** Rows that hold the place of a list on its way, with a light crossing them. */
 export function WaitingRows() {
   return (
-    <div className="mt-6 space-y-3" aria-hidden="true">
-      {Array.from({ length: WAITING_ROWS }, (_, at) => (
-        <Frame key={at} className="h-52 md:h-58">
-          <div className="absolute inset-px bg-linear-105 from-transparent from-35% via-edge-bright/10 to-transparent to-65% bg-size-[300%_100%] motion-safe:animate-sweep" />
-        </Frame>
-      ))}
+    <div className="@container mt-6" aria-hidden="true">
+      <div className={ROWS}>
+        {Array.from({ length: WAITING_ROWS }, (_, at) => (
+          // About as tall as a card of this width: the board over the rest
+          // where it is narrow, and a row where it is wide.
+          <div key={at} className="@container">
+            <Frame className="h-[calc(45.9cqw+15rem)] @6xl:h-59">
+              <div className="absolute inset-px bg-linear-105 from-transparent from-35% via-edge-bright/10 to-transparent to-65% bg-size-[300%_100%] motion-safe:animate-sweep" />
+            </Frame>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -195,20 +209,22 @@ export function StrategyRows({
 
   return (
     <MyVotes ids={shown.items.map(({ id }) => id)}>
-      <div className="mt-6 space-y-3">
-        {shown.items.map((strategy, at) => (
-          <StrategyRow
-            key={strategy.id}
-            strategy={strategy}
-            board={
-              boards.find(({ id }) => id === strategy.board)?.name ??
-              strategy.board
-            }
-            current={current}
-            art={art}
-            first={at < FIRST_ROWS}
-          />
-        ))}
+      <div className="@container mt-6">
+        <div className={ROWS}>
+          {shown.items.map((strategy, at) => (
+            <StrategyRow
+              key={strategy.id}
+              strategy={strategy}
+              board={
+                boards.find(({ id }) => id === strategy.board)?.name ??
+                strategy.board
+              }
+              current={current}
+              art={art}
+              first={at < FIRST_ROWS}
+            />
+          ))}
+        </div>
       </div>
       {shown.next && (
         <div className="mt-8 flex flex-col items-center gap-3">
