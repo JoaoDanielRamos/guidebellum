@@ -8,6 +8,8 @@ type VoteControlProps = {
   /** The visitor's own vote on it. */
   mine: Vote;
   size: "small" | "large";
+  /** Set where the arrows stand beside the score, not over and under it. */
+  across?: boolean;
   /**
    * Why the visitor cannot vote here. It shuts the arrows, which stay within
    * reach of a keyboard, and is their tip.
@@ -29,6 +31,7 @@ export function VoteControl({
   score,
   mine,
   size,
+  across = false,
   disabled,
   onVote,
 }: VoteControlProps) {
@@ -50,7 +53,9 @@ export function VoteControl({
     <div
       role="group"
       aria-label="Vote"
-      className={`flex flex-col items-center gap-1 ${disabled ? "opacity-60" : ""}`}
+      className={`flex items-center ${across ? "gap-2" : "flex-col gap-1"} ${
+        disabled ? "opacity-60" : ""
+      }`}
     >
       <button
         type="button"
@@ -64,9 +69,11 @@ export function VoteControl({
         <VoteIcon className="size-3.5" />
       </button>
       <p
-        className={`min-w-10 text-center font-display tabular-nums ${
-          size === "large" ? "text-2xl" : "text-lg"
-        } ${score !== undefined && score < 0 ? "text-red-300" : "text-white"}`}
+        className={`text-center font-display tabular-nums ${
+          across ? "min-w-8 font-bold" : "min-w-10"
+        } ${size === "large" ? "text-2xl" : "text-lg"} ${
+          score !== undefined && score < 0 ? "text-red-300" : "text-white"
+        }`}
       >
         <span className="sr-only">Score: </span>
         {score === undefined ? (

@@ -173,10 +173,12 @@ type VotingProps = {
   /** The score as the page has it, which can be a few minutes old. */
   score?: number;
   size: "small" | "large";
+  /** See `VoteControl`. */
+  across?: boolean;
 };
 
 /** A strategy's score with the visitor's vote on it, inside `MyVotes`. */
-export function Voting({ id, score, size }: VotingProps) {
+export function Voting({ id, score, size, across }: VotingProps) {
   const { scores, cast } = use(VotesContext);
   const { own, mine } = useStand(id);
   const shown = scores[id] ?? score;
@@ -186,6 +188,7 @@ export function Voting({ id, score, size }: VotingProps) {
       score={shown}
       mine={mine}
       size={size}
+      across={across}
       disabled={own ? OWN : undefined}
       onVote={(value) => cast(id, value, mine, shown)}
     />
