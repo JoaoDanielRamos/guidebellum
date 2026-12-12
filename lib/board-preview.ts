@@ -26,7 +26,7 @@ export function pictureAddress(code: string): string {
  * list. It is numbered apart from the picture of a shared link, so either
  * can change without the other being drawn again.
  */
-export const THUMB_LOOK = "1";
+export const THUMB_LOOK = "2";
 
 /** How large the small picture is, whatever the board. */
 export const THUMB = { width: 648, height: 558 };

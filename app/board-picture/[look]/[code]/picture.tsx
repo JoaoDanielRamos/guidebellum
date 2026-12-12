@@ -89,11 +89,19 @@ const fill: CSSProperties = {
 type Rows = { from: number; count: number };
 
 /**
+ * How far in from the board's edge the ground of the small picture fades
+ * out, in pixels. That picture has no box and no ground behind it: it lies
+ * on a row of a list, and the board's ground runs out into the row's.
+ */
+const MELT = 22;
+
+/**
  * The ground of a seat with its grid, as one drawing of the rows asked for.
  * `fine` has a line for every square, and without it there is one every
- * five, which is what stays readable when a square is a few pixels.
+ * five, which is what stays readable when a square is a few pixels. With
+ * `melt` the ground fades out over that many pixels at the board's edge.
  */
-function groundOf(seat: Seat, cell: number, fine: boolean, rows: Rows): string {
+function groundOf(seat: Seat, cell: number, fine: boolean, rows: Rows, melt = 0): string {
   const grounds: [Area, Side][] = [
     [seat.enemy, "enemy"],
     ...seat.flanks.map((flank): [Area, Side] => [flank, "yours"]),
@@ -131,7 +139,12 @@ function groundOf(seat: Seat, cell: number, fine: boolean, rows: Rows): string {
   }
 
   const shown = rows.count * cell;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${shown}" viewBox="0 ${rows.from * cell} ${width} ${shown}">${parts.join("")}</svg>`;
+  // A white box drawn out of focus is the fading edge: the ground shows as
+  // far as the box is white.
+  const drawn = melt
+    ? `<defs><filter id="blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${melt / 2}"/></filter><mask id="edge" maskUnits="userSpaceOnUse" x="0" y="0" width="${width}" height="${height}"><rect x="${melt}" y="${melt}" width="${width - 2 * melt}" height="${height - 2 * melt}" fill="#fff" filter="url(#blur)"/></mask></defs><g mask="url(#edge)">${parts.join("")}</g>`
+    : parts.join("");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${shown}" viewBox="0 ${rows.from * cell} ${width} ${shown}">${drawn}</svg>`;
   return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
 }
 
@@ -172,6 +185,8 @@ type BoardProps = {
   fine: boolean;
   /** Whether a squad above level 1 shows its level. */
   levels: boolean;
+  /** Over how many pixels the ground fades out at the board's edge, where it does. */
+  melt?: number;
 };
 
 function Board({
@@ -183,6 +198,7 @@ function Board({
   rows,
   fine,
   levels,
+  melt = 0,
 }: BoardProps) {
   const shown = rows ?? { from: 0, count: seat.rows };
   // Nothing is cut off at the board's edge: cutting made every squad many
@@ -227,12 +243,12 @@ function Board({
         position: "relative",
         width,
         height,
-        backgroundColor: VOID,
+        backgroundColor: melt ? "transparent" : VOID,
       }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={groundOf(seat, cell, fine, shown)}
+        src={groundOf(seat, cell, fine, shown, melt)}
         width={width}
         height={height}
         style={{ position: "absolute", left: 0, top: 0 }}
@@ -691,6 +707,10 @@ async function boardOf(
  * same size for every board, with a narrower board in the middle. A
  * strategy has it in a list.
  *
+ * It has no box and nothing behind the board, so a narrower board has no
+ * bars beside it, and the board's ground fades out at its edge into what
+ * the picture lies on. The squads are drawn whole, to the edge.
+ *
  * An enemy side the author left as the board starts it is drawn empty,
  * without its wall and its cannon: the strategy says nothing of the enemy.
  */
@@ -710,10 +730,9 @@ export async function thumbnail({ layout }: Preview): Promise<ReactElement> {
         justifyContent: "center",
         width: THUMB.width,
         height: THUMB.height,
-        backgroundColor: VOID,
       }}
     >
-      <Board {...board} cell={cell} fine={false} levels={false} />
+      <Board {...board} cell={cell} fine={false} levels={false} melt={MELT} />
     </div>
   );
 }

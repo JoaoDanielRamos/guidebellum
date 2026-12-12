@@ -95,7 +95,7 @@ export function StrategyRow({
           prefetch={false}
           tabIndex={-1}
           aria-hidden="true"
-          className="w-28 shrink-0 border border-edge/60 group-hover:border-edge-bright md:w-60 md:self-center"
+          className="w-28 shrink-0 md:w-60 md:self-center"
         >
           <Artwork
             src={strategy.thumb}
@@ -103,9 +103,8 @@ export function StrategyRow({
             width={art.thumb.width}
             height={art.thumb.height}
             unoptimized
-            boxed
             loading={first ? "eager" : "lazy"}
-            className="block h-auto w-full"
+            className="block h-auto w-full transition duration-300 group-hover:brightness-125"
           />
         </Link>
 
