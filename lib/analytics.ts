@@ -3,13 +3,18 @@ import { HINT_COOKIE, takeVia, type Service } from "@/lib/account-rules";
 import { analyticsHost } from "@/lib/analytics-hosts";
 import { asOneBoardPage } from "@/lib/board-visits";
 import { GAME } from "@/lib/site-links";
+import { isTestCopy } from "@/lib/test-copy";
 
 /**
  * The project's key at PostHog. It is public by design, since all it can do is
  * send events. Without one, as on a developer's machine or in a copy of the
- * site, nothing is recorded and the library is never downloaded.
+ * site, nothing is recorded and the library is never downloaded. A test copy
+ * of the site goes without one too, so that what is tried out there is not
+ * counted with the real visits.
  */
-const KEY = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
+const KEY = isTestCopy(process.env.NEXT_PUBLIC_VERCEL_ENV)
+  ? undefined
+  : process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
 
 /**
  * Events go to PostHog through the site's own address, without the
