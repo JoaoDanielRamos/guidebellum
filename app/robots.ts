@@ -1,8 +1,16 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
+import { isTestCopy } from "@/lib/test-copy";
 
-/** Every page may be crawled. The sitemap lists them. */
+/**
+ * Every page may be crawled, and the sitemap lists them. A test copy of the
+ * site asks to be left alone.
+ */
 export default function robots(): MetadataRoute.Robots {
+  if (isTestCopy(process.env.VERCEL_ENV)) {
+    return { rules: { userAgent: "*", disallow: "/" } };
+  }
+
   return {
     rules: { userAgent: "*", allow: "/" },
     sitemap: `${SITE_URL}/sitemap.xml`,

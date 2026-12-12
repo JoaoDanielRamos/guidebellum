@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 import { BROWSER, DISGUISED } from "./lib/link-previewers";
 import { securityHeaders } from "./lib/security-headers";
+import { isTestCopy } from "./lib/test-copy";
 
 /**
  * What the pictures of a board read from disk as they are drawn. The build
@@ -47,6 +48,16 @@ const nextConfig: NextConfig = {
         { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
       ],
     },
+    // A test copy of the site is not for search engines: every answer says so,
+    // pictures and data included. See `lib/test-copy.ts`.
+    ...(isTestCopy(process.env.VERCEL_ENV)
+      ? [
+          {
+            source: "/:path*",
+            headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+          },
+        ]
+      : []),
   ],
   rewrites: async () => [
     // A board's address is `/board/` and its layout's code. An app that
