@@ -334,11 +334,14 @@ export type SquadNote = { techs: NotePick[]; item?: NotePick };
 /** The ground under a pick's picture, as the lists beside the board have it. */
 const NOTE_GROUND = { tech: "bg-steel", item: "bg-row" };
 
+/** A line of a tag: a pick's picture and its name. */
+const PICK = "mt-1.5 flex items-center gap-2 text-sm leading-none text-text";
+
 /** A pick's picture in a small square, before its name. */
 function NoteIcon({ icon, art }: { icon: string; art: keyof typeof NOTE_GROUND }) {
   return (
     <span
-      className={`block size-7 shrink-0 border border-edge/70 p-0.5 ${NOTE_GROUND[art]}`}
+      className={`block size-7 shrink-0 p-0.5 ${NOTE_GROUND[art]}`}
     >
       <Image
         src={icon}
@@ -366,10 +369,13 @@ type NameTagProps = {
  * top of the board, where there is no room over it.
  */
 function NameTag({ name, note, area, side, columns }: NameTagProps) {
-  const lines = (note?.techs.length ?? 0) + (note?.item ? 1 : 0);
-  // A tag with lines under the name is tall, and needs more room over it.
-  const under = area.row < 2 + lines * 3;
+  const picks = (note?.techs.length ?? 0) + (note?.item ? 1 : 0);
+  // A tag with picks under the name is tall, and needs more room over it.
+  const under = area.row < 2 + picks * 3;
   const middle = area.column + area.columns / 2;
+  const place = `absolute -translate-x-1/2 border whitespace-nowrap ${
+    under ? "top-1" : "bottom-1"
+  } ${TONES[side].reach}`;
 
   return (
     <p
@@ -382,30 +388,37 @@ function NameTag({ name, note, area, side, columns }: NameTagProps) {
       })}
       className="pointer-events-none absolute z-40"
     >
-      <span
-        className={`absolute -translate-x-1/2 border bg-void/95 px-1.5 py-0.5 text-sm leading-none font-semibold whitespace-nowrap ${
-          under ? "top-1" : "bottom-1"
-        } ${TONES[side].reach}`}
-      >
-        {name}
-        {note?.techs.map((tech) => (
-          <span
-            key={tech.name}
-            className="mt-1 flex items-center gap-1.5 font-normal text-text"
-          >
-            <NoteIcon icon={tech.icon} art="tech" />
-            {tech.name}
+      {picks === 0 ? (
+        <span
+          className={`${place} bg-void/95 px-1.5 py-0.5 text-sm leading-none font-semibold`}
+        >
+          {name}
+        </span>
+      ) : (
+        // With picks to list it is a card, as the site's tooltips are: the
+        // name over a line, and room and a shadow around it.
+        <span
+          className={`${place} bg-void px-2.5 pt-2 pb-2.5 shadow-[0_0.5rem_1.5rem_rgb(0_0_0/0.6)]`}
+        >
+          <span className="block border-b border-current/25 pb-1.5 font-display text-xs leading-none">
+            {name}
           </span>
-        ))}
-        {note?.item && (
-          <span className="mt-1 flex items-center gap-1.5 font-normal text-text">
-            <NoteIcon icon={note.item.icon} art="item" />
-            <span>
-              <span className="text-text-dim">Item</span> {note.item.name}
+          {note?.techs.map((tech) => (
+            <span key={tech.name} className={PICK}>
+              <NoteIcon icon={tech.icon} art="tech" />
+              {tech.name}
             </span>
-          </span>
-        )}
-      </span>
+          ))}
+          {note?.item && (
+            <span className={PICK}>
+              <NoteIcon icon={note.item.icon} art="item" />
+              <span>
+                <span className="text-text-dim">Item</span> {note.item.name}
+              </span>
+            </span>
+          )}
+        </span>
+      )}
     </p>
   );
 }
