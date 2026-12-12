@@ -196,6 +196,8 @@ The patch marks are the other. The files hold the numbers as they are now and no
 
 The game's data is plain JSON in `data/`, read through small typed helpers in `lib/`, and the guide needs no database. Accounts, strategies, votes and the messages from the contact box are kept in Postgres. For the guide and the planner the server does three small things at request time. It answers what country a visit comes from, which the host tells it and the visit count needs. To an app that fetches a board's link to preview it, it answers the board's name and where its picture is, and it draws that picture, both from the code in the link. A browser that opens a board's link is sent the one board page, the same at every address, so opening a board costs the server nothing. Strategies add signing in, publishing and voting, and the lists, which the browser fetches and the host's network keeps for a minute.
 
+The pictures in `public/` are the game's own files, and a page is not sent those. `scripts/pictures.mjs` makes a WebP copy of each, at its own size and at every smaller width a page might show it at, into `public/_pictures/`, which git ignores. `lib/picture-loader.ts` then asks for the smallest copy that is wide enough. The copies are made before the development server starts and before a build, and only where a picture is new or has changed. The host could resize pictures as they are asked for instead, but its free plan resizes only so many a month, and past that a picture it has not resized before does not load at all. `data/pictures.json` lists the copies, and a test fails when it no longer matches the pictures.
+
 A board link's code counts units, items, tech and upgrades by their place in the lists of `data/board-codes.json`. A new name goes at the end of its list and no name ever moves. The build stops when a change would make a link already shared mean another board. After a name is added it stops once more, until the list is sealed again in `lib/board-guard.ts` with the two values its message gives. It also stops if the game grows past what a code can say, such as a level above 15.
 
 ## Running it locally
@@ -213,8 +215,9 @@ That is enough for the guide, the lab and the planner. Accounts and Strategies n
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | Starts the development server |
+| `npm run dev` | Makes the copies of the pictures, then starts the development server |
 | `npm run build` | Builds the site for production |
+| `npm run pictures` | Makes the copies of the pictures, after one was added, changed or removed |
 | `npm run start` | Serves the production build |
 | `npm run lint` | Runs ESLint |
 | `npm test` | Runs the tests, which needs Node.js 22.18 or newer |
@@ -254,6 +257,7 @@ data/         units, tags, items, levels, upgrades, center upgrades, openings, b
 drizzle/      the database's migrations
 lib/          typed access to the data, the stat list, the item rules, the lab's arithmetic, the board's placement rules and ranges, the code of a board link, the button sounds and the visit count, the rules for accounts, strategies and messages, and in `lib/server/` what reads and writes the database, signs players in and sends the emails
 public/       artwork, icons and button sounds from the game
+scripts/      makes the copies of the pictures that pages are sent
 ```
 
 ## Releases
