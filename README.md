@@ -134,7 +134,7 @@ Some matchups only hold with a tech, and each list names those apart, under a li
 
 Everything on the site can be read without an account. An account is for publishing strategies and voting on them, and for nothing else.
 
-An account is made with a username, an email address and a password, or by signing in with Google, Discord or Steam and picking a username. A username is 3 to 20 letters, digits, hyphens and underscores. It counts as the same name whatever its capitals, and it cannot be changed. Publishing and voting wait until the email address is confirmed through the link the site sends. Steam gives no address, so an account made with Steam needs none. A forgotten password is reset through an emailed link.
+An account is made with a username, an email address and a password, or by signing in with Google, Discord or Steam and picking a username. A username is 3 to 20 letters, digits, hyphens and underscores. It counts as the same name whatever its capitals. A player can change it 15 days after picking it, and a verified player's stays as it is. Publishing and voting wait until the email address is confirmed through the link the site sends. Steam gives no address, so an account made with Steam needs none. A forgotten password is reset through an emailed link.
 
 The account page lists the ways the account can be signed in to. It connects and disconnects the services, adds a password, and deletes the account, which takes its strategies and its votes with it. An email address is shown to its owner alone.
 
