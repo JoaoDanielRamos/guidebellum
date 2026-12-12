@@ -9,7 +9,7 @@ import {
 } from "react";
 import { ChevronDownIcon } from "@/components/icons";
 import { RunningNumber } from "@/components/running-number";
-import type { Area, BoardUnit, Seat, Square } from "@/lib/boards";
+import type { Area, BoardUnit, Seat, Square, Tower } from "@/lib/boards";
 import {
   contains,
   footprintOf,
@@ -43,20 +43,16 @@ function at({ column, row, columns, rows }: Area): CSSProperties {
   };
 }
 
-/** The deployment grid: a line a square, and a brighter one every five. */
+/**
+ * The deployment grid: a faint line a square, as the game draws its own, with
+ * nothing to set every fifth square apart.
+ */
 const GRID: CSSProperties = {
   backgroundImage: [
-    "linear-gradient(to right, var(--line-bright) 1px, transparent 1px)",
-    "linear-gradient(to bottom, var(--line-bright) 1px, transparent 1px)",
     "linear-gradient(to right, var(--line) 1px, transparent 1px)",
     "linear-gradient(to bottom, var(--line) 1px, transparent 1px)",
   ].join(","),
-  backgroundSize: [
-    "calc(var(--cell) * 5) 100%",
-    "100% calc(var(--cell) * 5)",
-    "var(--cell) 100%",
-    "100% var(--cell)",
-  ].join(","),
+  backgroundSize: ["var(--cell) 100%", "100% var(--cell)"].join(","),
 };
 
 /**
@@ -76,11 +72,12 @@ const TONES: Record<
     squad: string;
     ring: string;
     reach: string;
+    mark: string;
   }
 > = {
   yours: {
     ground:
-      "bg-panel/70 [--line-bright:rgb(136_176_236/0.4)] [--line:rgb(77_92_128/0.45)]",
+      "bg-panel/70 [--line:rgb(77_92_128/0.45)]",
     label:
       "text-text-dim/80 [--ground:color-mix(in_srgb,var(--color-panel)_70%,var(--color-void))]",
     tower: "border-white bg-sky",
@@ -90,10 +87,11 @@ const TONES: Record<
     squad: "border-sky bg-ice",
     ring: "border-sky/80 bg-sky/5",
     reach: "border-sky/70 text-sky",
+    mark: "text-edge-bright/60",
   },
   enemy: {
     ground:
-      "bg-red-500/10 [--line-bright:rgb(248_113_113/0.3)] [--line:rgb(248_113_113/0.16)]",
+      "bg-red-500/10 [--line:rgb(248_113_113/0.16)]",
     label:
       "text-red-300/75 [--ground:color-mix(in_srgb,var(--color-red-500)_10%,var(--color-void))]",
     tower: "border-red-100 bg-red-300",
@@ -106,6 +104,7 @@ const TONES: Record<
       "border-red-500 bg-red-200 after:absolute after:inset-0 after:bg-red-500/25",
     ring: "border-red-400/80 bg-red-400/5",
     reach: "border-red-400/70 text-red-200",
+    mark: "text-red-400/55",
   },
 };
 
@@ -201,6 +200,60 @@ function Ground({ area, side, label }: GroundProps) {
           {label}
         </p>
       )}
+    </div>
+  );
+}
+
+/** Half the side of the landing pad between the towers, in squares. */
+const PAD = 3;
+
+type MarksProps = { field: Area; towers: Tower[]; side: Side };
+
+/**
+ * What the game paints on a field to find its middle by: the landing pad
+ * between the two towers, and a line down the middle with arrowheads towards
+ * the other side. All of it lies on the ground, under whatever stands on the
+ * field.
+ */
+function Marks({ field, towers, side }: MarksProps) {
+  const [left, right] = towers;
+  if (!left || !right) return null;
+
+  // The middle the game marks is the one between the towers, which a field
+  // cut short on one side does not share.
+  const middle = (left.column + right.column + right.columns) / 2;
+  const row = left.row + left.rows / 2;
+  // Towards the other side: up the stage for the player, down it for the enemy.
+  const ahead = side === "yours" ? -1 : 1;
+
+  return (
+    <div aria-hidden className={`pointer-events-none absolute inset-0 ${TONES[side].mark}`}>
+      <div
+        style={at({ column: middle, row: field.row, columns: 0, rows: field.rows })}
+        className="absolute border-l border-dashed border-current"
+      />
+      <svg
+        viewBox="0 0 30 35"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="3"
+        style={at({
+          column: middle - 1.5,
+          row: ahead < 0 ? row - PAD - 5.5 : row + PAD + 2,
+          columns: 3,
+          rows: 3.5,
+        })}
+        className={`absolute ${ahead < 0 ? "" : "rotate-180"}`}
+      >
+        <polyline points="3,15 15,3 27,15" />
+        <polyline points="3,32 15,20 27,32" />
+      </svg>
+      <div
+        style={at({ column: middle - PAD, row: row - PAD, columns: PAD * 2, rows: PAD * 2 })}
+        className="absolute grid place-items-center border border-current bg-void/60"
+      >
+        <span className="font-display text-[length:calc(var(--cell)*3.5)] leading-none">H</span>
+      </div>
     </div>
   );
 }
@@ -806,6 +859,9 @@ export function BoardStage(props: BoardStageProps) {
       {seat.enemyFlanks.map((flank) => (
         <Ground key={flank.side} area={flank} side="enemy" label="Enemy flank" />
       ))}
+
+      <Marks field={seat.enemy} towers={seat.enemyTowers} side="enemy" />
+      <Marks field={seat.field} towers={seat.towers} side="yours" />
 
       {/* The fields are named on the ground between them, where no squad can stand on the words. */}
       <p
