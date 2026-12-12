@@ -5,7 +5,9 @@ import { SiteFooter } from "@/components/site-footer";
 import { SignedInMark } from "@/components/signed-in-mark";
 import { SiteHeader } from "@/components/site-header";
 import { StoreCall } from "@/components/store-call";
+import { TestCopyStrip } from "@/components/test-copy-strip";
 import { SHARED, SITE_URL } from "@/lib/site";
+import { isTestCopy } from "@/lib/test-copy";
 import "./globals.css";
 
 const xolonium = localFont({
@@ -66,6 +68,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to Content
         </a>
 
+        {isTestCopy(process.env.VERCEL_ENV) && <TestCopyStrip />}
         <SiteHeader />
 
         {/*
