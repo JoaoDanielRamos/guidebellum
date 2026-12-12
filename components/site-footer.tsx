@@ -8,7 +8,7 @@ const MANUAL = [
   { href: "/upgrades", label: "Powers & Upgrades" },
   { href: "/specialists", label: "Specialists" },
   { href: "/lab", label: "Unit Lab" },
-  { href: "/board", label: "Board Planner" },
+  { href: "/strategies", label: "Strategies" },
 ];
 
 const OFFICIAL = [
