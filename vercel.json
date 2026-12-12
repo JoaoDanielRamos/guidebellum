@@ -8,7 +8,33 @@
         {
           "type": "request.headers",
           "op": "delete",
-          "target": { "key": "cookie" }
+          "target": {
+            "key": "cookie"
+          }
+        },
+        {
+          "type": "response.headers",
+          "op": "set",
+          "target": {
+            "key": "content-security-policy"
+          },
+          "args": "default-src 'none'; frame-ancestors 'none'; sandbox"
+        },
+        {
+          "type": "response.headers",
+          "op": "set",
+          "target": {
+            "key": "x-content-type-options"
+          },
+          "args": "nosniff"
+        },
+        {
+          "type": "response.headers",
+          "op": "set",
+          "target": {
+            "key": "x-frame-options"
+          },
+          "args": "DENY"
         }
       ]
     },
@@ -19,7 +45,33 @@
         {
           "type": "request.headers",
           "op": "delete",
-          "target": { "key": "cookie" }
+          "target": {
+            "key": "cookie"
+          }
+        },
+        {
+          "type": "response.headers",
+          "op": "set",
+          "target": {
+            "key": "content-security-policy"
+          },
+          "args": "default-src 'none'; frame-ancestors 'none'; sandbox"
+        },
+        {
+          "type": "response.headers",
+          "op": "set",
+          "target": {
+            "key": "x-content-type-options"
+          },
+          "args": "nosniff"
+        },
+        {
+          "type": "response.headers",
+          "op": "set",
+          "target": {
+            "key": "x-frame-options"
+          },
+          "args": "DENY"
         }
       ]
     },
@@ -30,7 +82,33 @@
         {
           "type": "request.headers",
           "op": "delete",
-          "target": { "key": "cookie" }
+          "target": {
+            "key": "cookie"
+          }
+        },
+        {
+          "type": "response.headers",
+          "op": "set",
+          "target": {
+            "key": "content-security-policy"
+          },
+          "args": "default-src 'none'; frame-ancestors 'none'; sandbox"
+        },
+        {
+          "type": "response.headers",
+          "op": "set",
+          "target": {
+            "key": "x-content-type-options"
+          },
+          "args": "nosniff"
+        },
+        {
+          "type": "response.headers",
+          "op": "set",
+          "target": {
+            "key": "x-frame-options"
+          },
+          "args": "DENY"
         }
       ]
     }
