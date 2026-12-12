@@ -19,6 +19,7 @@ import {
   updateBoard,
   updateWords,
 } from "./strategies.ts";
+import { castVote, votesOf } from "./votes.ts";
 
 const test = testDb();
 
@@ -597,6 +598,94 @@ describe(
       assert.equal(await getPlayer(db, "a".repeat(21)), null);
       assert.equal(await getPlayer(db, "alpha'; --"), null);
       assert.equal(await getPlayer(db, "a@example.test"), null);
+    });
+
+    it("takes a hidden strategy out of everything, and brings it all back when it is shown", async () => {
+      const ID = "Strategy01";
+      const COPY = "Strategy02";
+      const hide = (hiddenAt: Date | null) =>
+        db.update(strategies).set({ hiddenAt }).where(eq(strategies.id, ID));
+
+      await db.insert(users).values(player("c", "Charlie"));
+      await db
+        .insert(strategies)
+        .values([row(ID, "a"), { ...row(COPY, "b"), basedOnId: ID }]);
+      await castVote(db, ID, "b", 1);
+
+      /** Everything a page or an action reads about the strategy. */
+      const seen = async () => ({
+        page: (await getStrategyPage(db, ID))?.score ?? null,
+        planner: (await strategyForEditingRow(db, ID))?.title ?? null,
+        live: await isLive(db, ID),
+        copyNames: (await getStrategyPage(db, COPY))?.basedOn?.id ?? null,
+        listed: (await pages(everything)).flat().toSorted(),
+        ofAuthor: (await pages(everything, { author: "alpha" })).flat(),
+        scores: await scoresOf(db, [ID, COPY]),
+        player: await getPlayer(db, "alpha").then((alpha) => [
+          alpha?.count,
+          alpha?.total,
+        ]),
+        voter: await votesOf(db, "b", [ID]),
+        author: await votesOf(db, "a", [ID]),
+      });
+
+      const shown = {
+        page: 1,
+        planner: `Strategy ${ID}`,
+        live: true,
+        copyNames: ID,
+        listed: [ID, COPY],
+        ofAuthor: [ID],
+        scores: { [ID]: 1, [COPY]: 0 },
+        player: [1, 1],
+        voter: { [ID]: 1 },
+        author: { [ID]: "own" },
+      };
+      assert.deepEqual(await seen(), shown);
+
+      await hide(new Date());
+      assert.deepEqual(await seen(), {
+        page: null,
+        planner: null,
+        // A copy published now would name nothing, as the one there does.
+        live: false,
+        copyNames: null,
+        listed: [COPY],
+        ofAuthor: [],
+        scores: { [COPY]: 0 },
+        player: [0, 0],
+        voter: {},
+        author: {},
+      });
+
+      // No vote is cast, changed or taken back while it is hidden.
+      assert.equal(await castVote(db, ID, "c", 1), null);
+      assert.equal(await castVote(db, ID, "b", -1), null);
+      assert.equal(await castVote(db, ID, "b", 0), null);
+      // Its author changes nothing in it either. It is gone for them too.
+      assert.equal(
+        await updateWords(db, ID, "a", { title: "Other", description: "x" }),
+        false,
+      );
+      assert.equal(await updateBoard(db, ID, "a", "1AACAKQA", "2v2"), false);
+
+      await hide(null);
+      assert.deepEqual(await seen(), shown);
+      const back = await stored(ID);
+      assert.deepEqual(
+        [back.title, back.description, back.code, back.board],
+        [`Strategy ${ID}`, null, "1AACKhUg", "1v1"],
+      );
+    });
+
+    it("lets an author delete a strategy of theirs that is hidden", async () => {
+      await db
+        .insert(strategies)
+        .values([row("hidden", "a", { hiddenAt: LONG_AGO })]);
+
+      assert.equal(await deleteOwnStrategy(db, "hidden", "b"), false);
+      assert.equal(await deleteOwnStrategy(db, "hidden", "a"), true);
+      assert.deepEqual(await all(), []);
     });
   },
 );
