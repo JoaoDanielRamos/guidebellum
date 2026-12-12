@@ -200,14 +200,27 @@ export async function deleteStrategy(id: string): Promise<Refused | void> {
   updateTag(strategyTag(id));
 }
 
+/** What the planner is told of a strategy opened in it. */
+export type ForEditing = {
+  title: string;
+  author: Author;
+  isAuthor: boolean;
+  /**
+   * What its author can change from the planner, as it is saved: only its
+   * author is sent it.
+   */
+  saved?: { description: string | null; code: string; patch: string };
+};
+
 /**
  * What the planner says of a strategy opened in it: its title, whose it is,
- * and whether that is whoever is asking. Nothing comes back for a strategy
- * that is hidden or not there, and the planner then shows the board alone.
+ * and whether that is whoever is asking. Its author also gets what Save
+ * Changes starts from. Nothing comes back for a strategy that is hidden or
+ * not there, and the planner then shows the board alone.
  */
 export async function strategyForEditing(
   id: string,
-): Promise<{ title: string; author: Author; isAuthor: boolean } | null> {
+): Promise<ForEditing | null> {
   if (!isStrategyId(id)) return null;
 
   try {
@@ -215,10 +228,18 @@ export async function strategyForEditing(
     if (!found) return null;
 
     const user = await currentUser();
+    const isAuthor = user?.id === found.authorId;
     return {
       title: found.title,
       author: found.author,
-      isAuthor: user?.id === found.authorId,
+      isAuthor,
+      ...(isAuthor && {
+        saved: {
+          description: found.description,
+          code: found.code,
+          patch: found.patch,
+        },
+      }),
     };
   } catch (error) {
     failed("Reading a strategy for the planner", error);

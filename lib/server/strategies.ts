@@ -370,11 +370,25 @@ export async function isLive(database: Database, id: string): Promise<boolean> {
 export async function strategyForEditingRow(
   database: Database,
   id: string,
-): Promise<{ title: string; author: Author; authorId: string } | null> {
+): Promise<{
+  title: string;
+  description: string | null;
+  code: string;
+  patch: string;
+  author: Author;
+  authorId: string;
+} | null> {
   const [found] = await database.execute<
-    AuthorRow & { title: string; author_id: string }
+    AuthorRow & {
+      title: string;
+      description: string | null;
+      code: string;
+      patch: string;
+      author_id: string;
+    }
   >(sql`
-    select s.title, s.author_id, u.username, u.display_username,
+    select s.title, s.description, s.code, s.patch, s.author_id,
+           u.username, u.display_username,
            u.verified_at is not null as verified
     from strategies s
     join users u on u.id = s.author_id
@@ -384,6 +398,9 @@ export async function strategyForEditingRow(
 
   return {
     title: found.title,
+    description: found.description,
+    code: found.code,
+    patch: found.patch,
     authorId: found.author_id,
     author: authorOf(found),
   };

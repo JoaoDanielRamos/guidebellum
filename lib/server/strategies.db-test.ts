@@ -400,6 +400,9 @@ describe(
 
       assert.deepEqual(await strategyForEditingRow(db, "s1"), {
         title: "Strategy s1",
+        description: null,
+        code: "1AACKhUg",
+        patch: "Update 2.1",
         authorId: "a",
         author: { username: "alpha", displayUsername: "Alpha", verified: true },
       });
