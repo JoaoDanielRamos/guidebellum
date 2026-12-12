@@ -3,6 +3,12 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 /**
+ * Deleting an account or a strategy asks for a fresh sign-in. A message from
+ * the contact box is neither, and is deleted once it has been answered.
+ */
+const DELETES_LIGHTLY = ["deleteMessage"];
+
+/**
  * Each action a file of server actions hands out that does not begin by
  * asking whether it is the owner asking, with what is wrong with it. An
  * action that deletes for good must also ask for a fresh sign-in.
@@ -21,6 +27,7 @@ function unguarded(source: string): string[] {
       problems.push(`${name} does not start with requireOwner`);
     } else if (
       name.startsWith("delete") &&
+      !DELETES_LIGHTLY.includes(name) &&
       !/await requireOwner\(\{\s*fresh: true\s*\}\)$/.test(first)
     ) {
       problems.push(`${name} deletes without a fresh sign-in`);
@@ -106,16 +113,40 @@ test("an action that deletes without a fresh sign-in is named", () => {
   );
 });
 
-test(
-  "every action of the Admin page asks for the owner first",
-  { todo: "The actions come with the Admin page." },
-  () => {
-    const source = readFileSync(
-      new URL("../app/admin/actions.ts", import.meta.url),
-      "utf8",
-    );
+test("a message is deleted without a fresh sign-in, and nothing else is", () => {
+  const light = (name: string) =>
+    unguarded(`
+export async function ${name}(id: string): Promise<void> {
+  await requireOwner();
+  await remove(id);
+}
+`);
 
-    assert.match(source, /export async function/);
-    assert.deepEqual(unguarded(source), []);
-  },
-);
+  assert.deepEqual(light("deleteMessage"), []);
+  assert.deepEqual(light("deleteMessages"), [
+    "deleteMessages deletes without a fresh sign-in",
+  ]);
+});
+
+test("every action of the Admin page asks for the owner first", () => {
+  const source = readFileSync(
+    new URL("../app/admin/actions.ts", import.meta.url),
+    "utf8",
+  );
+
+  assert.deepEqual(
+    [...source.matchAll(/export async function (\w+)/g)].map(
+      ([, name]) => name,
+    ),
+    [
+      "setVerified",
+      "setHidden",
+      "deleteStrategyAsOwner",
+      "deleteUserAsOwner",
+      "replyToMessage",
+      "deleteMessage",
+      "refreshPages",
+    ],
+  );
+  assert.deepEqual(unguarded(source), []);
+});
