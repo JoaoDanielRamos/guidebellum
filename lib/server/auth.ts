@@ -104,6 +104,7 @@ const LOCKED = [
   "email",
   "image",
   "verifiedAt",
+  "usernameChangedAt",
 ];
 
 /**
@@ -220,6 +221,9 @@ const make = () => {
       additionalFields: {
         // The Verified badge. Only the owner's actions write it.
         verifiedAt: { type: "date", required: false, input: false },
+        // When the username was last changed. Only the site's own change of
+        // username writes it.
+        usernameChangedAt: { type: "date", required: false, input: false },
       },
 
       // An email nobody has confirmed proves nothing about whose it is. Left

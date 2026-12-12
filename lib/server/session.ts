@@ -23,6 +23,8 @@ export type SessionUser = {
   hasSteam: boolean;
   /** Each way the account can be signed in to, and whether it has it. */
   ways: Record<Service | "password", boolean>;
+  /** When the username was last changed, if it ever was. */
+  usernameChangedAt: Date | null;
   /** When the account was made. */
   joinedAt: Date;
   /** When this sign-in was made. */
@@ -64,6 +66,7 @@ export async function currentUser(): Promise<SessionUser | null> {
       google: has("google"),
       steam: has("steam"),
     },
+    usernameChangedAt: user.usernameChangedAt ?? null,
     joinedAt: user.createdAt,
     sessionCreatedAt: session.createdAt,
   };

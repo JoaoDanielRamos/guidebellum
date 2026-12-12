@@ -52,6 +52,8 @@ export const users = pgTable(
     username: text("username").unique(),
     /** As the player typed it. */
     displayUsername: text("display_username"),
+    /** When the player last changed their username. Empty until they do. */
+    usernameChangedAt: moment("username_changed_at"),
     /** When the Verified badge was given. */
     verifiedAt: moment("verified_at"),
   },
