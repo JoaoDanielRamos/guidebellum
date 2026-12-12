@@ -42,7 +42,7 @@ A unit the last balance update changed carries a mark in the top corner of its c
 Every unit has its own page with:
 
 - the units it is strong against and weak against, near the top
-- its stats as the game shows them, with a stepper from level 1 to 9 so you can see how HP and attack grow
+- its stats as the game shows them, with a stepper from level 1 to 9 so you can see how HP and attack grow, how much EXP the squad needs for its next level and how much it gives when killed
 - the formation the squad deploys in and how many squares of the grid it takes up
 - its tags, such as Swarm or High Speed, each with the game's explanation (tags a unit only gets from a tech are marked)
 - every tech with its cost and effect
@@ -168,7 +168,7 @@ Three pictures come from elsewhere. The Mechabellum logo above the footer is the
 
 Fifteen items in those files are left out. The game allows them in 1v1 and 2v2, yet nothing in such a match gives them, neither a card nor a specialist. They are most likely the items of the Experimental Equipment rule in Rift mode, a link the files do not spell out.
 
-Two numbers are worked out from those files instead of read off them. A reinforcement card with no price of its own is priced by its level, using the game's price table. The starting HP adds the specialist's change and the lineup's change to the base HP of the mode. In 2v2 the page also adds the two teammates' HP into a team total. The files give the base HP of each player and say nothing of a total for the team, so that sum is the page's own.
+Three numbers are worked out from those files instead of read off them. The EXP a squad gives when killed is the EXP of one of its units, which the files have, times the units in the squad. A reinforcement card with no price of its own is priced by its level, using the game's price table. The starting HP adds the specialist's change and the lineup's change to the base HP of the mode. In 2v2 the page also adds the two teammates' HP into a team total. The files give the base HP of each player and say nothing of a total for the team, so that sum is the page's own.
 
 The lab works its numbers out from the same files. The change each tech, item, card, specialist and center upgrade makes is stored there as a number, and a level multiplies HP and ATK. What the files do not say is how several changes to one stat combine. The lab adds bonuses together and multiplies penalties in, which is the rule the [game's wiki](https://mbwiki.dreamhaven.com/mechanics/buffs-debuffs-items/) gives. It also adds seconds to an attack interval before it applies percentages, and that order is my own reading. If a number in the lab disagrees with the game, look there first.
 

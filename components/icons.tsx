@@ -57,6 +57,33 @@ export function ChevronsIcon({ className }: IconProps) {
   );
 }
 
+/** Two chevrons pointing up: a level gained. */
+export function LevelUpIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
+      <path
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinejoin="miter"
+        d="m4 13 8-7 8 7M4 20l8-7 8 7"
+      />
+    </svg>
+  );
+}
+
+/** A burst: a unit destroyed. */
+export function BurstIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
+      <path
+        fill="currentColor"
+        d="m12 2 2.2 6.1L20.5 5l-3.1 6.3L23 12l-5.6 1.7 3.1 6.3-6.3-3.1L12 22l-2.2-5.1-6.3 3.1 3.1-6.3L1 12l5.6-1.7L3.5 5l6.3 3.1z"
+      />
+    </svg>
+  );
+}
+
 export function MinusIcon({ className }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
