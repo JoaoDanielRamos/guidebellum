@@ -1,17 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { deleteStrategy } from "@/app/strategies/actions";
 import { Button, buttonStyles } from "@/components/button";
-import { Dialog } from "@/components/dialog";
+import { DeleteStrategy } from "@/components/delete-strategy";
 import { Frame } from "@/components/frame";
 import { useStand, Voting } from "@/components/my-votes";
 import { SaveDialog, type SavedBoard } from "@/components/save-dialog";
 import { withNext } from "@/lib/account-rules";
-import { track } from "@/lib/analytics";
-import { FAILED } from "@/lib/auth-client";
 import { boardAddress } from "@/lib/board-code";
 import type { Plan } from "@/lib/placement";
 
@@ -75,14 +71,11 @@ export function StrategyActions({
   board,
   plan,
 }: StrategyActionsProps) {
-  const router = useRouter();
   const { signedIn, known, own, mine, problem: noVote } = useStand(id);
   const [copy, setCopy] = useState<"Copy Link" | "Link Copied" | "Copy Failed">(
     "Copy Link",
   );
   const [open, setOpen] = useState<"words" | "delete">();
-  const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState<string>();
 
   const address = `/strategies/${id}`;
   const voted =
@@ -101,33 +94,6 @@ export function StrategyActions({
         () => setCopy("Copy Failed"),
       )
       .then(() => window.setTimeout(() => setCopy("Copy Link"), 2000));
-  }
-
-  async function remove() {
-    if (busy) return;
-
-    setProblem(undefined);
-    setBusy(true);
-    try {
-      const refused = await deleteStrategy(id);
-      if (!refused) {
-        track("strategy_deleted", { board_id: board.id });
-        // The dialog stays as it is until the list takes over.
-        router.replace("/strategies");
-        return;
-      }
-      setProblem(refused.error);
-    } catch {
-      setProblem(FAILED);
-    }
-    setBusy(false);
-  }
-
-  function close() {
-    if (busy) return;
-
-    setOpen(undefined);
-    setProblem(undefined);
   }
 
   return (
@@ -189,28 +155,12 @@ export function StrategyActions({
         specialists={[]}
         onClose={() => setOpen(undefined)}
       />
-      <Dialog
-        title="Delete This Strategy?"
+      <DeleteStrategy
+        id={id}
+        boardId={board.id}
         open={open === "delete"}
-        onClose={close}
-        tone="danger"
-      >
-        <p className="mt-2 text-lg">
-          It goes for good, with its votes. Copies that other players saved from
-          it stay.
-        </p>
-        <p role="alert" className="mt-4 text-base text-red-300 empty:hidden">
-          {problem}
-        </p>
-        <div className="mt-6 flex justify-end gap-2">
-          <Button kind="secondary" onClick={close}>
-            Cancel
-          </Button>
-          <Button kind="danger" disabled={busy} onClick={remove}>
-            Delete Forever
-          </Button>
-        </div>
-      </Dialog>
+        onClose={() => setOpen(undefined)}
+      />
     </div>
   );
 }
