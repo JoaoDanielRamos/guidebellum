@@ -221,3 +221,42 @@ export const votes = pgTable(
     check("votes_value", sql`${table.value} in (-1, 1)`),
   ],
 ).enableRLS();
+
+/** What a message to the site is about. */
+export const TOPICS = ["verified", "other"] as const;
+
+export const messages = pgTable(
+  "messages",
+  {
+    /** Ten random letters and digits, as a strategy's. */
+    id: text("id").primaryKey(),
+    /** Whose it is, when it was sent signed in. */
+    userId: text("user_id").references(() => users.id, {
+      onDelete: "cascade",
+    }),
+    /** Where the answer goes. It is shown to the site's owner alone. */
+    email: text("email").notNull(),
+    topic: text("topic", { enum: TOPICS }).notNull(),
+    body: text("body").notNull(),
+    createdAt: made(),
+    /** When a reply was sent. */
+    answeredAt: moment("answered_at"),
+  },
+  (table) => [
+    check("messages_topic", sql`${table.topic} in ('verified', 'other')`),
+    check(
+      "messages_body_length",
+      sql`char_length(${table.body}) between 1 and 2000`,
+    ),
+    index("messages_new_idx").on(down(table.createdAt)),
+  ],
+).enableRLS();
+
+/** What the site's owner did on the Admin page, one row for each time. */
+export const adminLog = pgTable("admin_log", {
+  id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+  action: text("action").notNull(),
+  /** A username, a strategy's id or a message's id. */
+  target: text("target").notNull(),
+  createdAt: made(),
+}).enableRLS();
