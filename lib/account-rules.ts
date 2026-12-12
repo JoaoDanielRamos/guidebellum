@@ -60,6 +60,40 @@ export function usernameProblem(name: string): string | undefined {
 export const USERNAME_TAKEN =
   "That username is taken. Names count as the same whatever the capitals.";
 
+/** How many days a username stays once it was picked or changed. */
+export const USERNAME_HOLD_DAYS = 15;
+
+const DAY = 24 * 60 * 60 * 1000;
+
+/**
+ * Until when a username stays as it is, or nothing when it may be changed
+ * now. The days count from when the name was picked: the day the account
+ * was made, or the last change.
+ */
+export function usernameHeldUntil(
+  pickedAt: Date | string,
+  now = Date.now(),
+): Date | undefined {
+  const until = new Date(pickedAt).getTime() + USERNAME_HOLD_DAYS * DAY;
+  return until > now ? new Date(until) : undefined;
+}
+
+/**
+ * Said to a player whose username cannot be changed yet. A part of a day
+ * counts as a day, so the wait is never said shorter than it is.
+ */
+export function usernameHeld(until: Date, now = Date.now()): string {
+  const days = Math.max(1, Math.ceil((until.getTime() - now) / DAY));
+  return `You can change your username in ${days} ${days === 1 ? "day" : "days"}.`;
+}
+
+/** Said when the new username is the one the player has. */
+export const USERNAME_SAME = "That is your username already.";
+
+/** Said to a player with the Verified badge who asks for another username. */
+export const USERNAME_VERIFIED =
+  "A verified username stays as it is. Write to us to change it.";
+
 /** What is wrong with a password, or nothing. */
 export function passwordProblem(password: string): string | undefined {
   if (password.length < PASSWORD_MIN) {

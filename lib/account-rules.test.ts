@@ -17,6 +17,8 @@ import {
   safeNext,
   serviceProblem,
   takeVia,
+  usernameHeld,
+  usernameHeldUntil,
   usernameProblem,
   withNext,
   withVia,
@@ -271,4 +273,37 @@ test("the addresses kept for Steam accounts are told apart from real ones", () =
     false,
   );
   assert.equal(atPlaceholderDomain(""), false);
+});
+
+test("a username stays for 15 days from when it was picked", () => {
+  const now = Date.UTC(2026, 11, 20);
+  const day = 24 * 60 * 60 * 1000;
+  const daysAgo = (days: number) => new Date(now - days * day);
+
+  assert.deepEqual(
+    usernameHeldUntil(daysAgo(0), now),
+    new Date(now + 15 * day),
+  );
+  assert.deepEqual(
+    usernameHeldUntil(daysAgo(14.5), now),
+    new Date(now + day / 2),
+  );
+  assert.equal(usernameHeldUntil(daysAgo(15), now), undefined);
+  assert.equal(usernameHeldUntil(daysAgo(40), now), undefined);
+  // The moment may come as the text a database or a page hands over.
+  assert.deepEqual(
+    usernameHeldUntil(daysAgo(1).toISOString(), now),
+    new Date(now + 14 * day),
+  );
+});
+
+test("a held username says how many days are left, a part of a day as one", () => {
+  const now = Date.UTC(2026, 11, 20);
+  const day = 24 * 60 * 60 * 1000;
+  const said = (days: number) => usernameHeld(new Date(now + days * day), now);
+
+  assert.equal(said(15), "You can change your username in 15 days.");
+  assert.equal(said(11.2), "You can change your username in 12 days.");
+  assert.equal(said(1), "You can change your username in 1 day.");
+  assert.equal(said(0.01), "You can change your username in 1 day.");
 });
