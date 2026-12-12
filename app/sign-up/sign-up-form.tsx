@@ -74,7 +74,7 @@ export function SignUpForm({ providers }: SignUpFormProps) {
   const nameError = typing
     ? undefined
     : (rule ?? (known?.free === false ? USERNAME_TAKEN : undefined));
-  const nameOk = !rule && known?.free ? `${name} is free.` : undefined;
+  const nameOk = !rule && known?.free ? `${name} is available.` : undefined;
 
   const short = passwordProblem(password);
   const pair = passwordsProblem(password, confirm);
