@@ -9,6 +9,8 @@
     "canEquipItems": true,
     "image": "/units/crawler.png",
     "thumbnail": "/units/square/crawler.png",
+    "strip": "/units/strip/crawler.webp",
+    "chip": "/units/chip/crawler.webp",
     "formation": {
       "image": "/formations/crawler.png",
       "width": 293,
@@ -44,6 +46,27 @@
       "unitCount": 24
     },
     "levelCost": 50,
+    "levelExp": [
+      450,
+      1014,
+      1603,
+      2021,
+      2345,
+      2609,
+      2833,
+      3027
+    ],
+    "killExp": [
+      4,
+      12,
+      20,
+      28,
+      36,
+      44,
+      52,
+      60,
+      68
+    ],
     "techSlots": 4,
     "techs": [
       {
@@ -119,6 +142,8 @@
     "canEquipItems": true,
     "image": "/units/fang.png",
     "thumbnail": "/units/square/fang.png",
+    "strip": "/units/strip/fang.webp",
+    "chip": "/units/chip/fang.webp",
     "formation": {
       "image": "/formations/fang.png",
       "width": 293,
@@ -160,6 +185,27 @@
       "unitCount": 18
     },
     "levelCost": 50,
+    "levelExp": [
+      600,
+      1352,
+      2137,
+      2694,
+      3126,
+      3479,
+      3778,
+      4036
+    ],
+    "killExp": [
+      6,
+      18,
+      30,
+      42,
+      54,
+      66,
+      78,
+      90,
+      102
+    ],
     "techSlots": 4,
     "techs": [
       {
@@ -237,6 +283,8 @@
     "canEquipItems": true,
     "image": "/units/hound.png",
     "thumbnail": "/units/square/hound.png",
+    "strip": "/units/strip/hound.webp",
+    "chip": "/units/chip/hound.webp",
     "formation": {
       "image": "/formations/hound.png",
       "width": 234,
@@ -270,6 +318,27 @@
       "unitCount": 5
     },
     "levelCost": 50,
+    "levelExp": [
+      750,
+      1690,
+      2671,
+      3368,
+      3908,
+      4349,
+      4722,
+      5046
+    ],
+    "killExp": [
+      20,
+      60,
+      100,
+      140,
+      180,
+      220,
+      260,
+      300,
+      340
+    ],
     "techSlots": 4,
     "techs": [
       {
@@ -345,6 +414,8 @@
     "canEquipItems": true,
     "image": "/units/void-eye.png",
     "thumbnail": "/units/square/void-eye.png",
+    "strip": "/units/strip/void-eye.webp",
+    "chip": "/units/chip/void-eye.webp",
     "formation": {
       "image": "/formations/void-eye.png",
       "width": 234,
@@ -394,6 +465,27 @@
       "unitCount": 3
     },
     "levelCost": 50,
+    "levelExp": [
+      650,
+      1465,
+      2315,
+      2919,
+      3387,
+      3769,
+      4093,
+      4373
+    ],
+    "killExp": [
+      33,
+      99,
+      165,
+      231,
+      297,
+      363,
+      429,
+      495,
+      561
+    ],
     "techSlots": 4,
     "techs": [
       {
@@ -482,6 +574,8 @@
     "canEquipItems": true,
     "image": "/units/arclight.png",
     "thumbnail": "/units/square/arclight.png",
+    "strip": "/units/strip/arclight.webp",
+    "chip": "/units/chip/arclight.webp",
     "formation": {
       "image": "/formations/arclight.png",
       "width": 116,
@@ -527,6 +621,27 @@
       "unitCount": 1
     },
     "levelCost": 50,
+    "levelExp": [
+      750,
+      1690,
+      2671,
+      3368,
+      3908,
+      4349,
+      4722,
+      5046
+    ],
+    "killExp": [
+      100,
+      300,
+      500,
+      700,
+      900,
+      1100,
+      1300,
+      1500,
+      1700
+    ],
     "techSlots": 4,
     "techs": [
       {
@@ -637,6 +752,8 @@
     "canEquipItems": true,
     "image": "/units/marksman.png",
     "thumbnail": "/units/square/marksman.png",
+    "strip": "/units/strip/marksman.webp",
+    "chip": "/units/chip/marksman.webp",
     "formation": {
       "image": "/formations/marksman.png",
       "width": 116,
@@ -681,6 +798,27 @@
       "unitCount": 1
     },
     "levelCost": 50,
+    "levelExp": [
+      650,
+      1465,
+      2315,
+      2919,
+      3387,
+      3769,
+      4093,
+      4373
+    ],
+    "killExp": [
+      100,
+      300,
+      500,
+      700,
+      900,
+      1100,
+      1300,
+      1500,
+      1700
+    ],
     "techSlots": 4,
     "techs": [
       {
@@ -804,6 +942,8 @@
     "canEquipItems": true,
     "image": "/units/vortex.png",
     "thumbnail": "/units/square/vortex.png",
+    "strip": "/units/strip/vortex.webp",
+    "chip": "/units/chip/vortex.webp",
     "formation": {
       "image": "/formations/vortex.png",
       "width": 116,
@@ -837,6 +977,27 @@
       "unitCount": 1
     },
     "levelCost": 50,
+    "levelExp": [
+      750,
+      1690,
+      2671,
+      3368,
+      3908,
+      4349,
+      4722,
+      5046
+    ],
+    "killExp": [
+      100,
+      300,
+      500,
+      700,
+      900,
+      1100,
+      1300,
+      1500,
+      1700
+    ],
     "techSlots": 4,
     "techs": [
       {
@@ -932,6 +1093,8 @@
     "canEquipItems": true,
     "image": "/units/mustang.png",
     "thumbnail": "/units/square/mustang.png",
+    "strip": "/units/strip/mustang.webp",
+    "chip": "/units/chip/mustang.webp",
     "formation": {
       "image": "/formations/mustang.png",
       "width": 293,
@@ -975,6 +1138,27 @@
       "unitCount": 12
     },
     "levelCost": 100,
+    "levelExp": [
+      1200,
+      2704,
+      4274,
+      5388,
+      6253,
+      6959,
+      7556,
+      8073
+    ],
+    "killExp": [
+      17,
+      51,
+      85,
+      119,
+      153,
+      187,
+      221,
+      255,
+      289
+    ],
     "techSlots": 4,
     "techs": [
       {
@@ -1054,6 +1238,8 @@
     "canEquipItems": true,
     "image": "/units/sledgehammer.png",
     "thumbnail": "/units/square/sledgehammer.png",
+    "strip": "/units/strip/sledgehammer.webp",
+    "chip": "/units/chip/sledgehammer.webp",
     "formation": {
       "image": "/formations/sledgehammer.png",
       "width": 293,
@@ -1091,6 +1277,27 @@
       "unitCount": 5
     },
     "levelCost": 100,
+    "levelExp": [
+      1300,
+      2929,
+      4630,
+      5837,
+      6774,
+      7539,
+      8185,
+      8746
+    ],
+    "killExp": [
+      40,
+      120,
+      200,
+      280,
+      360,
+      440,
+      520,
+      600,
+      680
+    ],
     "techSlots": 4,
     "techs": [
       {
@@ -1181,6 +1388,8 @@
     "canEquipItems": true,
     "image": "/units/stormcaller.png",
     "thumbnail": "/units/square/stormcaller.png",
+    "strip": "/units/strip/stormcaller.webp",
+    "chip": "/units/chip/stormcaller.webp",
     "formation": {
       "image": "/formations/stormcaller.png",
       "width": 293,
@@ -1221,6 +1430,27 @@
       "unitCount": 4
     },
     "levelCost": 100,
+    "levelExp": [
+      1100,
+      2479,
+      3918,
+      4939,
+      5732,
+      6379,
+      6926,
+      7400
+    ],
+    "killExp": [
+      50,
+      150,
+      250,
+      350,
+      450,
+      550,
+      650,
+      750,
+      850
+    ],
     "techSlots": 4,
     "techs": [
       {
@@ -1302,6 +1532,8 @@
     "canEquipItems": true,
     "image": "/units/steel-ball.png",
     "thumbnail": "/units/square/steel-ball.png",
+    "strip": "/units/strip/steel-ball.webp",
+    "chip": "/units/chip/steel-ball.webp",
     "formation": {
       "image": "/formations/steel-ball.png",
       "width": 293,
@@ -1341,6 +1573,27 @@
       "unitCount": 4
     },
     "levelCost": 100,
+    "levelExp": [
+      1000,
+      2253,
+      3562,
+      4490,
+      5210,
+      5799,
+      6296,
+      6727
+    ],
+    "killExp": [
+      50,
+      150,
+      250,
+      350,
+      450,
+      550,
+      650,
+      750,
+      850
+    ],
     "techSlots": 4,
     "techs": [
       {
@@ -1423,6 +1676,8 @@
     "canEquipItems": true,
     "image": "/units/fire-badger.png",
     "thumbnail": "/units/square/fire-badger.png",
+    "strip": "/units/strip/fire-badger.webp",
+    "chip": "/units/chip/fire-badger.webp",
     "formation": {
       "image": "/formations/fire-badger.png",
       "width": 256,
@@ -1455,6 +1710,27 @@
       "unitCount": 3
     },
     "levelCost": 100,
+    "levelExp": [
+      1400,
+      3154,
+      4987,
+      6286,
+      7295,
+      8118,
+      8815,
+      9418
+    ],
+    "killExp": [
+      67,
+      201,
+      335,
+      469,
+      603,
+      737,
+      871,
+      1005,
+      1139
+    ],
     "techSlots": 4,
     "techs": [
       {
@@ -1543,6 +1819,8 @@
     "canEquipItems": true,
     "image": "/units/sabertooth.png",
     "thumbnail": "/units/square/sabertooth.png",
+    "strip": "/units/strip/sabertooth.webp",
+    "chip": "/units/chip/sabertooth.webp",
     "formation": {
       "image": "/formations/sabertooth.png",
       "width": 175,
@@ -1576,6 +1854,27 @@
       "unitCount": 1
     },
     "levelCost": 100,
+    "levelExp": [
+      1300,
+      2929,
+      4630,
+      5837,
+      6774,
+      7539,
+      8185,
+      8746
+    ],
+    "killExp": [
+      200,
+      600,
+      1000,
+      1400,
+      1800,
+      2200,
+      2600,
+      3000,
+      3400
+    ],
     "techSlots": 4,
     "techs": [
       {
@@ -1655,6 +1954,8 @@
     "canEquipItems": true,
     "image": "/units/tarantula.png",
     "thumbnail": "/units/square/tarantula.png",
+    "strip": "/units/strip/tarantula.webp",
+    "chip": "/units/chip/tarantula.webp",
     "formation": {
       "image": "/formations/tarantula.png",
       "width": 128,
@@ -1696,6 +1997,27 @@
       "unitCount": 1
     },
     "levelCost": 100,
+    "levelExp": [
+      1500,
+      3380,
+      5343,
+      6735,
+      7816,
+      8698,
+      9445,
+      10091
+    ],
+    "killExp": [
+      200,
+      600,
+      1000,
+      1400,
+      1800,
+      2200,
+      2600,
+      3000,
+      3400
+    ],
     "techSlots": 4,
     "techs": [
       {
@@ -1797,6 +2119,8 @@
     "canEquipItems": true,
     "image": "/units/rhino.png",
     "thumbnail": "/units/square/rhino.png",
+    "strip": "/units/strip/rhino.webp",
+    "chip": "/units/chip/rhino.webp",
     "formation": {
       "image": "/formations/rhino.png",
       "width": 175,
@@ -1838,6 +2162,27 @@
       "unitCount": 1
     },
     "levelCost": 100,
+    "levelExp": [
+      1150,
+      2591,
+      4096,
+      5164,
+      5992,
+      6669,
+      7241,
+      7736
+    ],
+    "killExp": [
+      200,
+      600,
+      1000,
+      1400,
+      1800,
+      2200,
+      2600,
+      3000,
+      3400
+    ],
     "techSlots": 4,
     "techs": [
       {
@@ -1937,6 +2282,8 @@
     "canEquipItems": true,
     "image": "/units/hacker.png",
     "thumbnail": "/units/square/hacker.png",
+    "strip": "/units/strip/hacker.webp",
+    "chip": "/units/chip/hacker.webp",
     "formation": {
       "image": "/formations/hacker.png",
       "width": 175,
@@ -1970,6 +2317,27 @@
       "unitCount": 1
     },
     "levelCost": 100,
+    "levelExp": [
+      560,
+      1262,
+      1995,
+      2515,
+      2918,
+      3247,
+      3526,
+      3767
+    ],
+    "killExp": [
+      200,
+      600,
+      1000,
+      1400,
+      1800,
+      2200,
+      2600,
+      3000,
+      3400
+    ],
     "techSlots": 4,
     "techs": [
       {
@@ -2030,6 +2398,8 @@
     "canEquipItems": true,
     "image": "/units/wasp.png",
     "thumbnail": "/units/square/wasp.png",
+    "strip": "/units/strip/wasp.webp",
+    "chip": "/units/chip/wasp.webp",
     "formation": {
       "image": "/formations/wasp.png",
       "width": 293,
@@ -2076,6 +2446,27 @@
       "unitCount": 12
     },
     "levelCost": 100,
+    "levelExp": [
+      900,
+      2028,
+      3206,
+      4041,
+      4689,
+      5219,
+      5667,
+      6055
+    ],
+    "killExp": [
+      17,
+      51,
+      85,
+      119,
+      153,
+      187,
+      221,
+      255,
+      289
+    ],
     "techSlots": 4,
     "techs": [
       {
@@ -2214,6 +2605,8 @@
     "canEquipItems": true,
     "image": "/units/phoenix.png",
     "thumbnail": "/units/square/phoenix.png",
+    "strip": "/units/strip/phoenix.webp",
+    "chip": "/units/chip/phoenix.webp",
     "formation": {
       "image": "/formations/phoenix.png",
       "width": 234,
@@ -2256,6 +2649,27 @@
       "unitCount": 2
     },
     "levelCost": 100,
+    "levelExp": [
+      1300,
+      2929,
+      4630,
+      5837,
+      6774,
+      7539,
+      8185,
+      8746
+    ],
+    "killExp": [
+      100,
+      300,
+      500,
+      700,
+      900,
+      1100,
+      1300,
+      1500,
+      1700
+    ],
     "techSlots": 4,
     "techs": [
       {
@@ -2372,6 +2786,8 @@
     "canEquipItems": true,
     "image": "/units/phantom-ray.png",
     "thumbnail": "/units/square/phantom-ray.png",
+    "strip": "/units/strip/phantom-ray.webp",
+    "chip": "/units/chip/phantom-ray.webp",
     "formation": {
       "image": "/formations/phantom-ray.png",
       "width": 293,
@@ -2415,6 +2831,27 @@
       "unitCount": 3
     },
     "levelCost": 100,
+    "levelExp": [
+      1000,
+      2253,
+      3562,
+      4490,
+      5210,
+      5799,
+      6296,
+      6727
+    ],
+    "killExp": [
+      67,
+      201,
+      335,
+      469,
+      603,
+      737,
+      871,
+      1005,
+      1139
+    ],
     "techSlots": 4,
     "techs": [
       {
@@ -2513,6 +2950,8 @@
     "canEquipItems": true,
     "image": "/units/wraith.png",
     "thumbnail": "/units/square/wraith.png",
+    "strip": "/units/strip/wraith.webp",
+    "chip": "/units/chip/wraith.webp",
     "formation": {
       "image": "/formations/wraith.png",
       "width": 175,
@@ -2553,6 +2992,27 @@
       "unitCount": 1
     },
     "levelCost": 150,
+    "levelExp": [
+      2250,
+      5070,
+      8014,
+      10103,
+      11724,
+      13047,
+      14167,
+      15137
+    ],
+    "killExp": [
+      300,
+      900,
+      1500,
+      2100,
+      2700,
+      3300,
+      3900,
+      4500,
+      5100
+    ],
     "techSlots": 4,
     "techs": [
       {
@@ -2641,6 +3101,8 @@
     "canEquipItems": true,
     "image": "/units/typhoon.png",
     "thumbnail": "/units/square/typhoon.png",
+    "strip": "/units/strip/typhoon.webp",
+    "chip": "/units/chip/typhoon.webp",
     "formation": {
       "image": "/formations/typhoon.png",
       "width": 234,
@@ -2678,6 +3140,27 @@
       "unitCount": 2
     },
     "levelCost": 150,
+    "levelExp": [
+      1950,
+      4394,
+      6946,
+      8756,
+      10160,
+      11308,
+      12278,
+      13118
+    ],
+    "killExp": [
+      150,
+      450,
+      750,
+      1050,
+      1350,
+      1650,
+      1950,
+      2250,
+      2550
+    ],
     "techSlots": 4,
     "techs": [
       {
@@ -2751,6 +3234,8 @@
     "canEquipItems": true,
     "image": "/units/farseer.png",
     "thumbnail": "/units/square/farseer.png",
+    "strip": "/units/strip/farseer.webp",
+    "chip": "/units/chip/farseer.webp",
     "formation": {
       "image": "/formations/farseer.png",
       "width": 175,
@@ -2798,6 +3283,27 @@
       "unitCount": 1
     },
     "levelCost": 150,
+    "levelExp": [
+      1800,
+      4056,
+      6411,
+      8083,
+      9379,
+      10438,
+      11334,
+      12109
+    ],
+    "killExp": [
+      300,
+      900,
+      1500,
+      2100,
+      2700,
+      3300,
+      3900,
+      4500,
+      5100
+    ],
     "techSlots": 4,
     "techs": [
       {
@@ -2878,6 +3384,8 @@
     "canEquipItems": true,
     "image": "/units/scorpion.png",
     "thumbnail": "/units/square/scorpion.png",
+    "strip": "/units/strip/scorpion.webp",
+    "chip": "/units/chip/scorpion.webp",
     "formation": {
       "image": "/formations/scorpion.png",
       "width": 175,
@@ -2914,6 +3422,27 @@
       "unitCount": 1
     },
     "levelCost": 150,
+    "levelExp": [
+      1500,
+      3380,
+      5343,
+      6735,
+      7816,
+      8698,
+      9445,
+      10091
+    ],
+    "killExp": [
+      300,
+      900,
+      1500,
+      2100,
+      2700,
+      3300,
+      3900,
+      4500,
+      5100
+    ],
     "techSlots": 4,
     "techs": [
       {
@@ -3006,6 +3535,8 @@
     "canEquipItems": true,
     "image": "/units/centurion.png",
     "thumbnail": "/units/square/centurion.png",
+    "strip": "/units/strip/centurion.webp",
+    "chip": "/units/chip/centurion.webp",
     "formation": {
       "image": "/formations/centurion.png",
       "width": 175,
@@ -3047,6 +3578,27 @@
       "unitCount": 1
     },
     "levelCost": 150,
+    "levelExp": [
+      2250,
+      5070,
+      8014,
+      10103,
+      11724,
+      13047,
+      14167,
+      15137
+    ],
+    "killExp": [
+      300,
+      900,
+      1500,
+      2100,
+      2700,
+      3300,
+      3900,
+      4500,
+      5100
+    ],
     "techSlots": 4,
     "techs": [
       {
@@ -3115,6 +3667,8 @@
     "canEquipItems": true,
     "image": "/units/vulcan.png",
     "thumbnail": "/units/square/vulcan.png",
+    "strip": "/units/strip/vulcan.webp",
+    "chip": "/units/chip/vulcan.webp",
     "formation": {
       "image": "/formations/vulcan.png",
       "width": 234,
@@ -3150,6 +3704,27 @@
       "unitCount": 1
     },
     "levelCost": 200,
+    "levelExp": [
+      2200,
+      5453,
+      8620,
+      10866,
+      12609,
+      14033,
+      15237,
+      16280
+    ],
+    "killExp": [
+      400,
+      1200,
+      2000,
+      2800,
+      3600,
+      4400,
+      5200,
+      6000,
+      6800
+    ],
     "techSlots": 4,
     "techs": [
       {
@@ -3229,6 +3804,8 @@
     "canEquipItems": true,
     "image": "/units/melting-point.png",
     "thumbnail": "/units/square/melting-point.png",
+    "strip": "/units/strip/melting-point.webp",
+    "chip": "/units/chip/melting-point.webp",
     "formation": {
       "image": "/formations/melting-point.png",
       "width": 234,
@@ -3274,6 +3851,27 @@
       "unitCount": 1
     },
     "levelCost": 200,
+    "levelExp": [
+      1400,
+      3154,
+      4987,
+      6286,
+      7295,
+      8118,
+      8815,
+      9418
+    ],
+    "killExp": [
+      400,
+      1200,
+      2000,
+      2800,
+      3600,
+      4400,
+      5200,
+      6000,
+      6800
+    ],
     "techSlots": 4,
     "techs": [
       {
@@ -3348,6 +3946,8 @@
     "canEquipItems": true,
     "image": "/units/fortress.png",
     "thumbnail": "/units/square/fortress.png",
+    "strip": "/units/strip/fortress.webp",
+    "chip": "/units/chip/fortress.webp",
     "formation": {
       "image": "/formations/fortress.png",
       "width": 234,
@@ -3392,6 +3992,27 @@
       "unitCount": 1
     },
     "levelCost": 200,
+    "levelExp": [
+      1600,
+      3605,
+      5699,
+      7184,
+      8337,
+      9278,
+      10074,
+      10764
+    ],
+    "killExp": [
+      400,
+      1200,
+      2000,
+      2800,
+      3600,
+      4400,
+      5200,
+      6000,
+      6800
+    ],
     "techSlots": 4,
     "techs": [
       {
@@ -3528,6 +4149,8 @@
     "canEquipItems": true,
     "image": "/units/sandworm.png",
     "thumbnail": "/units/square/sandworm.png",
+    "strip": "/units/strip/sandworm.webp",
+    "chip": "/units/chip/sandworm.webp",
     "formation": {
       "image": "/formations/sandworm.png",
       "width": 234,
@@ -3573,6 +4196,27 @@
       "unitCount": 1
     },
     "levelCost": 200,
+    "levelExp": [
+      2000,
+      4506,
+      7124,
+      8981,
+      10421,
+      11598,
+      12593,
+      13455
+    ],
+    "killExp": [
+      400,
+      1200,
+      2000,
+      2800,
+      3600,
+      4400,
+      5200,
+      6000,
+      6800
+    ],
     "techSlots": 4,
     "techs": [
       {
@@ -3665,6 +4309,8 @@
     "canEquipItems": true,
     "image": "/units/raiden.png",
     "thumbnail": "/units/square/raiden.png",
+    "strip": "/units/strip/raiden.webp",
+    "chip": "/units/chip/raiden.webp",
     "formation": {
       "image": "/formations/raiden.png",
       "width": 234,
@@ -3707,6 +4353,27 @@
       "unitCount": 1
     },
     "levelCost": 200,
+    "levelExp": [
+      2400,
+      5408,
+      8548,
+      10777,
+      12505,
+      13917,
+      15111,
+      16146
+    ],
+    "killExp": [
+      400,
+      1200,
+      2000,
+      2800,
+      3600,
+      4400,
+      5200,
+      6000,
+      6800
+    ],
     "techSlots": 4,
     "techs": [
       {
@@ -3781,6 +4448,8 @@
     "canEquipItems": true,
     "image": "/units/overlord.png",
     "thumbnail": "/units/square/overlord.png",
+    "strip": "/units/strip/overlord.webp",
+    "chip": "/units/chip/overlord.webp",
     "formation": {
       "image": "/formations/overlord.png",
       "width": 234,
@@ -3826,6 +4495,27 @@
       "unitCount": 1
     },
     "levelCost": 250,
+    "levelExp": [
+      1750,
+      3943,
+      6233,
+      7858,
+      9118,
+      10148,
+      11019,
+      11773
+    ],
+    "killExp": [
+      500,
+      1500,
+      2500,
+      3500,
+      4500,
+      5500,
+      6500,
+      7500,
+      8500
+    ],
     "techSlots": 4,
     "techs": [
       {
@@ -3932,6 +4622,8 @@
     "canEquipItems": false,
     "image": "/units/war-factory.png",
     "thumbnail": "/units/square/war-factory.png",
+    "strip": "/units/strip/war-factory.webp",
+    "chip": "/units/chip/war-factory.webp",
     "formation": {
       "image": "/formations/war-factory.png",
       "width": 234,
@@ -3976,6 +4668,27 @@
       "unitCount": 1
     },
     "levelCost": 400,
+    "levelExp": [
+      3200,
+      7210,
+      11398,
+      14369,
+      16673,
+      18556,
+      20148,
+      21528
+    ],
+    "killExp": [
+      800,
+      2400,
+      4000,
+      5600,
+      7200,
+      8800,
+      10400,
+      12000,
+      13600
+    ],
     "techSlots": 6,
     "techs": [
       {
@@ -4076,6 +4789,8 @@
     "canEquipItems": false,
     "image": "/units/abyss.png",
     "thumbnail": "/units/square/abyss.png",
+    "strip": "/units/strip/abyss.webp",
+    "chip": "/units/chip/abyss.webp",
     "formation": {
       "image": "/formations/abyss.png",
       "width": 234,
@@ -4117,6 +4832,27 @@
       "unitCount": 1
     },
     "levelCost": 400,
+    "levelExp": [
+      4800,
+      10815,
+      17097,
+      21553,
+      25010,
+      27835,
+      30223,
+      32291
+    ],
+    "killExp": [
+      800,
+      2400,
+      4000,
+      5600,
+      7200,
+      8800,
+      10400,
+      12000,
+      13600
+    ],
     "techSlots": 6,
     "techs": [
       {
@@ -4196,6 +4932,8 @@
     "canEquipItems": false,
     "image": "/units/mountain.png",
     "thumbnail": "/units/square/mountain.png",
+    "strip": "/units/strip/mountain.webp",
+    "chip": "/units/chip/mountain.webp",
     "formation": {
       "image": "/formations/mountain.png",
       "width": 234,
@@ -4240,6 +4978,27 @@
       "unitCount": 1
     },
     "levelCost": 400,
+    "levelExp": [
+      3200,
+      7210,
+      11398,
+      14369,
+      16673,
+      18556,
+      20148,
+      21528
+    ],
+    "killExp": [
+      800,
+      2400,
+      4000,
+      5600,
+      7200,
+      8800,
+      10400,
+      12000,
+      13600
+    ],
     "techSlots": 6,
     "techs": [
       {

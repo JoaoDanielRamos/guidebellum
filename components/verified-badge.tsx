@@ -1,0 +1,22 @@
+import { frameStyles } from "@/components/frame";
+import { CheckIcon } from "@/components/icons";
+
+const TIP = "Verified by Guidebellum";
+
+/**
+ * The mark beside the name of a player the site has verified: someone known
+ * in the community. It is made of words alone, so it can stand inside a
+ * button, a link or a heading.
+ */
+export function VerifiedBadge({ className = "" }: { className?: string }) {
+  return (
+    <span
+      title={TIP}
+      className={`${frameStyles({ shape: "mark", tone: "verified" })} inline-flex h-5 shrink-0 items-center gap-1 px-1.5 font-display text-[0.6rem] tracking-[0.12em] text-credit-soft ${className}`}
+    >
+      <CheckIcon className="size-2.5" />
+      <span aria-hidden="true">VERIFIED</span>
+      <span className="sr-only">{TIP}</span>
+    </span>
+  );
+}

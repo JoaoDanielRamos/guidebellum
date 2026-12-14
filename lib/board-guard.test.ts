@@ -11,6 +11,17 @@ const tables: CodeTables = JSON.parse(
 
 const there = (code: string) => unpackLayout(code, tables);
 
+/** Every list of plain names. The boards, which have seats, are checked apart. */
+const LISTS = [
+  "units",
+  "items",
+  "techs",
+  "upgrades",
+  "buildings",
+  "specialists",
+  "lineups",
+] as const;
+
 test("every code written down when the format was made still reads as its layout", () => {
   assert.ok(KNOWN.length >= 3);
 
@@ -24,7 +35,7 @@ test("the lists have no fault when they name all the game has", () => {
 });
 
 test("a name that is in a list twice is a fault", () => {
-  for (const list of ["units", "items", "techs", "upgrades", "buildings"] as const) {
+  for (const list of LISTS) {
     const fault = faultIn({ ...tables, [list]: [...tables[list], tables[list][0]] }, tables);
 
     assert.match(fault!, /twice/, list);
@@ -34,7 +45,7 @@ test("a name that is in a list twice is a fault", () => {
 });
 
 test("something new in the game that a list lacks is a fault that says where to add it", () => {
-  for (const list of ["units", "items", "techs", "upgrades", "buildings"] as const) {
+  for (const list of LISTS) {
     const fault = faultIn(tables, { ...tables, [list]: [...tables[list], "newcomer"] });
 
     assert.ok(fault!.includes(`"newcomer"`), list);
@@ -94,7 +105,7 @@ test("every known code is the one its layout packs to today", () => {
 });
 
 test("a name moved, removed or put in the middle of a list is a fault, wherever it is", () => {
-  for (const list of ["units", "items", "techs", "upgrades", "buildings"] as const) {
+  for (const list of LISTS) {
     const names = tables[list];
     const last = names.length - 1;
     const moved = names.map((name, at) =>
@@ -170,6 +181,8 @@ const TODAY = {
   times: 5,
   units: 30,
   upgrades: 14,
+  specialists: 16,
+  lineups: 29,
 };
 
 test("the game as it is today fits in a code", () => {
@@ -186,6 +199,8 @@ test("the most a code has room for still fits", () => {
       times: 16,
       units: 63,
       upgrades: 63,
+      specialists: 32,
+      lineups: 64,
     }),
     undefined,
   );
@@ -200,6 +215,9 @@ test("the build stops when the game outgrows a part of a code", () => {
   // A side's kits and its upgrades are each counted in a code, up to 63.
   assert.match(outgrown({ ...TODAY, units: 64 })!, /64 units.*63/);
   assert.match(outgrown({ ...TODAY, upgrades: 64 })!, /64 upgrades.*63/);
+  // A plan names a specialist and a lineup by its place in a list.
+  assert.match(outgrown({ ...TODAY, specialists: 33 })!, /33 specialists.*32/);
+  assert.match(outgrown({ ...TODAY, lineups: 65 })!, /65 starting lineups.*64/);
 });
 
 test("what to do about it is in the message", () => {

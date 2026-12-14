@@ -1,0 +1,21 @@
+name: Staging
+
+# The staging site's database is on a free plan, which pauses a database that
+# nothing has asked anything of for a week. This reads a list of strategies
+# from it once a day.
+on:
+  schedule:
+    - cron: "17 9 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  keep-awake:
+    name: Keep the database awake
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: >-
+          curl --fail --silent --show-error --output /dev/null --max-time 60
+          https://staging.guidebellum.com/api/strategies

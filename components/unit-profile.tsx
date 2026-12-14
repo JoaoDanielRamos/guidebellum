@@ -116,7 +116,12 @@ export function UnitProfile({ unit }: { unit: Unit }) {
         <section aria-label="Stats">
           <SectionTab>Stats</SectionTab>
           <div className="mt-5 flex flex-col gap-6">
-            <UnitStats stats={unit.stats} levels={levels} />
+            <UnitStats
+              stats={unit.stats}
+              levels={levels}
+              levelExp={unit.levelExp}
+              killExp={unit.killExp}
+            />
             <Formation count={unit.stats.unitCount} formation={unit.formation} />
           </div>
         </section>

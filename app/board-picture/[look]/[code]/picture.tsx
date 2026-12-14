@@ -6,7 +6,7 @@ import {
   ROW,
   TILE_GAP,
 } from "@/lib/board-bar";
-import type { Preview } from "@/lib/board-preview";
+import { THUMB, type Preview } from "@/lib/board-preview";
 import {
   boardUnits,
   buildings,
@@ -23,6 +23,7 @@ import {
   type Squad,
   type Standing,
 } from "@/lib/placement";
+import { isEnemyUntouched } from "@/lib/strategy-parts";
 import { picture } from "./files";
 
 // The drawing is made by a library that reads inline styles and no classes,
@@ -134,6 +135,124 @@ function groundOf(seat: Seat, cell: number, fine: boolean, rows: Rows): string {
   return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
 }
 
+/**
+ * What the small picture draws its own way. Every one is `columns` squares
+ * across, as the widest board is, with the board `shift` squares in from the
+ * left. It is shown smaller than it is drawn, so its lines are `line` pixels
+ * thick.
+ */
+type Small = { columns: number; shift: number; line: number };
+
+/**
+ * The teammate's side, which lies beside a board narrower than the small
+ * picture: ground and lines at about half the strength of the board's own.
+ */
+const BESIDE = {
+  yours: { ground: "rgba(23,32,58,0.32)", line: "rgba(77,92,128,0.2)" },
+  enemy: { ground: "rgba(251,44,54,0.045)", line: "rgba(248,113,113,0.07)" },
+} as const;
+
+/** The colour of what the game paints on a field. */
+const MARKS = {
+  yours: "rgba(136,176,236,0.6)",
+  enemy: "rgba(248,113,113,0.55)",
+} as const;
+
+/** Half the side of the landing pad between the towers, in squares. */
+const PAD = 3;
+
+/**
+ * Where a field has its landing pad: the middle between its two towers, in
+ * squares. A field cut short on one side does not share that middle.
+ */
+function padOf(towers: Seat["towers"]): { column: number; row: number } | undefined {
+  const [left, right] = towers;
+  if (!left || !right) return undefined;
+
+  return {
+    column: (left.column + right.column + right.columns) / 2,
+    row: left.row + left.rows / 2,
+  };
+}
+
+/**
+ * The ground of the small picture, drawn as the board's own page draws it:
+ * a faint line a square, and on each field what the game paints there, the
+ * landing pad between the towers and a line down the middle with arrowheads
+ * towards the other side. Beside a narrower board lies the teammate's side,
+ * dimmed, so every board fills the same picture.
+ */
+function smallGround(seat: Seat, cell: number, { columns, shift, line }: Small): string {
+  const width = columns * cell;
+  const height = seat.rows * cell;
+  const parts = [`<rect width="${width}" height="${height}" fill="${VOID}"/>`];
+  const lay = (area: Area, ground: string, tone: string) => {
+    const x = area.column * cell;
+    const y = area.row * cell;
+    const w = area.columns * cell;
+    const h = area.rows * cell;
+    parts.push(
+      `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${ground}"/>`,
+    );
+
+    // A line at the near edge of every square, and one that closes the last.
+    for (let column = 0; column <= area.columns; column++) {
+      parts.push(
+        `<rect x="${Math.min(x + column * cell, x + w - line)}" y="${y}" width="${line}" height="${h}" fill="${tone}"/>`,
+      );
+    }
+    for (let row = 0; row <= area.rows; row++) {
+      parts.push(
+        `<rect x="${x}" y="${Math.min(y + row * cell, y + h - line)}" width="${w}" height="${line}" fill="${tone}"/>`,
+      );
+    }
+  };
+
+  const grounds: [Area, Side][] = [
+    [seat.enemy, "enemy"],
+    ...seat.flanks.map((flank): [Area, Side] => [flank, "yours"]),
+    [seat.field, "yours"],
+    ...seat.enemyFlanks.map((flank): [Area, Side] => [flank, "enemy"]),
+  ];
+  for (const [area, side] of grounds) {
+    lay(
+      { ...area, column: area.column + shift },
+      TONES[side].ground,
+      TONES[side].line,
+    );
+  }
+
+  const fields: [Area, Seat["towers"], Side][] = [
+    [seat.enemy, seat.enemyTowers, "enemy"],
+    [seat.field, seat.towers, "yours"],
+  ];
+  const after = shift + seat.columns;
+  for (const [field, towers, side] of fields) {
+    const { ground, line: tone } = BESIDE[side];
+    if (shift > 0) lay({ ...field, column: 0, columns: shift }, ground, tone);
+    if (after < columns) {
+      lay({ ...field, column: after, columns: columns - after }, ground, tone);
+    }
+
+    const pad = padOf(towers);
+    if (!pad) continue;
+
+    const mark = MARKS[side];
+    const x = (shift + pad.column) * cell;
+    // Towards the other side: up the board for the player, down it for the enemy.
+    const up = side === "yours";
+    const arrows = (up ? pad.row - PAD - 5.5 : pad.row + PAD + 2) * cell;
+    parts.push(
+      `<line x1="${x}" y1="${field.row * cell}" x2="${x}" y2="${(field.row + field.rows) * cell}" stroke="${mark}" stroke-width="${line}" stroke-dasharray="${3 * line} ${2 * line}"/>`,
+      `<g transform="translate(${x - 1.5 * cell} ${arrows}) scale(${cell / 10})${up ? "" : " rotate(180 15 17.5)"}" fill="none" stroke="${mark}" stroke-width="3"><polyline points="3,15 15,3 27,15"/><polyline points="3,32 15,20 27,32"/></g>`,
+      `<rect x="${x - PAD * cell + line / 2}" y="${(pad.row - PAD) * cell + line / 2}" width="${2 * PAD * cell - line}" height="${2 * PAD * cell - line}" fill="rgba(11,13,19,0.6)" stroke="${mark}" stroke-width="${line}"/>`,
+    );
+  }
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${parts.join("")}</svg>`;
+  return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
+}
+
 type ChevronProps = { size: number; color: string; turn?: number };
 
 /** The arrowhead the board has beside a field's name. It points down unless turned. */
@@ -171,6 +290,8 @@ type BoardProps = {
   fine: boolean;
   /** Whether a squad above level 1 shows its level. */
   levels: boolean;
+  /** Set for the small picture. See `Small`. */
+  small?: Small;
 };
 
 function Board({
@@ -182,6 +303,7 @@ function Board({
   rows,
   fine,
   levels,
+  small,
 }: BoardProps) {
   const shown = rows ?? { from: 0, count: seat.rows };
   // Nothing is cut off at the board's edge: cutting made every squad many
@@ -190,18 +312,21 @@ function Board({
     area.row >= shown.from && area.row + area.rows <= shown.from + shown.count;
   const standingTowers = towers.filter(({ area }) => isShown(area));
   const standingBuildings = stood.filter(({ area }) => isShown(area));
+  const line = small?.line ?? 1;
+  // How far in from the picture's left the board's first column is.
+  const shift = (small?.shift ?? 0) * cell;
   const at = (area: Area): CSSProperties => ({
     position: "absolute",
-    left: area.column * cell,
+    left: shift + area.column * cell,
     top: (area.row - shown.from) * cell,
     width: area.columns * cell,
     height: area.rows * cell,
   });
-  const width = seat.columns * cell;
+  const width = (small?.columns ?? seat.columns) * cell;
   const height = shown.count * cell;
   const between = seat.enemy.row + seat.enemy.rows;
   const gap = seat.field.row - between;
-  const lettering = Math.min(gap * cell * 0.6, 12);
+  const lettering = Math.min(gap * cell * 0.6, 12 * line);
   const name: CSSProperties = {
     display: "flex",
     alignItems: "center",
@@ -231,12 +356,47 @@ function Board({
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={groundOf(seat, cell, fine, shown)}
+        src={
+          small
+            ? smallGround(seat, cell, small)
+            : groundOf(seat, cell, fine, shown)
+        }
         width={width}
         height={height}
         style={{ position: "absolute", left: 0, top: 0 }}
         alt=""
       />
+
+      {/* The letter of each landing pad, in the site's own typeface. */}
+      {small &&
+        (["enemy", "yours"] as const).map((side) => {
+          const pad = padOf(side === "yours" ? seat.towers : seat.enemyTowers);
+
+          return (
+            pad && (
+              <div
+                key={side}
+                style={{
+                  ...at({
+                    column: pad.column - PAD,
+                    row: pad.row - PAD,
+                    columns: PAD * 2,
+                    rows: PAD * 2,
+                  }),
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  color: MARKS[side],
+                  fontFamily: DISPLAY,
+                  fontSize: cell * 3.5,
+                  lineHeight: 1,
+                }}
+              >
+                H
+              </div>
+            )
+          );
+        })}
 
       {/* The fields are named on the ground between them, away from the end
           that names the teammate. */}
@@ -272,10 +432,11 @@ function Board({
           style={{
             ...at(seat.field),
             left:
-              seat.ally.side === "left"
+              shift +
+              (seat.ally.side === "left"
                 ? seat.field.column * cell
-                : (seat.field.column + seat.field.columns) * cell - 2,
-            width: 2,
+                : (seat.field.column + seat.field.columns) * cell - 2 * line),
+            width: 2 * line,
             backgroundColor: ICE,
           }}
         />
@@ -306,7 +467,7 @@ function Board({
             key={index}
             style={{
               position: "absolute",
-              left: (area.column - 1.5) * cell,
+              left: shift + (area.column - 1.5) * cell,
               top: (area.row - shown.from - 1.5) * cell,
               width: (area.columns + 3) * cell,
               height: (area.rows + 3) * cell,
@@ -345,7 +506,7 @@ function Board({
                 key={block}
                 style={{
                   flex: 1,
-                  border: `1px solid ${VOID}`,
+                  border: `${line}px solid ${VOID}`,
                   backgroundImage: `linear-gradient(to bottom, ${TONES[side].wall[0]}, ${TONES[side].wall[1]})`,
                 }}
               />
@@ -387,7 +548,7 @@ function Board({
             key={`squad${index}`}
             style={{
               position: "absolute",
-              left: area.column * cell - 1,
+              left: shift + area.column * cell - 1,
               top: (area.row - shown.from) * cell - 1,
               width: w + 2,
               height: h + 2,
@@ -401,7 +562,7 @@ function Board({
                 display: "flex",
                 width: w,
                 height: h,
-                padding: 1,
+                padding: line,
                 backgroundColor: TONES[side].border,
               }}
             >
@@ -409,8 +570,8 @@ function Board({
                 style={{
                   position: "relative",
                   display: "flex",
-                  width: w - 2,
-                  height: h - 2,
+                  width: w - 2 * line,
+                  height: h - 2 * line,
                   backgroundColor: face ? "#10131c" : TONES[side].fill,
                 }}
               >
@@ -420,8 +581,8 @@ function Board({
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={face}
-                    width={w - 2}
-                    height={h - 2}
+                    width={w - 2 * line}
+                    height={h - 2 * line}
                     alt=""
                     style={{
                       position: "absolute",
@@ -436,8 +597,8 @@ function Board({
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={face}
-                    width={short - 2}
-                    height={short - 2}
+                    width={short - 2 * line}
+                    height={short - 2 * line}
                     alt=""
                     style={{
                       position: "absolute",
@@ -634,16 +795,16 @@ const FRAME: CSSProperties = {
 };
 
 /**
- * The picture of a shared board.
- *
- * A board with squads on both halves is drawn whole, on the right, with the
- * site's name, the board's and each side's units on the left. One with every
- * squad on one half is drawn as that half alone, nearly twice as large, with
- * every line of the grid and the squads' levels, under one row that has the
- * names and the units.
+ * What the board of a layout is drawn from: its squads, its buildings and
+ * the towers, each with its picture. `emptyEnemy` leaves the enemy's
+ * buildings out, for a board whose author set nothing on that side. The two
+ * towers every board has stay.
  */
-export async function drawn({ layout }: Preview): Promise<ReactElement> {
-  const { on, at: seat, squads, built } = layout;
+async function boardOf(
+  layout: Preview["layout"],
+  emptyEnemy = false,
+): Promise<Pick<BoardProps, "seat" | "placed" | "stood" | "towers">> {
+  const { at: seat, squads, built } = layout;
   const withFaces = squads.length <= MOST_PORTRAITS;
 
   const placed: Placed[] = await Promise.all(
@@ -663,10 +824,12 @@ export async function drawn({ layout }: Preview): Promise<ReactElement> {
     }),
   );
   const stood = await Promise.all(
-    standing(seat, built, buildings).map(async (one) => ({
-      ...one,
-      face: await picture(one.building.icon),
-    })),
+    standing(seat, built, buildings)
+      .filter(({ side }) => !(emptyEnemy && side === "enemy"))
+      .map(async (one) => ({
+        ...one,
+        face: await picture(one.building.icon),
+      })),
   );
   const towers = await Promise.all(
     (["yours", "enemy"] as const).flatMap((side) =>
@@ -679,6 +842,68 @@ export async function drawn({ layout }: Preview): Promise<ReactElement> {
       ),
     ),
   );
+
+  return { seat, placed, stood, towers };
+}
+
+/** How many squares across the small picture is: as many as the widest board. */
+const ACROSS = 72;
+
+/**
+ * The small picture of a board, which a strategy has in a list. The list
+ * tilts it and looks at every board from the same place, so each picture is
+ * the same number of squares across and fills its size to the edge. A
+ * narrower board has its teammate's side beside it, dimmed, on the side the
+ * teammate is on.
+ *
+ * The ground is the one the board's own page has, with a line a square and
+ * the game's marks.
+ *
+ * An enemy side the author left as the board starts it is drawn empty,
+ * without its wall and its cannon: the strategy says nothing of the enemy.
+ */
+export async function thumbnail({ layout }: Preview): Promise<ReactElement> {
+  const seat = layout.at;
+  const board = await boardOf(layout, isEnemyUntouched(layout));
+  const columns = Math.max(ACROSS, seat.columns);
+  const cell = Math.min(
+    Math.floor(THUMB.width / columns),
+    Math.floor(THUMB.height / seat.rows),
+  );
+  const small = {
+    columns,
+    shift: seat.ally?.side === "left" ? columns - seat.columns : 0,
+    // The list shows a square six pixels wide, and its lines one.
+    line: Math.max(1, Math.floor(cell / 6)),
+  };
+
+  return (
+    <div
+      style={{
+        display: "flex",
+        width: THUMB.width,
+        height: THUMB.height,
+        backgroundColor: VOID,
+      }}
+    >
+      <Board {...board} cell={cell} fine={false} levels={false} small={small} />
+    </div>
+  );
+}
+
+/**
+ * The picture of a shared board.
+ *
+ * A board with squads on both halves is drawn whole, on the right, with the
+ * site's name, the board's and each side's units on the left. One with every
+ * squad on one half is drawn as that half alone, nearly twice as large, with
+ * every line of the grid and the squads' levels, under one row that has the
+ * names and the units.
+ */
+export async function drawn({ layout }: Preview): Promise<ReactElement> {
+  const { on, at: seat } = layout;
+  const board = await boardOf(layout);
+  const { placed } = board;
   const icon = await picture("app/icon.svg");
 
   /** A side's units in the order of the game's collection screen. */
@@ -710,7 +935,6 @@ export async function drawn({ layout }: Preview): Promise<ReactElement> {
       ? { from: seat.enemy.row, count: seat.enemy.rows }
       : undefined;
 
-  const board = { seat, placed, stood, towers };
   let body: ReactElement;
 
   if (half) {

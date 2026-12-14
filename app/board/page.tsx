@@ -6,8 +6,12 @@ import {
   boards,
   boardUnits,
   buildings,
+  planCards,
+  planLineups,
+  planSpecialists,
   SQUARE,
 } from "@/lib/boards";
+import { patch } from "@/lib/patch";
 import { levels } from "@/lib/units";
 
 /**
@@ -45,8 +49,12 @@ export default function BoardPage() {
         upgrades={armyUpgrades}
         buildings={buildings}
         levels={levels}
+        specialists={planSpecialists}
+        lineups={planLineups}
+        planCards={planCards}
         metres={SQUARE}
         tables={tables}
+        update={patch.name}
       />
     </div>
   );

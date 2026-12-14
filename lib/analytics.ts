@@ -1,20 +1,31 @@
 import type { PostHog } from "posthog-js";
+import { HINT_COOKIE, takeVia, type Service } from "@/lib/account-rules";
+import { analyticsHost } from "@/lib/analytics-hosts";
 import { asOneBoardPage } from "@/lib/board-visits";
 import { GAME } from "@/lib/site-links";
+import { isTestCopy } from "@/lib/test-copy";
 
 /**
  * The project's key at PostHog. It is public by design, since all it can do is
  * send events. Without one, as on a developer's machine or in a copy of the
- * site, nothing is recorded and the library is never downloaded.
+ * site, nothing is recorded and the library is never downloaded. A test copy
+ * of the site goes without one too, so that what is tried out there is not
+ * counted with the real visits.
  */
-const KEY = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
+const KEY = isTestCopy(process.env.NEXT_PUBLIC_VERCEL_ENV)
+  ? undefined
+  : process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
 
 /**
- * Events go to PostHog through the site's own address, which `rewrites` in
- * `next.config.ts` passes on. Sent straight to PostHog, a good share of them
- * would be dropped on the way by browser extensions.
+ * Events go to PostHog through the site's own address, without the
+ * visitor's cookies: a signed-in player's would otherwise travel with every
+ * event. See `lib/analytics-hosts.ts`.
  */
-const RELAY = "/relay";
+const RELAY = analyticsHost({
+  development: process.env.NODE_ENV === "development",
+});
+
+type SignInMethod = "email" | Service;
 
 /**
  * What a visitor did with the site's tools. The pages they open, the links
@@ -66,6 +77,40 @@ type Events = {
   /** The link to a layout copied, to be sent to someone. */
   board_layout_shared: { board_id: string; squad_count: number };
   sound_toggled: { muted: boolean };
+  /** An account made. Which way in was used, and nothing about whose it is. */
+  account_signed_up: { method: SignInMethod };
+  account_signed_in: { method: SignInMethod };
+  /** A service connected to an account that already had another way in. */
+  account_method_linked: { method: Service };
+  account_deleted: Record<string, never>;
+  /** Save Strategy pressed: the save dialog, or the ask to sign in before it. */
+  strategy_save_opened: { board_id: string; signed_in: boolean };
+  /** A board published as a strategy. What it holds, and nothing of whose it is. */
+  strategy_published: {
+    board_id: string;
+    squad_count: number;
+    /** Whether it was saved from someone else's strategy. */
+    copy: boolean;
+    specialist_count: number;
+    lineup_count: number;
+    card_count: number;
+    /** Whether the enemy's side has squads too. */
+    enemy_side: boolean;
+  };
+  strategy_updated: { board_id: string; part: "board" | "words" | "both" };
+  strategy_deleted: { board_id: string };
+  /** A strategy opened in the planner, by its author or by someone else. */
+  strategy_opened_in_planner: { own: boolean };
+  /** The list of strategies narrowed or sorted another way: what it shows now. */
+  strategies_filtered: {
+    board: string;
+    sort: "top" | "new";
+    current_update_only: boolean;
+  };
+  /** A vote on a strategy: up, down, or taken back with 0. */
+  strategy_voted: { value: 1 | -1 | 0 };
+  /** A message sent through the contact box. */
+  contact_sent: { topic: "verified" | "other"; signed_in: boolean };
   /** A link followed to one of the stores that carry the game. */
   store_link_followed: {
     store: "steam" | "epic_games";
@@ -149,10 +194,33 @@ function noteStoreLink(event: MouseEvent) {
 }
 
 /**
+ * A sign-in through Discord, Google or Steam ends on a page loaded anew,
+ * whose address says which service it was. That is counted once, and the
+ * mark is taken out of the address before anything reads it. Whoever is new
+ * lands on the page where a username is picked.
+ */
+function noteSignIn() {
+  const { pathname, search, hash } = window.location;
+  const taken = takeVia(search);
+  if (taken.search === search) return;
+
+  window.history.replaceState(null, "", pathname + taken.search + hash);
+
+  const signedIn = document.cookie.split("; ").includes(`${HINT_COOKIE}=1`);
+  if (!taken.service || !signedIn) return;
+
+  track(pathname === "/welcome" ? "account_signed_up" : "account_signed_in", {
+    method: taken.service,
+  });
+}
+
+/**
  * Starts counting visits. The library is fetched once the page has loaded and
  * the browser has a quiet moment, so that counting a visit never slows one.
  */
 export function startAnalytics() {
+  noteSignIn();
+
   const key = KEY;
   if (!key) return;
 

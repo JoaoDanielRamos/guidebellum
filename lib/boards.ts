@@ -5,6 +5,7 @@ import {
   type CenterUpgrade,
 } from "@/lib/centers";
 import { getUnitItems, type Item } from "@/lib/items";
+import { lineups, specialists, type Specialist } from "@/lib/openings";
 import {
   REVERSED,
   STARTING,
@@ -92,8 +93,8 @@ export type Board = {
 };
 
 /**
- * Something bought for a whole army that changes how far its units reach: a
- * reinforcement card, or an upgrade from one of the two centers.
+ * Something bought for a whole army: a reinforcement card, or an upgrade from
+ * one of the two centers.
  */
 export type ArmyUpgrade = Upgrade | CenterUpgrade;
 
@@ -109,11 +110,11 @@ export type BoardUnit = Pick<
   | "techSlots"
   | "techs"
 > & {
-  /** Of the items it can carry, the ones that change its reach. */
+  /** The items it can carry. */
   items: Item[];
-  /** Of the cards that change it and no other unit, the ones that change its reach. */
+  /** The cards that change it and no other unit. */
   cards: Upgrade[];
-  /** The ids of the army upgrades that reach it. */
+  /** The ids of the army upgrades that change how far it reaches. */
   army: string[];
 };
 
@@ -128,7 +129,7 @@ export const buildings = boardsData.buildings as Building[];
 export const armyUpgrades: ArmyUpgrade[] = [
   ...upgrades.filter(({ category }) => category === "army"),
   ...centerUpgrades,
-].filter(({ effects }) => changesReach(effects));
+];
 
 /** Every unit, in the order of the game's collection screen. */
 export const boardUnits: BoardUnit[] = units.map((unit) => {
@@ -143,13 +144,73 @@ export const boardUnits: BoardUnit[] = units.map((unit) => {
     levelCost: unit.levelCost,
     techSlots: unit.techSlots,
     techs: unit.techs,
-    items: getUnitItems(unit).filter(({ effects }) => changesReach(effects)),
-    cards: getUnitUpgrades(unit).filter(({ effects }) => changesReach(effects)),
+    items: getUnitItems(unit),
+    cards: getUnitUpgrades(unit),
     army: armyUpgrades
-      .filter((upgrade) => reaching.some(({ id }) => id === upgrade.id))
+      .filter(
+        (upgrade) =>
+          changesReach(upgrade.effects) &&
+          reaching.some(({ id }) => id === upgrade.id),
+      )
       .map(({ id }) => id),
   };
 });
+
+/** What a plan shows of a specialist. */
+export type PlanSpecialist = Pick<
+  Specialist,
+  "id" | "name" | "description" | "icon" | "hp"
+>;
+
+/** What a plan shows of a starting lineup. */
+export type PlanLineup = {
+  id: string;
+  /** Its squads in words, as in "3 Hound, 2 Mustang". */
+  name: string;
+  /** What starting with the lineup adds to the starting HP, or takes from it. */
+  hp: number;
+  squads: { unit: string; thumbnail: string; count: number }[];
+};
+
+/** A Battlefield Power or a support card, as a plan shows it. */
+export type PlanCard = Pick<
+  Upgrade,
+  "id" | "name" | "description" | "category" | "cost" | "icon" | "glyph"
+>;
+
+/** The specialists a plan can name, the ones that leave the most HP first. */
+export const planSpecialists: PlanSpecialist[] = specialists.map(
+  ({ id, name, description, icon, hp }) => ({ id, name, description, icon, hp }),
+);
+
+/** The starting lineups a plan can name, in the same order. */
+export const planLineups: PlanLineup[] = lineups.map(({ id, hp, squads }) => {
+  const listed = squads.flatMap(({ unit: slug, count }) => {
+    const unit = units.find((one) => one.slug === slug);
+
+    return unit ? { unit: unit.name, thumbnail: unit.thumbnail, count } : [];
+  });
+
+  return {
+    id,
+    hp,
+    squads: listed,
+    name: listed.map(({ unit, count }) => `${count} ${unit}`).join(", "),
+  };
+});
+
+/** The powers, then the support cards, each in the game's order. */
+export const planCards: PlanCard[] = upgrades
+  .filter(({ category }) => category === "power" || category === "support")
+  .map(({ id, name, description, category, cost, icon, glyph }) => ({
+    id,
+    name,
+    description,
+    category,
+    cost,
+    icon,
+    glyph,
+  }));
 
 /** What a layout's text is read against, where there is no page to hand it over. */
 export const catalog: Catalog = {
@@ -158,6 +219,9 @@ export const catalog: Catalog = {
   upgrades: armyUpgrades,
   buildings,
   highest: levels.length,
+  specialists: planSpecialists.map(({ id }) => id),
+  lineups: planLineups.map(({ id }) => id),
+  planCards: planCards.map(({ id }) => id),
 };
 
 // A layout is written as text in which a unit's techs and cards share one

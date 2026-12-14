@@ -34,6 +34,8 @@ export type Specialist = {
   image: string;
   /** The specialist's portrait, a square. */
   icon: string;
+  /** The portrait again at 72x72, as a list row draws it. */
+  face: string;
   /** What picking the specialist adds to the starting HP, or takes from it. */
   hp: number;
   /** What the specialist changes on a unit, where it changes its stats or prices. */

@@ -1,0 +1,110 @@
+import boardsData from "../data/boards.json" with { type: "json" };
+import type { Board } from "@/lib/boards";
+import {
+  isStarting,
+  sideOf,
+  type Layout,
+  type Side,
+  type Squad,
+} from "./placement.ts";
+
+/**
+ * A board with one of everything a board can hold, as its code. It was laid
+ * out once in the planner: two of the player's units, one of them at level 3
+ * with an item, two techs and a card, an army card taken twice and an upgrade
+ * from each center; an enemy squad with an item, a tech and a card, and an
+ * army card; a cannon changed for the other; and a plan of two specialists,
+ * two lineups, a power and a support card.
+ *
+ * Whatever reads a board has to come out with all of it. A new kind of thing
+ * a board can hold adds its part to `PARTS`, and one of it to a new code here.
+ */
+export const EVERY_PART =
+  "2BwAYcFBghwBFIDhcRRoAIbAE4RwJAAMVCpTjgl1oOKCiLHcEEeEBDQ";
+
+/** Everything a board can hold that a reader of it could drop. */
+export const PARTS = [
+  "squads",
+  "levels",
+  "items",
+  "yours.techs",
+  "yours.cards",
+  "yours.army",
+  "enemy.techs",
+  "enemy.cards",
+  "enemy.items",
+  "enemy.army",
+  "built",
+  "plan.specialists",
+  "plan.lineups",
+  "plan.cards",
+] as const;
+
+export type Part = (typeof PARTS)[number];
+
+const boards = boardsData.boards as Board[];
+
+/**
+ * What a layout has in each part, each thing as a word of its own: a squad
+ * with where it stands, a level or an item with its squad, a tech or a card
+ * with its unit, an upgrade with how many times it was taken. `items` are the
+ * player's own, and so are `levels` whoever the squad belongs to.
+ */
+export function partsIn(layout: Layout): Record<Part, string[]> {
+  const seat = boards
+    .find(({ id }) => id === layout.board)
+    ?.seats.find(({ id }) => id === layout.seat);
+  const whose = (squad: Squad): Side => (seat ? sideOf(seat, squad) : "yours");
+
+  const at = ({ unit, column, row, turned }: Squad) =>
+    `${unit}.${column}.${row}${turned ? "t" : ""}`;
+  const items = (side: Side) =>
+    layout.squads.flatMap((squad) =>
+      squad.item && whose(squad) === side ? `${at(squad)}.${squad.item}` : [],
+    );
+  const kits = (side: Side, part: "techs" | "cards") =>
+    Object.entries(layout.armies[side].kits).flatMap(([unit, kit]) =>
+      kit[part].map((id) => `${unit}.${id}`),
+    );
+  const army = (side: Side) =>
+    Object.entries(layout.armies[side].upgrades).flatMap(([id, times]) =>
+      times > 0 ? `${id}.${times}` : [],
+    );
+
+  return {
+    squads: layout.squads.map(at),
+    levels: layout.squads.flatMap((squad) =>
+      (squad.level ?? 1) > 1 ? `${at(squad)}.${squad.level}` : [],
+    ),
+    items: items("yours"),
+    "yours.techs": kits("yours", "techs"),
+    "yours.cards": kits("yours", "cards"),
+    "yours.army": army("yours"),
+    "enemy.techs": kits("enemy", "techs"),
+    "enemy.cards": kits("enemy", "cards"),
+    "enemy.items": items("enemy"),
+    "enemy.army": army("enemy"),
+    // The buildings a board starts with are no part of a layout: only a
+    // change to them is.
+    built: (["yours", "enemy"] as const).flatMap((side) => {
+      const { ids, reversed } = layout.built[side];
+
+      return isStarting(ids) && !reversed
+        ? []
+        : `${side}.${[...ids].sort().join("+")}${reversed ? ".reversed" : ""}`;
+    }),
+    "plan.specialists": layout.plan.specialists,
+    "plan.lineups": layout.plan.lineups,
+    "plan.cards": layout.plan.cards,
+  };
+}
+
+/** The parts of which `before` has something that `after` has not. */
+export function lostParts(before: Layout, after: Layout): Part[] {
+  const had = partsIn(before);
+  const has = partsIn(after);
+
+  return PARTS.filter((name) =>
+    had[name].some((thing) => !has[name].includes(thing)),
+  );
+}

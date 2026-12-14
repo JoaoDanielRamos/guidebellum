@@ -9,8 +9,10 @@ import {
   unpackLayout,
   type CodeTables,
 } from "./board-code.ts";
+import { KNOWN } from "./board-guard.ts";
 import {
   NO_ARMIES,
+  NO_PLAN,
   STARTING,
   writeLayout,
   type Army,
@@ -84,6 +86,7 @@ const everything: Layout = {
     yours: { ids: [], reversed: false },
     enemy: { ids: ["defensive-wall", "anti-armor-cannon"], reversed: true },
   },
+  plan: NO_PLAN,
 };
 
 test("a layout comes back from its code as it went in", () => {
@@ -145,6 +148,7 @@ function anyLayout(seed: number): Layout {
     })),
     armies: { yours: army(), enemy: army() },
     built: { yours: built(), enemy: built() },
+    plan: NO_PLAN,
   };
 }
 
@@ -190,6 +194,7 @@ test("what the layout's text leaves out, the code leaves out", () => {
       yours: { ids: STARTING, reversed: false },
       enemy: { ids: STARTING, reversed: false },
     },
+    plan: NO_PLAN,
   };
 
   assert.deepEqual(back(layout)?.armies, NO_ARMIES);
@@ -223,6 +228,7 @@ test("a board of forty squads is a code of under 220 characters", () => {
       yours: { ids: STARTING, reversed: false },
       enemy: { ids: STARTING, reversed: false },
     },
+    plan: NO_PLAN,
   };
   const code = packLayout(layout, tables);
 
@@ -242,6 +248,7 @@ test("one squad on the first board is a code of under 16 characters", () => {
         yours: { ids: STARTING, reversed: false },
         enemy: { ids: STARTING, reversed: false },
       },
+      plan: NO_PLAN,
     },
     tables,
   );
@@ -291,6 +298,79 @@ test("a squad of a unit the tables lack is left out and the rest kept", () => {
   );
 
   assert.deepEqual(plain(there(code)), plain(everything));
+});
+
+/** A board with squads, an army and kits. */
+const base = there(KNOWN[1][0])!;
+
+test("a board without a plan keeps its format-1 code", () => {
+  for (const [code] of KNOWN.filter(([known]) => known.startsWith("1"))) {
+    assert.equal(packLayout(there(code)!, tables), code);
+  }
+});
+
+test("a board with a plan is format 2 and comes back whole", () => {
+  const withPlan = {
+    ...there("1AACAKQA")!,
+    plan: {
+      specialists: ["fortified-specialist", "training-specialist"],
+      lineups: ["marksman-sledgehammer"],
+      cards: ["shield-airdrop", "supply-enhancement"],
+    },
+  };
+  const code = packLayout(withPlan, tables);
+
+  assert.equal(code[0], "2");
+  assert.deepEqual(unpackLayout(code, tables), withPlan);
+});
+
+test("a plan put together in any order, with a name twice, has one code", () => {
+  const plan = {
+    specialists: ["fortified-specialist", "training-specialist"],
+    lineups: ["marksman-sledgehammer", "crawler-mustang"],
+    cards: ["shield-airdrop", "supply-enhancement"],
+  };
+  const jumbled = {
+    specialists: ["training-specialist", "fortified-specialist", "training-specialist"],
+    lineups: ["crawler-mustang", "marksman-sledgehammer"],
+    cards: ["supply-enhancement", "shield-airdrop", "supply-enhancement"],
+  };
+
+  assert.equal(
+    packLayout({ ...base, plan: jumbled }, tables),
+    packLayout({ ...base, plan }, tables),
+  );
+  assert.deepEqual(back({ ...base, plan: jumbled })?.plan, plan);
+});
+
+test("a plan of names the tables lack is no plan, and the code stays format 1", () => {
+  const plan = { specialists: ["future-specialist"], lineups: [], cards: [] };
+
+  assert.equal(packLayout({ ...base, plan }, tables), KNOWN[1][0]);
+});
+
+test("a specialist the tables do not have yet is left out, the rest kept", () => {
+  const newer = { ...tables, specialists: [...tables.specialists, "future-specialist"] };
+  const code = packLayout(
+    {
+      ...base,
+      plan: { specialists: ["future-specialist", "giant-specialist"], lineups: [], cards: [] },
+    },
+    newer,
+  );
+  const read = unpackLayout(code, tables)!;
+
+  assert.deepEqual(read.plan.specialists, ["giant-specialist"]);
+  assert.deepEqual(read.squads, base.squads);
+});
+
+test("a format-2 code cut inside its plan reads as nothing", () => {
+  const code = packLayout(
+    { ...base, plan: { specialists: [], lineups: tables.lineups.slice(0, 10), cards: [] } },
+    tables,
+  );
+
+  assert.equal(unpackLayout(code.slice(0, -3), tables), undefined);
 });
 
 test("a board's address is /board with its code, or /board alone", () => {

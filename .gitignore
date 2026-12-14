@@ -20,6 +20,9 @@
 # production
 /build
 
+# copies of the pictures, made by scripts/pictures.mjs
+/public/_pictures/
+
 # misc
 .DS_Store
 *.pem

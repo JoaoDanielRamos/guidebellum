@@ -51,6 +51,10 @@ export type Unit = {
   image: string;
   /** Square portrait, 174x174. */
   thumbnail: string;
+  /** The tall artwork again, light enough for a page of list rows. */
+  strip: string;
+  /** The square portrait again at 72x72, as a list row draws it. */
+  chip: string;
   formation: {
     image: string;
     width: number;
@@ -63,6 +67,10 @@ export type Unit = {
   stats: UnitStats;
   /** The price of one level, in supply. It is the same for every level. */
   levelCost: number;
+  /** The EXP a squad needs for each level after the first: level 2 comes first. */
+  levelExp: number[];
+  /** The EXP one unit of the squad gives when killed, at each level from the first. */
+  killExp: number[];
   /** How many techs the unit can have at once. */
   techSlots: number;
   /** In display order, see `compareTechs`. */

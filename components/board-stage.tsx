@@ -9,7 +9,7 @@ import {
 } from "react";
 import { ChevronDownIcon } from "@/components/icons";
 import { RunningNumber } from "@/components/running-number";
-import type { Area, BoardUnit, Seat, Square } from "@/lib/boards";
+import type { Area, BoardUnit, Seat, Square, Tower } from "@/lib/boards";
 import {
   contains,
   footprintOf,
@@ -43,20 +43,16 @@ function at({ column, row, columns, rows }: Area): CSSProperties {
   };
 }
 
-/** The deployment grid: a line a square, and a brighter one every five. */
+/**
+ * The deployment grid: a faint line a square, as the game draws its own, with
+ * nothing to set every fifth square apart.
+ */
 const GRID: CSSProperties = {
   backgroundImage: [
-    "linear-gradient(to right, var(--line-bright) 1px, transparent 1px)",
-    "linear-gradient(to bottom, var(--line-bright) 1px, transparent 1px)",
     "linear-gradient(to right, var(--line) 1px, transparent 1px)",
     "linear-gradient(to bottom, var(--line) 1px, transparent 1px)",
   ].join(","),
-  backgroundSize: [
-    "calc(var(--cell) * 5) 100%",
-    "100% calc(var(--cell) * 5)",
-    "var(--cell) 100%",
-    "100% var(--cell)",
-  ].join(","),
+  backgroundSize: ["var(--cell) 100%", "100% var(--cell)"].join(","),
 };
 
 /**
@@ -76,11 +72,12 @@ const TONES: Record<
     squad: string;
     ring: string;
     reach: string;
+    mark: string;
   }
 > = {
   yours: {
     ground:
-      "bg-panel/70 [--line-bright:rgb(136_176_236/0.4)] [--line:rgb(77_92_128/0.45)]",
+      "bg-panel/70 [--line:rgb(77_92_128/0.45)]",
     label:
       "text-text-dim/80 [--ground:color-mix(in_srgb,var(--color-panel)_70%,var(--color-void))]",
     tower: "border-white bg-sky",
@@ -90,10 +87,11 @@ const TONES: Record<
     squad: "border-sky bg-ice",
     ring: "border-sky/80 bg-sky/5",
     reach: "border-sky/70 text-sky",
+    mark: "text-edge-bright/60",
   },
   enemy: {
     ground:
-      "bg-red-500/10 [--line-bright:rgb(248_113_113/0.3)] [--line:rgb(248_113_113/0.16)]",
+      "bg-red-500/10 [--line:rgb(248_113_113/0.16)]",
     label:
       "text-red-300/75 [--ground:color-mix(in_srgb,var(--color-red-500)_10%,var(--color-void))]",
     tower: "border-red-100 bg-red-300",
@@ -106,6 +104,7 @@ const TONES: Record<
       "border-red-500 bg-red-200 after:absolute after:inset-0 after:bg-red-500/25",
     ring: "border-red-400/80 bg-red-400/5",
     reach: "border-red-400/70 text-red-200",
+    mark: "text-red-400/55",
   },
 };
 
@@ -205,6 +204,60 @@ function Ground({ area, side, label }: GroundProps) {
   );
 }
 
+/** Half the side of the landing pad between the towers, in squares. */
+const PAD = 3;
+
+type MarksProps = { field: Area; towers: Tower[]; side: Side };
+
+/**
+ * What the game paints on a field to find its middle by: the landing pad
+ * between the two towers, and a line down the middle with arrowheads towards
+ * the other side. All of it lies on the ground, under whatever stands on the
+ * field.
+ */
+function Marks({ field, towers, side }: MarksProps) {
+  const [left, right] = towers;
+  if (!left || !right) return null;
+
+  // The middle the game marks is the one between the towers, which a field
+  // cut short on one side does not share.
+  const middle = (left.column + right.column + right.columns) / 2;
+  const row = left.row + left.rows / 2;
+  // Towards the other side: up the stage for the player, down it for the enemy.
+  const ahead = side === "yours" ? -1 : 1;
+
+  return (
+    <div aria-hidden className={`pointer-events-none absolute inset-0 ${TONES[side].mark}`}>
+      <div
+        style={at({ column: middle, row: field.row, columns: 0, rows: field.rows })}
+        className="absolute border-l border-dashed border-current"
+      />
+      <svg
+        viewBox="0 0 30 35"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="3"
+        style={at({
+          column: middle - 1.5,
+          row: ahead < 0 ? row - PAD - 5.5 : row + PAD + 2,
+          columns: 3,
+          rows: 3.5,
+        })}
+        className={`absolute ${ahead < 0 ? "" : "rotate-180"}`}
+      >
+        <polyline points="3,15 15,3 27,15" />
+        <polyline points="3,32 15,20 27,32" />
+      </svg>
+      <div
+        style={at({ column: middle - PAD, row: row - PAD, columns: PAD * 2, rows: PAD * 2 })}
+        className="absolute grid place-items-center border border-current bg-void/60"
+      >
+        <span className="font-display text-[length:calc(var(--cell)*3.5)] leading-none">H</span>
+      </div>
+    </div>
+  );
+}
+
 /**
  * A squad as it shows on the board: the unit's portrait, the one the roster
  * has, whole and as wide as the squad's short side. The portrait is what a
@@ -212,14 +265,18 @@ function Ground({ area, side, label }: GroundProps) {
  * has left over show the same picture out of focus and darkened, which keeps
  * the unit's colours from end to end and leaves the portrait the one thing
  * to look at.
+ *
+ * `asIs` has the file itself sent, where the page shows the same file
+ * elsewhere at about its own size.
  */
-function SquadFace({ unit }: { unit: BoardUnit }) {
+function SquadFace({ unit, asIs }: { unit: StageUnit; asIs?: boolean }) {
   const { columns, rows } = unit.formation.footprint;
   const side = Math.min(columns, rows);
   const portrait = {
     src: unit.thumbnail,
     width: 174,
     height: 174,
+    unoptimized: asIs,
     // A square is 1.125rem at its largest.
     sizes: `${side * 1.125}rem`,
     quality: 90,
@@ -259,7 +316,7 @@ function LevelBadge({ level = 1 }: { level?: number }) {
 }
 
 /** What a squad is called: whose it is, its unit and its level above the first. */
-function nameOf(unit: BoardUnit, { level = 1 }: Squad, side: Side): string {
+function nameOf(unit: StageUnit, { level = 1 }: Squad, side: Side): string {
   return `${side === "enemy" ? "Enemy " : ""}${unit.name}${
     level > 1 ? `, level ${level}` : ""
   }`;
@@ -268,8 +325,39 @@ function nameOf(unit: BoardUnit, { level = 1 }: Squad, side: Side): string {
 /** How many squares from the board's edge a name is centred, at the nearest. */
 const TAG_ROOM = 5;
 
+/** A tech or an item under a squad's name: what it is called, and its picture. */
+export type NotePick = { name: string; icon: string };
+
+/** What a board that is only looked at says of a squad, under its name. */
+export type SquadNote = { techs: NotePick[]; item?: NotePick };
+
+/** The ground under a pick's picture, as the lists beside the board have it. */
+const NOTE_GROUND = { tech: "bg-steel", item: "bg-row" };
+
+/** A line of a tag: a pick's picture and its name. */
+const PICK = "mt-1.5 flex items-center gap-2 text-sm leading-none text-text";
+
+/** A pick's picture in a small square, before its name. */
+function NoteIcon({ icon, art }: { icon: string; art: keyof typeof NOTE_GROUND }) {
+  return (
+    <span
+      className={`block size-7 shrink-0 p-0.5 ${NOTE_GROUND[art]}`}
+    >
+      <Image
+        src={icon}
+        alt=""
+        width={128}
+        height={128}
+        unoptimized
+        className="size-full object-contain"
+      />
+    </span>
+  );
+}
+
 type NameTagProps = {
   name: string;
+  note?: SquadNote;
   area: Area;
   side: Side;
   /** How many columns the stage has. */
@@ -280,9 +368,14 @@ type NameTagProps = {
  * The name of the squad under the pointer, over the squad, or under it at the
  * top of the board, where there is no room over it.
  */
-function NameTag({ name, area, side, columns }: NameTagProps) {
-  const under = area.row < 2;
+function NameTag({ name, note, area, side, columns }: NameTagProps) {
+  const picks = (note?.techs.length ?? 0) + (note?.item ? 1 : 0);
+  // A tag with picks under the name is tall, and needs more room over it.
+  const under = area.row < 2 + picks * 3;
   const middle = area.column + area.columns / 2;
+  const place = `absolute -translate-x-1/2 border whitespace-nowrap ${
+    under ? "top-1" : "bottom-1"
+  } ${TONES[side].reach}`;
 
   return (
     <p
@@ -295,13 +388,37 @@ function NameTag({ name, area, side, columns }: NameTagProps) {
       })}
       className="pointer-events-none absolute z-40"
     >
-      <span
-        className={`absolute -translate-x-1/2 border bg-void/95 px-1.5 py-0.5 text-sm leading-none font-semibold whitespace-nowrap ${
-          under ? "top-1" : "bottom-1"
-        } ${TONES[side].reach}`}
-      >
-        {name}
-      </span>
+      {picks === 0 ? (
+        <span
+          className={`${place} bg-void/95 px-1.5 py-0.5 text-sm leading-none font-semibold`}
+        >
+          {name}
+        </span>
+      ) : (
+        // With picks to list it is a card, as the site's tooltips are: the
+        // name over a line, and room and a shadow around it.
+        <span
+          className={`${place} bg-void px-2.5 pt-2 pb-2.5 shadow-[0_0.5rem_1.5rem_rgb(0_0_0/0.6)]`}
+        >
+          <span className="block border-b border-current/25 pb-1.5 font-display text-xs leading-none">
+            {name}
+          </span>
+          {note?.techs.map((tech) => (
+            <span key={tech.name} className={PICK}>
+              <NoteIcon icon={tech.icon} art="tech" />
+              {tech.name}
+            </span>
+          ))}
+          {note?.item && (
+            <span className={PICK}>
+              <NoteIcon icon={note.item.icon} art="item" />
+              <span>
+                <span className="text-text-dim">Item</span> {note.item.name}
+              </span>
+            </span>
+          )}
+        </span>
+      )}
     </p>
   );
 }
@@ -373,16 +490,37 @@ function RangeRings({ reach, area, side, metres, rows, settled }: RangeRingsProp
   });
 }
 
-type BoardStageProps = {
+/** What the stage draws of a unit: its name, its picture and its shape. */
+export type StageUnit = Pick<
+  BoardUnit,
+  "slug" | "name" | "thumbnail" | "formation"
+>;
+
+type Shown = {
   seat: Seat;
-  /** How many metres one side of a square is. */
-  metres: number;
   squads: Squad[];
-  unitsBySlug: Map<string, BoardUnit>;
+  unitsBySlug: Map<string, StageUnit>;
   /** The buildings that stand, beyond the towers. No squad can stand on one. */
   buildings: Standing[];
+};
+
+/**
+ * A board to look at: nothing on it is placed, moved, picked or edited, and
+ * no ring is drawn. A squad still says what it is under the pointer, and
+ * when the keyboard comes to it. Its pictures are sent as the files they are.
+ */
+type Viewed = Shown & {
+  readOnly: true;
+  /** What each squad's name tag says under the name, by the squad's key. */
+  notes?: Record<string, SquadNote>;
+};
+
+type Planned = Shown & {
+  readOnly?: false;
+  /** How many metres one side of a square is. */
+  metres: number;
   /** The unit being set down, if one is, with what its next squad is set down with. */
-  armed?: { unit: BoardUnit; turned: boolean; level?: number; item?: string };
+  armed?: { unit: StageUnit; turned: boolean; level?: number; item?: string };
   /** The keys of the squads that are picked. */
   selected: string[];
   /** How far a squad reaches on a side of the board. Nothing for a melee unit. */
@@ -398,26 +536,25 @@ type BoardStageProps = {
   onEdit: () => void;
 };
 
+type BoardStageProps = Planned | Viewed;
+
+/** What is picked on a board that is only looked at. */
+const NONE: string[] = [];
+
 /**
  * The battlefield as one player sees it from above: that player's field at
  * the bottom with the enemy's flanks beside it, and above it the enemy's
  * field with the player's own flanks beside that. A squad can stand on any of
  * them, and belongs to whoever deploys there.
  */
-export function BoardStage({
-  seat,
-  metres,
-  squads,
-  unitsBySlug,
-  buildings,
-  armed,
-  selected,
-  reachOf,
-  onPlace,
-  onMove,
-  onSelect,
-  onEdit,
-}: BoardStageProps) {
+export function BoardStage(props: BoardStageProps) {
+  const { seat, squads, unitsBySlug, buildings } = props;
+  // A board that is only looked at has nothing in hand and nothing picked.
+  const plan = props.readOnly ? undefined : props;
+  const notes = props.readOnly ? props.notes : undefined;
+  const armed = plan?.armed;
+  const selected = plan?.selected ?? NONE;
+
   // The square under the pointer; the squads being dragged, from the square
   // the press was on; and the box being drawn to pick squads, with the ones
   // that were picked before it if it adds to them.
@@ -430,6 +567,8 @@ export function BoardStage({
     collapse: boolean;
   }>();
   const [box, setBox] = useState<{ from: Point; to: Point; kept: string[] }>();
+  // On a board that is only looked at, the squad the keyboard has come to.
+  const [focused, setFocused] = useState<string>();
   // Set while a press is going on, for a squad that gets the focus from it
   // to leave the picking to the press.
   const pressing = useRef(false);
@@ -482,7 +621,7 @@ export function BoardStage({
     : selected;
 
   /** The block a unit would take with its middle on a square. */
-  function around(square: Square, unit: BoardUnit, turned: boolean): Area {
+  function around(square: Square, unit: StageUnit, turned: boolean): Area {
     const size = footprintOf(unit, turned);
 
     return {
@@ -497,7 +636,7 @@ export function BoardStage({
   // the ones chosen for it. A group moves as one, so one squad of it in the
   // way stops all of them.
   type Ghost = {
-    unit: BoardUnit;
+    unit: StageUnit;
     area: Area;
     free: boolean;
     squad: Pick<Squad, "unit" | "level" | "item">;
@@ -537,6 +676,8 @@ export function BoardStage({
           ({ key, area }) => key !== picked?.key && contains(area, pointer),
         )
       : undefined;
+  // The pointer's squad is the one named, and the keyboard's where it rests on none.
+  const named = hovered ?? placed.find(({ key }) => key === focused);
 
   // A squad that cannot stand where the pointer is reaches nothing from there.
   // It reaches as its side does, which is the side of the ground under it. The
@@ -545,7 +686,7 @@ export function BoardStage({
   const ringed =
     ghosts.length > 0 ? (ghost?.free ? ghost : undefined) : picked;
   const ringedSide = ringed && sideOf(seat, ringed.area);
-  const reach = ringed && ringedSide && reachOf(ringed.squad, ringedSide);
+  const reach = ringed && ringedSide && plan?.reachOf(ringed.squad, ringedSide);
 
   function lookOf({ free, area }: Ghost) {
     if (!free) return GHOSTS.blocked;
@@ -582,11 +723,15 @@ export function BoardStage({
 
   function press(event: PointerEvent<HTMLDivElement>) {
     if (event.button !== 0) return;
+    // On a board that is only looked at, a finger that comes down may be on
+    // its way to scrolling the page. Its tap counts once it is lifted.
+    if (!plan && event.pointerType === "touch") return;
 
     const square = squareAt(event);
     setPointer(square);
-    if (armed) return;
+    if (armed || !plan) return;
 
+    const { onSelect } = plan;
     pressing.current = true;
     // As with files on a computer, Shift, Ctrl or Cmd adds to what is picked.
     const adding = event.shiftKey || event.ctrlKey || event.metaKey;
@@ -628,6 +773,9 @@ export function BoardStage({
   }
 
   function track(event: PointerEvent<HTMLDivElement>) {
+    // A finger that moves on a board that is only looked at is scrolling.
+    if (!plan && event.pointerType === "touch") return;
+
     const square = squareAt(event);
 
     if (square.column !== pointer?.column || square.row !== pointer?.row) {
@@ -640,6 +788,15 @@ export function BoardStage({
     if (event.button !== 0) return;
 
     const square = squareAt(event);
+
+    if (!plan) {
+      // A finger does not hover: the squad it tapped stays named until it
+      // taps another, or the ground.
+      if (event.pointerType === "touch") setPointer(square);
+      return;
+    }
+
+    const { onMove, onPlace, onSelect } = plan;
 
     if (drag) {
       const moved = movedTo(square);
@@ -671,7 +828,10 @@ export function BoardStage({
     if (event.pointerType !== "mouse") setPointer(undefined);
   }
 
-  function leave() {
+  function leave(event: PointerEvent<HTMLDivElement>) {
+    // A finger leaves as it is lifted, and its tap is still to be shown.
+    if (!plan && event.pointerType === "touch") return;
+
     pressing.current = false;
     setDrag(undefined);
     setBox(undefined);
@@ -712,6 +872,9 @@ export function BoardStage({
       {seat.enemyFlanks.map((flank) => (
         <Ground key={flank.side} area={flank} side="enemy" label="Enemy flank" />
       ))}
+
+      <Marks field={seat.enemy} towers={seat.enemyTowers} side="enemy" />
+      <Marks field={seat.field} towers={seat.towers} side="yours" />
 
       {/* The fields are named on the ground between them, where no squad can stand on the words. */}
       <p
@@ -795,6 +958,7 @@ export function BoardStage({
                   width={256}
                   height={256}
                   sizes="2.25rem"
+                  unoptimized={!plan}
                   draggable={false}
                   className="size-full object-contain"
                 />
@@ -835,6 +999,7 @@ export function BoardStage({
               height={174}
               sizes="2.25rem"
               quality={90}
+              unoptimized={!plan}
               draggable={false}
               className="size-full object-cover"
             />
@@ -842,14 +1007,14 @@ export function BoardStage({
         );
       })}
 
-      {ringed && ringedSide && reach && (
+      {plan && ringed && ringedSide && reach && (
         <RangeRings
           // A squad that is picked next starts with rings of its own.
           key={ghost ? "ghost" : squadKey(ringed.area)}
           reach={reach}
           area={ringed.area}
           side={ringedSide}
-          metres={metres}
+          metres={plan.metres}
           rows={seat.rows}
           settled={ghosts.length === 0}
         />
@@ -859,6 +1024,41 @@ export function BoardStage({
         const side = sideOf(seat, area);
         const { level = 1 } = squad;
         const dragged = drag?.keys.includes(key) && ghosts.length > 0;
+
+        if (!plan) {
+          const note = notes?.[key];
+          const said = [
+            nameOf(unit, squad, side),
+            ...(note?.techs.map(({ name }) => name) ?? []),
+            ...(note?.item ? [`item ${note.item.name}`] : []),
+            `column ${area.column + 1}`,
+            `row ${area.row + 1}`,
+          ];
+
+          return (
+            // Nothing to press: the keyboard comes to a squad to hear what
+            // it is, and to have it named as the pointer does.
+            <div
+              key={key}
+              role="img"
+              tabIndex={0}
+              aria-label={said.join(", ")}
+              onFocus={(event) => {
+                if (event.currentTarget.matches(":focus-visible")) {
+                  setFocused(key);
+                }
+              }}
+              onBlur={() => setFocused(undefined)}
+              style={at(area)}
+              className={`absolute z-10 overflow-hidden border shadow-[0_0_0_1px_var(--color-void)] outline-offset-2 outline-white focus-visible:z-30 focus-visible:outline-2 ${TONES[side].squad}`}
+            >
+              <SquadFace unit={unit} asIs />
+              <LevelBadge level={level} />
+            </div>
+          );
+        }
+
+        const { onEdit, onSelect } = plan;
 
         return (
           <button
@@ -890,11 +1090,12 @@ export function BoardStage({
         );
       })}
 
-      {hovered && (
+      {named && (
         <NameTag
-          name={nameOf(hovered.unit, hovered.squad, sideOf(seat, hovered.area))}
-          area={hovered.area}
-          side={sideOf(seat, hovered.area)}
+          name={nameOf(named.unit, named.squad, sideOf(seat, named.area))}
+          note={notes?.[named.key]}
+          area={named.area}
+          side={sideOf(seat, named.area)}
           columns={seat.columns}
         />
       )}

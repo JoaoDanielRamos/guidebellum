@@ -1,23 +1,41 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import {
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { BoardArmies } from "@/components/board-armies";
 import { BoardBuildings } from "@/components/board-buildings";
 import { BoardLoadout } from "@/components/board-loadout";
 import { BoardPill, type PillSubject } from "@/components/board-pill";
+import { BoardPlan } from "@/components/board-plan";
 import { BoardRoster } from "@/components/board-roster";
 import { BoardStage } from "@/components/board-stage";
+import { EditingStrip, type Opened } from "@/components/editing-strip";
 import { Frame, frameStyles } from "@/components/frame";
 import { CostIcon } from "@/components/icons";
 import { RunningNumber } from "@/components/running-number";
+import {
+  SaveDialog,
+  SignInToSave,
+  type SaveMode,
+} from "@/components/save-dialog";
 import { track } from "@/lib/analytics";
+import { withoutOrphans } from "@/lib/army-picks";
 import { boardAddress, packLayout, type CodeTables } from "@/lib/board-code";
 import type {
   ArmyUpgrade,
   Board,
   BoardUnit,
   Building,
+  PlanCard,
+  PlanLineup,
+  PlanSpecialist,
   Seat,
   Square,
 } from "@/lib/boards";
@@ -31,6 +49,7 @@ import {
   nextFree,
   nextShift,
   NO_ARMIES,
+  NO_PLAN,
   readLayout,
   rebuilt,
   settle,
@@ -53,6 +72,9 @@ import {
   useIsLive,
   useLayoutText,
 } from "@/lib/saved-layout";
+import { useSignedInHint } from "@/lib/signed-in-hint";
+import { supplyOf } from "@/lib/strategy-parts";
+import { isStrategyId, NO_SQUADS } from "@/lib/strategy-rules";
 import type { Level } from "@/lib/units";
 
 /** How many changes can be taken back. */
@@ -61,6 +83,9 @@ const UNDO_STEPS = 50;
 const SEAT_LABELS: Record<string, string> = { left: "Left", right: "Right" };
 
 const BUTTON = `${frameStyles({ shape: "button", tone: "raised" })} px-4 py-1.5 font-display text-sm uppercase text-ice transition-colors hover:text-white aria-disabled:text-text-dim/50`;
+
+/** The one that publishes, lit among the others. */
+const SAVE = `${frameStyles({ shape: "button", tone: "active" })} px-4 py-1.5 font-display text-sm uppercase text-white transition hover:brightness-125 aria-disabled:opacity-50 aria-disabled:hover:brightness-100`;
 
 function choice(current: boolean): string {
   return `${frameStyles({
@@ -130,19 +155,132 @@ function AddressKeeper({
   return null;
 }
 
+/**
+ * Opens the save dialog for someone who comes back from signing in. The way
+ * back has `?save=1`, which is taken out of the address as it is read, or
+ * every later visit to that address would ask for the dialog again.
+ *
+ * A board opened from a strategy waits for the server to say whose it is:
+ * its author, who was signed out and took it for someone else's, is then
+ * asked for the changes to it and not for a second strategy.
+ *
+ * Like the one above, it is only rendered in the browser.
+ */
+function SaveOnReturn({
+  known,
+  onSave,
+}: {
+  /** Whether the server has said whose the strategy in the address is. */
+  known: boolean;
+  onSave: () => void;
+}) {
+  const pathname = usePathname();
+  const asked = useSearchParams().get("strategy");
+  const waits = asked !== null && isStrategyId(asked) && !known;
+  const save = useEffectEvent(onSave);
+
+  useEffect(() => {
+    if (waits) return;
+
+    const address = new URL(window.location.href);
+    if (address.searchParams.get("save") !== "1") return;
+
+    address.searchParams.delete("save");
+    window.history.replaceState(
+      null,
+      "",
+      address.pathname + address.search + address.hash,
+    );
+    save();
+  }, [pathname, waits]);
+
+  return null;
+}
+
+/**
+ * The toolbar's own way to save the board as a strategy. A board opened from
+ * a strategy has the strip over it for that, which says what saving makes,
+ * so this one stands aside from the first time it is drawn, and comes back
+ * if the server says the strategy is gone.
+ *
+ * Like those above, it is only rendered in the browser.
+ */
+function ToolbarSave({
+  gone,
+  empty,
+  onSave,
+}: {
+  /** Whether the server said the strategy in the address is gone. */
+  gone: boolean;
+  /** Whether the board has no squads, and so nothing to save. */
+  empty: boolean;
+  onSave: () => void;
+}) {
+  const asked = useSearchParams().get("strategy");
+  if (asked !== null && isStrategyId(asked) && !gone) return null;
+
+  return (
+    <button
+      type="button"
+      aria-disabled={empty}
+      title={empty ? NO_SQUADS : undefined}
+      onClick={onSave}
+      className={SAVE}
+    >
+      Save Strategy
+    </button>
+  );
+}
+
+/**
+ * Wipes the board for someone who comes by New Strategy. The way there has
+ * `?new=1`, which is taken out of the address as it is read, or every later
+ * visit to that address would wipe the board again.
+ *
+ * It is done before the browser draws, so the board that was kept is not
+ * seen first. Like those above, it is only rendered in the browser.
+ */
+function StartFresh({ onFresh }: { onFresh: () => void }) {
+  const asked = useSearchParams().get("new") === "1";
+  const fresh = useEffectEvent(onFresh);
+
+  useLayoutEffect(() => {
+    if (!asked) return;
+
+    const address = new URL(window.location.href);
+    address.searchParams.delete("new");
+    window.history.replaceState(
+      null,
+      "",
+      address.pathname + address.search + address.hash,
+    );
+    fresh();
+  }, [asked]);
+
+  return null;
+}
+
 type BoardPlannerProps = {
   boards: Board[];
   units: BoardUnit[];
-  /** What can be bought for a whole army that changes how far it reaches. */
+  /** What can be bought for a whole army. */
   upgrades: ArmyUpgrade[];
   /** What a match can start a player with beyond the two towers. */
   buildings: Building[];
   /** In ascending order, starting from level 1. */
   levels: Level[];
+  /** The specialists a plan can name. */
+  specialists: PlanSpecialist[];
+  /** The starting lineups it can name. */
+  lineups: PlanLineup[];
+  /** The powers and the support cards it can name. */
+  planCards: PlanCard[];
   /** How many metres one side of a grid square is. */
   metres: number;
   /** The names a layout's code stands for. */
   tables: CodeTables;
+  /** The game update a strategy saved from here is saved under. */
+  update: string;
 };
 
 /**
@@ -156,13 +294,19 @@ export function BoardPlanner({
   upgrades,
   buildings,
   levels,
+  specialists,
+  lineups,
+  planCards,
   metres,
   tables,
+  update,
 }: BoardPlannerProps) {
   const unitsBySlug = useMemo(
     () => new Map(units.map((unit) => [unit.slug, unit])),
     [units],
   );
+  // The plan lays its lineups out by unit, in the order the units come in.
+  const unitNames = useMemo(() => units.map(({ name }) => name), [units]);
   const catalog = useMemo(
     () => ({
       boards,
@@ -170,28 +314,46 @@ export function BoardPlanner({
       upgrades,
       buildings,
       highest: levels.length,
+      specialists: specialists.map(({ id }) => id),
+      lineups: lineups.map(({ id }) => id),
+      planCards: planCards.map(({ id }) => id),
     }),
-    [boards, unitsBySlug, upgrades, buildings, levels],
+    [
+      boards,
+      unitsBySlug,
+      upgrades,
+      buildings,
+      levels,
+      specialists,
+      lineups,
+      planCards,
+    ],
   );
   const text = useLayoutText(tables);
   const isLive = useIsLive();
-  const { on: board, at: seat, squads, armies, built } = useMemo(
-    () => readLayout(text, catalog),
-    [text, catalog],
-  );
+  const {
+    on: board,
+    at: seat,
+    squads,
+    armies,
+    built,
+    plan,
+  } = useMemo(() => readLayout(text, catalog), [text, catalog]);
   const layout: Layout = {
     board: board.id,
     seat: seat.id,
     squads,
     armies,
     built,
+    plan,
   };
   // The buildings that stand, and the squares no squad can take for them.
   const stood = standing(seat, built, buildings);
   const blocked = stood.map(({ area }) => area);
   const current = writeLayout(layout);
   const isBlank =
-    current === writeLayout({ ...layout, squads: [], armies: NO_ARMIES });
+    current ===
+    writeLayout({ ...layout, squads: [], armies: NO_ARMIES, plan: NO_PLAN });
   // The board a first visit opens on. Its address is the page's own, bare.
   const untouched = useMemo(
     () => writeLayout(readLayout("", catalog)),
@@ -218,6 +380,19 @@ export function BoardPlanner({
   const [copy, setCopy] = useState<"Copy Link" | "Link Copied" | "Copy Failed">(
     "Copy Link",
   );
+  // Whether the board is being saved, as a new strategy or as the changes to
+  // the one it was opened from. The strip over the board learns of that one
+  // from the server: nothing while it asks, and null once it is known gone.
+  const [saving, setSaving] = useState<"new" | "changes">();
+  const [opened, setOpened] = useState<Opened | null>();
+  // The words typed into Save Changes that are not saved yet. They outlive
+  // the window, and name their strategy so they never show on another.
+  const [typed, setTyped] = useState<{
+    id: string;
+    title: string;
+    description: string;
+  }>();
+  const signedIn = useSignedInHint();
 
   // The board, and the controls of the squad that is picked, for the keyboard
   // to go from the one to the other.
@@ -281,6 +456,8 @@ export function BoardPlanner({
       reach: reachOf(held, hand.side) ?? "melee",
       tray: (
         <BoardLoadout
+          // A list left open is not carried over to the next squad in hand.
+          key={`${hand.side} ${hand.unit.slug} ${armed ? "placing" : groupKeys[0]}`}
           ref={tray}
           unit={hand.unit}
           side={hand.side}
@@ -298,15 +475,12 @@ export function BoardPlanner({
   }
 
   // Counted apart: a squad is the enemy's when it stands on the enemy's ground.
-  const tally = {
-    yours: { squads: 0, supply: 0 },
-    enemy: { squads: 0, supply: 0 },
+  const counted = (side: Side) => {
+    const its = squads.filter((squad) => sideOf(seat, squad) === side);
+
+    return { squads: its.length, supply: supplyOf(its, unitsBySlug) };
   };
-  for (const squad of squads) {
-    const side = tally[sideOf(seat, squad)];
-    side.squads += 1;
-    side.supply += unitsBySlug.get(squad.unit)?.stats.cost ?? 0;
-  }
+  const tally = { yours: counted("yours"), enemy: counted("enemy") };
 
   function commit(change: Partial<Layout>) {
     const next = { ...layout, ...change };
@@ -421,7 +595,11 @@ export function BoardPlanner({
     commit({
       armies: {
         ...armies,
-        [side]: { ...army, upgrades: { ...army.upgrades, [upgrade.id]: times } },
+        [side]: {
+          ...army,
+          // A II that was bought after the upgrade taken off goes with it.
+          upgrades: withoutOrphans({ ...army.upgrades, [upgrade.id]: times }),
+        },
       },
     });
     track("board_loadout_updated", {
@@ -690,7 +868,92 @@ export function BoardPlanner({
       .then(() => window.setTimeout(() => setCopy("Copy Link"), 2000));
   }
 
+  /**
+   * Leaves the board as a first visit finds it, for a new strategy to start
+   * on. Undo brings back the board that was there.
+   */
+  function startFresh() {
+    setArmed(undefined);
+    setSelected([]);
+    if (current === untouched) return;
+
+    setPast([...past, current].slice(-UNDO_STEPS));
+    saveLayoutText(untouched, "");
+  }
+
+  // The author's own strategy, as it is saved, and its words as they stand:
+  // the ones typed for it, or else the saved ones.
+  const mine = opened?.saved
+    ? {
+        id: opened.id,
+        title: opened.title,
+        description: opened.saved.description ?? "",
+        code: opened.saved.code,
+        patch: opened.saved.patch,
+      }
+    : undefined;
+  const words = mine && typed?.id === mine.id ? typed : mine;
+  const wordsWait =
+    mine !== undefined &&
+    words !== undefined &&
+    (words.title !== mine.title || words.description !== mine.description);
+
+  /** Opens the save dialog, or the ask to sign in that comes before it. */
+  function saveStrategy() {
+    if (squads.length === 0) return;
+
+    setSaving("new");
+    track("strategy_save_opened", { board_id: board.id, signed_in: signedIn });
+  }
+
+  /** Opens the window that saves the board and the words to the strategy. */
+  function saveChanges() {
+    if (squads.length === 0 || !mine) return;
+
+    setSaving("changes");
+  }
+
+  /** What the strip says of the strategy in the address, as it learns it. */
+  function strategyOpened(next: Opened | null | undefined) {
+    setOpened(next);
+    // Leaving a strategy drops what was typed for it, as it drops what was
+    // changed on its board.
+    if (next === undefined) {
+      setTyped(undefined);
+      setSaving(undefined);
+    }
+  }
+
+  // Saving makes a new strategy, which starts with the words of the author's
+  // own. One saved from someone else's says so, and starts with none: their
+  // words are theirs. The changes to a strategy go back to it.
+  const saveMode: SaveMode | undefined =
+    saving === undefined
+      ? undefined
+      : saving === "changes"
+        ? mine &&
+          words && {
+            kind: "changes",
+            id: mine.id,
+            title: words.title,
+            description: words.description,
+            part: !wordsWait ? "board" : code === mine.code ? "words" : "both",
+            onWords: (next) => setTyped({ id: mine.id, ...next }),
+          }
+        : opened && !opened.isAuthor
+          ? { kind: "copy", basedOnId: opened.id }
+          : {
+              kind: "new",
+              title: words?.title,
+              description: words?.description,
+            };
+  // Where signing in leads back to: this board, asking to be saved.
+  const wayBack = `${boardAddress(code)}?save=1${opened ? `&strategy=${opened.id}` : ""}`;
+
   const onKey = useEffectEvent((event: KeyboardEvent) => {
+    // A dialog over the page takes every key.
+    if (document.querySelector("dialog:modal")) return;
+
     const key = event.key.toLowerCase();
 
     if (event.metaKey || event.ctrlKey) {
@@ -762,6 +1025,24 @@ export function BoardPlanner({
   return (
     <div className="mt-6 flex flex-col gap-5">
       {isLive && <AddressKeeper text={text} code={code} tables={tables} />}
+      {isLive && (
+        <SaveOnReturn
+          known={opened !== undefined}
+          onSave={mine ? saveChanges : saveStrategy}
+        />
+      )}
+      {isLive && <StartFresh onFresh={startFresh} />}
+      {isLive && (
+        <EditingStrip
+          boardId={board.id}
+          empty={squads.length === 0}
+          wordsWait={wordsWait}
+          opened={opened}
+          onOpened={strategyOpened}
+          onSave={saveStrategy}
+          onSaveChanges={saveChanges}
+        />
+      )}
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <div role="group" aria-label="Board" className="flex flex-wrap gap-1.5">
           {boards.map(({ id, name }) => (
@@ -838,10 +1119,10 @@ export function BoardPlanner({
               onClick={() => {
                 if (isBlank) return;
 
-                // What the two armies have bought goes with the squads. The
-                // buildings are the board's, and stay.
+                // What the two armies have bought goes with the squads, and
+                // so does the plan. The buildings are the board's, and stay.
                 setSelected([]);
-                commit({ squads: [], armies: NO_ARMIES });
+                commit({ squads: [], armies: NO_ARMIES, plan: NO_PLAN });
                 track("board_cleared", {
                   board_id: board.id,
                   squad_count: squads.length,
@@ -854,6 +1135,19 @@ export function BoardPlanner({
             <button type="button" onClick={copyLink} className={BUTTON}>
               <span aria-live="polite">{copy}</span>
             </button>
+            {isLive ? (
+              <ToolbarSave
+                gone={opened === null}
+                empty={squads.length === 0}
+                onSave={saveStrategy}
+              />
+            ) : (
+              // The address is not known yet, and it says whether this one
+              // shows. Its place is kept, so nothing moves when it does.
+              <span aria-hidden className={`${SAVE} invisible`}>
+                Save Strategy
+              </span>
+            )}
           </div>
         </div>
       </div>
@@ -861,8 +1155,10 @@ export function BoardPlanner({
       <div className="grid grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start">
         {/* The units and, under them, what the two armies have bought and
             the buildings they have. Both stay on screen beside the board,
-            the list giving up the height. */}
-        <div className="flex flex-col gap-3 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)]">
+            the list giving up the height. A list of upgrades opens from here
+            over the board, so while one is open this is drawn over the board
+            and what stands on it, though still under the pill. */}
+        <div className="relative flex flex-col gap-3 has-[[role=dialog]]:z-45 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)]">
           {/* The list scrolls inside the frame. The frame draws its outline on
               itself, so if it were the one to scroll, the outline would scroll
               away with the list. */}
@@ -983,6 +1279,15 @@ export function BoardPlanner({
             </div>
           </div>
 
+          <BoardPlan
+            plan={plan}
+            specialists={specialists}
+            lineups={lineups}
+            order={unitNames}
+            cards={planCards}
+            onChange={(next) => commit({ plan: next })}
+          />
+
           {/* Fixed to the top of the screen, and after the board in the
               page's order. */}
           <BoardPill subject={inHand} />
@@ -998,14 +1303,14 @@ export function BoardPlanner({
             <li>
               The pointer names the squad it rests on. Pick a squad to set
               its level and its item, and the tech and the cards of its unit,
-              which every squad of that unit on its side then has. The marked
-              tech changes how far the unit reaches. What a whole army has
-              bought is under the unit list, for you and for the enemy. A
-              unit you are placing has the same controls: a level and an
-              item set there go to the next squad you set down and to that
-              one only, and the tech and the cards are your army&apos;s. From
-              the keyboard, Enter on a squad goes to its controls and Escape
-              comes back.
+              which every squad of that unit on its side then has. A plus
+              opens all there is to add, and what changes how far a unit
+              reaches has a mark on it. What a whole army has bought is under
+              the unit list, for you and for the enemy. A unit you are
+              placing has the same controls: a level and an item set there go
+              to the next squad you set down and to that one only, and the
+              tech and the cards are your army&apos;s. From the keyboard,
+              Enter on a squad goes to its controls and Escape comes back.
             </li>
             <li>
               The board starts both players with a Defensive Wall and a
@@ -1052,6 +1357,27 @@ export function BoardPlanner({
           </ul>
         </div>
       </div>
+
+      <SaveDialog
+        code={code}
+        plan={plan}
+        mode={signedIn ? saveMode : undefined}
+        board={{
+          id: board.id,
+          name: board.name,
+          squads: squads.length,
+          enemySquads: tally.enemy.squads,
+          // A strategy stays in the update it was first saved in.
+          update: saving === "changes" && mine ? mine.patch : update,
+        }}
+        specialists={specialists}
+        onClose={() => setSaving(undefined)}
+      />
+      <SignInToSave
+        open={saving !== undefined && !signedIn}
+        back={wayBack}
+        onClose={() => setSaving(undefined)}
+      />
     </div>
   );
 }
