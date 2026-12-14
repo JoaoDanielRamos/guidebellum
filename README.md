@@ -50,7 +50,7 @@ Every unit has its own page with:
 - the upgrade cards for that unit that can be offered between rounds
 - a link that opens the unit in the lab
 
-![Stats, tech and items on a unit page](docs/screenshots/unit.webp)
+![Stats with the two EXP rows, tech and items on a unit page](docs/screenshots/unit.webp)
 
 Techs are listed in the same order everywhere. The ones many units share come first, so Range Enhancement sits in the same spot on every unit that has it, and a unit's own techs follow.
 
@@ -94,13 +94,15 @@ Only what the unit panel shows is counted. A second shot, a shield or a burn sta
 
 A strategy is a board from the planner with a title and, if its author wants one, a plan written under it: what to open with, what to build next, what it is meant to beat. Save Strategy in the planner publishes the board that is on it. The strategy gets a page of its own, with the board drawn squad for squad, and a link to share.
 
-The Strategies tab lists them all. The list can be narrowed to one board, 1v1, 2v2 or 2v2 Compact. It shows the strategies of the current update unless the older ones are asked for, and it is sorted by score or by date. Each strategy is a card with its board seen the way a match shows it, from the player's end and from above, beside the title, the first line of the plan and the author. Every card looks at its board from the same place, and a 2v2 Compact board has the teammate's side beside it, dimmed.
+The Strategies tab lists them all. The list can be narrowed to one board, 1v1, 2v2 or 2v2 Compact. It shows the strategies of the current update unless the older ones are asked for, newest first, and Top Rated sorts them by score. Each strategy is a card with its board seen the way a match shows it, from the player's end and from above, beside the title, the first line of the plan and the author. Every card looks at its board from the same place, and a 2v2 Compact board has the teammate's side beside it, dimmed.
 
 A signed-in player votes a strategy up or down, once, and not on their own. The score is the votes added up. A player's page, at `/players/` and their username, has everything they published and what its scores come to.
 
 Anyone can open a strategy in the planner. Edit This Board makes a copy to change, and saving the copy publishes it as a new strategy that names the one it is based on. The author of a strategy opens the strategy itself that way. Save Changes then saves the board, the title and the plan together, and Delete Strategy deletes it. The title and the plan can also be changed, and the strategy deleted, from its own page.
 
 Some accounts carry a Verified badge. It says the account belongs to someone known in the community, such as a pro, a caster or a content creator, and it is asked for through the contact box.
+
+![The Strategies tab with two strategies as cards. Each card shows its board from the player's end, its title, its author, the specialists and units it is built on, and its score between the two vote buttons](docs/screenshots/strategies.webp)
 
 ### Board Planner
 
