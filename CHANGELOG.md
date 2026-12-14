@@ -6,7 +6,37 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
-The site is deployed whenever a change is merged, so what is merged after a release is live before it is written up here. Until the next release, it is in [the comparison with 1.4.0][unreleased].
+The site is deployed whenever a change is merged, so what is merged after a release is live before it is written up here. Until the next release, it is in [the comparison with 1.5.0][unreleased].
+
+## [1.5.0] - 2026-12-14
+
+Strategies: players publish their boards with a plan, and vote on one another's. It is the largest release since 1.0.
+
+### Added
+
+- **Strategies.** A new tab for sharing how you play. A strategy is a board from the planner with a title and a plan written under it: what to open with, what to build next, what it is meant to beat. Save Strategy in the planner publishes the board that is on it.
+- **Strategies.** Every strategy has a page and a link of its own. The page draws the board squad for squad and names the level, tech and item of the squad the pointer rests on, each with its picture. Beside it are both armies with what they cost, and the specialists, starting lineups and cards the author recommends.
+- **Strategies.** The list shows each strategy as a card, with its board seen the way a match shows it, from the player's end and from above. It can be narrowed to 1v1, 2v2 or 2v2 Compact, it keeps to the current update unless older ones are asked for, and it is sorted by New or by Top Rated.
+- **Strategies.** Votes. A signed-in player votes a strategy up or down, once, and not on their own, and the score is what Top Rated sorts by. Every player has a page, at `/players/` and their username, with what they published and what its scores come to.
+- **Strategies.** Edit This Board opens anyone's strategy in the planner as a copy. Saving the copy publishes a new strategy that names the one it is based on. An author changes their own board, title and plan in place, or deletes the strategy.
+- **Accounts.** An account is made with a username, an email address and a password, or by signing in with Steam, Discord or Google. It is for publishing and voting and for nothing else: every page of the guide reads the same without one. The account page changes the username, connects and disconnects the services, adds a password, and deletes the account with its strategies and votes.
+- **Accounts.** A Verified badge marks an account that belongs to someone known in the community, such as a pro, a caster or a content creator.
+- **Board Planner.** Your Plan, under the board: up to three specialists, the starting lineups you would take, and the powers and support cards. It travels in the board's link with everything on the board.
+- **Board Planner.** A plus opens every item and every card for a squad, and every army card and center upgrade for a side. Before, only the ones that change range were offered.
+- **Units.** A unit's page shows how much EXP the squad needs for its next level and how much it gives when killed, at every level.
+- **Contact.** A contact box, linked from the footer, for a mistake in the guide, an idea, a question or a request for the Verified badge. The answer comes by email.
+- **Privacy.** A page that says what the site keeps about a visit and about an account, who else handles it, and how to have it deleted.
+
+### Changed
+
+- **Board Planner.** The planner is opened from the Strategies tab, through New Strategy, in place of a tab of its own. Its address is the same, and every board link shared before still opens.
+- **Board Planner.** The ground is marked the way the game marks its own: a plain 10 m grid, a landing pad between the two towers, and a line down the middle of each field with arrowheads towards the other side.
+- **Board Planner.** The picture a board's link shows in a chat no longer says how many squads each side has. The rows of units in it already show that.
+- **Pictures.** A page is sent each picture at the width it shows it, from copies made when the site is built, and a browser keeps them from one visit to the next.
+
+### Fixed
+
+- **Board Planner.** A message posted in a chat before the board's picture changed its look keeps its picture: the older address is sent on to the current one.
 
 ## [1.4.0] - 2026-12-06
 
@@ -70,7 +100,8 @@ The first release. The data is from version 2.1.0.3 of the game.
 - **Sounds.** The game's own two button sounds, with a switch that is remembered.
 - **Accessibility.** Every page is built to level AA of WCAG 2.2 and can be used from the keyboard.
 
-[unreleased]: https://github.com/JoaoDanielRamos/guidebellum/compare/v1.4.0...HEAD
+[unreleased]: https://github.com/JoaoDanielRamos/guidebellum/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.5.0
 [1.4.0]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.4.0
 [1.3.0]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.3.0
 [1.2.0]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.2.0
