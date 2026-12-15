@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import {
   PlayerStrategies,
   PlayerStrategiesWaiting,
-} from "@/components/player-strategies";
+} from "@/components/strategies/player-strategies";
 import { patch } from "@/lib/game/patch";
 import { boardNames, rowArt } from "@/lib/strategies/row-art";
 

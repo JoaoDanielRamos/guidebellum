@@ -12,7 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import { myVotes, vote } from "@/app/strategies/actions";
-import { VoteControl } from "@/components/vote-control";
+import { VoteControl } from "@/components/strategies/vote-control";
 import { FAILED } from "@/lib/accounts/auth-client";
 import { withNext } from "@/lib/accounts/rules";
 import { useSignedInHint } from "@/lib/accounts/signed-in-hint";

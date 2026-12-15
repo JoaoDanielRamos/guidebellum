@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { VoteProblem, Voting } from "@/components/my-votes";
+import { VoteProblem, Voting } from "@/components/strategies/my-votes";
+import { UnitChips } from "@/components/strategies/unit-chips";
 import { Artwork } from "@/components/ui/artwork";
 import { Frame, frameStyles } from "@/components/ui/frame";
 import { TimeAgo } from "@/components/ui/time-ago";
-import { UnitChips } from "@/components/unit-chips";
 import { UnitStrip, UnitStrips } from "@/components/unit-strips";
 import { VerifiedBadge } from "@/components/verified-badge";
 import type { ListedStrategy, RowArt } from "@/lib/strategies/list";

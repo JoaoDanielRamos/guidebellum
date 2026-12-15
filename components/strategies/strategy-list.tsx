@@ -8,7 +8,7 @@ import {
   StrategyRows,
   useStrategyRows,
   WaitingRows,
-} from "@/components/strategy-rows";
+} from "@/components/strategies/strategy-rows";
 import { CONTROL } from "@/components/ui/control";
 import { frameStyles } from "@/components/ui/frame";
 import { CheckIcon, ChevronDownIcon } from "@/components/ui/icons";

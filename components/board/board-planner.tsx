@@ -21,7 +21,7 @@ import {
   SaveDialog,
   SignInToSave,
   type SaveMode,
-} from "@/components/save-dialog";
+} from "@/components/strategies/save-dialog";
 import { Frame, frameStyles } from "@/components/ui/frame";
 import { CostIcon } from "@/components/ui/icons";
 import { RunningNumber } from "@/components/ui/running-number";

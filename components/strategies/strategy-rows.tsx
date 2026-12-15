@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { MyVotes } from "@/components/my-votes";
-import { StrategyRow } from "@/components/strategy-row";
+import { MyVotes } from "@/components/strategies/my-votes";
+import { StrategyRow } from "@/components/strategies/strategy-row";
 import { Button } from "@/components/ui/button";
 import { Frame } from "@/components/ui/frame";
 import type { ListAnswer, RowArt } from "@/lib/strategies/list";

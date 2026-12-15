@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useEffectEvent, useState } from "react";
 import { strategyForEditing, type ForEditing } from "@/app/strategies/actions";
-import { DeleteStrategy } from "@/components/delete-strategy";
+import { DeleteStrategy } from "@/components/strategies/delete-strategy";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { Frame } from "@/components/ui/frame";
 import { VerifiedBadge } from "@/components/verified-badge";

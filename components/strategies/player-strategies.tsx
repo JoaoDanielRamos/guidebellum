@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useId, type ReactNode } from "react";
-import { NewStrategy } from "@/components/strategy-list";
+import { NewStrategy } from "@/components/strategies/strategy-list";
 import {
   Notice,
   StrategyRows,
   useStrategyRows,
   WaitingRows,
-} from "@/components/strategy-rows";
+} from "@/components/strategies/strategy-rows";
 import { buttonStyles } from "@/components/ui/button";
 import { CONTROL } from "@/components/ui/control";
 import { ChevronDownIcon } from "@/components/ui/icons";

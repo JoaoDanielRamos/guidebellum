@@ -5,11 +5,14 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BoardStage, type SquadNote } from "@/components/board/board-stage";
 import { HpChange } from "@/components/hp-change";
-import { MyVotes } from "@/components/my-votes";
-import { RecommendedCards } from "@/components/recommended-cards";
 import { SpecialistCards } from "@/components/specialist-card";
-import { StrategyActions, StrategyVote } from "@/components/strategy-actions";
-import { StrategyArmies } from "@/components/strategy-armies";
+import { MyVotes } from "@/components/strategies/my-votes";
+import { RecommendedCards } from "@/components/strategies/recommended-cards";
+import {
+  StrategyActions,
+  StrategyVote,
+} from "@/components/strategies/strategy-actions";
+import { StrategyArmies } from "@/components/strategies/strategy-armies";
 import { Artwork } from "@/components/ui/artwork";
 import { Frame } from "@/components/ui/frame";
 import { TimeAgo } from "@/components/ui/time-ago";

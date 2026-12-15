@@ -2,9 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { DeleteStrategy } from "@/components/delete-strategy";
-import { useStand, Voting } from "@/components/my-votes";
-import { SaveDialog, type SavedBoard } from "@/components/save-dialog";
+import { DeleteStrategy } from "@/components/strategies/delete-strategy";
+import { useStand, Voting } from "@/components/strategies/my-votes";
+import {
+  SaveDialog,
+  type SavedBoard,
+} from "@/components/strategies/save-dialog";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { Frame } from "@/components/ui/frame";
 import { ChevronDownIcon } from "@/components/ui/icons";
