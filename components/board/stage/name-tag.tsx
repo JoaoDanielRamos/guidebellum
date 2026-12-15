@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { LABEL } from "@/components/board/board-look";
+import { SIDE_LABEL } from "@/components/board/board-look";
 import { at } from "@/components/board/stage/stage-area";
 import type { Side } from "@/lib/board/layout";
 import type { Area } from "@/lib/board/types";
@@ -63,7 +63,7 @@ export function NameTag({ name, note, area, side, columns }: NameTagProps) {
   const middle = area.column + area.columns / 2;
   const place = `absolute -translate-x-1/2 border whitespace-nowrap ${
     under ? "top-1" : "bottom-1"
-  } ${LABEL[side]}`;
+  } ${SIDE_LABEL[side]}`;
 
   return (
     <p

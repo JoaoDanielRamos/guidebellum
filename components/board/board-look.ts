@@ -119,10 +119,18 @@ export const SIDE_HEADING: Record<Side, { label: string; tone: string }> = {
 };
 
 /**
+ * The light around a side's half of a strategy's board. The page alone has it.
+ */
+export const HALO: Record<Side, string> = {
+  yours: "shadow-[0_0_4rem_rgb(56_105_177/0.3)]",
+  enemy: "shadow-[0_0_4rem_rgb(251_44_54/0.14)]",
+};
+
+/**
  * What is written over the board in a side's colour: a squad's name, and the
  * metres it reaches. The page alone has it.
  */
-export const LABEL: Record<Side, string> = {
+export const SIDE_LABEL: Record<Side, string> = {
   yours: "border-sky/70 text-sky",
   enemy: "border-red-400/70 text-red-200",
 };
