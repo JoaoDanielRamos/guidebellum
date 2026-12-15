@@ -8,6 +8,7 @@ import {
 } from "@/components/accounts/new-password";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
+import { FormProblem } from "@/components/ui/form-problem";
 import { addPassword } from "@/lib/accounts/actions";
 import { FAILED } from "@/lib/accounts/auth-client";
 import { ChangePassword } from "./change-password";
@@ -46,9 +47,7 @@ function Form({ onDone, onCancel }: FormProps) {
         second={{ label: "Confirm Password", name: "confirm-password" }}
       />
 
-      <p role="alert" className="text-base text-red-300">
-        {failed}
-      </p>
+      <FormProblem problem={failed} keepsPlace />
 
       <div className="flex justify-end gap-2">
         <Button kind="secondary" onClick={onCancel}>

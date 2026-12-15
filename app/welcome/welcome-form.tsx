@@ -6,6 +6,7 @@ import {
   useUsername,
 } from "@/components/accounts/username-field";
 import { Button } from "@/components/ui/button";
+import { FormProblem } from "@/components/ui/form-problem";
 import { setUsername } from "@/lib/accounts/actions";
 import { authClient, FAILED } from "@/lib/accounts/auth-client";
 import { USERNAME_TAKEN } from "@/lib/accounts/rules";
@@ -66,11 +67,7 @@ export function WelcomeForm({ next, suggestion = "" }: WelcomeFormProps) {
     <form method="post" onSubmit={pick} className="mt-6 space-y-4">
       <UsernameField username={username} />
 
-      {problem && (
-        <p role="alert" className="text-base text-red-300">
-          {problem}
-        </p>
-      )}
+      <FormProblem problem={problem} />
 
       <div className="flex items-center justify-between gap-4 pt-1">
         <button

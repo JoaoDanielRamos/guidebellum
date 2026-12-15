@@ -12,6 +12,7 @@ import {
   useUsername,
 } from "@/components/accounts/username-field";
 import { Button } from "@/components/ui/button";
+import { FormProblem } from "@/components/ui/form-problem";
 import { TextField } from "@/components/ui/text-field";
 import { authClient, FAILED, TOO_MANY } from "@/lib/accounts/auth-client";
 import {
@@ -108,11 +109,7 @@ export function SignUpForm({ services }: SignUpFormProps) {
           second={{ label: "Confirm Password", name: "confirm" }}
         />
 
-        {problem && (
-          <p role="alert" className="text-base text-red-300">
-            {problem}
-          </p>
-        )}
+        <FormProblem problem={problem} />
 
         <div className="flex justify-end pt-1">
           <Button kind="main" type="submit" disabled={busy} className="px-8">

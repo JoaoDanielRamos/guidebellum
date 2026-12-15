@@ -7,6 +7,7 @@ import {
 } from "@/components/accounts/username-field";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
+import { FormProblem } from "@/components/ui/form-problem";
 import { changeUsername } from "@/lib/accounts/actions";
 import { FAILED } from "@/lib/accounts/auth-client";
 import { USERNAME_HOLD_DAYS, USERNAME_TAKEN } from "@/lib/accounts/rules";
@@ -57,9 +58,7 @@ function Form({ current, onCancel }: FormProps) {
 
       <UsernameField username={username} changing />
 
-      <p role="alert" className="text-base text-red-300">
-        {problem}
-      </p>
+      <FormProblem problem={problem} keepsPlace />
 
       <div className="flex justify-end gap-2">
         <Button kind="secondary" onClick={onCancel}>

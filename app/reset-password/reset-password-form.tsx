@@ -7,6 +7,7 @@ import {
   useNewPassword,
 } from "@/components/accounts/new-password";
 import { Button, buttonStyles } from "@/components/ui/button";
+import { FormProblem } from "@/components/ui/form-problem";
 import { authClient, FAILED, TOO_MANY } from "@/lib/accounts/auth-client";
 import { LEAKED_CODE } from "@/lib/accounts/rules";
 import { useQuery } from "@/lib/site/use-query";
@@ -116,11 +117,7 @@ export function ResetPasswordForm() {
         second={{ label: "Confirm Password", name: "confirm" }}
       />
 
-      {problem && (
-        <p role="alert" className="text-base text-red-300">
-          {problem}
-        </p>
-      )}
+      <FormProblem problem={problem} />
 
       <div className="flex justify-end pt-1">
         <Button
