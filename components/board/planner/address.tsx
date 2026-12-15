@@ -1,6 +1,7 @@
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useEffectEvent, useLayoutEffect } from "react";
 import type { CodeTables } from "@/lib/board/code";
+import { ASKS } from "@/lib/board/planner-links";
 import { showInAddress } from "@/lib/board/saved-layout";
 import { isStrategyId } from "@/lib/strategies/rules";
 
@@ -9,7 +10,7 @@ import { isStrategyId } from "@/lib/strategies/rules";
  * `?strategy=`.
  */
 export function useStrategyInAddress(): string | undefined {
-  const asked = useSearchParams().get("strategy");
+  const asked = useSearchParams().get(ASKS.strategy);
 
   return asked && isStrategyId(asked) ? asked : undefined;
 }
@@ -80,9 +81,9 @@ export function SaveOnReturn({
     if (waits) return;
 
     const { searchParams } = new URL(window.location.href);
-    if (searchParams.get("save") !== "1") return;
+    if (searchParams.get(ASKS.save) !== "1") return;
 
-    leaveOut("save");
+    leaveOut(ASKS.save);
     save();
   }, [pathname, waits]);
 
@@ -98,13 +99,13 @@ export function SaveOnReturn({
  * seen first. Like the two above, it is only rendered in the browser.
  */
 export function StartFresh({ onFresh }: { onFresh: () => void }) {
-  const asked = useSearchParams().get("new") === "1";
+  const asked = useSearchParams().get(ASKS.fresh) === "1";
   const fresh = useEffectEvent(onFresh);
 
   useLayoutEffect(() => {
     if (!asked) return;
 
-    leaveOut("new");
+    leaveOut(ASKS.fresh);
     fresh();
   }, [asked]);
 

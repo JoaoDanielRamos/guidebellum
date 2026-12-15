@@ -3,8 +3,8 @@ import type { Opened } from "@/components/board/planner/editing-strip";
 import type { SaveMode } from "@/components/strategies/save-dialog";
 import { useSignedInHint } from "@/lib/accounts/signed-in-hint";
 import type { YourPlanSpecialist } from "@/lib/board/boards";
-import { boardAddress } from "@/lib/board/code";
 import { sideOf } from "@/lib/board/placement";
+import { saveBoardLink } from "@/lib/board/planner-links";
 import { track } from "@/lib/site/analytics";
 import type { TitleAndDescription } from "@/lib/strategies/rules";
 import type { BoardLayout } from "./use-board-layout";
@@ -139,7 +139,7 @@ export function useSaving(
     /** Whether the ask to sign in is open in its place. */
     asksToSignIn: saving !== undefined && !signedIn,
     /** Where signing in leads back to: this board, asking to be saved. */
-    wayBack: `${boardAddress(code)}?save=1${opened ? `&strategy=${opened.id}` : ""}`,
+    wayBack: saveBoardLink(code, opened?.id),
     // A strategy stays in the update it was first saved in.
     gameUpdate: saving === "changes" && mine ? mine.gameUpdate : gameUpdate,
     close: () => setSaving(undefined),

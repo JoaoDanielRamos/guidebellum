@@ -11,6 +11,7 @@ import {
 } from "@/components/strategies/strategy-rows";
 import { frameStyles } from "@/components/ui/frame";
 import { CheckIcon } from "@/components/ui/icons";
+import { NEW_BOARD_LINK } from "@/lib/board/planner-links";
 import { track } from "@/lib/site/analytics";
 import type { RowArt } from "@/lib/strategies/list";
 import {
@@ -29,7 +30,7 @@ const PILL =
 export function NewStrategy({ className = "" }: { className?: string }) {
   return (
     <Link
-      href="/board?new=1"
+      href={NEW_BOARD_LINK}
       className={`${frameStyles({ shape: "button", tone: "active" })} ${PILL} text-white ${className}`}
     >
       + New Strategy
