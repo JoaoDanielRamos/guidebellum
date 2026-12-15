@@ -1,4 +1,4 @@
-import { HINT_COOKIE } from "@/lib/account-rules";
+import { HINT_COOKIE } from "@/lib/accounts/rules";
 
 /**
  * Says on the page's root, before anything is drawn, whether the browser

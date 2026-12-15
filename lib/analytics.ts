@@ -1,5 +1,5 @@
 import type { PostHog } from "posthog-js";
-import { HINT_COOKIE, takeVia, type Service } from "@/lib/account-rules";
+import { HINT_COOKIE, takeVia, type Service } from "@/lib/accounts/rules";
 import { analyticsHost } from "@/lib/analytics-hosts";
 import { asOneBoardPage } from "@/lib/board/visits";
 import { GAME } from "@/lib/site-links";

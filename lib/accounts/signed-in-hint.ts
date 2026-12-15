@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { HINT_COOKIE } from "@/lib/account-rules";
+import { HINT_COOKIE } from "@/lib/accounts/rules";
 
 const listeners = new Set<() => void>();
 

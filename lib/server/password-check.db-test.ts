@@ -6,7 +6,7 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { username } from "better-auth/plugins/username";
 
-import { LEAKED_CODE, PASSWORD_LEAKED } from "../account-rules.ts";
+import { LEAKED_CODE, PASSWORD_LEAKED } from "../accounts/rules.ts";
 import * as schema from "./db/schema.ts";
 import { testDb } from "./db/test-db.ts";
 import { passwordCheck, passwordLeaked } from "./password-check.ts";

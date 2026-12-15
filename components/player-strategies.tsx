@@ -14,8 +14,8 @@ import {
   WaitingRows,
 } from "@/components/strategy-rows";
 import { VerifiedBadge } from "@/components/verified-badge";
-import { authClient } from "@/lib/auth-client";
-import { useSignedInHint } from "@/lib/signed-in-hint";
+import { authClient } from "@/lib/accounts/auth-client";
+import { useSignedInHint } from "@/lib/accounts/signed-in-hint";
 import type { RowArt } from "@/lib/strategies/list";
 import { listQueryString } from "@/lib/strategies/rules";
 

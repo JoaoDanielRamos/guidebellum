@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { updateTag } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { after } from "next/server";
+import { isOwner } from "@/lib/accounts/owner-rule";
 import {
   HINT_COOKIE,
   isRecentSignIn,
@@ -18,8 +19,7 @@ import {
   usernameHeld,
   usernameProblem,
   type Service,
-} from "@/lib/account-rules";
-import { isOwner } from "@/lib/owner-rule";
+} from "@/lib/accounts/rules";
 import { auth } from "@/lib/server/auth";
 import { db } from "@/lib/server/db";
 import { accounts } from "@/lib/server/db/schema";

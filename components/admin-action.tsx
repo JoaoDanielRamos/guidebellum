@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { FAILED } from "@/lib/auth-client";
+import { FAILED } from "@/lib/accounts/auth-client";
 
 /** What an action said: that it is done, or why it was not, and beside what. */
 export type Said = { at: string; words: string; wrong: boolean };

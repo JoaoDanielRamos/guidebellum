@@ -7,7 +7,7 @@ import {
   SERVICE_NAMES,
   SERVICES,
   withNext,
-} from "@/lib/account-rules";
+} from "@/lib/accounts/rules";
 import { db } from "@/lib/server/db";
 import { currentUser } from "@/lib/server/session";
 import { suggestedUsername } from "@/lib/server/users";

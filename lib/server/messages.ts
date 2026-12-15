@@ -2,7 +2,7 @@ import "server-only";
 
 import { sql } from "drizzle-orm";
 
-import { maskEmail } from "../account-rules.ts";
+import { maskEmail } from "../accounts/rules.ts";
 import {
   HOURLY_CAP,
   NOTICES_DAILY,

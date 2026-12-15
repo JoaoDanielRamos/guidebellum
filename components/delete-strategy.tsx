@@ -5,8 +5,8 @@ import { useState } from "react";
 import { deleteStrategy } from "@/app/strategies/actions";
 import { Button } from "@/components/button";
 import { Dialog } from "@/components/dialog";
+import { FAILED } from "@/lib/accounts/auth-client";
 import { track } from "@/lib/analytics";
-import { FAILED } from "@/lib/auth-client";
 
 type DeleteStrategyProps = {
   id: string;

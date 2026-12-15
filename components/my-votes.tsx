@@ -13,11 +13,11 @@ import {
 } from "react";
 import { myVotes, vote } from "@/app/strategies/actions";
 import { VoteControl } from "@/components/vote-control";
-import { withNext } from "@/lib/account-rules";
+import { FAILED } from "@/lib/accounts/auth-client";
+import { withNext } from "@/lib/accounts/rules";
+import { useSignedInHint } from "@/lib/accounts/signed-in-hint";
 import { track } from "@/lib/analytics";
-import { FAILED } from "@/lib/auth-client";
 import type { Stand } from "@/lib/server/votes";
-import { useSignedInHint } from "@/lib/signed-in-hint";
 import { MY_VOTES_MAX, type Vote } from "@/lib/strategies/rules";
 import { keepScore, keptScores } from "@/lib/strategies/voted-scores";
 

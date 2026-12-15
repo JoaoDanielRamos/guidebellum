@@ -3,7 +3,7 @@ import "server-only";
 import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
 
-import type { Service } from "../account-rules.ts";
+import type { Service } from "../accounts/rules.ts";
 import { auth } from "./auth.ts";
 import { db } from "./db/index.ts";
 import { accounts } from "./db/schema.ts";

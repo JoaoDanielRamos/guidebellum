@@ -3,13 +3,13 @@
 import { useState, type ReactNode } from "react";
 import { frameStyles } from "@/components/frame";
 import { ServiceLogo } from "@/components/service-logo";
+import { authClient, FAILED, TOO_MANY } from "@/lib/accounts/auth-client";
 import {
   SERVICE_NAMES,
   withNext,
   withVia,
   type Service,
-} from "@/lib/account-rules";
-import { authClient, FAILED, TOO_MANY } from "@/lib/auth-client";
+} from "@/lib/accounts/rules";
 
 type ProviderButtonProps = {
   provider: Service;

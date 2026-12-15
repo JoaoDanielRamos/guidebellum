@@ -1,4 +1,4 @@
-import { isRecentSignIn } from "./account-rules.ts";
+import { isRecentSignIn } from "./rules.ts";
 
 /**
  * Whether a player is the site's owner: the one whose confirmed email is the

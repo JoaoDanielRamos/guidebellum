@@ -7,11 +7,11 @@ import { Button, buttonStyles } from "@/components/button";
 import { Frame, frameStyles } from "@/components/frame";
 import { TextArea } from "@/components/text-area";
 import { TextField } from "@/components/text-field";
-import { maskEmail, withNext } from "@/lib/account-rules";
+import { authClient, FAILED } from "@/lib/accounts/auth-client";
+import { maskEmail, withNext } from "@/lib/accounts/rules";
+import { useSignedInHint } from "@/lib/accounts/signed-in-hint";
 import { track } from "@/lib/analytics";
-import { authClient, FAILED } from "@/lib/auth-client";
 import { MESSAGE_MAX, type Topic } from "@/lib/contact-rules";
-import { useSignedInHint } from "@/lib/signed-in-hint";
 import { lengthOf } from "@/lib/strategies/rules";
 import { sendContactMessage } from "./actions";
 

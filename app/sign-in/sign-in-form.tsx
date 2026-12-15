@@ -5,14 +5,14 @@ import { useState, type SubmitEvent } from "react";
 import { Button } from "@/components/button";
 import { ProviderButtons } from "@/components/provider-button";
 import { TextField } from "@/components/text-field";
+import { authClient, FAILED, TOO_MANY } from "@/lib/accounts/auth-client";
 import {
   safeNext,
   serviceProblem,
   withNext,
   type Service,
-} from "@/lib/account-rules";
+} from "@/lib/accounts/rules";
 import { track } from "@/lib/analytics";
-import { authClient, FAILED, TOO_MANY } from "@/lib/auth-client";
 import { useQuery } from "@/lib/use-query";
 
 type SignInFormProps = {

@@ -19,7 +19,7 @@ import {
   usernameProblem,
   withNext,
   withVia,
-} from "./account-rules.ts";
+} from "./rules.ts";
 
 test("a username is 3 to 20 characters", () => {
   assert.equal(usernameProblem(""), "3 to 20 characters.");

@@ -12,9 +12,9 @@ import {
   usePopoverMenu,
 } from "@/components/popover-menu";
 import { VerifiedBadge } from "@/components/verified-badge";
-import { withNext } from "@/lib/account-rules";
-import { authClient } from "@/lib/auth-client";
-import { forgetHint, useSignedInHint } from "@/lib/signed-in-hint";
+import { authClient } from "@/lib/accounts/auth-client";
+import { withNext } from "@/lib/accounts/rules";
+import { forgetHint, useSignedInHint } from "@/lib/accounts/signed-in-hint";
 
 const HEIGHT = "h-9 sm:h-10";
 const PLATE = `${frameStyles({ shape: "button", tone: "raised" })} flex ${HEIGHT} items-center px-3 font-display text-sm whitespace-nowrap text-sky transition-colors hover:text-white hover:before:bg-edge-bright sm:px-4`;

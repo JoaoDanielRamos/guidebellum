@@ -1,4 +1,4 @@
-import type { Service } from "@/lib/account-rules";
+import type { Service } from "@/lib/accounts/rules";
 
 type ServiceLogoProps = {
   service: Service;

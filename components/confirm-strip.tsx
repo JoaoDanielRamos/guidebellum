@@ -1,9 +1,9 @@
 "use client";
 
-import { maskEmail } from "@/lib/account-rules";
-import { authClient } from "@/lib/auth-client";
-import { useSignedInHint } from "@/lib/signed-in-hint";
-import { useSendConfirmation } from "@/lib/use-send-confirmation";
+import { authClient } from "@/lib/accounts/auth-client";
+import { maskEmail } from "@/lib/accounts/rules";
+import { useSignedInHint } from "@/lib/accounts/signed-in-hint";
+import { useSendConfirmation } from "@/lib/accounts/use-send-confirmation";
 
 function Strip({ email }: { email: string }) {
   const { busy, said, send } = useSendConfirmation(email);

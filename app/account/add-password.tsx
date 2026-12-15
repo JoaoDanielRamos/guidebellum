@@ -5,12 +5,12 @@ import { useState, type SubmitEvent } from "react";
 import { Button } from "@/components/button";
 import { Dialog } from "@/components/dialog";
 import { TextField } from "@/components/text-field";
+import { FAILED } from "@/lib/accounts/auth-client";
 import {
   PASSWORD_MIN,
   passwordProblem,
   passwordsProblem,
-} from "@/lib/account-rules";
-import { FAILED } from "@/lib/auth-client";
+} from "@/lib/accounts/rules";
 import { addPassword } from "./actions";
 import { ChangePassword } from "./change-password";
 

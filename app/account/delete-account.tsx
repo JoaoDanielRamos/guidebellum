@@ -4,8 +4,8 @@ import { useState, type SubmitEvent } from "react";
 import { Button } from "@/components/button";
 import { Dialog } from "@/components/dialog";
 import { TextField } from "@/components/text-field";
+import { FAILED } from "@/lib/accounts/auth-client";
 import { track } from "@/lib/analytics";
-import { FAILED } from "@/lib/auth-client";
 import { deleteAccount } from "./actions";
 
 type DeleteAccountProps = {

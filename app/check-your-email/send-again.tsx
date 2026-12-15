@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/button";
-import { useSendConfirmation } from "@/lib/use-send-confirmation";
+import { useSendConfirmation } from "@/lib/accounts/use-send-confirmation";
 
 /** Sends the confirmation email once more to whoever is signed in. */
 export function SendAgain() {

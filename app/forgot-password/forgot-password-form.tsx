@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, type SubmitEvent } from "react";
 import { Button } from "@/components/button";
 import { TextField } from "@/components/text-field";
-import { authClient, FAILED } from "@/lib/auth-client";
+import { authClient, FAILED } from "@/lib/accounts/auth-client";
 
 export function ForgotPasswordForm() {
   const [sent, setSent] = useState(false);

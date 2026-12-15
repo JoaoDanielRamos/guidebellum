@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { CONFIRM_LANDING } from "@/lib/account-rules";
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/lib/accounts/auth-client";
+import { CONFIRM_LANDING } from "@/lib/accounts/rules";
 
 const SAID = {
   sent: "Sent. It can take a minute to arrive.",

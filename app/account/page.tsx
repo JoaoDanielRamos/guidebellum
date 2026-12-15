@@ -14,7 +14,7 @@ import {
   usernameHeld,
   usernameHeldUntil,
   withNext,
-} from "@/lib/account-rules";
+} from "@/lib/accounts/rules";
 import { db } from "@/lib/server/db";
 import { servicesSetUp } from "@/lib/server/env";
 import { currentUser } from "@/lib/server/session";

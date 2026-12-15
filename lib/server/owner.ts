@@ -2,7 +2,7 @@ import "server-only";
 
 import { notFound } from "next/navigation";
 
-import { isFresh, isOwner } from "../owner-rule.ts";
+import { isFresh, isOwner } from "../accounts/owner-rule.ts";
 import { db } from "./db/index.ts";
 import { adminLog } from "./db/schema.ts";
 import { currentUser, type SessionUser } from "./session.ts";

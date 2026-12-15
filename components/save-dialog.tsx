@@ -13,9 +13,9 @@ import { Button, buttonStyles } from "@/components/button";
 import { Dialog } from "@/components/dialog";
 import { TextArea } from "@/components/text-area";
 import { TextField } from "@/components/text-field";
-import { withNext } from "@/lib/account-rules";
+import { FAILED } from "@/lib/accounts/auth-client";
+import { withNext } from "@/lib/accounts/rules";
 import { track } from "@/lib/analytics";
-import { FAILED } from "@/lib/auth-client";
 import type { PlanSpecialist } from "@/lib/board/boards";
 import type { Plan } from "@/lib/board/placement";
 import {

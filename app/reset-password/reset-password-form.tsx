@@ -4,14 +4,14 @@ import Link from "next/link";
 import { useEffect, useState, type SubmitEvent } from "react";
 import { Button, buttonStyles } from "@/components/button";
 import { TextField } from "@/components/text-field";
+import { authClient, FAILED, TOO_MANY } from "@/lib/accounts/auth-client";
 import {
   LEAKED_CODE,
   PASSWORD_LEAKED,
   PASSWORD_MIN,
   passwordProblem,
   passwordsProblem,
-} from "@/lib/account-rules";
-import { authClient, FAILED, TOO_MANY } from "@/lib/auth-client";
+} from "@/lib/accounts/rules";
 import { useQuery } from "@/lib/use-query";
 
 /** The token the emailed link carries. Only the browser has the address. */

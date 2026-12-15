@@ -21,7 +21,7 @@ import {
   isRecentSignIn,
   mayAutoLink,
   usernameProblem,
-} from "../account-rules.ts";
+} from "../accounts/rules.ts";
 import { SITE_URL } from "../site.ts";
 import { db } from "./db/index.ts";
 import * as schema from "./db/schema.ts";

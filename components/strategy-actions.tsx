@@ -13,7 +13,7 @@ import {
   usePopoverMenu,
 } from "@/components/popover-menu";
 import { SaveDialog, type SavedBoard } from "@/components/save-dialog";
-import { withNext } from "@/lib/account-rules";
+import { withNext } from "@/lib/accounts/rules";
 import { boardAddress } from "@/lib/board/code";
 import type { Plan } from "@/lib/board/placement";
 

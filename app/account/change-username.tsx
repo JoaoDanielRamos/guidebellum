@@ -4,14 +4,14 @@ import { useEffect, useState, type SubmitEvent } from "react";
 import { Button } from "@/components/button";
 import { Dialog } from "@/components/dialog";
 import { TextField } from "@/components/text-field";
+import { authClient, FAILED } from "@/lib/accounts/auth-client";
 import {
   USERNAME,
   USERNAME_HOLD_DAYS,
   USERNAME_SAME,
   USERNAME_TAKEN,
   usernameProblem,
-} from "@/lib/account-rules";
-import { authClient, FAILED } from "@/lib/auth-client";
+} from "@/lib/accounts/rules";
 import { changeUsername } from "./actions";
 
 /** How long typing has to rest before a name is asked about. */

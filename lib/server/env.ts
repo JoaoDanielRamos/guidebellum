@@ -1,6 +1,6 @@
 import "server-only";
 
-import { SERVICES, type Service } from "../account-rules.ts";
+import { SERVICES, type Service } from "../accounts/rules.ts";
 import { missingEnv, type EnvName } from "../env-check.ts";
 
 /** A setting's value. A missing one stops the request and says which. */

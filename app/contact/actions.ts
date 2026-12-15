@@ -1,6 +1,6 @@
 "use server";
 
-import { maskEmail } from "@/lib/account-rules";
+import { maskEmail } from "@/lib/accounts/rules";
 import {
   checkMessage,
   isTopic,
