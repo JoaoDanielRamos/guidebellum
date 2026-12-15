@@ -639,7 +639,7 @@ describe(
       ]);
     });
 
-    it("lists a strategy as a row shows it, with the first line of its plan", async () => {
+    it("lists a strategy as a row shows it, without its plan", async () => {
       await db.insert(strategies).values([
         {
           ...row("s1", "a", {
@@ -649,8 +649,6 @@ describe(
           description: "Hold the middle.\n\nThen push.",
           score: 7,
         },
-        { ...row("s2", "b"), score: 1 },
-        { ...row("s3", "b"), description: "x".repeat(400), score: 0 },
       ]);
 
       const { items, next } = await listStrategies(db, everything, now);
@@ -659,7 +657,6 @@ describe(
       assert.deepEqual(items[0], {
         id: "s1",
         title: "Strategy s1",
-        firstLine: "Hold the middle.",
         author: { username: "alpha", displayUsername: "Alpha", verified: true },
         board: "1v1",
         patch: "Update 2.1",
@@ -668,8 +665,6 @@ describe(
         updatedAt: "2026-12-03T08:30:00.000Z",
         code: "1AACKhUg",
       });
-      assert.equal(items[1].firstLine, null);
-      assert.equal(items[2].firstLine, "x".repeat(200));
     });
 
     it("reads a player for their page, whatever capitals the name comes in", async () => {

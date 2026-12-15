@@ -1,4 +1,4 @@
-import type { Player, StrategyListing } from "./server/strategies.ts";
+import type { Player, StrategySummary } from "./server/strategies.ts";
 import type { RowParts } from "./strategy-parts.ts";
 
 /**
@@ -6,7 +6,7 @@ import type { RowParts } from "./strategy-parts.ts";
  * the board, and where the board's small picture is. The board's code stays
  * behind: a row has no use for it.
  */
-export type ListedStrategy = Omit<StrategyListing, "code"> &
+export type ListedStrategy = Omit<StrategySummary, "code"> &
   RowParts & { thumb: string };
 
 /**
