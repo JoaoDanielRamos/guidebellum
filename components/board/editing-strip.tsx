@@ -1,15 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { useEffect, useEffectEvent, useState } from "react";
 import { VerifiedBadge } from "@/components/accounts/verified-badge";
+import { useStrategyInAddress } from "@/components/board/planner/address";
 import { DeleteStrategy } from "@/components/strategies/delete-strategy";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { Frame } from "@/components/ui/frame";
 import { track } from "@/lib/site/analytics";
 import { strategyForEditing, type ForEditing } from "@/lib/strategies/actions";
-import { isStrategyId, NO_SQUADS } from "@/lib/strategies/rules";
+import { NO_SQUADS } from "@/lib/strategies/rules";
 
 /**
  * The strategy a board was opened from, as the server last said of it: its
@@ -60,8 +60,7 @@ export function EditingStrip({
   onSave,
   onSaveChanges,
 }: EditingStripProps) {
-  const asked = useSearchParams().get("strategy");
-  const id = asked && isStrategyId(asked) ? asked : undefined;
+  const id = useStrategyInAddress();
   const [deleting, setDeleting] = useState(false);
   const tell = useEffectEvent(onOpened);
 

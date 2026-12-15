@@ -1,18 +1,8 @@
 import type { Metadata } from "next";
 import { BoardPlanner } from "@/components/board/board-planner";
-import {
-  armyPurchases,
-  boards,
-  boardUnits,
-  buildings,
-  yourPlanReinforcements,
-  yourPlanLineups,
-  yourPlanSpecialists,
-  SQUARE,
-} from "@/lib/board/boards";
+import { boardData } from "@/lib/board/boards";
 import { tables } from "@/lib/board/tables";
 import { gameUpdate } from "@/lib/game/game-update";
-import { levels } from "@/lib/game/units";
 
 /**
  * This one page is the board at every address: `/board`, and `/board/` with
@@ -43,15 +33,7 @@ export default function BoardPage() {
         a level, tech and an item, and its ring shows how far it then reaches.
       </p>
       <BoardPlanner
-        boards={boards}
-        units={boardUnits}
-        purchases={armyPurchases}
-        buildings={buildings}
-        levels={levels}
-        specialists={yourPlanSpecialists}
-        lineups={yourPlanLineups}
-        yourPlanReinforcements={yourPlanReinforcements}
-        metres={SQUARE}
+        data={boardData}
         tables={tables}
         gameUpdate={gameUpdate.name}
       />

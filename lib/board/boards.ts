@@ -1,6 +1,11 @@
 import boardsData from "@/data/boards.json";
 import { STARTING } from "@/lib/board/layout";
-import { REVERSED, UNBUILT, type Catalog } from "@/lib/board/layout-text";
+import {
+  catalogOf,
+  REVERSED,
+  UNBUILT,
+  type Catalog,
+} from "@/lib/board/layout-text";
 import { changesReach } from "@/lib/board/reach";
 import type {
   ArmyPurchase,
@@ -17,10 +22,7 @@ import {
   type Reinforcement,
 } from "@/lib/game/reinforcements";
 import { getTowerUpgrades, towerUpgrades } from "@/lib/game/tower-upgrades";
-import { levels, units } from "@/lib/game/units";
-
-/** How many metres one side of a grid square is. */
-export const SQUARE: number = boardsData.square;
+import { levels, units, type Level } from "@/lib/game/units";
 
 export const boards = boardsData.boards as Board[];
 
@@ -121,17 +123,40 @@ export const yourPlanReinforcements: YourPlanReinforcement[] = reinforcements
     glyph,
   }));
 
-/** What a layout's text is read against, where there is no page to hand it over. */
-export const catalog: Catalog = {
+/** What the planner is handed of the game, to lay out and to buy. */
+export type BoardData = {
+  boards: Board[];
+  units: BoardUnit[];
+  /** What can be bought for a whole army. */
+  purchases: ArmyPurchase[];
+  /** What a match can start a player with beyond the two towers. */
+  buildings: Building[];
+  /** In ascending order, starting from level 1. */
+  levels: Level[];
+  /** The specialists Your Plan can name. */
+  specialists: YourPlanSpecialist[];
+  /** The starting lineups it can name. */
+  lineups: YourPlanLineup[];
+  /** The reinforcements it can name: powers and support cards. */
+  yourPlanReinforcements: YourPlanReinforcement[];
+  /** How many metres one side of a grid square is. */
+  metres: number;
+};
+
+export const boardData: BoardData = {
   boards,
-  units: new Map(boardUnits.map((unit) => [unit.slug, unit])),
+  units: boardUnits,
   purchases: armyPurchases,
   buildings,
-  highest: levels.length,
-  specialists: yourPlanSpecialists.map(({ id }) => id),
-  lineups: yourPlanLineups.map(({ id }) => id),
-  yourPlanReinforcements: yourPlanReinforcements.map(({ id }) => id),
+  levels,
+  specialists: yourPlanSpecialists,
+  lineups: yourPlanLineups,
+  yourPlanReinforcements,
+  metres: boardsData.square,
 };
+
+/** What a layout's text is read against. */
+export const catalog: Catalog = catalogOf(boardData);
 
 // A layout is written as text in which a unit's techs and reinforcements share
 // one list, and a unit, an army purchase and a building share another. Two that

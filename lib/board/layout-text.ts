@@ -36,6 +36,40 @@ export type Catalog = {
   yourPlanReinforcements: string[];
 };
 
+/** The catalog of all the game has for the board. */
+export function catalogOf({
+  boards,
+  units,
+  purchases,
+  buildings,
+  levels,
+  specialists,
+  lineups,
+  yourPlanReinforcements,
+}: {
+  boards: Board[];
+  units: BoardUnit[];
+  purchases: ArmyPurchase[];
+  buildings: Building[];
+  levels: unknown[];
+  specialists: { id: string }[];
+  lineups: { id: string }[];
+  yourPlanReinforcements: { id: string }[];
+}): Catalog {
+  const idsOf = (list: { id: string }[]) => list.map(({ id }) => id);
+
+  return {
+    boards,
+    units: new Map(units.map((unit) => [unit.slug, unit])),
+    purchases,
+    buildings,
+    highest: levels.length,
+    specialists: idsOf(specialists),
+    lineups: idsOf(lineups),
+    yourPlanReinforcements: idsOf(yourPlanReinforcements),
+  };
+}
+
 /**
  * The word a layout's text has for buildings that stand the other way round.
  */
