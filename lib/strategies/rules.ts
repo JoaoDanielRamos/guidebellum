@@ -260,7 +260,7 @@ export function listQueryString(query: ListQuery): string {
 export type Cursor = { score: number; createdAt: string; id: string };
 
 const CURSOR =
-  /^(-?\d{1,10})\.([A-Za-z0-9]{10})\.(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z)$/;
+  /^(-?\d{1,10})\.([A-Za-z0-9]+)\.(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z)$/;
 
 /** The widest a score can be in the database. */
 const SCORE_MAX = 2 ** 31 - 1;
@@ -275,6 +275,8 @@ export function decodeCursor(text: string): Cursor | undefined {
   if (!found) return undefined;
 
   const [, digits, id, createdAt] = found;
+  if (!isStrategyId(id)) return undefined;
+
   // Zero is zero, whatever sign it was written with.
   const score = Number(digits) || 0;
   if (Math.abs(score) > SCORE_MAX) return undefined;
