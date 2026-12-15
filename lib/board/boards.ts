@@ -26,6 +26,11 @@ import { levels, units, type Level } from "@/lib/game/units";
 
 export const boards = boardsData.boards as Board[];
 
+/** How many squares across the widest board is. */
+export const WIDEST = Math.max(
+  ...boards.flatMap(({ seats }) => seats.map(({ columns }) => columns)),
+);
+
 /** The wall, then the cannons. */
 export const buildings = boardsData.buildings as Building[];
 
