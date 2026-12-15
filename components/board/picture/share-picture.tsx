@@ -18,10 +18,7 @@ import {
 } from "@/lib/board/bar";
 import { boardUnits } from "@/lib/board/boards";
 import { SIDES, type OpenLayout, type Side } from "@/lib/board/layout";
-
-/** The size a link's picture is asked for by the sites that show one. */
-export const WIDTH = 1200;
-export const HEIGHT = 630;
+import { PICTURE } from "@/lib/board/picture-size";
 
 /** The site's mark and name, as the header has them. */
 function Brand({ icon, size }: { icon: string; size: number }) {
@@ -123,8 +120,8 @@ export async function sharePicture(layout: OpenLayout): Promise<ReactElement> {
   if (half) {
     const head = 78;
     const cell = Math.min(
-      Math.floor((WIDTH - 48) / seat.columns),
-      Math.floor((HEIGHT - 26 - head - 18 - 24) / half.count),
+      Math.floor(ROW.wide / seat.columns),
+      Math.floor((PICTURE.height - 26 - head - 18 - 24) / half.count),
     );
     // The units have what the row has left between the site's name and the
     // board's, less the room kept clear on each side of them.
@@ -140,8 +137,8 @@ export async function sharePicture(layout: OpenLayout): Promise<ReactElement> {
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          width: WIDTH,
-          height: HEIGHT,
+          width: PICTURE.width,
+          height: PICTURE.height,
           padding: "26px 24px 0",
         }}
       >
@@ -198,7 +195,7 @@ export async function sharePicture(layout: OpenLayout): Promise<ReactElement> {
   } else {
     const cell = 9;
     const width = seat.columns * cell;
-    const column = Math.min(520, WIDTH - width - 56 - 36 - 40);
+    const column = Math.min(520, PICTURE.width - width - 56 - 36 - 40);
     const size = 46;
     const gap = 6;
     const across = Math.floor((column + gap) / (size + gap));
@@ -217,8 +214,8 @@ export async function sharePicture(layout: OpenLayout): Promise<ReactElement> {
       <div
         style={{
           display: "flex",
-          width: WIDTH,
-          height: HEIGHT,
+          width: PICTURE.width,
+          height: PICTURE.height,
           padding: "36px 36px 36px 56px",
           justifyContent: "space-between",
         }}
@@ -296,8 +293,8 @@ export async function sharePicture(layout: OpenLayout): Promise<ReactElement> {
       style={{
         display: "flex",
         position: "relative",
-        width: WIDTH,
-        height: HEIGHT,
+        width: PICTURE.width,
+        height: PICTURE.height,
         backgroundColor: VOID,
       }}
     >
@@ -315,7 +312,7 @@ export async function sharePicture(layout: OpenLayout): Promise<ReactElement> {
           position: "absolute",
           left: 0,
           bottom: 0,
-          width: WIDTH,
+          width: PICTURE.width,
           height: 4,
           backgroundColor: "#88b0ec",
         }}

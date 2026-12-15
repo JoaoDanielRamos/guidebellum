@@ -1,9 +1,6 @@
 import { answerWithPicture } from "@/components/board/picture/answer";
-import {
-  HEIGHT,
-  sharePicture,
-  WIDTH,
-} from "@/components/board/picture/share-picture";
+import { sharePicture } from "@/components/board/picture/share-picture";
+import { PICTURE } from "@/lib/board/picture-size";
 import { LOOK, pictureAddress } from "@/lib/board/preview";
 
 /**
@@ -17,7 +14,7 @@ export async function GET(
   return answerWithPicture(request, await params, {
     look: LOOK,
     addressOf: pictureAddress,
-    size: { width: WIDTH, height: HEIGHT },
+    size: PICTURE,
     draw: sharePicture,
   });
 }

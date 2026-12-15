@@ -20,6 +20,7 @@ import { Frame } from "@/components/ui/frame";
 import { LABEL, TAG } from "@/components/ui/labels";
 import { TimeAgo } from "@/components/ui/time-ago";
 import { buildings, catalog, yourPlanLineups } from "@/lib/board/boards";
+import { PICTURE } from "@/lib/board/picture-size";
 import { sideOf, squadKey, standing } from "@/lib/board/placement";
 import { pictureAddress } from "@/lib/board/preview";
 import { items } from "@/lib/game/items";
@@ -94,8 +95,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       images: [
         {
           url: pictureAddress(strategy.code),
-          width: 1200,
-          height: 630,
+          ...PICTURE,
           alt: `The board of ${title}, a Mechabellum strategy on ${SHARED.siteName}.`,
         },
       ],

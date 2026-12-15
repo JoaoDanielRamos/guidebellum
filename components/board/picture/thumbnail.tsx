@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 import { VOID } from "@/components/board/board-look";
 import { boardOf, PictureBoard } from "@/components/board/picture/board";
 import type { OpenLayout } from "@/lib/board/layout";
-import { THUMB } from "@/lib/board/preview";
+import { THUMB } from "@/lib/board/picture-size";
 import { isEnemyUntouched } from "@/lib/strategies/parts";
 
 /**
