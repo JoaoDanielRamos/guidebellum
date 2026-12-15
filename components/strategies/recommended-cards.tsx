@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Artwork } from "@/components/ui/artwork";
 import { Frame } from "@/components/ui/frame";
 import { CostIcon } from "@/components/ui/icons";
+import { LABEL } from "@/components/ui/labels";
 import { Tooltip } from "@/components/ui/tooltip";
 import { catalog } from "@/lib/board/boards";
 import { artOf } from "@/lib/game/icon-art";
@@ -241,9 +242,7 @@ export function RecommendedCards({ recommended }: RecommendedCardsProps) {
 
   return (
     <section>
-      <h2 className="font-display text-xs tracking-[0.12em] text-sky uppercase">
-        Recommended Cards
-      </h2>
+      <h2 className={`${LABEL} text-sky`}>Recommended Cards</h2>
       <p className="mt-1 text-base text-text-dim">
         Point at a card for what it does.
       </p>

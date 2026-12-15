@@ -12,6 +12,7 @@ import { VerifiedBadge } from "@/components/accounts/verified-badge";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Frame, frameStyles } from "@/components/ui/frame";
+import { TAG } from "@/components/ui/labels";
 import { TextArea } from "@/components/ui/text-area";
 import { TimeAgo } from "@/components/ui/time-ago";
 import type { ListedMessage } from "@/lib/server/messages";
@@ -22,9 +23,6 @@ const TOPICS: Record<Topic, string> = {
   verified: "Verified badge",
   other: "Something else",
 };
-
-const TAG =
-  "border px-1.5 py-0.5 font-display text-[0.6rem] tracking-wider uppercase";
 
 type AdminMessagesProps = {
   /** Badge requests first, then the newest first. Addresses come masked. */

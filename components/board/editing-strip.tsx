@@ -7,6 +7,7 @@ import { useStrategyInAddress } from "@/components/board/planner/address";
 import { DeleteStrategy } from "@/components/strategies/delete-strategy";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { Frame } from "@/components/ui/frame";
+import { LABEL } from "@/components/ui/labels";
 import { track } from "@/lib/site/analytics";
 import { strategyForEditing, type ForEditing } from "@/lib/strategies/actions";
 import { NO_SQUADS } from "@/lib/strategies/rules";
@@ -17,8 +18,6 @@ import { NO_SQUADS } from "@/lib/strategies/rules";
  * can be changed from the planner.
  */
 export type Opened = ForEditing & { id: string };
-
-const LABEL = "font-display text-xs tracking-[0.12em] uppercase text-sky";
 
 type EditingStripProps = {
   boardId: string;
@@ -102,7 +101,7 @@ export function EditingStrip({
     >
       {strategy.isAuthor ? (
         <>
-          <p className={LABEL}>Editing</p>
+          <p className={`${LABEL} text-sky`}>Editing</p>
           <span className="min-w-0 font-display text-lg wrap-anywhere text-white">
             {strategy.title}
           </span>
@@ -161,7 +160,7 @@ export function EditingStrip({
         </>
       ) : (
         <>
-          <p className={LABEL}>A copy of</p>
+          <p className={`${LABEL} text-sky`}>A copy of</p>
           <Link
             href={page}
             className="min-w-0 font-display text-lg wrap-anywhere text-white hover:text-sky"

@@ -1,6 +1,5 @@
 "use client";
 
-import Form from "next/form";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -10,19 +9,15 @@ import {
   setVerified,
 } from "@/app/admin/actions";
 import { SaidLine, useOwnerAction } from "@/app/admin/admin-action";
+import { FindForm, NOT_FRESH, scored } from "@/app/admin/admin-parts";
 import { VerifiedBadge } from "@/components/accounts/verified-badge";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { ConfirmDelete } from "@/components/ui/confirm-delete";
 import { Dialog } from "@/components/ui/dialog";
 import { Frame } from "@/components/ui/frame";
-import { TextField } from "@/components/ui/text-field";
 import type { FoundPlayer } from "@/lib/server/users";
+import { monthOf } from "@/lib/site/dates";
 
-const MONTH = new Intl.DateTimeFormat("en", {
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
 const AND = new Intl.ListFormat("en", { type: "conjunction" });
 
 /** The ways in to an account, as the sign-ins are kept, in words. */
@@ -31,9 +26,6 @@ const WAYS: Record<string, string> = {
   discord: "Discord",
   google: "Google",
 };
-
-/** How a score is written: the site's minus is "−". */
-export const scored = (score: number) => String(score).replace("-", "−");
 
 /** What goes with a deleted account, in words. */
 function taken(strategies: number): string {
@@ -48,17 +40,13 @@ export type ShownPlayer = Omit<FoundPlayer, "id"> & {
   own: boolean;
 };
 
-/** Why a delete is not offered: the sign-in is more than a day old. */
-export const NOT_FRESH =
-  "Deleting needs a sign-in from the last day. Sign out and sign in again first.";
-
-type DeletePlayerProps = {
+type DeletePlayerFormProps = {
   player: ShownPlayer;
   onCancel: () => void;
   onGone: () => void;
 };
 
-function DeletePlayer({ player, onCancel, onGone }: DeletePlayerProps) {
+function DeletePlayerForm({ player, onCancel, onGone }: DeletePlayerFormProps) {
   const { busy, said, run, forget } = useOwnerAction();
 
   async function remove(typed: string) {
@@ -115,33 +103,17 @@ export function AdminPlayers({ asked, player, fresh }: AdminPlayersProps) {
 
   return (
     <Frame className="p-6">
-      <Form
-        // A field of its own for each name looked for, so it shows that name.
-        key={asked ?? ""}
-        action="/admin"
-        prefetch={false}
+      <FindForm
+        tab="players"
+        label="Username"
+        name="name"
+        asked={asked}
         // What was said of the last one found does not stay for the next.
-        onSubmit={() => {
+        onFind={() => {
           setGone(undefined);
           forget();
         }}
-        className="flex items-end gap-2"
-      >
-        <input type="hidden" name="tab" value="players" />
-        <div className="flex-1">
-          <TextField
-            label="Username"
-            name="name"
-            defaultValue={asked}
-            autoComplete="off"
-            autoCapitalize="none"
-            spellCheck={false}
-          />
-        </div>
-        <Button kind="secondary" type="submit">
-          Find
-        </Button>
-      </Form>
+      />
 
       {gone && (
         <p role="status" className="mt-5 text-base text-sky">
@@ -160,8 +132,7 @@ export function AdminPlayers({ asked, player, fresh }: AdminPlayersProps) {
             {name} {player.verified && <VerifiedBadge />}
           </p>
           <p className="mt-1 text-base text-text-dim">
-            Joined {MONTH.format(new Date(player.joinedAt))} ·{" "}
-            {player.strategies}{" "}
+            Joined {monthOf(new Date(player.joinedAt))} · {player.strategies}{" "}
             {player.strategies === 1 ? "strategy" : "strategies"}
             {player.hidden > 0 && `, ${player.hidden} hidden`} · score{" "}
             {scored(player.score)} in all ·{" "}
@@ -247,7 +218,7 @@ export function AdminPlayers({ asked, player, fresh }: AdminPlayersProps) {
             open={deleting}
             onClose={() => setDeleting(false)}
           >
-            <DeletePlayer
+            <DeletePlayerForm
               player={player}
               onCancel={() => setDeleting(false)}
               onGone={() => {

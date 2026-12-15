@@ -1,6 +1,5 @@
 "use client";
 
-import Form from "next/form";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -10,25 +9,28 @@ import {
   setHidden,
 } from "@/app/admin/actions";
 import { SaidLine, useOwnerAction } from "@/app/admin/admin-action";
-import { NOT_FRESH, scored } from "@/app/admin/admin-players";
+import { FindForm, NOT_FRESH, scored } from "@/app/admin/admin-parts";
 import { VerifiedBadge } from "@/components/accounts/verified-badge";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { ConfirmDelete } from "@/components/ui/confirm-delete";
 import { Dialog } from "@/components/ui/dialog";
 import { Frame } from "@/components/ui/frame";
-import { TextField } from "@/components/ui/text-field";
 import type { FoundStrategy } from "@/lib/server/strategies";
 
 /** A strategy as the page shows it to the owner, with its board by name. */
 export type ShownStrategy = FoundStrategy & { boardName: string };
 
-type DeleteStrategyProps = {
+type DeleteStrategyFormProps = {
   strategy: ShownStrategy;
   onCancel: () => void;
   onGone: () => void;
 };
 
-function DeleteStrategy({ strategy, onCancel, onGone }: DeleteStrategyProps) {
+function DeleteStrategyForm({
+  strategy,
+  onCancel,
+  onGone,
+}: DeleteStrategyFormProps) {
   const { busy, said, run, forget } = useOwnerAction();
 
   async function remove(typed: string) {
@@ -83,33 +85,17 @@ export function AdminStrategies({
 
   return (
     <Frame className="p-6">
-      <Form
-        // A field of its own for each address looked for, so it shows it.
-        key={asked ?? ""}
-        action="/admin"
-        prefetch={false}
+      <FindForm
+        tab="strategies"
+        label="Strategy address or id"
+        name="strategy"
+        asked={asked}
         // What was said of the last one found does not stay for the next.
-        onSubmit={() => {
+        onFind={() => {
           setGone(undefined);
           forget();
         }}
-        className="flex items-end gap-2"
-      >
-        <input type="hidden" name="tab" value="strategies" />
-        <div className="flex-1">
-          <TextField
-            label="Strategy address or id"
-            name="strategy"
-            defaultValue={asked}
-            autoComplete="off"
-            autoCapitalize="none"
-            spellCheck={false}
-          />
-        </div>
-        <Button kind="secondary" type="submit">
-          Find
-        </Button>
-      </Form>
+      />
 
       {gone && (
         <p role="status" className="mt-5 text-base text-sky">
@@ -203,7 +189,7 @@ export function AdminStrategies({
             open={deleting}
             onClose={() => setDeleting(false)}
           >
-            <DeleteStrategy
+            <DeleteStrategyForm
               strategy={strategy}
               onCancel={() => setDeleting(false)}
               onGone={() => {

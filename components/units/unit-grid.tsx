@@ -3,13 +3,8 @@
 import { useId, useState, type ReactNode } from "react";
 import { CONTROL } from "@/components/ui/control";
 import { FilterBar } from "@/components/ui/filter-bar";
-import {
-  ChevronDownIcon,
-  CostIcon,
-  GameIcon,
-  SortIcon,
-  StatIcon,
-} from "@/components/ui/icons";
+import { CostIcon, GameIcon, SortIcon, StatIcon } from "@/components/ui/icons";
+import { Select } from "@/components/ui/select";
 import { useFilters, type Filter } from "@/components/ui/use-filters";
 import { STATS } from "@/lib/game/stats";
 import type { Tag, UnitStats } from "@/lib/game/units";
@@ -85,28 +80,24 @@ export function UnitGrid({ tags, units }: UnitGridProps) {
       <FilterBar filters={filters} total={units.length} noun="units">
         <div className="ml-auto flex items-center gap-2">
           <label htmlFor={sortId}>Sort by</label>
-          <span className="relative">
-            <select
-              id={sortId}
-              value={sortKey}
-              onChange={(event) => {
-                setSortKey(event.target.value);
-                track("unit_sort_changed", {
-                  by: event.target.value || "game-order",
-                  high_first: highFirst,
-                });
-              }}
-              className={`${CONTROL} appearance-none pr-8 pl-3`}
-            >
-              <option value="">Game order</option>
-              {STATS.map((stat) => (
-                <option key={stat.key} value={stat.key}>
-                  {stat.label}
-                </option>
-              ))}
-            </select>
-            <ChevronDownIcon className="pointer-events-none absolute top-1/2 right-2.5 size-3.5 -translate-y-1/2 text-sky" />
-          </span>
+          <Select
+            id={sortId}
+            value={sortKey}
+            onChange={(event) => {
+              setSortKey(event.target.value);
+              track("unit_sort_changed", {
+                by: event.target.value || "game-order",
+                high_first: highFirst,
+              });
+            }}
+          >
+            <option value="">Game order</option>
+            {STATS.map((stat) => (
+              <option key={stat.key} value={stat.key}>
+                {stat.label}
+              </option>
+            ))}
+          </Select>
           {sortStat && (
             <button
               type="button"

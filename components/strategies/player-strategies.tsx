@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useId, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { VerifiedBadge } from "@/components/accounts/verified-badge";
+import { SortBy } from "@/components/strategies/sort-by";
 import { NewStrategy } from "@/components/strategies/strategy-list";
 import {
   Notice,
@@ -12,20 +13,13 @@ import {
   WaitingRows,
 } from "@/components/strategies/strategy-rows";
 import { buttonStyles } from "@/components/ui/button";
-import { CONTROL } from "@/components/ui/control";
-import { ChevronDownIcon } from "@/components/ui/icons";
 import { authClient } from "@/lib/accounts/auth-client";
 import { useSignedInHint } from "@/lib/accounts/signed-in-hint";
+import { monthOf } from "@/lib/site/dates";
 import type { RowArt } from "@/lib/strategies/list";
 import { listQueryString } from "@/lib/strategies/rules";
 
 /** The month an account was made in, as its page says it. */
-const MONTH = new Intl.DateTimeFormat("en-US", {
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
-
 /** The name in an address of this page: what follows `/players/`. */
 function namedIn(pathname: string): string {
   const part = pathname.split("/")[2] ?? "";
@@ -59,33 +53,6 @@ function ForOwner(props: OwnerProps) {
   return useSignedInHint() ? <AskedOwner {...props} /> : props.otherwise;
 }
 
-type SortByProps = { sort: "new" | "top"; onChange?: (sort: string) => void };
-
-/** The one control of a player's list: the newest first, or the best. */
-function SortBy({ sort, onChange }: SortByProps) {
-  const id = useId();
-
-  return (
-    <div className="mt-6 flex items-center gap-3">
-      <label htmlFor={id} className="text-base text-text-dim">
-        Sort by
-      </label>
-      <span className="relative">
-        <select
-          id={id}
-          value={sort}
-          onChange={(event) => onChange?.(event.target.value)}
-          className={`${CONTROL} min-w-36 appearance-none pr-8 pl-3 text-base text-white`}
-        >
-          <option value="new">New</option>
-          <option value="top">Top Rated</option>
-        </select>
-        <ChevronDownIcon className="pointer-events-none absolute top-1/2 right-2.5 size-3.5 -translate-y-1/2 text-sky" />
-      </span>
-    </div>
-  );
-}
-
 const NAME = "flex items-center gap-3 font-display text-3xl text-white";
 const FACTS = "mt-1 text-lg text-text-dim";
 
@@ -101,7 +68,9 @@ export function PlayerStrategiesWaiting() {
         <span className="sr-only">Player</span>&nbsp;
       </h1>
       <p className={FACTS}>&nbsp;</p>
-      <SortBy sort="new" />
+      <div className="mt-6 flex items-center gap-3">
+        <SortBy sort="new" />
+      </div>
       <WaitingRows />
     </div>
   );
@@ -176,7 +145,7 @@ export function PlayerStrategies({
           <p className={FACTS}>
             {player ? (
               <>
-                Joined {MONTH.format(new Date(player.joinedAt))} ·{" "}
+                Joined {monthOf(new Date(player.joinedAt))} ·{" "}
                 {player.count === 0
                   ? "no strategies yet"
                   : `${player.count} ${player.count === 1 ? "strategy" : "strategies"} · score ${player.total} in all`}

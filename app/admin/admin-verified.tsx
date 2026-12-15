@@ -7,13 +7,7 @@ import { VerifiedBadge } from "@/components/accounts/verified-badge";
 import { Button } from "@/components/ui/button";
 import { Frame } from "@/components/ui/frame";
 import type { VerifiedPlayer } from "@/lib/server/users";
-
-const DAY = new Intl.DateTimeFormat("en", {
-  month: "short",
-  day: "numeric",
-  year: "numeric",
-  timeZone: "UTC",
-});
+import { dayOf } from "@/lib/site/dates";
 
 type AdminVerifiedProps = {
   /** Whoever got the badge last comes first. */
@@ -44,7 +38,7 @@ export function AdminVerified({ players }: AdminVerifiedProps) {
                 {displayUsername} <VerifiedBadge />
               </Link>
               <span className="text-base text-text-dim">
-                verified {DAY.format(new Date(verifiedAt))} · {strategies}{" "}
+                verified {dayOf(new Date(verifiedAt))} · {strategies}{" "}
                 {strategies === 1 ? "strategy" : "strategies"}
               </span>
               <span className="ml-auto">

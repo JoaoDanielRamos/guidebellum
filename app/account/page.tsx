@@ -5,6 +5,7 @@ import { Suspense, type ReactNode } from "react";
 import { ServiceLogo } from "@/components/accounts/service-logo";
 import { VerifiedBadge } from "@/components/accounts/verified-badge";
 import { Frame } from "@/components/ui/frame";
+import { LABEL } from "@/components/ui/labels";
 import {
   isService,
   SERVICE_NAMES,
@@ -19,6 +20,7 @@ import { db } from "@/lib/server/db";
 import { servicesSetUp } from "@/lib/server/env";
 import { currentUser } from "@/lib/server/session";
 import { strategyCount } from "@/lib/server/users";
+import { monthOf } from "@/lib/site/dates";
 import { PasswordButton } from "./add-password";
 import { ChangeUsername } from "./change-username";
 import { DeleteAccount } from "./delete-account";
@@ -37,21 +39,11 @@ function Label({
   children: ReactNode;
 }) {
   return (
-    <h2
-      className={`font-display text-xs tracking-[0.12em] uppercase ${
-        danger ? "text-red-300" : "text-sky"
-      }`}
-    >
+    <h2 className={`${LABEL} ${danger ? "text-red-300" : "text-sky"}`}>
       {children}
     </h2>
   );
 }
-
-const MONTH = new Intl.DateTimeFormat("en", {
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
 
 /** What goes with a deleted account, in words. */
 function taken(strategies: number): string {
@@ -109,7 +101,7 @@ async function Body({
           {!user.verified && !heldUntil && <ChangeUsername current={name} />}
         </div>
         <p className="mt-1 text-base text-text-dim">
-          Joined {MONTH.format(user.joinedAt)} ·{" "}
+          Joined {monthOf(user.joinedAt)} ·{" "}
           {user.verified ? (
             <>
               A verified username stays as it is. To change it,{" "}

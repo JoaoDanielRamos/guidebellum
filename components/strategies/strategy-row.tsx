@@ -4,15 +4,13 @@ import { VoteProblem, Voting } from "@/components/strategies/my-votes";
 import { UnitChips } from "@/components/strategies/unit-chips";
 import { Artwork } from "@/components/ui/artwork";
 import { Frame, frameStyles } from "@/components/ui/frame";
+import { TAG } from "@/components/ui/labels";
 import { TimeAgo } from "@/components/ui/time-ago";
 import { UnitStrip, UnitStrips } from "@/components/units/unit-strips";
 import type { ListedStrategy, RowArt } from "@/lib/strategies/list";
 
 /** How many of a strategy's units stand behind its row as slices of their art. */
 const STRIPS = 3;
-
-const TAG =
-  "border px-1.5 py-0.5 font-display text-[0.6rem] tracking-wider uppercase";
 
 type StrategyRowProps = {
   strategy: ListedStrategy;
