@@ -1,12 +1,7 @@
 import { Artwork } from "@/components/ui/artwork";
-import {
-  CheckIcon,
-  CostIcon,
-  MinusIcon,
-  PlusIcon,
-} from "@/components/ui/icons";
+import { CheckIcon, CostIcon } from "@/components/ui/icons";
 import { RunningNumber } from "@/components/ui/running-number";
-import { StepButton } from "@/components/ui/step-button";
+import { TimesTaken } from "@/components/ui/times-taken";
 
 const ART = {
   /** A tech icon on the game's steel square. */
@@ -118,27 +113,12 @@ export function LabOption({
             <span className="mr-auto pl-1 text-base text-text-dim @sm:hidden">
               Times taken
             </span>
-            <StepButton
-              label={`One ${name} fewer`}
-              disabled={copies === 0}
-              onClick={() => onCopies?.(copies - 1)}
-            >
-              <MinusIcon className="size-4" />
-            </StepButton>
-            <output
-              aria-live="polite"
-              className="w-6 text-center text-xl text-white tabular-nums"
-            >
-              <span className="sr-only">{name} taken </span>
-              {copies}
-              <span className="sr-only"> times</span>
-            </output>
-            <StepButton
-              label={`One ${name} more`}
-              onClick={() => onCopies?.(copies + 1)}
-            >
-              <PlusIcon className="size-4" />
-            </StepButton>
+            <TimesTaken
+              name={name}
+              times={copies}
+              onChange={(times) => onCopies?.(times)}
+              className="w-6"
+            />
           </div>
         )}
       </div>
