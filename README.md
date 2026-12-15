@@ -138,7 +138,7 @@ Some matchups only hold with a tech, and each list names those apart, under a li
 
 Everything on the site can be read without an account. An account is for publishing strategies and voting on them, and for nothing else.
 
-An account is made with a username, an email address and a password, or by signing in with Google, Discord or Steam and picking a username. A username is 3 to 20 letters, digits, hyphens and underscores. It counts as the same name whatever its capitals. A player can change it 15 days after picking it, and a verified player's stays as it is. Publishing and voting wait until the email address is confirmed through the link the site sends. Steam gives no address, so an account made with Steam needs none. A forgotten password is reset through an emailed link.
+An account is made with a username, an email address and a password, or by signing in with Google or Discord and picking a username. A username is 3 to 20 letters, digits, hyphens and underscores. It counts as the same name whatever its capitals. A player can change it 15 days after picking it, and a verified player's stays as it is. Publishing and voting wait until the email address is confirmed through the link the site sends. A forgotten password is reset through an emailed link.
 
 The account page lists the ways the account can be signed in to. It connects and disconnects the services, adds a password, and deletes the account, which takes its strategies and its votes with it. An email address is shown to its owner alone.
 
@@ -241,8 +241,6 @@ The settings go in `.env.local`, which git ignores:
 | `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | Sign-in with Discord, the same way |
 | `OWNER_EMAIL` | The email address of the account that may open the Admin page, and where the notice of a new message goes. Left out, nobody can open the page |
 | `TEST_DATABASE_URL` | A database for `npm run test:db` alone |
-
-Sign-in with Steam needs no setting.
 
 A copy of the site counts nothing. To count visits in yours, make a project at PostHog and put its token in `.env.local`:
 

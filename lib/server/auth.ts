@@ -18,7 +18,6 @@ import {
   NOT_RECENT,
   PASSWORD_MIN,
   USERNAME,
-  atPlaceholderDomain,
   isRecentSignIn,
   mayAutoLink,
   usernameProblem,
@@ -29,7 +28,6 @@ import * as schema from "./db/schema.ts";
 import { confirmEmail, resetPassword, sendEmail } from "./email.ts";
 import { env, serviceKeys } from "./env.ts";
 import { passwordCheck } from "./password-check.ts";
-import { steam } from "./steam-plugin.ts";
 
 const MINUTE = 60;
 const HOUR = 60 * MINUTE;
@@ -201,7 +199,7 @@ const make = () => {
         // unconfirmed emails in.
         requireLocalEmailVerified: true,
         // A player connecting a service themselves may use another email
-        // there. An account made with Steam has none at all.
+        // there.
         allowDifferentEmails: true,
         allowUnlinkingAll: false,
       },
@@ -234,15 +232,9 @@ const make = () => {
       validateUserInfo: async ({ user, source }, ctx) => {
         if (source.method !== "oauth") return;
 
-        // No account is made from an email its service has not confirmed,
-        // nor from one of the addresses kept for Steam accounts.
-        if (source.action === "create-user") {
-          if (user.emailVerified !== true) {
-            return { error: "email_not_confirmed_there" };
-          }
-          if (user.email && atPlaceholderDomain(user.email)) {
-            return { error: "email_not_found" };
-          }
+        // No account is made from an email its service has not confirmed.
+        if (source.action === "create-user" && user.emailVerified !== true) {
+          return { error: "email_not_confirmed_there" };
         }
 
         // And none takes a new way in before its own email is confirmed.
@@ -315,17 +307,6 @@ const make = () => {
             });
           }
 
-          // The addresses kept for Steam accounts are nobody's to sign up
-          // with: one would take the place of the Steam account it names.
-          if (
-            typeof body.email === "string" &&
-            atPlaceholderDomain(body.email)
-          ) {
-            throw new APIError("BAD_REQUEST", {
-              message: "That email address can't be used here.",
-            });
-          }
-
           // The one name a player has is the username, as they typed it.
           // No picture is kept.
           body.name = body.username;
@@ -364,7 +345,6 @@ const make = () => {
         maxUsernameLength: USERNAME.max,
         usernameValidator: (name) => usernameProblem(name) === undefined,
       }),
-      steam(),
       passwordCheck(),
       // Last, so that it sees every cookie the others set.
       nextCookies(),

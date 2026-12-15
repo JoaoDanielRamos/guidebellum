@@ -1,6 +1,6 @@
 "use server";
 
-import { isPlaceholderEmail, maskEmail } from "@/lib/account-rules";
+import { maskEmail } from "@/lib/account-rules";
 import {
   checkMessage,
   isTopic,
@@ -53,9 +53,7 @@ export async function sendContactMessage(input: {
     return { error: "Sign in first, so we know which account it's for." };
   }
 
-  // A Steam account has no address of its own, so one is typed for it too.
-  const known =
-    user && !isPlaceholderEmail(user.email) ? user.email : undefined;
+  const known = user?.email;
   const checked = checkMessage(input, { needsEmail: !known });
   if (!checked.ok) return { error: checked.message, field: checked.field };
   const email = known ?? checked.email ?? "";

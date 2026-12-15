@@ -6,14 +6,11 @@ import {
   PASSWORD_MIN,
   RESERVED,
   USERNAME,
-  atPlaceholderDomain,
-  isPlaceholderEmail,
   isRecentSignIn,
   maskEmail,
   mayAutoLink,
   passwordProblem,
   passwordsProblem,
-  placeholderEmail,
   safeNext,
   serviceProblem,
   takeVia,
@@ -118,25 +115,6 @@ test("the hint cookie has the name the design gives it", () => {
   assert.equal(HINT_COOKIE, "gb_signed_in");
 });
 
-test("a Steam account gets an address no mail can reach", () => {
-  const email = placeholderEmail("76561197960287930");
-  assert.equal(email, "steam-76561197960287930@users.guidebellum.invalid");
-  assert.equal(isPlaceholderEmail(email), true);
-  assert.equal(isPlaceholderEmail(email.toUpperCase()), true);
-});
-
-test("a real address is not taken for a placeholder", () => {
-  for (const email of [
-    "someone@gmail.com",
-    "steam-1@gmail.com",
-    "steam-1@users.guidebellum.invalid.evil.com",
-    "someone@users.guidebellum.invalid",
-    "",
-  ]) {
-    assert.equal(isPlaceholderEmail(email), false, email);
-  }
-});
-
 test("a masked email keeps its first letter and its domain", () => {
   assert.equal(maskEmail("voidwalker@gmail.com"), "v•••@gmail.com");
   assert.equal(maskEmail("k@proton.me"), "k•••@proton.me");
@@ -175,20 +153,20 @@ test("the way back survives being carried in an address", () => {
 });
 
 test("the service a sign-in came through is marked in the address", () => {
-  assert.equal(withVia("/", "steam"), "/?via=steam");
+  assert.equal(withVia("/", "discord"), "/?via=discord");
   assert.equal(withVia("/board?save=1", "google"), "/board?save=1&via=google");
   assert.equal(
     withVia("/units/vulcan#tech", "discord"),
     "/units/vulcan?via=discord#tech",
   );
   assert.equal(
-    withVia("/welcome?next=%2Fboard", "steam"),
-    "/welcome?next=%2Fboard&via=steam",
+    withVia("/welcome?next=%2Fboard", "google"),
+    "/welcome?next=%2Fboard&via=google",
   );
 });
 
 test("the mark comes out of an address and leaves the rest as written", () => {
-  assert.deepEqual(takeVia("?via=steam"), { service: "steam", search: "" });
+  assert.deepEqual(takeVia("?via=discord"), { service: "discord", search: "" });
   assert.deepEqual(takeVia("?save=1&via=google"), {
     service: "google",
     search: "?save=1",
@@ -197,8 +175,8 @@ test("the mark comes out of an address and leaves the rest as written", () => {
     service: "discord",
     search: "?l=a%20b+c",
   });
-  assert.deepEqual(takeVia("?a=1&via=steam&b=2"), {
-    service: "steam",
+  assert.deepEqual(takeVia("?a=1&via=google&b=2"), {
+    service: "google",
     search: "?a=1&b=2",
   });
 
@@ -208,9 +186,9 @@ test("the mark comes out of an address and leaves the rest as written", () => {
 
   // Nothing of the sort.
   assert.deepEqual(takeVia(""), { service: undefined, search: "" });
-  assert.deepEqual(takeVia("?saved_via=steam"), {
+  assert.deepEqual(takeVia("?saved_via=google"), {
     service: undefined,
-    search: "?saved_via=steam",
+    search: "?saved_via=google",
   });
 });
 
@@ -226,7 +204,6 @@ test("a marked address gives back the path it was made from", () => {
 
 test("a trip to a service that failed is explained, one backed out of is not", () => {
   assert.equal(serviceProblem("access_denied", "google"), undefined);
-  assert.equal(serviceProblem("steam_cancelled", null), undefined);
 
   // The player is told how to get in, and where to connect afterwards.
   const taken = serviceProblem("account_not_linked", "google");
@@ -234,9 +211,10 @@ test("a trip to a service that failed is explained, one backed out of is not", (
   assert.match(taken!, /password, or reset it/);
   assert.match(taken!, /connect Google on the Account page/);
 
-  assert.match(serviceProblem("steam_unreachable", null)!, /Steam did not/);
-  assert.match(serviceProblem("steam_failed", null)!, /with Steam/);
-  assert.match(serviceProblem("steam_taken", undefined)!, /That Steam account/);
+  assert.match(
+    serviceProblem("account_already_linked_to_different_user", "discord")!,
+    /That Discord account/,
+  );
   assert.match(
     serviceProblem("email_not_confirmed_there", "discord")!,
     /at Discord is not confirmed/,
@@ -256,23 +234,6 @@ test("a sign-in counts as recent for a day", () => {
   assert.equal(isRecentSignIn(hours(24 * 6), now), false);
   // As the sign-in library hands it over in some places.
   assert.equal(isRecentSignIn(hours(25).toISOString(), now), false);
-  assert.match(serviceProblem("not_recent", null)!, /sign in again first/);
-});
-
-test("the addresses kept for Steam accounts are told apart from real ones", () => {
-  const kept = placeholderEmail("76561198000000001");
-
-  assert.equal(atPlaceholderDomain(kept), true);
-  assert.equal(atPlaceholderDomain(` ${kept.toUpperCase()} `), true);
-  // Whatever stands before the "@": the whole domain is kept.
-  assert.equal(atPlaceholderDomain("anyone@users.guidebellum.invalid"), true);
-
-  assert.equal(atPlaceholderDomain("player@example.com"), false);
-  assert.equal(
-    atPlaceholderDomain("users.guidebellum.invalid@example.com"),
-    false,
-  );
-  assert.equal(atPlaceholderDomain(""), false);
 });
 
 test("a username stays for 15 days from when it was picked", () => {

@@ -69,7 +69,7 @@ export default function PrivacyPage() {
           <li>
             Your email address. It is never shown on the site, and is used only
             to confirm the account, to reset a password and to answer a message
-            you send. An account made with Steam alone has none.
+            you send.
           </li>
           <li>
             Your password, if you set one, only in a scrambled form that cannot
@@ -77,10 +77,9 @@ export default function PrivacyPage() {
           </li>
           <li>
             Which ways of signing in are linked to the account: a password,
-            Discord, Google or Steam. From Discord and Google the site takes
-            your email address and your name there, the name only to suggest a
-            username, and it keeps no picture. From Steam it takes your Steam ID
-            and nothing else.
+            Discord or Google. From Discord and Google the site takes your email
+            address and your name there, the name only to suggest a username,
+            and it keeps no picture.
           </li>
           <li>The strategies you publish and the votes you cast.</li>
           <li>
@@ -101,8 +100,8 @@ export default function PrivacyPage() {
           <code className="text-[0.85em] text-ice">gb_signed_in</code>, says
           only that this browser is signed in, so that the site asks for an
           account where there is one and not on every visit. Signing in through
-          Discord, Google or Steam sets one more for the few minutes of the trip
-          there and back. Signing out removes them.
+          Discord or Google sets one more for the few minutes of the trip there
+          and back. Signing out removes them.
         </p>
       </Section>
 
@@ -119,8 +118,8 @@ export default function PrivacyPage() {
           United States.
         </p>
         <p>
-          If you sign in with Discord, Google or Steam, that service knows you
-          signed in here.
+          If you sign in with Discord or Google, that service knows you signed
+          in here.
         </p>
       </Section>
 

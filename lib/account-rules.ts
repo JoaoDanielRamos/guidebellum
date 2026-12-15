@@ -1,8 +1,8 @@
 /**
  * The rules an account is held to, in one place for the forms and the server
  * alike: what a username and a password may be, where a sign-in may send the
- * player back to, and how an email is written for a player who has none or
- * who should see only a hint of their own.
+ * player back to, and how an email is written for a player who should see
+ * only a hint of their own.
  */
 
 /** Names no player may take, whatever the capitals. */
@@ -162,21 +162,14 @@ export const CONFIRM_LANDING = "/check-your-email?confirmed=1";
 export const HINT_COOKIE = "gb_signed_in";
 
 /** The services a player can sign in through, besides an email and a password. */
-export const SERVICES = ["discord", "google", "steam"] as const;
+export const SERVICES = ["discord", "google"] as const;
 
 export type Service = (typeof SERVICES)[number];
 
 export const SERVICE_NAMES: Record<Service, string> = {
   discord: "Discord",
   google: "Google",
-  steam: "Steam",
 };
-
-/**
- * Where a trip to Steam starts. It answers by sending the browser on, so a
- * link to it is a plain one, followed with a page load.
- */
-export const STEAM_SIGN_IN = "/api/auth/steam/sign-in";
 
 export function isService(value: unknown): value is Service {
   return SERVICES.some((service) => service === value);
@@ -214,31 +207,6 @@ export function takeVia(search: string): {
     service: isService(value) ? value : undefined,
     search: search.replace(whole, tail ? lead : ""),
   };
-}
-
-const PLACEHOLDER_DOMAIN = "users.guidebellum.invalid";
-
-/** Steam gives no email, so its accounts get an address no mail can reach. */
-export function placeholderEmail(steamId: string): string {
-  return `steam-${steamId}@${PLACEHOLDER_DOMAIN}`;
-}
-
-export function isPlaceholderEmail(email: string): boolean {
-  const [name, domain, ...rest] = email.toLowerCase().split("@");
-  return (
-    rest.length === 0 &&
-    domain === PLACEHOLDER_DOMAIN &&
-    /^steam-\d+$/.test(name)
-  );
-}
-
-/**
- * Whether an address is in the domain kept for those placeholders. Nobody
- * signs up with one: it would take the place of the Steam account it names,
- * whose player could then never sign in.
- */
-export function atPlaceholderDomain(email: string): boolean {
-  return email.trim().toLowerCase().endsWith(`@${PLACEHOLDER_DOMAIN}`);
 }
 
 /** An email as its owner is shown it: `v•••@gmail.com`. */
@@ -286,16 +254,10 @@ export function serviceProblem(
   code: string,
   tried: string | null | undefined,
 ): string | undefined {
-  const service = isService(tried)
-    ? tried
-    : code.startsWith("steam_")
-      ? "steam"
-      : undefined;
-  const name = service ? SERVICE_NAMES[service] : "that service";
+  const name = isService(tried) ? SERVICE_NAMES[tried] : "that service";
 
   switch (code) {
     case "access_denied":
-    case "steam_cancelled":
       return undefined;
     case "account_not_linked":
       return `An account here already uses that email, and ${name} is not connected to it. Sign in with that account's password, or reset it, then connect ${name} on the Account page.`;
@@ -303,20 +265,12 @@ export function serviceProblem(
       return `Your email at ${name} is not confirmed. Confirm it there, then try again.`;
     case "email_not_found":
       return `${name} gave no email address. Add one to your account there, or sign up here with an email.`;
-    case "confirm_first":
     case "email_not_confirmed":
       return "Confirm your email first. An account takes another way to sign in only once its email is confirmed.";
-    case "steam_taken":
     case "account_already_linked_to_different_user":
       return `That ${name} account is connected to another account here.`;
-    case "steam_already":
-      return "A Steam account is connected already. Disconnect it to connect another.";
     case "unable_to_link_account":
       return `${name} could not be connected. If your email there is not confirmed, confirm it and try again.`;
-    case "steam_unreachable":
-      return "Steam did not answer. Try again in a moment.";
-    case "not_recent":
-      return NOT_RECENT;
     default:
       return `That did not go through with ${name}. Try again.`;
   }

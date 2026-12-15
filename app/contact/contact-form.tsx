@@ -7,7 +7,7 @@ import { Button, buttonStyles } from "@/components/button";
 import { Frame, frameStyles } from "@/components/frame";
 import { TextArea } from "@/components/text-area";
 import { TextField } from "@/components/text-field";
-import { isPlaceholderEmail, maskEmail, withNext } from "@/lib/account-rules";
+import { maskEmail, withNext } from "@/lib/account-rules";
 import { track } from "@/lib/analytics";
 import { authClient, FAILED } from "@/lib/auth-client";
 import { MESSAGE_MAX, type Topic } from "@/lib/contact-rules";
@@ -35,9 +35,7 @@ function AskedEmail({ children }: AccountEmailProps) {
   const { data, isPending } = authClient.useSession();
   if (isPending) return children(undefined);
 
-  const email = data?.user.email;
-  // A Steam account has no address of its own.
-  return children(email && !isPlaceholderEmail(email) ? email : null);
+  return children(data?.user.email ?? null);
 }
 
 /**

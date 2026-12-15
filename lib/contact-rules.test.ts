@@ -94,7 +94,6 @@ test("an address has a name, an at sign and a domain with a dot", () => {
     "you@@example.com",
     "you@example.com\nbcc: other@example.com",
     `${"a".repeat(250)}@example.com`,
-    "steam-1@users.guidebellum.invalid",
   ]) {
     assert.equal(looksLikeEmail(email), false, email);
   }

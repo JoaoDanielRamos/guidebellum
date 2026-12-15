@@ -187,16 +187,15 @@ export function comesWithBoard(plan: {
 }
 
 /**
- * Whether a signed-in player may publish and vote. They need a username,
- * and either a confirmed email or Steam, which stands for one.
+ * Whether a signed-in player may publish and vote. They need a username and
+ * a confirmed email.
  */
 export function canTakePart(user: {
   username: string | null;
   emailVerified: boolean;
-  hasSteam: boolean;
 }): "ok" | "no-username" | "unconfirmed" {
   if (!user.username) return "no-username";
-  return user.emailVerified || user.hasSteam ? "ok" : "unconfirmed";
+  return user.emailVerified ? "ok" : "unconfirmed";
 }
 
 const ID_LENGTH = 10;

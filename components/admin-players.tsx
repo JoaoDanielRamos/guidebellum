@@ -29,7 +29,6 @@ const WAYS: Record<string, string> = {
   credential: "a password",
   discord: "Discord",
   google: "Google",
-  steam: "Steam",
 };
 
 /** How a score is written: the site's minus is "−". */

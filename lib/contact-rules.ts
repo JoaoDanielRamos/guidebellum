@@ -1,4 +1,3 @@
-import { atPlaceholderDomain } from "./account-rules.ts";
 import { cleanDescription, lengthOf } from "./strategy-rules.ts";
 
 /** What a message to the site is about: the Verified badge, or anything else. */
@@ -36,16 +35,9 @@ export const TOO_MANY_MESSAGES = `You've sent ${HOURLY_CAP} messages in the last
 /** The longest an email address can be. */
 const EMAIL_MAX = 254;
 
-/**
- * Whether a text is shaped like an email address someone could be answered
- * at. An address kept for Steam accounts is not one: no mail reaches it.
- */
+/** Whether a text is shaped like an email address someone could be answered at. */
 export function looksLikeEmail(text: string): boolean {
-  return (
-    text.length <= EMAIL_MAX &&
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text) &&
-    !atPlaceholderDomain(text)
-  );
+  return text.length <= EMAIL_MAX && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text);
 }
 
 type Checked =

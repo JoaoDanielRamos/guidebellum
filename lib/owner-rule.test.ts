@@ -41,22 +41,6 @@ test("an email that only looks like the owner's is not the owner's", () => {
   }
 });
 
-test("a Steam account's placeholder address is never the owner's", () => {
-  const placeholder = "steam-1@users.guidebellum.invalid";
-
-  assert.equal(
-    isOwner({ email: placeholder, emailVerified: true }, placeholder),
-    false,
-  );
-  assert.equal(
-    isOwner(
-      { email: "someone@users.guidebellum.invalid", emailVerified: true },
-      "someone@users.guidebellum.invalid",
-    ),
-    false,
-  );
-});
-
 test("a sign-in is fresh for 24 hours", () => {
   const now = new Date("2026-12-07T12:00:00Z");
 

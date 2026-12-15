@@ -108,7 +108,7 @@ export async function strategyCount(
 
 /**
  * The name a new player has at the service they signed in through, when it
- * would do as a username here and nobody has it. Steam gives none.
+ * would do as a username here and nobody has it.
  */
 export async function suggestedUsername(
   database: Database,
