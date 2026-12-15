@@ -52,8 +52,7 @@ const TONES = {
     border: SKY,
     fill: ICE,
     text: SKY,
-    tower: SKY,
-    towerEdge: "#ffffff",
+    builtEdge: "#ffffff",
     wall: ["#ffffff", "#88b0ec"],
     glow: "rgba(168,200,253,0.3)",
     wash: "transparent",
@@ -65,14 +64,17 @@ const TONES = {
     border: "#fb2c36",
     fill: "#ffc9c9",
     text: "#ffa2a2",
-    tower: "#ffa2a2",
-    towerEdge: "#ffe2e2",
+    builtEdge: "#ffe2e2",
     wall: ["#ffc9c9", "#fb2c36"],
     glow: "rgba(248,113,113,0.3)",
     // Over a portrait, so a squad of one shows its side too.
     wash: "rgba(251,44,54,0.25)",
   },
 } as const;
+
+/** A tower's gold plate, and how much larger than it its picture is. */
+const PLATE = "radial-gradient(circle at 50% 40%, #ffd27a, #fd8b20)";
+const ZOOM = 1.2;
 
 const DISPLAY = "Xolonium";
 const BODY = "Barlow Condensed";
@@ -477,22 +479,28 @@ function Board({
         ))}
       </div>
 
-      {standingTowers.map(({ area, side, face }, index) => (
+      {standingTowers.map(({ area, face }, index) => (
         <div
           key={`tower${index}`}
           style={{
             ...at(area),
             display: "flex",
-            border: `2px solid ${TONES[side].towerEdge}`,
-            backgroundColor: TONES[side].tower,
+            overflow: "hidden",
+            border: "2px solid #ffffff",
+            backgroundImage: PLATE,
           }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={face}
-            width={area.columns * cell - 4}
-            height={area.rows * cell - 4}
+            width={(area.columns * cell - 4) * ZOOM}
+            height={(area.rows * cell - 4) * ZOOM}
             alt=""
+            style={{
+              position: "absolute",
+              left: ((area.columns * cell - 4) * (1 - ZOOM)) / 2,
+              top: 0,
+            }}
           />
         </div>
       ))}
@@ -517,7 +525,7 @@ function Board({
             style={{
               ...at(area),
               display: "flex",
-              border: `2px solid ${TONES[side].towerEdge}`,
+              border: `2px solid ${TONES[side].builtEdge}`,
               backgroundColor: TONES[side].fill,
             }}
           >

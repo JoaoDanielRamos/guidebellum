@@ -14,7 +14,7 @@ import {
  * address, and a picture may be kept for a year wherever it was fetched, so
  * the links already shared only get a new picture when this changes.
  */
-export const LOOK = "2";
+export const LOOK = "3";
 
 /** Where the picture of the board with this code is. */
 export function pictureAddress(code: string): string {
@@ -26,7 +26,7 @@ export function pictureAddress(code: string): string {
  * list. It is numbered apart from the picture of a shared link, so either
  * can change without the other being drawn again.
  */
-export const THUMB_LOOK = "3";
+export const THUMB_LOOK = "4";
 
 /** How large the small picture is, whatever the board. */
 export const THUMB = { width: 864, height: 744 };

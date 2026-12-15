@@ -33,6 +33,13 @@ const TOWERS = {
 /** How many squares the light around a tower reaches past it. */
 const GLOW = 1.5;
 
+/**
+ * A tower's plate: gold on both sides, a colour neither side has, so the four
+ * are found at a glance. The light around it says whose it is.
+ */
+const PLATE =
+  "border-white bg-[radial-gradient(circle_at_50%_40%,#ffd27a,var(--color-credit))]";
+
 /** Where an area sits on the stage, in grid squares. */
 function at({ column, row, columns, rows }: Area): CSSProperties {
   return {
@@ -57,15 +64,15 @@ const GRID: CSSProperties = {
 
 /**
  * Blue is the player's and red is the enemy's: ground, towers, buildings,
- * squads and rings. What is built has a white frame, which no squad has, and
- * a tower has a faint light around it as well, so it is found at a glance.
+ * squads and rings. What is built has a white frame, which no squad has. A
+ * tower has a plate of its own, `PLATE`, and a faint light in its side's
+ * colour around it.
  */
 const TONES: Record<
   Side,
   {
     ground: string;
     label: string;
-    tower: string;
     glow: string;
     building: string;
     wall: string;
@@ -80,7 +87,6 @@ const TONES: Record<
       "bg-panel/70 [--line:rgb(77_92_128/0.45)]",
     label:
       "text-text-dim/80 [--ground:color-mix(in_srgb,var(--color-panel)_70%,var(--color-void))]",
-    tower: "border-white bg-sky",
     glow: "bg-[radial-gradient(closest-side,rgb(168_200_253/0.3),transparent)]",
     building: "border-white bg-ice",
     wall: "border-void bg-linear-to-b from-white to-edge-bright",
@@ -94,7 +100,6 @@ const TONES: Record<
       "bg-red-500/10 [--line:rgb(248_113_113/0.16)]",
     label:
       "text-red-300/75 [--ground:color-mix(in_srgb,var(--color-red-500)_10%,var(--color-void))]",
-    tower: "border-red-100 bg-red-300",
     glow: "bg-[radial-gradient(closest-side,rgb(248_113_113/0.3),transparent)]",
     building:
       "border-red-100 bg-red-200 after:absolute after:inset-0 after:bg-red-500/25",
@@ -950,7 +955,7 @@ export function BoardStage(props: BoardStageProps) {
               <div
                 title={name}
                 style={at(tower)}
-                className={`absolute border-2 shadow-[0_0_0_1px_var(--color-void)] ${TONES[side].tower}`}
+                className={`absolute overflow-hidden border-2 shadow-[0_0_0_1px_var(--color-void)] ${PLATE}`}
               >
                 <Image
                   src={TOWERS[tower.kind].image}
@@ -960,7 +965,9 @@ export function BoardStage(props: BoardStageProps) {
                   sizes="2.25rem"
                   unoptimized={!plan}
                   draggable={false}
-                  className="size-full object-contain"
+                  // The towers are thin in their pictures. A little larger,
+                  // and from the top, where the two differ the most.
+                  className="size-full origin-top scale-120 object-contain"
                 />
               </div>
             </div>
