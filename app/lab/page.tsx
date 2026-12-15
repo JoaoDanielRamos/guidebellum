@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LabUnitPicker } from "@/components/lab-unit-picker";
+import { LabUnitPicker } from "@/components/lab/lab-unit-picker";
 
 export const metadata: Metadata = {
   title: "Unit Lab: A Mechabellum Unit Calculator",

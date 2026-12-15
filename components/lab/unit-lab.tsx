@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { LabItems } from "@/components/lab-items";
-import { LabOption } from "@/components/lab-option";
-import { LabResult } from "@/components/lab-result";
+import { LabItems } from "@/components/lab/lab-items";
+import { LabOption } from "@/components/lab/lab-option";
+import { LabResult } from "@/components/lab/lab-result";
 import { Frame, frameStyles } from "@/components/ui/frame";
 import { CostIcon, GameIcon } from "@/components/ui/icons";
 import { LevelStepper } from "@/components/ui/level-stepper";
