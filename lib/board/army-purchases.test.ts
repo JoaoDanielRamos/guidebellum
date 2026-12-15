@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { firstOf, withoutOrphans } from "./army-picks.ts";
+import { firstOf, withoutOrphans } from "./army-purchases.ts";
 
 test("a II names the I it is bought after", () => {
   assert.equal(firstOf("attack-enhancement-ii"), "attack-enhancement");
   assert.equal(firstOf("defense-enhancement-ii"), "defense-enhancement");
 });
 
-test("an upgrade that needs no other names none", () => {
+test("a tower upgrade that needs no other names none", () => {
   assert.equal(firstOf("enhanced-range"), undefined);
   assert.equal(firstOf("attack-enhancement"), undefined);
   assert.equal(firstOf("no-such-upgrade"), undefined);
@@ -31,7 +31,7 @@ test("a II stays while its I is there", () => {
   );
 });
 
-test("what needs no other upgrade is left as it is", () => {
+test("what needs no other purchase is left as it is", () => {
   const bought = { "advanced-targeting-system": 3, "defense-enhancement": 1 };
 
   assert.deepEqual(withoutOrphans(bought), bought);

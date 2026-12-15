@@ -173,11 +173,11 @@ export type Sizes = {
   /** The most techs one unit has, and the most cards. */
   techs: number;
   cards: number;
-  /** The most times one upgrade can be taken. */
+  /** The most times one army purchase can be taken. */
   times: number;
-  /** How many units can have a kit, and how many upgrades an army can take. */
+  /** How many units can have a kit, and how much an army can buy. */
   units: number;
-  upgrades: number;
+  purchases: number;
   /** How many specialists there are, and how many starting lineups. */
   specialists: number;
   lineups: number;
@@ -196,7 +196,7 @@ export function outgrown(sizes: Sizes): string | undefined {
     [sizes.cards, ROOM.kit, `a unit with ${sizes.cards} cards`],
     [sizes.times, ROOM.times, `an upgrade taken ${sizes.times} times`],
     [sizes.units, ROOM.bought, `${sizes.units} units that can each have a kit`],
-    [sizes.upgrades, ROOM.bought, `${sizes.upgrades} upgrades for an army`],
+    [sizes.purchases, ROOM.bought, `${sizes.purchases} upgrades for an army`],
     [sizes.specialists, ROOM.specialists, `${sizes.specialists} specialists`],
     [sizes.lineups, ROOM.lineups, `${sizes.lineups} starting lineups`],
   ];

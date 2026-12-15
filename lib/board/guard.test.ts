@@ -180,7 +180,7 @@ const TODAY = {
   cards: 6,
   times: 5,
   units: 30,
-  upgrades: 14,
+  purchases: 14,
   specialists: 16,
   lineups: 29,
 };
@@ -198,7 +198,7 @@ test("the most a code has room for still fits", () => {
       cards: 15,
       times: 16,
       units: 63,
-      upgrades: 63,
+      purchases: 63,
       specialists: 32,
       lineups: 64,
     }),
@@ -214,7 +214,7 @@ test("the build stops when the game outgrows a part of a code", () => {
   assert.match(outgrown({ ...TODAY, times: 17 })!, /17 times.*16/);
   // A side's kits and its upgrades are each counted in a code, up to 63.
   assert.match(outgrown({ ...TODAY, units: 64 })!, /64 units.*63/);
-  assert.match(outgrown({ ...TODAY, upgrades: 64 })!, /64 upgrades.*63/);
+  assert.match(outgrown({ ...TODAY, purchases: 64 })!, /64 upgrades.*63/);
   // Your Plan names a specialist and a lineup by its place in a list.
   assert.match(outgrown({ ...TODAY, specialists: 33 })!, /33 specialists.*32/);
   assert.match(outgrown({ ...TODAY, lineups: 65 })!, /65 starting lineups.*64/);

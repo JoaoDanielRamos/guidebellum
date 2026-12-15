@@ -28,7 +28,7 @@ const crawler = {
 const fake: Catalog = {
   boards,
   units: new Map([[crawler.slug, crawler]]),
-  upgrades: [],
+  purchases: [],
   buildings,
   highest: 9,
   specialists: ["a-specialist", "b-specialist", "c-specialist", "d-specialist"],

@@ -95,7 +95,7 @@ export type Board = {
 /**
  * Something bought for a whole army: a reinforcement card, or a tower upgrade.
  */
-export type ArmyUpgrade = Upgrade | TowerUpgrade;
+export type ArmyPurchase = Upgrade | TowerUpgrade;
 
 /** What the planner needs to know of a unit. */
 export type BoardUnit = Pick<
@@ -113,7 +113,7 @@ export type BoardUnit = Pick<
   items: Item[];
   /** The cards that change it and no other unit. */
   cards: Upgrade[];
-  /** The ids of the army upgrades that change how far it reaches. */
+  /** The ids of the army purchases that change how far it reaches. */
   army: string[];
 };
 
@@ -125,7 +125,7 @@ export const boards = boardsData.boards as Board[];
 /** The wall, then the cannons. */
 export const buildings = boardsData.buildings as Building[];
 
-export const armyUpgrades: ArmyUpgrade[] = [
+export const armyPurchases: ArmyPurchase[] = [
   ...upgrades.filter(({ category }) => category === "army"),
   ...towerUpgrades,
 ];
@@ -145,7 +145,7 @@ export const boardUnits: BoardUnit[] = units.map((unit) => {
     techs: unit.techs,
     items: getUnitItems(unit),
     cards: getUnitUpgrades(unit),
-    army: armyUpgrades
+    army: armyPurchases
       .filter(
         (upgrade) =>
           changesReach(upgrade.effects) &&
@@ -215,7 +215,7 @@ export const yourPlanCards: YourPlanCard[] = upgrades
 export const catalog: Catalog = {
   boards,
   units: new Map(boardUnits.map((unit) => [unit.slug, unit])),
-  upgrades: armyUpgrades,
+  purchases: armyPurchases,
   buildings,
   highest: levels.length,
   specialists: yourPlanSpecialists.map(({ id }) => id),
@@ -224,7 +224,7 @@ export const catalog: Catalog = {
 };
 
 // A layout is written as text in which a unit's techs and cards share one
-// list, and a unit, an army upgrade and a building share another. Two that
+// list, and a unit, an army purchase and a building share another. Two that
 // went by the same name there could not be told apart, so the build stops on
 // a pair.
 for (const { name, techs, cards } of boardUnits) {
@@ -236,7 +236,7 @@ for (const { name, techs, cards } of boardUnits) {
 
 const named = [
   ...boardUnits.map(({ slug }) => slug),
-  ...armyUpgrades.map(({ id }) => id),
+  ...armyPurchases.map(({ id }) => id),
   ...buildings.map(({ id }) => id),
   REVERSED,
   UNBUILT,

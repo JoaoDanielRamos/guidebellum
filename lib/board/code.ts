@@ -180,10 +180,10 @@ function inOrder(names: string[], list: string[], atMost: number): number[] {
 function putSide(
   bits: Writer,
   { ids, reversed }: Built,
-  { upgrades, kits }: Army,
+  { purchases, kits }: Army,
   tables: CodeTables,
 ) {
-  const taken = Object.entries(upgrades)
+  const taken = Object.entries(purchases)
     .map(([id, times]) => ({ place: tables.upgrades.indexOf(id), times }))
     .filter(({ place, times }) => place >= 0 && times >= 1)
     .slice(0, most(BITS.bought));
@@ -224,7 +224,7 @@ function putSide(
 }
 
 function takeSide(bits: Reader, tables: CodeTables): { built: Built; army: Army } {
-  const army: Army = { upgrades: {}, kits: {} };
+  const army: Army = { purchases: {}, kits: {} };
   if (bits.take(1) === 0) {
     return { built: { ids: [...STARTING], reversed: false }, army };
   }
@@ -241,7 +241,7 @@ function takeSide(bits: Reader, tables: CodeTables): { built: Built; army: Army 
   for (let left = bits.take(BITS.bought); left > 0 && !bits.short; left--) {
     const id = tables.upgrades[bits.take(BITS.name)];
     const times = bits.take(BITS.times) + 1;
-    if (id) army.upgrades[id] = times;
+    if (id) army.purchases[id] = times;
   }
 
   for (let left = bits.take(BITS.bought); left > 0 && !bits.short; left--) {

@@ -47,7 +47,7 @@ const boards = boardsData.boards as Board[];
 /**
  * What a layout has in each part, each thing as a word of its own: a squad
  * with where it stands, a level or an item with its squad, a tech or a card
- * with its unit, an upgrade with how many times it was taken. `items` are the
+ * with its unit, an army purchase with how many times it was taken. `items` are the
  * player's own, and so are `levels` whoever the squad belongs to.
  */
 export function partsIn(layout: Layout): Record<Part, string[]> {
@@ -67,7 +67,7 @@ export function partsIn(layout: Layout): Record<Part, string[]> {
       kit[part].map((id) => `${unit}.${id}`),
     );
   const army = (side: Side) =>
-    Object.entries(layout.armies[side].upgrades).flatMap(([id, times]) =>
+    Object.entries(layout.armies[side].purchases).flatMap(([id, times]) =>
       times > 0 ? `${id}.${times}` : [],
     );
 

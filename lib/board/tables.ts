@@ -41,9 +41,9 @@ const fault =
     ),
     techs: Math.max(...boardUnits.map(({ techs }) => techs.length)),
     cards: Math.max(...boardUnits.map(({ cards }) => cards.length)),
-    times: Math.max(...catalog.upgrades.map(timesOf)),
+    times: Math.max(...catalog.purchases.map(timesOf)),
     units: boardUnits.length,
-    upgrades: catalog.upgrades.length,
+    purchases: catalog.purchases.length,
     specialists: specialists.length,
     lineups: lineups.length,
   });

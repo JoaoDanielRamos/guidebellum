@@ -1,6 +1,6 @@
 import type {
   Area,
-  ArmyUpgrade,
+  ArmyPurchase,
   Board,
   BoardUnit,
   Building,
@@ -24,8 +24,8 @@ export type Kit = { techs: string[]; cards: string[] };
 
 /** What a player has bought beyond the squads themselves. */
 export type Army = {
-  /** How many times each upgrade for the whole army was taken, by its id. */
-  upgrades: Record<string, number>;
+  /** How many times each purchase for the whole army was taken, by its id. */
+  purchases: Record<string, number>;
   /** By the slug of the unit. */
   kits: Record<string, Kit>;
 };
@@ -65,7 +65,7 @@ export type Catalog = {
   boards: Board[];
   units: Map<string, BoardUnit>;
   /** What can be bought for a whole army. */
-  upgrades: ArmyUpgrade[];
+  purchases: ArmyPurchase[];
   /** What a match can start a player with, beyond the two towers. */
   buildings: Building[];
   /** The highest level a squad can be. */
@@ -79,8 +79,8 @@ export type Catalog = {
 };
 
 export const NO_ARMIES: Record<Side, Army> = {
-  yours: { upgrades: {}, kits: {} },
-  enemy: { upgrades: {}, kits: {} },
+  yours: { purchases: {}, kits: {} },
+  enemy: { purchases: {}, kits: {} },
 };
 
 export const EMPTY_YOUR_PLAN: YourPlan = { specialists: [], lineups: [], cards: [] };
@@ -108,14 +108,14 @@ export function isStarting(ids: string[]): boolean {
 }
 
 /**
- * The most times one army upgrade can be taken on the board. The game sets no
+ * The most times one army purchase can be taken on the board. The game sets no
  * limit to a card it offers again. This one keeps the count to one digit.
  */
 export const MOST_TIMES = 9;
 
-/** How many times an army upgrade can be taken. */
-export function timesOf(upgrade: ArmyUpgrade): number {
-  return "repeatable" in upgrade && upgrade.repeatable ? MOST_TIMES : 1;
+/** How many times an army purchase can be taken. */
+export function timesOf(purchase: ArmyPurchase): number {
+  return "repeatable" in purchase && purchase.repeatable ? MOST_TIMES : 1;
 }
 
 /** What tells one squad on a board from another: no two share a top left square. */
@@ -318,7 +318,7 @@ export function mirrored(
  *   2v2-compact/left/crawler.12.40_marksman.20.44t.3.laser-sights
  *
  * What the two players have beyond their squads follows where there is any,
- * the player's own and then the enemy's: an army upgrade by its name, with
+ * the player's own and then the enemy's: an army purchase by its name, with
  * the times it was taken if more than once, and a unit with its techs and
  * its cards.
  *
@@ -375,11 +375,11 @@ function writeYourPlan({ specialists, lineups, cards }: YourPlan): string {
   return [specialists.join("."), lineups.join("."), cards.join(".")].join("_");
 }
 
-function writeSide({ ids, reversed }: Built, { upgrades, kits }: Army): string {
+function writeSide({ ids, reversed }: Built, { purchases, kits }: Army): string {
   return [
     ...(isStarting(ids) ? [] : ids.length > 0 ? ids : [UNBUILT]),
     ...(reversed ? [REVERSED] : []),
-    ...Object.entries(upgrades).flatMap(([id, times]) =>
+    ...Object.entries(purchases).flatMap(([id, times]) =>
       times > 1 ? `${id}.${times}` : times === 1 ? id : [],
     ),
     ...Object.entries(kits).flatMap(([unit, { techs, cards }]) =>
@@ -541,13 +541,13 @@ function readSquad(part: string, { units, highest }: Catalog): Squad | [] {
   };
 }
 
-function readArmy(text: string, { units, upgrades }: Catalog): Army {
-  const army: Army = { upgrades: {}, kits: {} };
+function readArmy(text: string, { units, purchases }: Catalog): Army {
+  const army: Army = { purchases: {}, kits: {} };
 
   for (const part of text.split("_")) {
     const [name, ...rest] = part.split(".");
     const unit = units.get(name);
-    const upgrade = upgrades.find(({ id }) => id === name);
+    const purchase = purchases.find(({ id }) => id === name);
 
     if (unit) {
       const named = [...new Set(rest)];
@@ -558,12 +558,12 @@ function readArmy(text: string, { units, upgrades }: Catalog): Army {
           .slice(0, unit.techSlots),
         cards: named.filter((id) => unit.cards.some((card) => card.id === id)),
       };
-    } else if (upgrade) {
+    } else if (purchase) {
       // Named with no number, it was taken once.
       const times = Math.floor(Number(rest[0] ?? 1)) || 1;
 
-      army.upgrades[upgrade.id] = Math.min(
-        timesOf(upgrade),
+      army.purchases[purchase.id] = Math.min(
+        timesOf(purchase),
         Math.max(1, times),
       );
     }

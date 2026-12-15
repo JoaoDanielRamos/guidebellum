@@ -26,9 +26,9 @@ import { Frame, frameStyles } from "@/components/ui/frame";
 import { CostIcon } from "@/components/ui/icons";
 import { RunningNumber } from "@/components/ui/running-number";
 import { useSignedInHint } from "@/lib/accounts/signed-in-hint";
-import { withoutOrphans } from "@/lib/board/army-picks";
+import { withoutOrphans } from "@/lib/board/army-purchases";
 import type {
-  ArmyUpgrade,
+  ArmyPurchase,
   Board,
   BoardUnit,
   Building,
@@ -264,7 +264,7 @@ type BoardPlannerProps = {
   boards: Board[];
   units: BoardUnit[];
   /** What can be bought for a whole army. */
-  upgrades: ArmyUpgrade[];
+  purchases: ArmyPurchase[];
   /** What a match can start a player with beyond the two towers. */
   buildings: Building[];
   /** In ascending order, starting from level 1. */
@@ -291,7 +291,7 @@ type BoardPlannerProps = {
 export function BoardPlanner({
   boards,
   units,
-  upgrades,
+  purchases,
   buildings,
   levels,
   specialists,
@@ -311,7 +311,7 @@ export function BoardPlanner({
     () => ({
       boards,
       units: unitsBySlug,
-      upgrades,
+      purchases,
       buildings,
       highest: levels.length,
       specialists: specialists.map(({ id }) => id),
@@ -321,7 +321,7 @@ export function BoardPlanner({
     [
       boards,
       unitsBySlug,
-      upgrades,
+      purchases,
       buildings,
       levels,
       specialists,
@@ -414,7 +414,7 @@ export function BoardPlanner({
     side: Side,
   ): Reach | undefined {
     const unit = unitsBySlug.get(squad.unit);
-    return unit && squadReach(unit, squad, armies[side], upgrades, levels);
+    return unit && squadReach(unit, squad, armies[side], purchases, levels);
   }
 
   const pickedReach = picked && pickedSide && reachOf(picked, pickedSide);
@@ -590,15 +590,15 @@ export function BoardPlanner({
     });
   }
 
-  function setUpgrade(side: Side, upgrade: ArmyUpgrade, times: number) {
+  function setPurchase(side: Side, purchase: ArmyPurchase, times: number) {
     const army = armies[side];
     commit({
       armies: {
         ...armies,
         [side]: {
           ...army,
-          // A II that was bought after the upgrade taken off goes with it.
-          upgrades: withoutOrphans({ ...army.upgrades, [upgrade.id]: times }),
+          // A II that was bought after the one taken off goes with it.
+          purchases: withoutOrphans({ ...army.purchases, [purchase.id]: times }),
         },
       },
     });
@@ -606,7 +606,7 @@ export function BoardPlanner({
       board_id: board.id,
       side,
       category: "army_upgrade",
-      option: upgrade.id,
+      option: purchase.id,
       times,
     });
   }
@@ -1174,9 +1174,9 @@ export function BoardPlanner({
           </Frame>
           <Frame className="flex shrink-0 flex-col gap-3 p-3 pb-4">
             <BoardArmies
-              upgrades={upgrades}
+              purchases={purchases}
               armies={armies}
-              onChange={setUpgrade}
+              onChange={setPurchase}
             />
             <div className="border-t border-edge/50 pt-2.5">
               <BoardBuildings

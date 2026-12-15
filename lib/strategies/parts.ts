@@ -41,7 +41,7 @@ export type StrategyParts = {
     /** The cards of its units. */
     cards: string[];
     items: string[];
-    /** How many times each upgrade for the whole army was taken. */
+    /** How many times each purchase for the whole army was made. */
     army: Record<string, number>;
   } | null;
   specialists: string[];
@@ -84,8 +84,8 @@ function squadsOf(layout: Seated, side: Side): Squad[] {
 }
 
 /** What was bought at least once, with how many times. */
-function bought(upgrades: Record<string, number>): [string, number][] {
-  return Object.entries(upgrades).filter(([, times]) => times > 0);
+function bought(purchases: Record<string, number>): [string, number][] {
+  return Object.entries(purchases).filter(([, times]) => times > 0);
 }
 
 function once(ids: string[]): string[] {
@@ -134,7 +134,7 @@ export function isEnemyUntouched(layout: Seated): boolean {
 
   return (
     squadsOf(layout, "enemy").length === 0 &&
-    bought(layout.armies.enemy.upgrades).length === 0 &&
+    bought(layout.armies.enemy.purchases).length === 0 &&
     isStarting(ids) &&
     !reversed
   );
@@ -144,7 +144,7 @@ export function isEnemyUntouched(layout: Seated): boolean {
 export function partsOf(layout: Seated, data: PartsData): StrategyParts {
   const yours = linesOf(layout, "yours", data);
   const theirs = linesOf(layout, "enemy", data);
-  const mine = bought(layout.armies.yours.upgrades);
+  const mine = bought(layout.armies.yours.purchases);
   const towerUpgrades = new Set(data.towerUpgrades.map(({ id }) => id));
   const from = (center: "research" | "command") =>
     data.towerUpgrades
@@ -163,7 +163,7 @@ export function partsOf(layout: Seated, data: PartsData): StrategyParts {
           built: layout.built.enemy,
           cards: once(theirs.flatMap(({ cards }) => cards)),
           items: once(theirs.flatMap(({ items }) => items)),
-          army: Object.fromEntries(bought(layout.armies.enemy.upgrades)),
+          army: Object.fromEntries(bought(layout.armies.enemy.purchases)),
         },
     specialists: layout.yourPlan.specialists,
     lineups: layout.yourPlan.lineups,

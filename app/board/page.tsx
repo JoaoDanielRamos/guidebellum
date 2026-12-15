@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { BoardPlanner } from "@/components/board/board-planner";
 import {
-  armyUpgrades,
+  armyPurchases,
   boards,
   boardUnits,
   buildings,
@@ -46,7 +46,7 @@ export default function BoardPage() {
       <BoardPlanner
         boards={boards}
         units={boardUnits}
-        upgrades={armyUpgrades}
+        purchases={armyPurchases}
         buildings={buildings}
         levels={levels}
         specialists={yourPlanSpecialists}

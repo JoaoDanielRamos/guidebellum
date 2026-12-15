@@ -94,11 +94,11 @@ const FULL = layout({
   ],
   armies: {
     yours: {
-      upgrades: { "improved-armor": 2, "field-recovery": 1 },
+      purchases: { "improved-armor": 2, "field-recovery": 1 },
       kits: { fortress: { techs: ["barrier"], cards: ["extended-range"] } },
     },
     enemy: {
-      upgrades: { "improved-armor": 1 },
+      purchases: { "improved-armor": 1 },
       kits: { vulcan: { techs: ["scorching-fire"], cards: ["mass-produced"] } },
     },
   },
@@ -130,7 +130,7 @@ test("a unit's line has its squads counted, their levels and its tech", () => {
       armies: {
         ...NO_ARMIES,
         yours: {
-          upgrades: {},
+          purchases: {},
           kits: { fortress: { techs: ["barrier"], cards: [] } },
         },
       },
@@ -213,7 +213,7 @@ test("what the army bought is split into its cards and its tower upgrades", () =
       armies: {
         ...NO_ARMIES,
         yours: {
-          upgrades: {
+          purchases: {
             "improved-armor": 2,
             "elite-recruitment": 1,
             "field-recovery": 1,
@@ -253,7 +253,7 @@ test("an enemy squad, upgrade or changed building is an enemy side", () => {
     layout({
       armies: {
         ...NO_ARMIES,
-        enemy: { upgrades: { "improved-armor": 1 }, kits: {} },
+        enemy: { purchases: { "improved-armor": 1 }, kits: {} },
       },
     }),
     layout({
@@ -278,7 +278,7 @@ test("an enemy squad, upgrade or changed building is an enemy side", () => {
       layout({
         armies: {
           ...NO_ARMIES,
-          enemy: { upgrades: { "improved-armor": 0 }, kits: {} },
+          enemy: { purchases: { "improved-armor": 0 }, kits: {} },
         },
       }),
     ),
@@ -311,11 +311,11 @@ test("tech and cards of a unit with no squad on the board are not shown", () => 
     squads: [mine("marksman", 0)],
     armies: {
       yours: {
-        upgrades: {},
+        purchases: {},
         kits: { fortress: { techs: ["barrier"], cards: ["extended-range"] } },
       },
       enemy: {
-        upgrades: {},
+        purchases: {},
         kits: { vulcan: { techs: ["scorching-fire"], cards: [] } },
       },
     },
@@ -338,11 +338,11 @@ test("a squad counts for the side whose ground it stands on", () => {
       squads: [mine("marksman", 0), theirs("marksman", 0)],
       armies: {
         yours: {
-          upgrades: {},
+          purchases: {},
           kits: { marksman: { techs: ["range"], cards: [] } },
         },
         enemy: {
-          upgrades: {},
+          purchases: {},
           kits: { marksman: { techs: ["shooting-squad"], cards: [] } },
         },
       },

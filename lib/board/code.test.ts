@@ -68,7 +68,7 @@ const everything: Layout = {
   ],
   armies: {
     yours: {
-      upgrades: { [tables.upgrades[0]]: 9, [tables.upgrades[136]]: 1 },
+      purchases: { [tables.upgrades[0]]: 9, [tables.upgrades[136]]: 1 },
       kits: {
         marksman: {
           techs: [tables.techs[119], tables.techs[0], tables.techs[57]],
@@ -78,7 +78,7 @@ const everything: Layout = {
       },
     },
     enemy: {
-      upgrades: { [tables.upgrades[77]]: 2 },
+      purchases: { [tables.upgrades[77]]: 2 },
       kits: { fang: { techs: [tables.techs[5]], cards: [] } },
     },
   },
@@ -115,7 +115,7 @@ function anyLayout(seed: number): Layout {
   const roll = dice(seed);
   const board = tables.boards[roll(tables.boards.length)];
   const army = (): Army => ({
-    upgrades: Object.fromEntries(
+    purchases: Object.fromEntries(
       some(roll, tables.upgrades, 3).map((id) => [id, 1 + roll(9)]),
     ),
     kits: Object.fromEntries(
@@ -185,7 +185,7 @@ test("what the layout's text leaves out, the code leaves out", () => {
     squads: [{ unit: "crawler", column: 10, row: 32, turned: false }],
     armies: {
       yours: {
-        upgrades: { [tables.upgrades[0]]: 0 },
+        purchases: { [tables.upgrades[0]]: 0 },
         kits: { crawler: { techs: [], cards: [] } },
       },
       enemy: NO_ARMIES.enemy,
@@ -213,14 +213,14 @@ test("a board of forty squads is a code of under 220 characters", () => {
     squads: squadsOf(`${YOURS}_${ENEMY}`),
     armies: {
       yours: {
-        upgrades: { [tables.upgrades[3]]: 2, [tables.upgrades[9]]: 1 },
+        purchases: { [tables.upgrades[3]]: 2, [tables.upgrades[9]]: 1 },
         kits: {
           marksman: { techs: tables.techs.slice(0, 4), cards: [tables.upgrades[50]] },
           crawler: { techs: tables.techs.slice(10, 13), cards: [] },
         },
       },
       enemy: {
-        upgrades: {},
+        purchases: {},
         kits: { fang: { techs: tables.techs.slice(20, 22), cards: [] } },
       },
     },
