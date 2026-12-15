@@ -4,6 +4,7 @@ import { Artwork } from "@/components/ui/artwork";
 import { CostIcon } from "@/components/ui/icons";
 import { buildings, catalog } from "@/lib/board/boards";
 import type { Built } from "@/lib/board/layout";
+import { artOf } from "@/lib/game/icon-art";
 import { items } from "@/lib/game/items";
 import { reinforcements } from "@/lib/game/reinforcements";
 import { towerUpgrades } from "@/lib/game/tower-upgrades";
@@ -181,7 +182,7 @@ function takenBy(enemy: NonNullable<StrategyParts["enemy"]>) {
         key={`card ${id}`}
         small
         icon={reinforcement.icon}
-        art={reinforcement.glyph ? "glyph" : "picture"}
+        art={artOf(reinforcement)}
         label={
           unit ? `${unit.name}: ${reinforcement.name}` : reinforcement.name
         }
@@ -214,7 +215,7 @@ function takenBy(enemy: NonNullable<StrategyParts["enemy"]>) {
         key={`army ${id}`}
         small
         icon={purchase.icon}
-        art={"glyph" in purchase && !purchase.glyph ? "picture" : "glyph"}
+        art={artOf(purchase)}
         label={`${purchase.name}${times > 1 ? ` ×${times}` : ""}`}
       />
     );

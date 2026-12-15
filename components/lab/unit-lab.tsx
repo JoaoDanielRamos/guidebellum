@@ -10,6 +10,7 @@ import { CostIcon, GameIcon } from "@/components/ui/icons";
 import { LevelStepper } from "@/components/ui/level-stepper";
 import { RunningNumber } from "@/components/ui/running-number";
 import { SectionTab } from "@/components/ui/section-tab";
+import { artOf } from "@/lib/game/icon-art";
 import type { Item } from "@/lib/game/items";
 import {
   applyLoadout,
@@ -273,7 +274,7 @@ export function UnitLab({
                     name={reinforcement.name}
                     description={reinforcement.description}
                     icon={reinforcement.icon}
-                    art={reinforcement.glyph ? "glyph" : "picture"}
+                    art={artOf(reinforcement)}
                     cost={reinforcement.cost}
                     selected={copies > 0}
                     onToggle={() =>

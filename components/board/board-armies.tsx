@@ -8,6 +8,7 @@ import { firstOf, timesOf, isTowerUpgrade } from "@/lib/board/army-purchases";
 import type { Army, Side } from "@/lib/board/layout";
 import { changesReach } from "@/lib/board/reach";
 import type { ArmyPurchase } from "@/lib/board/types";
+import { artOf } from "@/lib/game/icon-art";
 
 const SIDES: {
   side: Side;
@@ -57,11 +58,6 @@ const SHELVES: { label: string; holds: (purchase: ArmyPurchase) => boolean }[] =
 /** The metres a purchase adds to the range of every unit it reaches. */
 function metresOf({ effects }: ArmyPurchase): number {
   return typeof effects?.range === "number" ? effects.range : 0;
-}
-
-/** A card is drawn as its picture, a tower upgrade as its sign. */
-function artOf(purchase: ArmyPurchase) {
-  return "glyph" in purchase && !purchase.glyph ? "picture" : "glyph";
 }
 
 type PurchaseRowProps = {

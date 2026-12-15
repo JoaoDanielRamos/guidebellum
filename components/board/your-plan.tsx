@@ -20,6 +20,7 @@ import type {
 } from "@/lib/board/boards";
 import { MOST_SPECIALISTS, type YourPlan } from "@/lib/board/layout";
 import { lineupTable } from "@/lib/board/lineup-table";
+import { artOf } from "@/lib/game/icon-art";
 
 /** The three lists of Your Plan, each with a list to pick from. */
 type Part = keyof YourPlan;
@@ -35,11 +36,6 @@ function hpText(value: number): string {
 /** A specialist goes by its first name where every name ends the same. */
 function shortName(name: string): string {
   return name.replace(/ Specialist$/, "");
-}
-
-/** A power is drawn as its sign, a support card as its picture. */
-function artOf({ glyph }: YourPlanReinforcement) {
-  return glyph ? "glyph" : "picture";
 }
 
 /** The mark on what is picked in a list. */
