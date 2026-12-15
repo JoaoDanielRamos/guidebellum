@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useEffectEvent, useState } from "react";
-import { strategyForEditing, type ForEditing } from "@/app/strategies/actions";
 import { VerifiedBadge } from "@/components/accounts/verified-badge";
 import { DeleteStrategy } from "@/components/strategies/delete-strategy";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { Frame } from "@/components/ui/frame";
 import { track } from "@/lib/site/analytics";
+import { strategyForEditing, type ForEditing } from "@/lib/strategies/actions";
 import { isStrategyId, NO_SQUADS } from "@/lib/strategies/rules";
 
 /**

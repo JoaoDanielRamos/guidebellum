@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { isOwnerNow } from "@/app/account/actions";
 import { VerifiedBadge } from "@/components/accounts/verified-badge";
 import { Frame, frameStyles } from "@/components/ui/frame";
 import { ChevronDownIcon } from "@/components/ui/icons";
@@ -12,6 +11,7 @@ import {
   MENU_PANEL,
   usePopoverMenu,
 } from "@/components/ui/popover-menu";
+import { isOwnerNow } from "@/lib/accounts/actions";
 import { authClient } from "@/lib/accounts/auth-client";
 import { withNext } from "@/lib/accounts/rules";
 import { forgetHint, useSignedInHint } from "@/lib/accounts/signed-in-hint";

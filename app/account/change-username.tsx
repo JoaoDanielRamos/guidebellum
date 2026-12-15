@@ -4,6 +4,7 @@ import { useEffect, useState, type SubmitEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { TextField } from "@/components/ui/text-field";
+import { changeUsername } from "@/lib/accounts/actions";
 import { authClient, FAILED } from "@/lib/accounts/auth-client";
 import {
   USERNAME,
@@ -12,7 +13,6 @@ import {
   USERNAME_TAKEN,
   usernameProblem,
 } from "@/lib/accounts/rules";
-import { changeUsername } from "./actions";
 
 /** How long typing has to rest before a name is asked about. */
 const REST = 400;

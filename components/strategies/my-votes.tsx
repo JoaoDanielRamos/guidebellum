@@ -11,13 +11,13 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { myVotes, vote } from "@/app/strategies/actions";
 import { VoteControl } from "@/components/strategies/vote-control";
 import { FAILED } from "@/lib/accounts/auth-client";
 import { withNext } from "@/lib/accounts/rules";
 import { useSignedInHint } from "@/lib/accounts/signed-in-hint";
 import type { Stand } from "@/lib/server/votes";
 import { track } from "@/lib/site/analytics";
+import { myVotes, vote } from "@/lib/strategies/actions";
 import { MY_VOTES_MAX, type Vote } from "@/lib/strategies/rules";
 import { keepScore, keptScores } from "@/lib/strategies/voted-scores";
 

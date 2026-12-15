@@ -3,11 +3,6 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type SubmitEvent } from "react";
-import {
-  publishStrategy,
-  updateStrategy,
-  updateStrategyWords,
-} from "@/app/strategies/actions";
 import { Artwork } from "@/components/ui/artwork";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -18,6 +13,11 @@ import { withNext } from "@/lib/accounts/rules";
 import type { PlanSpecialist } from "@/lib/board/boards";
 import type { Plan } from "@/lib/board/placement";
 import { track } from "@/lib/site/analytics";
+import {
+  publishStrategy,
+  updateStrategy,
+  updateStrategyWords,
+} from "@/lib/strategies/actions";
 import {
   checkWords,
   comesWithBoard,

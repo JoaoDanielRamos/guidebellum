@@ -5,13 +5,13 @@ import { useState, type SubmitEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { TextField } from "@/components/ui/text-field";
+import { addPassword } from "@/lib/accounts/actions";
 import { FAILED } from "@/lib/accounts/auth-client";
 import {
   PASSWORD_MIN,
   passwordProblem,
   passwordsProblem,
 } from "@/lib/accounts/rules";
-import { addPassword } from "./actions";
 import { ChangePassword } from "./change-password";
 
 type FormProps = { onDone: () => void; onCancel: () => void };
