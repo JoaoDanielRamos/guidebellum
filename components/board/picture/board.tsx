@@ -7,7 +7,6 @@ import {
   PAD_LETTER,
   SIDE_LOOK,
   TOWER,
-  VOID,
 } from "@/components/board/board-look";
 import { picture } from "@/components/board/picture/files";
 import {
@@ -31,6 +30,7 @@ import {
   type Standing,
 } from "@/lib/board/placement";
 import type { Area, BoardUnit, Seat } from "@/lib/board/types";
+import { VOID } from "@/lib/site/site";
 
 // The drawing is made by a library that reads inline styles and no classes,
 // and lays out with flex only. So the board of `BoardStage` is drawn again

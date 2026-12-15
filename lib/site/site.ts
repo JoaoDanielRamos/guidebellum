@@ -2,6 +2,12 @@
 export const SITE_URL = "https://www.guidebellum.com";
 
 /**
+ * The site's darkest colour, where no class can say it: `--color-void` in
+ * `app/globals.css`.
+ */
+export const VOID = "#0b0d13";
+
+/**
  * What every page says of the site where a link to it is shared, and a
  * board's card with them. See `lib/board/board-card.ts`.
  */

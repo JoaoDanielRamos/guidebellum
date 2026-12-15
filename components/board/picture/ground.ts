@@ -1,11 +1,7 @@
-import {
-  ARROWS,
-  marksOf,
-  SIDE_LOOK,
-  VOID,
-} from "@/components/board/board-look";
+import { ARROWS, marksOf, SIDE_LOOK } from "@/components/board/board-look";
 import { groundsOf } from "@/lib/board/placement";
 import type { Area, Seat } from "@/lib/board/types";
+import { VOID } from "@/lib/site/site";
 
 /** The rows of a board that are drawn. */
 export type Rows = { from: number; count: number };

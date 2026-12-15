@@ -1,3 +1,4 @@
+import { VOID } from "../site/site.ts";
 import { PICTURE } from "./picture-size.ts";
 
 /** What a card says of one board. Addresses are whole, with the site's own in front. */
@@ -49,7 +50,7 @@ export function boardCardPage(card: BoardCard): string {
   const tags = [
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
-    '<meta name="theme-color" content="#0b0d13">',
+    `<meta name="theme-color" content="${VOID}">`,
     `<title>${title}</title>`,
     `<meta name="description" content="${description}">`,
     `<link rel="canonical" href="${escaped(card.page)}">`,

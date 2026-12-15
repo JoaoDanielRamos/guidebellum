@@ -11,8 +11,10 @@ import type { Area, Seat } from "@/lib/board/types";
  * different for it. See `LOOK` and `THUMB_LOOK` in `lib/board/preview.ts`.
  */
 
-/** The site's colours, written out for a picture. */
-export const VOID = "#0b0d13";
+/**
+ * The site's colours, written out for a picture. `VOID` is in
+ * `lib/site/site.ts`.
+ */
 export const ICE = "#9fb3f2";
 export const SKY = "#a8c8fd";
 

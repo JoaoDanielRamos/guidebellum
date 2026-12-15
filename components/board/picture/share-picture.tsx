@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactElement } from "react";
-import { betweenFields, SKY, VOID } from "@/components/board/board-look";
+import { betweenFields, SKY } from "@/components/board/board-look";
 import { boardOf, fill, PictureBoard } from "@/components/board/picture/board";
 import { picture } from "@/components/board/picture/files";
 import {
@@ -19,6 +19,7 @@ import {
 import { boardUnits } from "@/lib/board/boards";
 import { SIDES, type OpenLayout, type Side } from "@/lib/board/layout";
 import { PICTURE } from "@/lib/board/picture-size";
+import { VOID } from "@/lib/site/site";
 
 /** The site's mark and name, as the header has them. */
 function Brand({ icon, size }: { icon: string; size: number }) {
