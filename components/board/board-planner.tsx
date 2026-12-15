@@ -284,7 +284,7 @@ type BoardPlannerProps = {
   /** The names a layout's code stands for. */
   tables: CodeTables;
   /** The game update a strategy saved from here is saved under. */
-  update: string;
+  gameUpdate: string;
 };
 
 /**
@@ -303,7 +303,7 @@ export function BoardPlanner({
   yourPlanReinforcements,
   metres,
   tables,
-  update,
+  gameUpdate,
 }: BoardPlannerProps) {
   const unitsBySlug = useMemo(
     () => new Map(units.map((unit) => [unit.slug, unit])),
@@ -902,7 +902,7 @@ export function BoardPlanner({
         title: opened.title,
         description: opened.saved.description ?? "",
         code: opened.saved.code,
-        patch: opened.saved.patch,
+        gameUpdate: opened.saved.gameUpdate,
       }
     : undefined;
   const titleAndDescription = mine && typed?.id === mine.id ? typed : mine;
@@ -1402,7 +1402,8 @@ export function BoardPlanner({
           squads: squads.length,
           enemySquads: tally.enemy.squads,
           // A strategy stays in the update it was first saved in.
-          update: saving === "changes" && mine ? mine.patch : update,
+          gameUpdate:
+            saving === "changes" && mine ? mine.gameUpdate : gameUpdate,
         }}
         specialists={specialists}
         onClose={() => setSaving(undefined)}

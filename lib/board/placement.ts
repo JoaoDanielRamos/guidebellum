@@ -354,7 +354,7 @@ export function mirrored(
  *
  *   ...///giant-specialist_marksman-sledgehammer_shield-airdrop.supply-enhancement
  *
- * Everything goes by name, not by number, so a link survives a patch that
+ * Everything goes by name, not by number, so a link survives an update that
  * adds a unit or a tech.
  */
 export function writeLayout({

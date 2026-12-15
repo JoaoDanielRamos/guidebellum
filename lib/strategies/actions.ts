@@ -2,7 +2,7 @@
 
 import { updateTag } from "next/cache";
 import { tables } from "@/lib/board/tables";
-import { patch } from "@/lib/game/patch";
+import { gameUpdate } from "@/lib/game/game-update";
 import { db } from "@/lib/server/db";
 import { limitKey, withinLimit } from "@/lib/server/limits";
 import { failed } from "@/lib/server/log";
@@ -104,7 +104,7 @@ export async function publishStrategy(
       description: checked.description,
       code: board.code,
       board: board.board,
-      patch: patch.name,
+      gameUpdate: gameUpdate.name,
       basedOnId,
     });
   } catch (error) {
@@ -226,7 +226,7 @@ export type ForEditing = {
    * What its author can change from the planner, as it is saved: only its
    * author is sent it.
    */
-  saved?: { description: string | null; code: string; patch: string };
+  saved?: { description: string | null; code: string; gameUpdate: string };
 };
 
 /**
@@ -254,7 +254,7 @@ export async function strategyForEditing(
         saved: {
           description: found.description,
           code: found.code,
-          patch: found.patch,
+          gameUpdate: found.gameUpdate,
         },
       }),
     };

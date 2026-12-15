@@ -11,7 +11,7 @@ import {
   SQUARE,
 } from "@/lib/board/boards";
 import { tables } from "@/lib/board/tables";
-import { patch } from "@/lib/game/patch";
+import { gameUpdate } from "@/lib/game/game-update";
 import { levels } from "@/lib/game/units";
 
 /**
@@ -53,7 +53,7 @@ export default function BoardPage() {
         yourPlanReinforcements={yourPlanReinforcements}
         metres={SQUARE}
         tables={tables}
-        update={patch.name}
+        gameUpdate={gameUpdate.name}
       />
     </div>
   );

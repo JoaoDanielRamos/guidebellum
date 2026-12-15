@@ -73,7 +73,7 @@ export type SavedBoard = {
   squads: number;
   enemySquads: number;
   /** The game update the strategy is saved under. */
-  update: string;
+  gameUpdate: string;
 };
 
 type Problem = { error: string; field?: "title" | "description" };
@@ -282,7 +282,7 @@ function SaveForm({
       <div className="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <span className="text-base text-text-dim">
           {board.name} · {board.squads}{" "}
-          {board.squads === 1 ? "squad" : "squads"} · {board.update}
+          {board.squads === 1 ? "squad" : "squads"} · {board.gameUpdate}
         </span>
         <div className="ml-auto flex gap-2">
           <Button kind="secondary" onClick={onClose}>

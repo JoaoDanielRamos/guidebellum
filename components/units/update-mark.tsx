@@ -7,18 +7,18 @@ import {
 } from "@/components/ui/icons";
 import { Tooltip } from "@/components/ui/tooltip";
 import {
-  patch,
-  type PatchChange,
-  type PatchEffect,
-  type UnitPatch,
-} from "@/lib/game/patch";
+  gameUpdate,
+  type UnitChange,
+  type ChangeEffect,
+  type UnitChanges,
+} from "@/lib/game/game-update";
 
 // Better and worse, in the colours the rest of the site gives them.
 const UP = "text-sky";
 const DOWN = "text-credit-soft";
 
 const VERDICTS: Record<
-  UnitPatch["verdict"],
+  UnitChanges["verdict"],
   { label: string; icon: ReactNode }
 > = {
   buffed: {
@@ -35,7 +35,7 @@ const VERDICTS: Record<
   },
 };
 
-const EFFECTS: Record<PatchEffect, { label: string; icon: ReactNode }> = {
+const EFFECTS: Record<ChangeEffect, { label: string; icon: ReactNode }> = {
   buff: {
     label: "Buff",
     icon: <ChevronDownIcon className={`size-3 rotate-180 ${UP}`} />,
@@ -51,8 +51,8 @@ const EFFECTS: Record<PatchEffect, { label: string; icon: ReactNode }> = {
 };
 
 /** Changes that follow one another on the same tech, under its name once. */
-function byTech(changes: PatchChange[]) {
-  const groups: { tech?: string; changes: PatchChange[] }[] = [];
+function byTech(changes: UnitChange[]) {
+  const groups: { tech?: string; changes: UnitChange[] }[] = [];
 
   for (const change of changes) {
     const last = groups.at(-1);
@@ -63,7 +63,7 @@ function byTech(changes: PatchChange[]) {
   return groups;
 }
 
-type PatchMarkProps = UnitPatch & {
+type UpdateMarkProps = UnitChanges & {
   /**
    * Where the tooltip opens: `under` the mark at the width of the artwork, for
    * a card among others, or `below` it at its own width, for artwork that
@@ -76,11 +76,11 @@ type PatchMarkProps = UnitPatch & {
  * The mark on a unit the last update changed: which way it went, and on hover
  * or focus what changed. It sits in the cut corner of the unit's artwork.
  */
-export function PatchMark({
+export function UpdateMark({
   verdict,
   changes,
   placement = "under",
-}: PatchMarkProps) {
+}: UpdateMarkProps) {
   const { label, icon } = VERDICTS[verdict];
 
   return (
@@ -94,7 +94,7 @@ export function PatchMark({
       <div className="relative">
         <Tooltip
           // The update's name stays on one line.
-          title={`${label} in ${patch.name.replaceAll(" ", "\u00a0")}`}
+          title={`${label} in ${gameUpdate.name.replaceAll(" ", "\u00a0")}`}
           content={
             <ul className="flex flex-col gap-1.5">
               {byTech(changes).map((group, index) => (

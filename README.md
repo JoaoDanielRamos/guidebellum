@@ -2,7 +2,7 @@
 
 An unofficial reference for [Mechabellum](https://store.steampowered.com/app/669330/Mechabellum/), built to make the game easier to learn. Every unit, tech, item, reinforcement card and specialist is on a page you can read outside a match. A calculator, the Unit Lab, puts them on a unit and shows the stats and the cost it ends at. The Board Planner is the deployment grid, to lay out your squads and the enemy's before a match. Under Strategies, players publish their boards with a plan for each, and vote on one another's.
 
-![The unit grid with the filter and sort controls above it, a patch mark on the cards of changed units and one tech tooltip open](docs/screenshots/home.webp)
+![The unit grid with the filter and sort controls above it, an update mark on the cards of changed units and one tech tooltip open](docs/screenshots/home.webp)
 
 ## The game
 
@@ -184,7 +184,7 @@ The two button sounds are the game's own clips, the ones its menus play on a hov
 
 Two things do not come from the game's files. The matchups are opinion, with and without tech, and they are kept in files of their own for that reason.
 
-The patch marks are the other. The files hold the numbers as they are now and nothing of what they were, so what an update changed is written down by hand from [the developers' notes](https://store.steampowered.com/news/app/669330/view/667256037088166537). The marks show the last update that changed a unit, which is Update 2.1 of 13 November 2026. The updates since then fixed bugs only. Where the files hold a number the notes give, the two agree. Calling a change a buff or a nerf is my reading of it: a unit with only buffs is marked buffed, one with only nerfs is marked nerfed, and one with both is marked rebalanced. Only changes to a unit and its techs count. Powers, items, the reinforcement pool and bug fixes are left out.
+The update marks are the other. The files hold the numbers as they are now and nothing of what they were, so what an update changed is written down by hand from [the developers' notes](https://store.steampowered.com/news/app/669330/view/667256037088166537). The marks show the last update that changed a unit, which is Update 2.1 of 13 November 2026. The updates since then fixed bugs only. Where the files hold a number the notes give, the two agree. Calling a change a buff or a nerf is my reading of it: a unit with only buffs is marked buffed, one with only nerfs is marked nerfed, and one with both is marked rebalanced. Only changes to a unit and its techs count. Powers, items, the reinforcement pool and bug fixes are left out.
 
 ## Built with
 
@@ -255,7 +255,7 @@ The token is public by design, since all it can do is send events. `next.config.
 ```
 app/          the unit grid, one page per unit, powers and upgrades, specialists, the unit lab, strategies and the players' pages, the board planner, signing in and the account page, the contact box, the Admin page, and the card and the picture a shared board is previewed with
 components/   interface pieces, styled with Tailwind
-data/         units, tags, items, levels, reinforcements, tower upgrades, openings, boards, the lists behind board links, button sounds, matchups and the last patch as JSON
+data/         units, tags, items, levels, reinforcements, tower upgrades, openings, boards, the lists behind board links, button sounds, matchups and the last game update as JSON
 drizzle/      the database's migrations
 lib/          typed access to the data, the stat list, the item rules, the lab's arithmetic, the board's placement rules and ranges, the code of a board link, the button sounds and the visit count, the rules for accounts, strategies and messages, and in `lib/server/` what reads and writes the database, signs players in and sends the emails
 public/       artwork, icons and button sounds from the game

@@ -202,7 +202,7 @@ async function StrategyById({ params }: Pick<Props, "params">) {
                 <TimeAgo at={strategy.updatedAt} />
               </span>
               <span className={TAG}>{board.name}</span>
-              <span className={TAG}>Saved on {strategy.patch}</span>
+              <span className={TAG}>Saved on {strategy.gameUpdate}</span>
             </div>
           </div>
           <StrategyActions
@@ -220,7 +220,7 @@ async function StrategyById({ params }: Pick<Props, "params">) {
               enemySquads:
                 parts.enemy?.units.reduce((sum, { count }) => sum + count, 0) ??
                 0,
-              update: strategy.patch,
+              gameUpdate: strategy.gameUpdate,
             }}
           />
         </MyVotes>

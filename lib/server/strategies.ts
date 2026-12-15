@@ -38,7 +38,7 @@ export type StrategySummary = {
   title: string;
   author: Author;
   board: string;
-  patch: string;
+  gameUpdate: string;
   score: number;
   createdAt: string;
   updatedAt: string;
@@ -84,7 +84,7 @@ export type NewStrategy = {
   /** The board the code is laid out on. */
   board: string;
   /** The game update it is saved in. */
-  patch: string;
+  gameUpdate: string;
   /** The strategy it is a copy of, when it is one. */
   basedOnId: string | null;
 };
@@ -156,7 +156,7 @@ export function insertStrategy(
         values (
           ${id}, ${strategy.authorId}, ${strategy.title},
           ${strategy.description}, ${strategy.code}, ${strategy.board},
-          ${strategy.patch}, ${strategy.basedOnId}
+          ${strategy.gameUpdate}, ${strategy.basedOnId}
         )
         on conflict (id) do nothing
         returning id
@@ -272,7 +272,7 @@ export type FoundStrategy = {
   title: string;
   author: Author;
   board: string;
-  patch: string;
+  gameUpdate: string;
   score: number;
   hidden: boolean;
 };
@@ -309,7 +309,7 @@ export async function findStrategy(
     title: found.title,
     author: authorOf(found),
     board: found.board,
-    patch: found.patch,
+    gameUpdate: found.patch,
     score: found.score,
     hidden: found.hidden,
   };
@@ -372,7 +372,7 @@ export async function strategyForEditingRow(
   title: string;
   description: string | null;
   code: string;
-  patch: string;
+  gameUpdate: string;
   author: Author;
   authorId: string;
 } | null> {
@@ -398,7 +398,7 @@ export async function strategyForEditingRow(
     title: found.title,
     description: found.description,
     code: found.code,
-    patch: found.patch,
+    gameUpdate: found.patch,
     authorId: found.author_id,
     author: authorOf(found),
   };
@@ -458,7 +458,7 @@ export async function getStrategyPage(
     description: found.description,
     author: authorOf(found),
     board: found.board,
-    patch: found.patch,
+    gameUpdate: found.patch,
     score: found.score,
     createdAt: found.created_at,
     updatedAt: found.updated_at,
@@ -623,7 +623,7 @@ export async function listStrategies(
       title: row.title,
       author: authorOf(row),
       board: row.board,
-      patch: row.patch,
+      gameUpdate: row.patch,
       score: row.score,
       createdAt: row.created_at,
       updatedAt: row.updated_at,

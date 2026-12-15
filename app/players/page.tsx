@@ -4,7 +4,7 @@ import {
   PlayerStrategies,
   PlayerStrategiesWaiting,
 } from "@/components/strategies/player-strategies";
-import { patch } from "@/lib/game/patch";
+import { gameUpdate } from "@/lib/game/game-update";
 import { boardNames, rowArt } from "@/lib/strategies/row-art";
 
 /**
@@ -25,7 +25,11 @@ export const metadata: Metadata = {
 export default function PlayerPage() {
   return (
     <Suspense fallback={<PlayerStrategiesWaiting />}>
-      <PlayerStrategies current={patch.name} boards={boardNames} art={rowArt} />
+      <PlayerStrategies
+        current={gameUpdate.name}
+        boards={boardNames}
+        art={rowArt}
+      />
     </Suspense>
   );
 }

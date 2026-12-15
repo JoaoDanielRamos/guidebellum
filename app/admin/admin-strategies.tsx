@@ -168,7 +168,7 @@ export function AdminStrategies({
             </Link>
             {strategy.author.verified && <VerifiedBadge />}
             <span>
-              · {strategy.boardName} · {strategy.patch} · score{" "}
+              · {strategy.boardName} · {strategy.gameUpdate} · score{" "}
               {scored(strategy.score)} ·{" "}
               <span className={strategy.hidden ? "text-red-300" : undefined}>
                 {strategy.hidden ? "hidden" : "shown"}
