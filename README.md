@@ -253,14 +253,29 @@ The token is public by design, since all it can do is send events. `next.config.
 ## Project layout
 
 ```
-app/          the unit grid, one page per unit, powers and upgrades, specialists, the unit lab, strategies and the players' pages, the board planner, signing in and the account page, the contact box, the Admin page, and the card and the picture a shared board is previewed with
+app/          the pages, a folder for each address, and the parts of the Admin page
 components/   interface pieces, styled with Tailwind
 data/         units, tags, items, levels, reinforcements, tower upgrades, openings, boards, the lists behind board links, button sounds, matchups and the last game update as JSON
 drizzle/      the database's migrations
-lib/          typed access to the data, the stat list, the item rules, the lab's arithmetic, the board's placement rules and ranges, the code of a board link, the button sounds and the visit count, the rules for accounts, strategies and messages, and in `lib/server/` what reads and writes the database, signs players in and sends the emails
+lib/          everything that is not drawn: typed access to the data, the rules, and the server's work
 public/       artwork, icons and button sounds from the game
 scripts/      makes the copies of the pictures that pages are sent
 ```
+
+`components/` and `lib/` are split the same way, by what a thing is about:
+
+| Folder | What it is about |
+| --- | --- |
+| `board` | The board: what a layout is, its placement rules and ranges, the code of a board link. The planner, the board as a page draws it and the pictures of a shared one have a folder each under `components/board/`, and `board-look.ts` there has the geometry and the colors that all of them draw with |
+| `strategies` | Strategies and votes: their rules, the lists and the pages |
+| `accounts` | Signing in, usernames and passwords |
+| `game` | In `lib/` only: typed access to units, items, reinforcements, tower upgrades and openings, and the lab's arithmetic |
+| `units`, `lab`, `openings` | In `components/` only: the unit pages with their items and reinforcement cards, the Unit Lab, and the opening builder |
+| `site` | What every page shares: the header and footer, addresses, analytics, sounds and pictures |
+| `ui` | In `components/` only: plain controls that know nothing of the game |
+| `server` | In `lib/` only: what reads and writes the database, signs players in and sends the emails. None of it reaches a browser |
+
+What a page asks the server to do is in `actions.ts`, in `lib/strategies/`, `lib/accounts/`, `app/contact/` and `app/admin/`.
 
 ## Releases
 
