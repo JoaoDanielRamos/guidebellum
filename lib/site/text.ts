@@ -11,6 +11,11 @@ export function lengthOf(text: string): number {
   return Array.from(text).length;
 }
 
+/** Said of a text that is longer than it may be. */
+export function upTo(max: number): string {
+  return `Up to ${max.toLocaleString("en-US")} characters.`;
+}
+
 /**
  * Marks that turn the text around them to run the other way. Left in, one
  * could reach past the words it came with on a page.

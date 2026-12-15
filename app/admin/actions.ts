@@ -24,7 +24,7 @@ import {
 } from "@/lib/server/users";
 import { MESSAGE_MAX } from "@/lib/site/contact-rules";
 import { FAILED, type Refused } from "@/lib/site/refused";
-import { cleanText, lengthOf } from "@/lib/site/text";
+import { cleanText, lengthOf, upTo } from "@/lib/site/text";
 import { refreshStrategyPages } from "@/lib/strategies/cache-tags";
 import { isStrategyId } from "@/lib/strategies/rules";
 
@@ -188,7 +188,7 @@ export async function replyToMessage(
   const answer = cleanText(body);
   if (!answer) return { error: "Write your reply first." };
   if (lengthOf(answer) > MESSAGE_MAX) {
-    return { error: "Up to 2,000 characters." };
+    return { error: upTo(MESSAGE_MAX) };
   }
 
   try {

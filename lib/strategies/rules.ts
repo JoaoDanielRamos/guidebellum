@@ -15,7 +15,7 @@ import {
   type CodeTables,
 } from "../board/code.ts";
 import { isId } from "../site/ids.ts";
-import { cleanLine, cleanText, lengthOf } from "../site/text.ts";
+import { cleanLine, cleanText, lengthOf, upTo } from "../site/text.ts";
 
 export const TITLE = { min: 3, max: 80 };
 
@@ -52,8 +52,6 @@ type CheckedTitleAndDescription =
 export function checkTitleAndDescription(
   input: TitleAndDescription,
 ): CheckedTitleAndDescription {
-  const tooLong = `Up to ${DESCRIPTION_MAX.toLocaleString("en-US")} characters.`;
-
   const title = typeof input?.title === "string" ? cleanLine(input.title) : "";
   const size = lengthOf(title);
   if (size < TITLE.min || size > TITLE.max) {
@@ -67,11 +65,11 @@ export function checkTitleAndDescription(
   // Nothing sent for a description is the same as an empty one.
   const sent: unknown = input?.description ?? "";
   if (typeof sent !== "string") {
-    return { ok: false, field: "description", message: tooLong };
+    return { ok: false, field: "description", message: upTo(DESCRIPTION_MAX) };
   }
   const description = cleanText(sent);
   if (lengthOf(description) > DESCRIPTION_MAX) {
-    return { ok: false, field: "description", message: tooLong };
+    return { ok: false, field: "description", message: upTo(DESCRIPTION_MAX) };
   }
 
   return { ok: true, title, description: description || null };

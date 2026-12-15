@@ -17,8 +17,11 @@ import {
 } from "drizzle-orm/pg-core";
 
 import { MAX_CODE } from "../../board/code.ts";
-import { TOPICS } from "../../site/contact-rules.ts";
+import { MESSAGE_MAX, TOPICS } from "../../site/contact-rules.ts";
+import { DESCRIPTION_MAX, TITLE } from "../../strategies/rules.ts";
 
+/** A number of the site's rules, written into a check as the number it is. */
+const fixed = (rule: number) => sql.raw(String(rule));
 const moment = (name: string) => timestamp(name, { withTimezone: true });
 const made = () => moment("created_at").defaultNow().notNull();
 const changed = () =>
@@ -162,15 +165,15 @@ export const strategies = pgTable(
   (table) => [
     check(
       "strategies_title_length",
-      sql`char_length(${table.title}) between 3 and 80`,
+      sql`char_length(${table.title}) between ${fixed(TITLE.min)} and ${fixed(TITLE.max)}`,
     ),
     check(
       "strategies_description_length",
-      sql`char_length(${table.description}) <= 2000`,
+      sql`char_length(${table.description}) <= ${fixed(DESCRIPTION_MAX)}`,
     ),
     check(
       "strategies_code_length",
-      sql`char_length(${table.code}) <= ${sql.raw(String(MAX_CODE))}`,
+      sql`char_length(${table.code}) <= ${fixed(MAX_CODE)}`,
     ),
     // One index for each way the list is asked for, so that it stays a walk
     // along an index as it grows: top or new, of every board or of one, of
@@ -243,10 +246,13 @@ export const messages = pgTable(
     answeredAt: moment("answered_at"),
   },
   (table) => [
-    check("messages_topic", sql`${table.topic} in ('verified', 'other')`),
+    check(
+      "messages_topic",
+      sql`${table.topic} in (${sql.raw(TOPICS.map((topic) => `'${topic}'`).join(", "))})`,
+    ),
     check(
       "messages_body_length",
-      sql`char_length(${table.body}) between 1 and 2000`,
+      sql`char_length(${table.body}) between 1 and ${fixed(MESSAGE_MAX)}`,
     ),
     index("messages_new_idx").on(down(table.createdAt)),
   ],
