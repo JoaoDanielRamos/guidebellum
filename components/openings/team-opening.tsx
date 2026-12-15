@@ -9,7 +9,7 @@ import { frameStyles } from "@/components/ui/frame";
 import { RunningNumber } from "@/components/ui/running-number";
 import type { OpeningLineup, OpeningSpecialist } from "@/lib/game/openings";
 
-type SeatPanelProps = {
+type PlayerPanelProps = {
   /** Whose opening it is: "You" or "Teammate". */
   label: string;
   /** What the button says while the picks below are for the other player. */
@@ -25,7 +25,7 @@ type SeatPanelProps = {
 };
 
 /** One player's opening in a team match, with the HP it starts that player on. */
-export function SeatPanel({
+export function PlayerPanel({
   label,
   idle,
   specialist,
@@ -34,7 +34,7 @@ export function SeatPanel({
   total,
   active,
   onSelect,
-}: SeatPanelProps) {
+}: PlayerPanelProps) {
   return (
     <section
       aria-label={label}
