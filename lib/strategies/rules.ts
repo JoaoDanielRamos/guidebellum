@@ -206,7 +206,12 @@ export function readIds(text: string | null): string[] | undefined {
   return ids;
 }
 
-const BOARDS = ["all", "1v1", "2v2", "2v2-compact"] as const;
+/**
+ * The boards the list can be narrowed to, or all of them. They are named here
+ * so that a browser needs none of the game's data to read an address, and
+ * `data.ts` holds them to the boards there are.
+ */
+export const LIST_BOARDS = ["all", "1v1", "2v2", "2v2-compact"] as const;
 const SORTS = ["new", "top"] as const;
 const UPDATES = ["current", "all"] as const;
 
@@ -215,7 +220,7 @@ const UPDATES = ["current", "all"] as const;
  * address says nothing: every board, the newest first, the current update.
  */
 export type ListQuery = {
-  board: (typeof BOARDS)[number];
+  board: (typeof LIST_BOARDS)[number];
   sort: (typeof SORTS)[number];
   updates: (typeof UPDATES)[number];
   /** The place Show More goes on from. */
@@ -232,7 +237,7 @@ function pick<Value extends string>(
 /** The list's filters from its address. Unknown values fall back to the defaults. */
 export function readListQuery(params: URLSearchParams): ListQuery {
   const query: ListQuery = {
-    board: pick(BOARDS, params.get("board")),
+    board: pick(LIST_BOARDS, params.get("board")),
     sort: pick(SORTS, params.get("sort")),
     updates: pick(UPDATES, params.get("updates")),
   };
@@ -249,7 +254,7 @@ export function readListQuery(params: URLSearchParams): ListQuery {
  */
 export function listQueryString(query: ListQuery): string {
   const params = new URLSearchParams();
-  if (query.board !== BOARDS[0]) params.set("board", query.board);
+  if (query.board !== LIST_BOARDS[0]) params.set("board", query.board);
   if (query.sort !== SORTS[0]) params.set("sort", query.sort);
   if (query.updates !== UPDATES[0]) params.set("updates", query.updates);
   if (query.after) params.set("after", query.after);

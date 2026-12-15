@@ -10,6 +10,7 @@ import {
   type PartsData,
   type StrategyParts,
 } from "@/lib/strategies/parts";
+import { LIST_BOARDS } from "@/lib/strategies/rules";
 
 /** What the game has, as a strategy's parts are read against it. */
 const data: PartsData = {
@@ -39,4 +40,13 @@ if (missing.length > 0) {
   throw new Error(
     `A strategy read from the board with one of everything lacks: ${missing.join(", ")}`,
   );
+}
+
+// The list's address names the boards itself. One that only the game has could
+// not be picked there, so the build stops until it is named too.
+const unlisted = catalog.boards.find(
+  ({ id }) => !LIST_BOARDS.some((known) => known === id),
+);
+if (unlisted) {
+  throw new Error(`The list of strategies does not know "${unlisted.id}"`);
 }
