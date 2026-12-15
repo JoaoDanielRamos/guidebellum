@@ -25,9 +25,14 @@ const pair = (clientId?: string, clientSecret?: string) =>
  * service out, and every other way in goes on working.
  */
 export function serviceKeys(service: Service) {
-  return service === "discord"
-    ? pair(process.env.DISCORD_CLIENT_ID, process.env.DISCORD_CLIENT_SECRET)
-    : pair(process.env.GOOGLE_CLIENT_ID, process.env.GOOGLE_CLIENT_SECRET);
+  const { DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET } = process.env;
+  const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } = process.env;
+  const keys: Record<Service, ReturnType<typeof pair>> = {
+    discord: pair(DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET),
+    google: pair(GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET),
+  };
+
+  return keys[service];
 }
 
 /** The services this deployment can sign a player in through. */
