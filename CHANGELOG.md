@@ -6,7 +6,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
-The site is deployed whenever a change is merged, so what is merged after a release is live before it is written up here. Until the next release, it is in [the comparison with 1.5.0][unreleased].
+The site is deployed whenever a change is merged, so what is merged after a release is live before it is written up here. Until the next release, it is in [the comparison with 1.5.1][unreleased].
+
+## [1.5.1] - 2026-12-15
+
+The board is easier to read, and a unit's page shows its cards the way the game deals them.
+
+### Changed
+
+- **Unit pages.** The upgrades a unit can be offered are shown as the game's own cards, the same ones as on Powers & Upgrades, in a row to drag, swipe or step through. They were small boxes.
+- **Strategies.** A strategy's page no longer has a black box around the board. Each half of the board has a thin edge and a soft light in its own color.
+- **Strategies.** A card in the list, and on a player's page, no longer shows how the plan begins. The plan is read on the strategy's own page.
+- **Board Planner and Strategies.** The towers stand on gold plates, on both sides, so they are found at a glance among the squads. The small pictures in the list and the picture of a shared link show them too.
+- **Board Planner and Strategies.** The H between the towers has no box around it any more.
+
+### Removed
+
+- **Accounts.** Sign-in with Steam. An account is made with Discord, with Google, or with an email address and a password. No account had used Steam.
 
 ## [1.5.0] - 2026-12-14
 
@@ -100,7 +116,8 @@ The first release. The data is from version 2.1.0.3 of the game.
 - **Sounds.** The game's own two button sounds, with a switch that is remembered.
 - **Accessibility.** Every page is built to level AA of WCAG 2.2 and can be used from the keyboard.
 
-[unreleased]: https://github.com/JoaoDanielRamos/guidebellum/compare/v1.5.0...HEAD
+[unreleased]: https://github.com/JoaoDanielRamos/guidebellum/compare/v1.5.1...HEAD
+[1.5.1]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.5.1
 [1.5.0]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.5.0
 [1.4.0]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.4.0
 [1.3.0]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.3.0
