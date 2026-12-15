@@ -83,7 +83,10 @@ export function cleanDescription(description: string): string {
     .trim();
 }
 
-type Words =
+/** A strategy's title and description, as its author typed them. */
+export type TitleAndDescription = { title: string; description: string };
+
+type CheckedTitleAndDescription =
   | { ok: true; title: string; description: string | null }
   | { ok: false; field: "title" | "description"; message: string };
 
@@ -91,10 +94,9 @@ type Words =
  * A strategy's title and description as they are kept, or which of the two
  * is wrong and why, in words for the form. An empty description is none.
  */
-export function checkWords(input: {
-  title: string;
-  description: string;
-}): Words {
+export function checkTitleAndDescription(
+  input: TitleAndDescription,
+): CheckedTitleAndDescription {
   const tooLong = `Up to ${DESCRIPTION_MAX.toLocaleString("en-US")} characters.`;
 
   const title = typeof input?.title === "string" ? cleanTitle(input.title) : "";

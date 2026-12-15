@@ -7,13 +7,14 @@ import type { CodeTables } from "../board/code.ts";
 import {
   DAILY_CAP,
   PAGE_SIZE,
-  checkWords,
+  checkTitleAndDescription,
   decodeCursor,
   encodeCursor,
   isStrategyId,
   newId,
   readBoard,
   type ListQuery,
+  type TitleAndDescription,
 } from "../strategies/rules.ts";
 import type { Database } from "./db/index.ts";
 
@@ -70,7 +71,10 @@ export type StrategyPage = StrategySummary & {
   basedOn: { id: string; title: string; author: Author } | null;
 };
 
-/** What a publish hands over, once its words and its board were checked. */
+/**
+ * What a publish hands over, once its title, description and board were
+ * checked.
+ */
 export type NewStrategy = {
   authorId: string;
   title: string;
@@ -169,16 +173,16 @@ export function insertStrategy(
  * whether there was such a strategy of theirs to change. A hidden one is
  * gone for its author too, so what was hidden is what is shown again.
  */
-export async function updateWords(
+export async function updateTitleAndDescription(
   database: Database,
   id: string,
   authorId: string,
-  words: { title: string; description: string | null },
+  checked: Pick<NewStrategy, "title" | "description">,
 ): Promise<boolean> {
   const changed = await database.execute(sql`
     update strategies
-    set title = ${words.title},
-        description = ${words.description},
+    set title = ${checked.title},
+        description = ${checked.description},
         updated_at = now()
     where id = ${id} and author_id = ${authorId} and hidden_at is null
     returning id
@@ -216,9 +220,9 @@ export async function updateBoard(
 export type Unsaved = { message: string; field?: "title" | "description" };
 
 /**
- * Saves the board and the words of a strategy of its author, as one. Both
- * are checked before anything is written, and they are written in one
- * statement, so a strategy is never half saved. The update it was first
+ * Saves the board, the title and the description of a strategy of its author,
+ * as one. All are checked before anything is written, and they are written in
+ * one statement, so a strategy is never half saved. The update it was first
  * saved in stays.
  *
  * Answers with what is wrong with what was sent, or else with whether the
@@ -228,18 +232,18 @@ export async function saveWhole(
   database: Database,
   id: string,
   authorId: string,
-  sent: { title: string; description: string; code: string },
+  sent: TitleAndDescription & { code: string },
   tables: CodeTables,
 ): Promise<boolean | Unsaved> {
-  const words = checkWords(sent);
-  if (!words.ok) return { message: words.message, field: words.field };
+  const checked = checkTitleAndDescription(sent);
+  if (!checked.ok) return { message: checked.message, field: checked.field };
   const board = readBoard(sent?.code, tables);
   if (!board.ok) return { message: board.message };
 
   const changed = await database.execute(sql`
     update strategies
-    set title = ${words.title},
-        description = ${words.description},
+    set title = ${checked.title},
+        description = ${checked.description},
         code = ${board.code},
         board = ${board.board},
         updated_at = now()

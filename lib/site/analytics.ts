@@ -93,6 +93,7 @@ type Events = {
     /** Whether the enemy's side has squads too. */
     enemy_side: boolean;
   };
+  /** `words` is the title and the description. */
   strategy_updated: { board_id: string; part: "board" | "words" | "both" };
   strategy_deleted: { board_id: string };
   /** A strategy opened in the planner, by its author or by someone else. */

@@ -14,14 +14,14 @@ import {
   saveWhole,
   strategyForEditingRow,
   updateBoard,
-  updateWords,
+  updateTitleAndDescription,
   type Author,
 } from "@/lib/server/strategies";
 import { castVote, votesOf, type Stand } from "@/lib/server/votes";
 import { strategyTag } from "@/lib/strategies/cache-tags";
 import {
   canTakePart,
-  checkWords,
+  checkTitleAndDescription,
   DAILY_CAP,
   EDIT_LIMIT,
   isStrategyId,
@@ -30,6 +30,7 @@ import {
   readBoard,
   TOO_FAST,
   VOTE_LIMIT,
+  type TitleAndDescription,
   type Vote,
 } from "@/lib/strategies/rules";
 
@@ -74,23 +75,20 @@ function barred(user: SessionUser | null): Refused | undefined {
 
 /**
  * Publishes a board as a new strategy of whoever is asking, and answers with
- * its id. Everything is checked here, whatever the form did: the words, the
- * board, which is read from the code, and how many the player published in
- * the last day. A copy names the strategy it came from while that one is
- * there to be seen, and stands on its own otherwise.
+ * its id. Everything is checked here, whatever the form did: the title and the
+ * description, the board, which is read from the code, and how many the player
+ * published in the last day. A copy names the strategy it came from while that
+ * one is there to be seen, and stands on its own otherwise.
  */
-export async function publishStrategy(input: {
-  title: string;
-  description: string;
-  code: string;
-  basedOnId?: string;
-}): Promise<{ id: string } | Refused> {
+export async function publishStrategy(
+  input: TitleAndDescription & { code: string; basedOnId?: string },
+): Promise<{ id: string } | Refused> {
   const user = await currentUser();
   const refused = barred(user);
   if (!user || refused) return refused ?? SIGNED_OUT;
 
-  const words = checkWords(input);
-  if (!words.ok) return { error: words.message, field: words.field };
+  const checked = checkTitleAndDescription(input);
+  if (!checked.ok) return { error: checked.message, field: checked.field };
   const board = readBoard(input.code, tables);
   if (!board.ok) return { error: board.message };
 
@@ -102,8 +100,8 @@ export async function publishStrategy(input: {
 
     id = await insertStrategy(db, {
       authorId: user.id,
-      title: words.title,
-      description: words.description,
+      title: checked.title,
+      description: checked.description,
       code: board.code,
       board: board.board,
       patch: patch.name,
@@ -124,22 +122,23 @@ export async function publishStrategy(input: {
 }
 
 /** Changes the title and the description of a strategy of whoever is asking. */
-export async function updateStrategyWords(
+export async function updateStrategyTitleAndDescription(
   id: string,
-  input: { title: string; description: string },
+  input: TitleAndDescription,
 ): Promise<Refused | void> {
   const user = await currentUser();
   if (!user) return SIGNED_OUT;
   if (!isStrategyId(id)) return NOT_YOURS;
 
-  const words = checkWords(input);
-  if (!words.ok) return { error: words.message, field: words.field };
+  const checked = checkTitleAndDescription(input);
+  if (!checked.ok) return { error: checked.message, field: checked.field };
 
   try {
     if (!(await mayEdit(user.id))) return SLOW_DOWN;
-    if (!(await updateWords(db, id, user.id, words))) return NOT_YOURS;
+    if (!(await updateTitleAndDescription(db, id, user.id, checked)))
+      return NOT_YOURS;
   } catch (error) {
-    failed("Changing a strategy's words", error);
+    failed("Changing a strategy's title and description", error);
     return FAILED;
   }
 
@@ -175,13 +174,13 @@ export async function updateStrategyBoard(
 }
 
 /**
- * Changes the board and the words of a strategy of whoever is asking, as
- * one: both are saved, or neither is. Each is checked as its own action
- * checks it, and refused in the same words.
+ * Changes the board, the title and the description of a strategy of whoever is
+ * asking, as one: all are saved, or neither is. Each is checked as its own
+ * action checks it, and refused in the same words.
  */
 export async function updateStrategy(
   id: string,
-  input: { title: string; description: string; code: string },
+  input: TitleAndDescription & { code: string },
 ): Promise<Refused | void> {
   const user = await currentUser();
   if (!user) return SIGNED_OUT;
@@ -194,7 +193,7 @@ export async function updateStrategy(
     if (saved === false) return NOT_YOURS;
     if (saved !== true) return { error: saved.message, field: saved.field };
   } catch (error) {
-    failed("Changing a strategy's board and words", error);
+    failed("Changing a strategy's board, title and description", error);
     return NOT_SAVING;
   }
 

@@ -25,7 +25,7 @@ type EditingStripProps = {
   /** Whether the board has no squads, and so nothing to save. */
   empty: boolean;
   /** Whether the author typed a title or a description that is not saved yet. */
-  wordsWait: boolean;
+  titleOrDescriptionChanged: boolean;
   /**
    * The strategy in the address, as this strip last told of it: nothing
    * while the server is asked, and null when it is gone.
@@ -35,13 +35,16 @@ type EditingStripProps = {
   onOpened: (opened: Opened | null | undefined) => void;
   /** Asks for the save dialog, which makes a new strategy. */
   onSave: () => void;
-  /** Asks for the window that saves the board and the words to this one. */
+  /**
+   * Asks for the window that saves the board, the title and the description to
+   * this one.
+   */
   onSaveChanges: () => void;
 };
 
 /**
  * The strip over a board that was opened from a strategy, which the address
- * names after `?strategy=`. Its author can save the board and the words back
+ * names after `?strategy=`. Its author can save the changes back
  * to it, and delete it. Anyone else can save a copy, which is a strategy of
  * their own.
  *
@@ -51,7 +54,7 @@ type EditingStripProps = {
 export function EditingStrip({
   boardId,
   empty,
-  wordsWait,
+  titleOrDescriptionChanged,
   opened,
   onOpened,
   onSave,
@@ -104,7 +107,7 @@ export function EditingStrip({
           <span className="min-w-0 font-display text-lg wrap-anywhere text-white">
             {strategy.title}
           </span>
-          {wordsWait ? (
+          {titleOrDescriptionChanged ? (
             <span className="text-base text-credit-soft">
               Your new title and description wait for Save Changes.
             </span>
