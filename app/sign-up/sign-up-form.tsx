@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type SubmitEvent } from "react";
-import { ProviderButtons } from "@/components/accounts/provider-button";
+import { ServiceButtons } from "@/components/accounts/service-button";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
 import { authClient, FAILED, TOO_MANY } from "@/lib/accounts/auth-client";
@@ -29,10 +29,10 @@ const REST = 400;
 
 type SignUpFormProps = {
   /** The services this deployment can sign a player up through. */
-  providers: readonly Service[];
+  services: readonly Service[];
 };
 
-export function SignUpForm({ providers }: SignUpFormProps) {
+export function SignUpForm({ services }: SignUpFormProps) {
   const next = safeNext(useQuery().get("next"));
 
   const [name, setName] = useState("");
@@ -136,8 +136,8 @@ export function SignUpForm({ providers }: SignUpFormProps) {
   }
 
   return (
-    <ProviderButtons
-      providers={providers}
+    <ServiceButtons
+      services={services}
       next={next}
       verb="Sign up with"
       onProblem={setProblem}
@@ -215,6 +215,6 @@ export function SignUpForm({ providers }: SignUpFormProps) {
           Sign in
         </Link>
       </p>
-    </ProviderButtons>
+    </ServiceButtons>
   );
 }

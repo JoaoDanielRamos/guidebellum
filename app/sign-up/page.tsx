@@ -13,7 +13,7 @@ export default function SignUpPage() {
     <AuthPanel>
       <h1 className="font-display text-3xl text-white">Create an Account</h1>
       <p className="mt-2 text-xl">It&apos;s free.</p>
-      <SignUpForm providers={servicesSetUp()} />
+      <SignUpForm services={servicesSetUp()} />
     </AuthPanel>
   );
 }

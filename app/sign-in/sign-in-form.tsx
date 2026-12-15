@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type SubmitEvent } from "react";
-import { ProviderButtons } from "@/components/accounts/provider-button";
+import { ServiceButtons } from "@/components/accounts/service-button";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
 import { authClient, FAILED, TOO_MANY } from "@/lib/accounts/auth-client";
@@ -17,10 +17,10 @@ import { useQuery } from "@/lib/site/use-query";
 
 type SignInFormProps = {
   /** The services this deployment can sign a player in through. */
-  providers: readonly Service[];
+  services: readonly Service[];
 };
 
-export function SignInForm({ providers }: SignInFormProps) {
+export function SignInForm({ services }: SignInFormProps) {
   const query = useQuery();
   const next = safeNext(query.get("next"));
   // A trip to a service that ended back here says why in the address.
@@ -68,8 +68,8 @@ export function SignInForm({ providers }: SignInFormProps) {
   }
 
   return (
-    <ProviderButtons
-      providers={providers}
+    <ServiceButtons
+      services={services}
       next={next}
       notice={tripProblem}
       onProblem={setProblem}
@@ -120,6 +120,6 @@ export function SignInForm({ providers }: SignInFormProps) {
           Create an account
         </Link>
       </p>
-    </ProviderButtons>
+    </ServiceButtons>
   );
 }

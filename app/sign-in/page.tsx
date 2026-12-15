@@ -12,7 +12,7 @@ export default function SignInPage() {
   return (
     <AuthPanel>
       <h1 className="font-display text-3xl text-white">Sign In</h1>
-      <SignInForm providers={servicesSetUp()} />
+      <SignInForm services={servicesSetUp()} />
     </AuthPanel>
   );
 }
