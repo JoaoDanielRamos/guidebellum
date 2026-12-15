@@ -26,9 +26,9 @@ type StrategyRowProps = {
 };
 
 /**
- * A strategy in a list: its board as a match shows one, what it is called
- * and how its plan begins, whose it is, the specialists and units it is
- * played with, and its score with the arrows to vote on it.
+ * A strategy in a list: its board as a match shows one, what it is called,
+ * whose it is, the specialists and units it is played with, and its score
+ * with the arrows to vote on it. Its plan is read on its own page.
  *
  * A narrow card has the board across its top and the rest under it. One wide
  * enough is a row, with the board at its left edge, and then the strategy's
@@ -42,7 +42,7 @@ export function StrategyRow({
   art,
   first = false,
 }: StrategyRowProps) {
-  const { id, title, firstLine, author, patch, score, createdAt } = strategy;
+  const { id, title, author, patch, score, createdAt } = strategy;
   const href = `/strategies/${id}`;
   const units = strategy.units.flatMap(({ unit, count, level }) => {
     const known = art.units[unit];
@@ -128,12 +128,6 @@ export function StrategyRow({
               {title}
             </Link>
           </h2>
-
-          {firstLine && (
-            <p className="line-clamp-2 text-base text-text @6xl/card:line-clamp-1 @6xl/card:text-lg">
-              {firstLine}
-            </p>
-          )}
 
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-base">
             {/* On a narrow card the name has a line to itself. */}

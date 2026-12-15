@@ -44,14 +44,8 @@ export type StrategySummary = {
   code: string;
 };
 
-/** A strategy as a row of a list shows it. */
-export type StrategyListing = StrategySummary & {
-  /** How its plan begins, or nothing where it has none. */
-  firstLine: string | null;
-};
-
 /** A stretch of a list, and the place the next one goes on from, if any. */
-export type StrategyList = { items: StrategyListing[]; next?: string };
+export type StrategyList = { items: StrategySummary[]; next?: string };
 
 /**
  * A player as their own page shows them. Nothing here says more than that
@@ -548,9 +542,6 @@ export async function getPlayer(
 const exact = (column: SQL) =>
   sql`to_char(${column} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`;
 
-/** The most a row shows of the first line of a plan. It is cut to one line. */
-const FIRST_LINE = 200;
-
 /**
  * A stretch of the list: the strategies that can be seen, the best first or
  * the newest first, of the board and the update that were asked for, and of
@@ -597,7 +588,6 @@ export async function listStrategies(
     AuthorRow & {
       id: string;
       title: string;
-      first_line: string | null;
       code: string;
       board: string;
       patch: string;
@@ -608,8 +598,6 @@ export async function listStrategies(
     }
   >(sql`
     select s.id, s.title, s.code, s.board, s.patch, s.score,
-           left(split_part(s.description, chr(10), 1), ${FIRST_LINE})
-             as first_line,
            ${told(sql`s.created_at`)} as created_at,
            ${told(sql`s.updated_at`)} as updated_at,
            ${exact(sql`s.created_at`)} as place_at,
@@ -629,7 +617,6 @@ export async function listStrategies(
     items: shown.map((row) => ({
       id: row.id,
       title: row.title,
-      firstLine: row.first_line,
       author: authorOf(row),
       board: row.board,
       patch: row.patch,
