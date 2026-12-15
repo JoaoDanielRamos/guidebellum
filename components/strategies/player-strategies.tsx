@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useId, type ReactNode } from "react";
+import { VerifiedBadge } from "@/components/accounts/verified-badge";
 import { NewStrategy } from "@/components/strategies/strategy-list";
 import {
   Notice,
@@ -13,7 +14,6 @@ import {
 import { buttonStyles } from "@/components/ui/button";
 import { CONTROL } from "@/components/ui/control";
 import { ChevronDownIcon } from "@/components/ui/icons";
-import { VerifiedBadge } from "@/components/verified-badge";
 import { authClient } from "@/lib/accounts/auth-client";
 import { useSignedInHint } from "@/lib/accounts/signed-in-hint";
 import type { RowArt } from "@/lib/strategies/list";

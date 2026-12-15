@@ -9,12 +9,12 @@ import {
   refreshPages,
   setVerified,
 } from "@/app/admin/actions";
+import { VerifiedBadge } from "@/components/accounts/verified-badge";
 import { SaidLine, useOwnerAction } from "@/components/admin-action";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Frame } from "@/components/ui/frame";
 import { TextField } from "@/components/ui/text-field";
-import { VerifiedBadge } from "@/components/verified-badge";
 import type { FoundPlayer } from "@/lib/server/users";
 
 const MONTH = new Intl.DateTimeFormat("en", {

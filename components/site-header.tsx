@@ -1,8 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import { AccountCorner, SignInLink } from "@/components/account-corner";
-import { ConfirmStrip } from "@/components/confirm-strip";
+import {
+  AccountCorner,
+  SignInLink,
+} from "@/components/accounts/account-corner";
+import { ConfirmStrip } from "@/components/accounts/confirm-strip";
 import { SiteNav, SiteNavFallback } from "@/components/site-nav";
 import { SoundToggle } from "@/components/sound-toggle";
 import { UnitStrip, UnitStrips } from "@/components/unit-strips";

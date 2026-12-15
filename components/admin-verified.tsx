@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { setVerified } from "@/app/admin/actions";
+import { VerifiedBadge } from "@/components/accounts/verified-badge";
 import { SaidLine, useOwnerAction } from "@/components/admin-action";
 import { Button } from "@/components/ui/button";
 import { Frame } from "@/components/ui/frame";
-import { VerifiedBadge } from "@/components/verified-badge";
 import type { VerifiedPlayer } from "@/lib/server/users";
 
 const DAY = new Intl.DateTimeFormat("en", {

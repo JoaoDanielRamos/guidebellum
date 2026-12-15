@@ -9,13 +9,13 @@ import {
   refreshPages,
   setHidden,
 } from "@/app/admin/actions";
+import { VerifiedBadge } from "@/components/accounts/verified-badge";
 import { SaidLine, useOwnerAction } from "@/components/admin-action";
 import { NOT_FRESH, scored } from "@/components/admin-players";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Frame } from "@/components/ui/frame";
 import { TextField } from "@/components/ui/text-field";
-import { VerifiedBadge } from "@/components/verified-badge";
 import type { FoundStrategy } from "@/lib/server/strategies";
 
 /** A strategy as the page shows it to the owner, with its board by name. */

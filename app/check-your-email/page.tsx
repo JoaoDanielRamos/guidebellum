@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
-import { AuthPanel } from "@/components/auth-panel";
+import { AuthPanel } from "@/components/accounts/auth-panel";
 import { buttonStyles } from "@/components/ui/button";
 import { maskEmail, safeNext, withNext } from "@/lib/accounts/rules";
 import { currentUser } from "@/lib/server/session";

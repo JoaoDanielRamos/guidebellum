@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed } from "next/font/google";
 import localFont from "next/font/local";
-import { SignedInMark } from "@/components/signed-in-mark";
+import { SignedInMark } from "@/components/accounts/signed-in-mark";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { StoreCall } from "@/components/store-call";

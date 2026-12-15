@@ -7,13 +7,13 @@ import {
   replyToMessage,
   setVerified,
 } from "@/app/admin/actions";
+import { VerifiedBadge } from "@/components/accounts/verified-badge";
 import { SaidLine, useOwnerAction } from "@/components/admin-action";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Frame, frameStyles } from "@/components/ui/frame";
 import { TextArea } from "@/components/ui/text-area";
 import { TimeAgo } from "@/components/ui/time-ago";
-import { VerifiedBadge } from "@/components/verified-badge";
 import type { ListedMessage } from "@/lib/server/messages";
 import { MESSAGE_MAX, type Topic } from "@/lib/site/contact-rules";
 import { lengthOf } from "@/lib/strategies/rules";

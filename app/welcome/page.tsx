@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { AuthPanel } from "@/components/auth-panel";
+import { AuthPanel } from "@/components/accounts/auth-panel";
 import {
   safeNext,
   SERVICE_NAMES,
