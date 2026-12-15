@@ -32,7 +32,9 @@ export function UnitProfile({ unit }: { unit: Unit }) {
     getMatchups(unit);
   const items = getUnitItems(unit);
   // The cheapest first, as on the page of every card.
-  const reinforcements = getUnitReinforcements(unit).toSorted((a, b) => a.cost - b.cost);
+  const reinforcements = getUnitReinforcements(unit).toSorted(
+    (a, b) => a.cost - b.cost,
+  );
   const patched = getUnitPatch(unit);
 
   return (
@@ -127,7 +129,10 @@ export function UnitProfile({ unit }: { unit: Unit }) {
               levelExp={unit.levelExp}
               killExp={unit.killExp}
             />
-            <Formation count={unit.stats.unitCount} formation={unit.formation} />
+            <Formation
+              count={unit.stats.unitCount}
+              formation={unit.formation}
+            />
           </div>
         </section>
 

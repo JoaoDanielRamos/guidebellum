@@ -174,7 +174,10 @@ test("the event it was given is not changed", () => {
 test("an address that cannot be read is left as it is", () => {
   const seen = asOneBoardPage({
     event: "$autocapture",
-    properties: { $current_url: "not an address", $pathname: "/board/1AACAKQA" },
+    properties: {
+      $current_url: "not an address",
+      $pathname: "/board/1AACAKQA",
+    },
   });
 
   assert.equal(seen?.properties.$current_url, "not an address");

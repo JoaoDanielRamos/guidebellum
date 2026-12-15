@@ -41,11 +41,7 @@ type Events = {
     | { category: "level"; level: number }
     | {
         category:
-          | "tech"
-          | "reinforcement"
-          | "item"
-          | "specialist"
-          | "tower_upgrade";
+          "tech" | "reinforcement" | "item" | "specialist" | "tower_upgrade";
         option: string;
         on: boolean;
       }

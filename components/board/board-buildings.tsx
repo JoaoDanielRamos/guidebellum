@@ -6,7 +6,12 @@ import type { Built, Side } from "@/lib/board/placement";
 
 const SIDES: { side: Side; label: string; name: string; tone: string }[] = [
   { side: "yours", label: "Yours", name: "Your buildings", tone: "text-white" },
-  { side: "enemy", label: "Enemy", name: "Enemy buildings", tone: "text-red-300" },
+  {
+    side: "enemy",
+    label: "Enemy",
+    name: "Enemy buildings",
+    tone: "text-red-300",
+  },
 ];
 
 /** What a building's tooltip says: the game's words, then its numbers. */

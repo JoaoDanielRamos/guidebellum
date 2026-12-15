@@ -15,8 +15,7 @@ const ADDRESSES = ["$current_url", "$session_entry_url"];
 /** Whether a path is the board's, with a layout's code after it or without. */
 function isBoard(path: unknown): boolean {
   return (
-    typeof path === "string" &&
-    (path === BOARD || path.startsWith(`${BOARD}/`))
+    typeof path === "string" && (path === BOARD || path.startsWith(`${BOARD}/`))
   );
 }
 

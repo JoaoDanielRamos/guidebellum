@@ -44,7 +44,10 @@ const yourPlan: YourPlan = {
 };
 
 test("a layout with nothing in Your Plan is written as before", () => {
-  assert.equal(writeLayout({ ...one, yourPlan: EMPTY_YOUR_PLAN }), "1v1/solo/crawler.10.32");
+  assert.equal(
+    writeLayout({ ...one, yourPlan: EMPTY_YOUR_PLAN }),
+    "1v1/solo/crawler.10.32",
+  );
 });
 
 test("Your Plan is the sixth part", () => {
@@ -68,7 +71,10 @@ test("reading keeps known names once, in the catalog's order, three specialists 
 });
 
 test("text from before Your Plan reads with an empty one", () => {
-  assert.deepEqual(readLayout("1v1/solo/crawler.10.32", fake).yourPlan, EMPTY_YOUR_PLAN);
+  assert.deepEqual(
+    readLayout("1v1/solo/crawler.10.32", fake).yourPlan,
+    EMPTY_YOUR_PLAN,
+  );
 });
 
 test("Your Plan survives its own text", () => {

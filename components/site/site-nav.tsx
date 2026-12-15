@@ -42,8 +42,7 @@ function NavTabs({ segment }: { segment?: string | null }) {
       {/* On a phone the tabs can be wider than the screen, so the row scrolls. The padding keeps a focus ring from being cut off by that. */}
       <ul className="-mx-1 -mt-1 flex items-end gap-0.5 overflow-x-auto px-1 pt-1 [scrollbar-width:none] sm:gap-1.5">
         {LINKS.map(({ href, label, short, segments, isNew }) => {
-          const isCurrent =
-            segment !== undefined && segments.includes(segment);
+          const isCurrent = segment !== undefined && segments.includes(segment);
 
           return (
             <li key={href}>

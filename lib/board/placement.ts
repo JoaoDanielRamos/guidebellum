@@ -86,7 +86,11 @@ export const NO_ARMIES: Record<Side, Army> = {
   enemy: { purchases: {}, kits: {} },
 };
 
-export const EMPTY_YOUR_PLAN: YourPlan = { specialists: [], lineups: [], reinforcements: [] };
+export const EMPTY_YOUR_PLAN: YourPlan = {
+  specialists: [],
+  lineups: [],
+  reinforcements: [],
+};
 
 /** The most specialists Your Plan can name. */
 export const MOST_SPECIALISTS = 3;
@@ -176,13 +180,17 @@ type Part = { name: string; side: Side; area: Area };
 function partsOf(seat: Seat): Part[] {
   return [
     { name: "field", side: "yours", area: seat.field },
-    ...seat.flanks.map(
-      (area): Part => ({ name: `flank-${area.side}`, side: "yours", area }),
-    ),
+    ...seat.flanks.map((area): Part => ({
+      name: `flank-${area.side}`,
+      side: "yours",
+      area,
+    })),
     { name: "enemy-field", side: "enemy", area: seat.enemy },
-    ...seat.enemyFlanks.map(
-      (area): Part => ({ name: `enemy-flank-${area.side}`, side: "enemy", area }),
-    ),
+    ...seat.enemyFlanks.map((area): Part => ({
+      name: `enemy-flank-${area.side}`,
+      side: "enemy",
+      area,
+    })),
   ];
 }
 
@@ -226,7 +234,10 @@ export function rebuilt(
     reversed: ways.length > 1 && built[side].reversed !== mirrored,
   });
 
-  return { yours: on("yours", seat.sites), enemy: on("enemy", seat.enemySites) };
+  return {
+    yours: on("yours", seat.sites),
+    enemy: on("enemy", seat.enemySites),
+  };
 }
 
 /**
@@ -270,7 +281,11 @@ export function firstFree(
   const { field } = seat;
 
   for (let row = field.row; row < field.row + field.rows; row++) {
-    for (let column = field.column; column < field.column + field.columns; column++) {
+    for (
+      let column = field.column;
+      column < field.column + field.columns;
+      column++
+    ) {
       if (isFree(seat, taken, { column, row, ...size })) return { column, row };
     }
   }
@@ -372,13 +387,25 @@ export function writeLayout({
   return `${board}/${seat}/${parts.join("_")}${beyond}`;
 }
 
-function writeYourPlan({ specialists, lineups, reinforcements }: YourPlan): string {
-  if (specialists.length + lineups.length + reinforcements.length === 0) return "";
+function writeYourPlan({
+  specialists,
+  lineups,
+  reinforcements,
+}: YourPlan): string {
+  if (specialists.length + lineups.length + reinforcements.length === 0)
+    return "";
 
-  return [specialists.join("."), lineups.join("."), reinforcements.join(".")].join("_");
+  return [
+    specialists.join("."),
+    lineups.join("."),
+    reinforcements.join("."),
+  ].join("_");
 }
 
-function writeSide({ ids, reversed }: Built, { purchases, kits }: Army): string {
+function writeSide(
+  { ids, reversed }: Built,
+  { purchases, kits }: Army,
+): string {
   return [
     ...(isStarting(ids) ? [] : ids.length > 0 ? ids : [UNBUILT]),
     ...(reversed ? [REVERSED] : []),
@@ -559,7 +586,9 @@ function readArmy(text: string, { units, purchases }: Catalog): Army {
         techs: named
           .filter((id) => unit.techs.some((tech) => tech.id === id))
           .slice(0, unit.techSlots),
-        reinforcements: named.filter((id) => unit.reinforcements.some((reinforcement) => reinforcement.id === id)),
+        reinforcements: named.filter((id) =>
+          unit.reinforcements.some((reinforcement) => reinforcement.id === id),
+        ),
       };
     } else if (purchase) {
       // Named with no number, it was taken once.
@@ -611,7 +640,10 @@ export function shifted(
     if (!unit || !keys.includes(squadKey(from))) return [];
 
     const to = { ...from, column: from.column + columns, row: from.row + rows };
-    const free = isFree(seat, taken, { ...to, ...footprintOf(unit, to.turned) });
+    const free = isFree(seat, taken, {
+      ...to,
+      ...footprintOf(unit, to.turned),
+    });
     return { from, to, free };
   });
 }

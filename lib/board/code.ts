@@ -102,7 +102,10 @@ export const ROOM = {
 
 const SIDES: Side[] = ["yours", "enemy"];
 
-type Writer = { put: (value: number, bits: number) => void; text: () => string };
+type Writer = {
+  put: (value: number, bits: number) => void;
+  text: () => string;
+};
 
 function writer(): Writer {
   const sixes: number[] = [];
@@ -193,7 +196,10 @@ function putSide(
       techs: placesOf(techs, tables.techs, most(BITS.kit)),
       reinforcements: placesOf(reinforcements, tables.upgrades, most(BITS.kit)),
     }))
-    .filter(({ unit, techs, reinforcements }) => unit >= 0 && techs.length + reinforcements.length > 0)
+    .filter(
+      ({ unit, techs, reinforcements }) =>
+        unit >= 0 && techs.length + reinforcements.length > 0,
+    )
     .slice(0, most(BITS.bought));
 
   // Most sides have the buildings a board starts with and nothing bought, and
@@ -219,11 +225,15 @@ function putSide(
     bits.put(techs.length, BITS.kit);
     for (const tech of techs) bits.put(tech, BITS.name);
     bits.put(reinforcements.length, BITS.kit);
-    for (const reinforcement of reinforcements) bits.put(reinforcement, BITS.name);
+    for (const reinforcement of reinforcements)
+      bits.put(reinforcement, BITS.name);
   }
 }
 
-function takeSide(bits: Reader, tables: CodeTables): { built: Built; army: Army } {
+function takeSide(
+  bits: Reader,
+  tables: CodeTables,
+): { built: Built; army: Army } {
   const army: Army = { purchases: {}, kits: {} };
   if (bits.take(1) === 0) {
     return { built: { ids: [...STARTING], reversed: false }, army };
@@ -247,20 +257,30 @@ function takeSide(bits: Reader, tables: CodeTables): { built: Built; army: Army 
   for (let left = bits.take(BITS.bought); left > 0 && !bits.short; left--) {
     const unit = tables.units[bits.take(BITS.unit)];
     const named = (list: string[]) =>
-      Array.from({ length: bits.take(BITS.kit) }, () => list[bits.take(BITS.name)])
-        .filter((name) => name !== undefined);
+      Array.from(
+        { length: bits.take(BITS.kit) },
+        () => list[bits.take(BITS.name)],
+      ).filter((name) => name !== undefined);
     const techs = named(tables.techs);
     const reinforcements = named(tables.upgrades);
 
-    if (unit && techs.length + reinforcements.length > 0) army.kits[unit] = { techs, reinforcements };
+    if (unit && techs.length + reinforcements.length > 0)
+      army.kits[unit] = { techs, reinforcements };
   }
 
   return { built, army };
 }
 
-type Places = { specialists: number[]; lineups: number[]; reinforcements: number[] };
+type Places = {
+  specialists: number[];
+  lineups: number[];
+  reinforcements: number[];
+};
 
-function putYourPlan(bits: Writer, { specialists, lineups, reinforcements }: Places) {
+function putYourPlan(
+  bits: Writer,
+  { specialists, lineups, reinforcements }: Places,
+) {
   bits.put(specialists.length, BITS.specialists);
   for (const place of specialists) bits.put(place, BITS.specialist);
   bits.put(lineups.length, BITS.listed);
@@ -316,7 +336,9 @@ export function packLayout(layout: Layout, tables: CodeTables): string {
     Number.isInteger(at) && at >= 0 && at <= most(BITS.square);
   const squads = layout.squads
     .map((squad) => ({ ...squad, unit: tables.units.indexOf(squad.unit) }))
-    .filter(({ unit, column, row }) => unit >= 0 && onSquare(column) && onSquare(row))
+    .filter(
+      ({ unit, column, row }) => unit >= 0 && onSquare(column) && onSquare(row),
+    )
     .slice(0, most(BITS.squads));
 
   bits.put(squads.length, BITS.squads);
@@ -341,10 +363,17 @@ export function packLayout(layout: Layout, tables: CodeTables): string {
       most(BITS.specialists),
     ),
     lineups: inOrder(yourPlan.lineups, tables.lineups, most(BITS.listed)),
-    reinforcements: inOrder(yourPlan.reinforcements, tables.upgrades, most(BITS.listed)),
+    reinforcements: inOrder(
+      yourPlan.reinforcements,
+      tables.upgrades,
+      most(BITS.listed),
+    ),
   };
   const listed =
-    places.specialists.length + places.lineups.length + places.reinforcements.length > 0;
+    places.specialists.length +
+      places.lineups.length +
+      places.reinforcements.length >
+    0;
   if (!listed) return PLAIN + bits.text();
 
   putYourPlan(bits, places);
@@ -364,7 +393,10 @@ export function unpackLayout(
   tables: CodeTables,
 ): Layout | undefined {
   const format = code[0];
-  if (code.length > MAX_CODE || (format !== PLAIN && format !== WITH_YOUR_PLAN)) {
+  if (
+    code.length > MAX_CODE ||
+    (format !== PLAIN && format !== WITH_YOUR_PLAN)
+  ) {
     return undefined;
   }
 
@@ -383,7 +415,8 @@ export function unpackLayout(
     const row = bits.take(BITS.square);
     const turned = bits.take(1) === 1;
     const level = bits.take(1) === 1 ? bits.take(BITS.level) : 1;
-    const item = bits.take(1) === 1 ? tables.items[bits.take(BITS.item)] : undefined;
+    const item =
+      bits.take(1) === 1 ? tables.items[bits.take(BITS.item)] : undefined;
 
     if (unit) {
       squads.push({
@@ -397,7 +430,8 @@ export function unpackLayout(
     }
   }
 
-  const yourPlan = format === WITH_YOUR_PLAN ? takeYourPlan(bits, tables) : EMPTY_YOUR_PLAN;
+  const yourPlan =
+    format === WITH_YOUR_PLAN ? takeYourPlan(bits, tables) : EMPTY_YOUR_PLAN;
 
   if (bits.short || !board || !seat) return undefined;
 

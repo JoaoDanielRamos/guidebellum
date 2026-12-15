@@ -7,7 +7,8 @@ const NAME = "font-display text-sm leading-tight text-ice";
 const WHEN = "text-base leading-tight text-text-dim";
 const ABOUT = "text-base leading-tight text-text";
 
-const rounds = (count: number) => `${count} ${count === 1 ? "round" : "rounds"}`;
+const rounds = (count: number) =>
+  `${count} ${count === 1 ? "round" : "rounds"}`;
 
 /** One thing a specialist hands out: its picture, its name, the round it comes in and what it is. */
 function GiftRow({ gift }: { gift: Gift }) {
@@ -34,9 +35,7 @@ function GiftRow({ gift }: { gift: Gift }) {
             </li>
           ))}
         </ul>
-        <p className={`${WHEN} max-w-[16ch]`}>
-          One at random, every round
-        </p>
+        <p className={`${WHEN} max-w-[16ch]`}>One at random, every round</p>
       </div>
     );
   }
@@ -90,7 +89,10 @@ type SpecialistGiftsProps = {
  * The specialist's description only names them, so each is shown here with
  * what it is.
  */
-export function SpecialistGifts({ gifts, className = "" }: SpecialistGiftsProps) {
+export function SpecialistGifts({
+  gifts,
+  className = "",
+}: SpecialistGiftsProps) {
   if (gifts.length === 0) return null;
 
   return (

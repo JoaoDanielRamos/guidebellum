@@ -4,11 +4,7 @@ import { meets, type ItemRequirement } from "@/lib/game/items";
 import type { Unit } from "@/lib/game/units";
 
 export type ReinforcementCategory =
-  | "power"
-  | "army"
-  | "unit"
-  | "support"
-  | "equipment";
+  "power" | "army" | "unit" | "support" | "equipment";
 
 /** A reinforcement: a card the game can offer between the rounds of a match. */
 export type Reinforcement = {
@@ -86,7 +82,9 @@ export const reinforcements = reinforcementsData as Reinforcement[];
 
 /** The cards that change this unit and no other. */
 export function getUnitReinforcements(unit: Unit): Reinforcement[] {
-  return reinforcements.filter((reinforcement) => reinforcement.unit === unit.slug);
+  return reinforcements.filter(
+    (reinforcement) => reinforcement.unit === unit.slug,
+  );
 }
 
 /** The army upgrades that change this unit along with others. */

@@ -52,7 +52,10 @@ test("a card says in its head all that a link's preview is made of", () => {
     "twitter:image:width": "1200",
     "twitter:image:height": "630",
   });
-  assert.match(page, /^<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">/);
+  assert.match(
+    page,
+    /^<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">/,
+  );
   assert.ok(page.includes(`<title>${CARD.title}</title>`));
 });
 
@@ -65,7 +68,9 @@ test("a card points search engines at the page and not at the one board", () => 
 test("a card has the site's icon, which some apps show beside the name", () => {
   const page = cardPage(CARD);
 
-  assert.ok(page.includes('<link rel="icon" href="/favicon.ico" sizes="48x48">'));
+  assert.ok(
+    page.includes('<link rel="icon" href="/favicon.ico" sizes="48x48">'),
+  );
   assert.ok(
     page.includes('<link rel="icon" href="/icon.svg" type="image/svg+xml">'),
   );

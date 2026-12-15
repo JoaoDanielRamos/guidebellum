@@ -125,11 +125,17 @@ export function UnitLab({
 
   /** For the count of what people try in the lab: what changed, on which unit. */
   function note(
-    category: "tech" | "reinforcement" | "item" | "specialist" | "tower_upgrade",
+    category:
+      "tech" | "reinforcement" | "item" | "specialist" | "tower_upgrade",
     option: string,
     on: boolean,
   ) {
-    track("lab_loadout_updated", { unit_slug: unit.slug, category, option, on });
+    track("lab_loadout_updated", {
+      unit_slug: unit.slug,
+      category,
+      option,
+      on,
+    });
   }
 
   function toggleTech(tech: Tech) {
@@ -149,17 +155,26 @@ export function UnitLab({
       ];
 
       // An item slot that goes takes the item in it along.
-      return { reinforcements: taken, items: current.items.slice(0, slotsWith(taken)) };
+      return {
+        reinforcements: taken,
+        items: current.items.slice(0, slotsWith(taken)),
+      };
     });
   }
 
   function toggleTowerUpgrade(upgrade: TowerUpgrade) {
-    note("tower_upgrade", upgrade.name, !picks.towerUpgrades.includes(upgrade.id));
+    note(
+      "tower_upgrade",
+      upgrade.name,
+      !picks.towerUpgrades.includes(upgrade.id),
+    );
     update((current) => ({
       towerUpgrades: current.towerUpgrades.includes(upgrade.id)
         ? // A second level goes when its first one does.
           withIds(towerUpgrades, current.towerUpgrades)
-            .filter(({ id, after }) => id !== upgrade.id && after !== upgrade.id)
+            .filter(
+              ({ id, after }) => id !== upgrade.id && after !== upgrade.id,
+            )
             .map(({ id }) => id)
         : [...current.towerUpgrades, upgrade.id],
     }));
@@ -173,7 +188,10 @@ export function UnitLab({
       }
 
       // With every slot taken, the item replaces the last one mounted.
-      const kept = current.items.slice(0, slotsWith(current.reinforcements) - 1);
+      const kept = current.items.slice(
+        0,
+        slotsWith(current.reinforcements) - 1,
+      );
       return { items: [...kept, item.id] };
     });
   }
@@ -240,8 +258,8 @@ export function UnitLab({
           <SectionTab>Reinforcements</SectionTab>
           <p className="mt-3 text-text-dim">
             The cards that change {unit.name}&apos;s stats or prices, and the
-            army upgrades that reach it. A card with a counter can be taken
-            more than once.
+            army upgrades that reach it. A card with a counter can be taken more
+            than once.
           </p>
           <ul className="mt-4 grid gap-1.5 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
             {reinforcements.map((reinforcement) => {
@@ -258,7 +276,9 @@ export function UnitLab({
                     art={reinforcement.glyph ? "glyph" : "picture"}
                     cost={reinforcement.cost}
                     selected={copies > 0}
-                    onToggle={() => setCopies(reinforcement, copies > 0 ? 0 : 1)}
+                    onToggle={() =>
+                      setCopies(reinforcement, copies > 0 ? 0 : 1)
+                    }
                     copies={reinforcement.repeatable ? copies : undefined}
                     onCopies={(next) => setCopies(reinforcement, next)}
                   />
@@ -298,8 +318,8 @@ export function UnitLab({
         <section aria-label="Specialist">
           <SectionTab>Specialist</SectionTab>
           <p className="mt-3 text-text-dim">
-            A match opens with one specialist, and it costs no supply. These
-            are the ones that change {unit.name}.
+            A match opens with one specialist, and it costs no supply. These are
+            the ones that change {unit.name}.
           </p>
           <ul className="mt-4 grid gap-1.5 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
             {specialists.map((specialist) => {
@@ -409,9 +429,9 @@ export function UnitLab({
             <p>
               Every number a tech, an item, a card, a specialist or a tower
               upgrade changes is read from the game&apos;s files. A level
-              multiplies HP and ATK. Bonuses to one stat are added together
-              and penalties are multiplied in, which is the rule the
-              game&apos;s wiki gives. Decimals are dropped, as the game does.
+              multiplies HP and ATK. Bonuses to one stat are added together and
+              penalties are multiplied in, which is the rule the game&apos;s
+              wiki gives. Decimals are dropped, as the game does.
             </p>
             <p>
               Every tech on a unit makes its next one cost {TECH_PRICE_STEP}{" "}
@@ -419,8 +439,8 @@ export function UnitLab({
               charges.
             </p>
             <p>
-              Only what the unit panel shows is counted. A second shot, a
-              shield or a burn is in the description and not in these numbers.
+              Only what the unit panel shows is counted. A second shot, a shield
+              or a burn is in the description and not in these numbers.
             </p>
           </div>
         </details>

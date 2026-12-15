@@ -179,24 +179,32 @@ export type YourPlanReinforcement = Pick<
 
 /** The specialists Your Plan can name, the ones that leave the most HP first. */
 export const yourPlanSpecialists: YourPlanSpecialist[] = specialists.map(
-  ({ id, name, description, icon, hp }) => ({ id, name, description, icon, hp }),
+  ({ id, name, description, icon, hp }) => ({
+    id,
+    name,
+    description,
+    icon,
+    hp,
+  }),
 );
 
 /** The starting lineups Your Plan can name, in the same order. */
-export const yourPlanLineups: YourPlanLineup[] = lineups.map(({ id, hp, squads }) => {
-  const listed = squads.flatMap(({ unit: slug, count }) => {
-    const unit = units.find((one) => one.slug === slug);
+export const yourPlanLineups: YourPlanLineup[] = lineups.map(
+  ({ id, hp, squads }) => {
+    const listed = squads.flatMap(({ unit: slug, count }) => {
+      const unit = units.find((one) => one.slug === slug);
 
-    return unit ? { unit: unit.name, thumbnail: unit.thumbnail, count } : [];
-  });
+      return unit ? { unit: unit.name, thumbnail: unit.thumbnail, count } : [];
+    });
 
-  return {
-    id,
-    hp,
-    squads: listed,
-    name: listed.map(({ unit, count }) => `${count} ${unit}`).join(", "),
-  };
-});
+    return {
+      id,
+      hp,
+      squads: listed,
+      name: listed.map(({ unit, count }) => `${count} ${unit}`).join(", "),
+    };
+  },
+);
 
 /** The powers, then the support cards, each in the game's order. */
 export const yourPlanReinforcements: YourPlanReinforcement[] = reinforcements
@@ -228,7 +236,9 @@ export const catalog: Catalog = {
 // went by the same name there could not be told apart, so the build stops on a
 // pair.
 for (const { name, techs, reinforcements } of boardUnits) {
-  const shared = reinforcements.find((reinforcement) => techs.some(({ id }) => id === reinforcement.id));
+  const shared = reinforcements.find((reinforcement) =>
+    techs.some(({ id }) => id === reinforcement.id),
+  );
   if (shared) {
     throw new Error(`${name} has a tech and a card called "${shared.id}"`);
   }

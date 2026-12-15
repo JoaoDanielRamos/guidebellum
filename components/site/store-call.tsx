@@ -39,9 +39,7 @@ function StorePlate({ href, store, tone, logo, title, note }: StorePlateProps) {
         </span>
       </span>
       {/* The name a screen reader gets starts with the words that show. */}
-      <span className="sr-only">
-        {store} (opens in a new tab)
-      </span>
+      <span className="sr-only">{store} (opens in a new tab)</span>
     </a>
   );
 }

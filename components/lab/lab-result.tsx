@@ -156,8 +156,8 @@ export function LabResult({ unit, build }: LabResultProps) {
         </tbody>
       </table>
       <p className="mt-1.5 text-base text-text-dim">
-        The ATK is that of one hit. A unit that fires several in one attack,
-        or whose beam grows as it holds, deals more than this.
+        The ATK is that of one hit. A unit that fires several in one attack, or
+        whose beam grows as it holds, deals more than this.
       </p>
 
       <div className="mt-4 border-t border-edge/60 pt-3">
@@ -190,8 +190,7 @@ export function LabResult({ unit, build }: LabResultProps) {
           <p className="mt-3 text-base text-text-dim">
             {unpriced.map((item) => item.name).join(" and ")}{" "}
             {unpriced.length > 1 ? "are" : "is"} not sold as a card, so{" "}
-            {unpriced.length > 1 ? "they add" : "it adds"} nothing to the
-            total.
+            {unpriced.length > 1 ? "they add" : "it adds"} nothing to the total.
           </p>
         )}
       </div>

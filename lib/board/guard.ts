@@ -1,9 +1,4 @@
-import {
-  packLayout,
-  ROOM,
-  unpackLayout,
-  type CodeTables,
-} from "./code.ts";
+import { packLayout, ROOM, unpackLayout, type CodeTables } from "./code.ts";
 import { writeLayout } from "./placement.ts";
 
 /**
@@ -88,30 +83,34 @@ export function faultIn(
   known = KNOWN,
   sealed = SEALED,
 ): string | undefined {
-  const lists: [list: string, names: string[], wanted: string[], room: number][] =
+  const lists: [
+    list: string,
+    names: string[],
+    wanted: string[],
+    room: number,
+  ][] = [
     [
-      [
-        "boards",
-        tables.boards.map(({ id }) => id),
-        game.boards.map(({ id }) => id),
-        ROOM.boards,
+      "boards",
+      tables.boards.map(({ id }) => id),
+      game.boards.map(({ id }) => id),
+      ROOM.boards,
+    ],
+    ...tables.boards.map(
+      ({ id, seats }): [string, string[], string[], number] => [
+        `the seats of ${id}`,
+        seats,
+        game.boards.find((board) => board.id === id)?.seats ?? [],
+        ROOM.seats,
       ],
-      ...tables.boards.map(
-        ({ id, seats }): [string, string[], string[], number] => [
-          `the seats of ${id}`,
-          seats,
-          game.boards.find((board) => board.id === id)?.seats ?? [],
-          ROOM.seats,
-        ],
-      ),
-      ["units", tables.units, game.units, ROOM.units],
-      ["items", tables.items, game.items, ROOM.items],
-      ["techs", tables.techs, game.techs, ROOM.techs],
-      ["upgrades", tables.upgrades, game.upgrades, ROOM.upgrades],
-      ["buildings", tables.buildings, game.buildings, ROOM.buildings],
-      ["specialists", tables.specialists, game.specialists, ROOM.specialists],
-      ["lineups", tables.lineups, game.lineups, ROOM.lineups],
-    ];
+    ),
+    ["units", tables.units, game.units, ROOM.units],
+    ["items", tables.items, game.items, ROOM.items],
+    ["techs", tables.techs, game.techs, ROOM.techs],
+    ["upgrades", tables.upgrades, game.upgrades, ROOM.upgrades],
+    ["buildings", tables.buildings, game.buildings, ROOM.buildings],
+    ["specialists", tables.specialists, game.specialists, ROOM.specialists],
+    ["lineups", tables.lineups, game.lineups, ROOM.lineups],
+  ];
 
   for (const [list, names, wanted, room] of lists) {
     const twice = names.find((name, at) => names.indexOf(name) !== at);
@@ -193,7 +192,11 @@ export function outgrown(sizes: Sizes): string | undefined {
     [sizes.level, ROOM.level, `a squad of level ${sizes.level}`],
     [sizes.squares, ROOM.squares, `a board of ${sizes.squares} squares`],
     [sizes.techs, ROOM.kit, `a unit with ${sizes.techs} techs`],
-    [sizes.reinforcements, ROOM.kit, `a unit with ${sizes.reinforcements} cards`],
+    [
+      sizes.reinforcements,
+      ROOM.kit,
+      `a unit with ${sizes.reinforcements} cards`,
+    ],
     [sizes.times, ROOM.times, `an upgrade taken ${sizes.times} times`],
     [sizes.units, ROOM.bought, `${sizes.units} units that can each have a kit`],
     [sizes.purchases, ROOM.bought, `${sizes.purchases} upgrades for an army`],

@@ -51,7 +51,10 @@ type FrameStyle = {
   tone?: keyof typeof TONES;
 };
 
-export function frameStyles({ shape = "panel", tone = "panel" }: FrameStyle = {}) {
+export function frameStyles({
+  shape = "panel",
+  tone = "panel",
+}: FrameStyle = {}) {
   return `${BASE} ${SHAPES[shape]} ${TONES[tone]}`;
 }
 

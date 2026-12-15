@@ -122,7 +122,12 @@ export function SwapIcon({ className }: IconProps) {
 export function ChevronDownIcon({ className }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
-      <path fill="none" stroke="currentColor" strokeWidth="3" d="m5 9 7 7 7-7" />
+      <path
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="3"
+        d="m5 9 7 7 7-7"
+      />
     </svg>
   );
 }

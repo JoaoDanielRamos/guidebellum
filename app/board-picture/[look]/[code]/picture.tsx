@@ -167,7 +167,9 @@ const PAD = 3;
  * Where a field has its landing pad: the middle between its two towers, in
  * squares. A field cut short on one side does not share that middle.
  */
-function padOf(towers: Seat["towers"]): { column: number; row: number } | undefined {
+function padOf(
+  towers: Seat["towers"],
+): { column: number; row: number } | undefined {
   const [left, right] = towers;
   if (!left || !right) return undefined;
 
@@ -184,7 +186,11 @@ function padOf(towers: Seat["towers"]): { column: number; row: number } | undefi
  * towards the other side. Beside a narrower board lies the teammate's side,
  * dimmed, so every board fills the same picture.
  */
-function smallGround(seat: Seat, cell: number, { columns, shift, line }: Small): string {
+function smallGround(
+  seat: Seat,
+  cell: number,
+  { columns, shift, line }: Small,
+): string {
   const width = columns * cell;
   const height = seat.rows * cell;
   const parts = [`<rect width="${width}" height="${height}" fill="${VOID}"/>`];
@@ -415,7 +421,12 @@ function Board({
           }}
         >
           <div
-            style={{ ...name, color: "#ffa2a2", opacity: 0.85, marginRight: 24 }}
+            style={{
+              ...name,
+              color: "#ffa2a2",
+              opacity: 0.85,
+              marginRight: 24,
+            }}
           >
             <Chevron size={lettering} color="#ffa2a2" turn={180} />
             <div style={{ display: "flex", marginLeft: 4 }}>ENEMY FIELD</div>
@@ -696,7 +707,10 @@ function Roster({ entries, side, size, gap, across, rows }: RosterProps) {
       }}
     >
       {shown.map(({ unit, count, face }) => (
-        <div key={unit.slug} style={{ ...tile, margin: `0 ${gap}px ${gap}px 0` }}>
+        <div
+          key={unit.slug}
+          style={{ ...tile, margin: `0 ${gap}px ${gap}px 0` }}
+        >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={face} width={size - 2} height={size - 2} alt="" />
           <div

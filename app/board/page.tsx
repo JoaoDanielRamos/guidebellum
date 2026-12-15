@@ -37,11 +37,10 @@ export default function BoardPage() {
       <h1 className="sr-only">Board Planner</h1>
 
       <p className="max-w-prose text-xl text-text">
-        Your field and the enemy&apos;s, square for square, with the flanks.
-        Set squads down on your side to practice spacing and work out a
-        layout, and on the enemy&apos;s side to plan against theirs. Pick a
-        squad to give it a level, tech and an item, and its ring shows how
-        far it then reaches.
+        Your field and the enemy&apos;s, square for square, with the flanks. Set
+        squads down on your side to practice spacing and work out a layout, and
+        on the enemy&apos;s side to plan against theirs. Pick a squad to give it
+        a level, tech and an item, and its ring shows how far it then reaches.
       </p>
       <BoardPlanner
         boards={boards}

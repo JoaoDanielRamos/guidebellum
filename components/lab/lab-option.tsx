@@ -1,5 +1,10 @@
 import { Artwork } from "@/components/ui/artwork";
-import { CheckIcon, CostIcon, MinusIcon, PlusIcon } from "@/components/ui/icons";
+import {
+  CheckIcon,
+  CostIcon,
+  MinusIcon,
+  PlusIcon,
+} from "@/components/ui/icons";
 import { RunningNumber } from "@/components/ui/running-number";
 import { StepButton } from "@/components/ui/step-button";
 
@@ -102,7 +107,9 @@ export function LabOption({
                 </span>
               )}
             </span>
-            <span className="mt-1 block text-base text-text">{description}</span>
+            <span className="mt-1 block text-base text-text">
+              {description}
+            </span>
           </span>
         </button>
 

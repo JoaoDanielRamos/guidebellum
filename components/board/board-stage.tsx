@@ -1,12 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import {
-  useRef,
-  useState,
-  type CSSProperties,
-  type PointerEvent,
-} from "react";
+import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { ChevronDownIcon } from "@/components/ui/icons";
 import { RunningNumber } from "@/components/ui/running-number";
 import type { Area, BoardUnit, Seat, Square, Tower } from "@/lib/board/boards";
@@ -26,8 +21,14 @@ import { AGAINST, ringsOf, type Reach } from "@/lib/board/reach";
 
 /** The two core buildings, by the names the game gives them. */
 const TOWERS = {
-  "command-center": { name: "Command Center", image: "/site/command-center.png" },
-  "research-center": { name: "Research Center", image: "/site/research-center.png" },
+  "command-center": {
+    name: "Command Center",
+    image: "/site/command-center.png",
+  },
+  "research-center": {
+    name: "Research Center",
+    image: "/site/research-center.png",
+  },
 };
 
 /** How many squares the light around a tower reaches past it. */
@@ -233,9 +234,17 @@ function Marks({ field, towers, side }: MarksProps) {
   const ahead = side === "yours" ? -1 : 1;
 
   return (
-    <div aria-hidden className={`pointer-events-none absolute inset-0 ${TONES[side].mark}`}>
+    <div
+      aria-hidden
+      className={`pointer-events-none absolute inset-0 ${TONES[side].mark}`}
+    >
       <div
-        style={at({ column: middle, row: field.row, columns: 0, rows: field.rows })}
+        style={at({
+          column: middle,
+          row: field.row,
+          columns: 0,
+          rows: field.rows,
+        })}
         className="absolute border-l border-dashed border-current"
       />
       <svg
@@ -255,10 +264,17 @@ function Marks({ field, towers, side }: MarksProps) {
         <polyline points="3,32 15,20 27,32" />
       </svg>
       <div
-        style={at({ column: middle - PAD, row: row - PAD, columns: PAD * 2, rows: PAD * 2 })}
+        style={at({
+          column: middle - PAD,
+          row: row - PAD,
+          columns: PAD * 2,
+          rows: PAD * 2,
+        })}
         className="absolute grid place-items-center"
       >
-        <span className="font-display text-[length:calc(var(--cell)*3.5)] leading-none">H</span>
+        <span className="font-display text-[length:calc(var(--cell)*3.5)] leading-none">
+          H
+        </span>
       </div>
     </div>
   );
@@ -344,11 +360,15 @@ const NOTE_GROUND = { tech: "bg-steel", item: "bg-row" };
 const PICK = "mt-1.5 flex items-center gap-2 text-sm leading-none text-text";
 
 /** A pick's picture in a small square, before its name. */
-function NoteIcon({ icon, art }: { icon: string; art: keyof typeof NOTE_GROUND }) {
+function NoteIcon({
+  icon,
+  art,
+}: {
+  icon: string;
+  art: keyof typeof NOTE_GROUND;
+}) {
   return (
-    <span
-      className={`block size-7 shrink-0 p-0.5 ${NOTE_GROUND[art]}`}
-    >
+    <span className={`block size-7 shrink-0 p-0.5 ${NOTE_GROUND[art]}`}>
       <Image
         src={icon}
         alt=""
@@ -450,7 +470,14 @@ type RangeRingsProps = {
  * written on it. A squad that reaches further in the air than on the ground,
  * or the other way, has a circle for each, and the one for aircraft is dashed.
  */
-function RangeRings({ reach, area, side, metres, rows, settled }: RangeRingsProps) {
+function RangeRings({
+  reach,
+  area,
+  side,
+  metres,
+  rows,
+  settled,
+}: RangeRingsProps) {
   const middle = {
     column: area.column + area.columns / 2,
     row: area.row + area.rows / 2,
@@ -589,12 +616,19 @@ export function BoardStage(props: BoardStageProps) {
 
   function free(area: Area): boolean {
     const taken = [...placed, ...buildings];
-    return isFree(seat, taken.map((other) => other.area), area);
+    return isFree(
+      seat,
+      taken.map((other) => other.area),
+      area,
+    );
   }
 
   /** How far the squads being dragged are from where they started. */
   function shiftTo(square: Square, from: Square): Shift {
-    return { columns: square.column - from.column, rows: square.row - from.row };
+    return {
+      columns: square.column - from.column,
+      rows: square.row - from.row,
+    };
   }
 
   /** Where the squads being dragged would go, with the pointer on `square`. */
@@ -653,7 +687,12 @@ export function BoardStage(props: BoardStageProps) {
     ghosts = movedTo(pointer).flatMap(({ to, free }) => {
       const unit = unitsBySlug.get(to.unit);
       return unit
-        ? { unit, area: { ...to, ...footprintOf(unit, to.turned) }, free, squad: to }
+        ? {
+            unit,
+            area: { ...to, ...footprintOf(unit, to.turned) },
+            free,
+            squad: to,
+          }
         : [];
     });
   } else if (pointer && armed) {
@@ -689,10 +728,10 @@ export function BoardStage(props: BoardStageProps) {
   // It reaches as its side does, which is the side of the ground under it. The
   // rings of a whole group would hide the board, so a group shows none.
   const ghost = ghosts.length === 1 ? ghosts[0] : undefined;
-  const ringed =
-    ghosts.length > 0 ? (ghost?.free ? ghost : undefined) : picked;
+  const ringed = ghosts.length > 0 ? (ghost?.free ? ghost : undefined) : picked;
   const ringedSide = ringed && sideOf(seat, ringed.area);
-  const reach = ringed && ringedSide && editing?.reachOf(ringed.squad, ringedSide);
+  const reach =
+    ringed && ringedSide && editing?.reachOf(ringed.squad, ringedSide);
 
   function lookOf({ free, area }: Ghost) {
     if (!free) return GHOSTS.blocked;
@@ -877,7 +916,12 @@ export function BoardStage(props: BoardStageProps) {
 
       <Ground area={seat.field} side="yours" />
       {seat.enemyFlanks.map((flank) => (
-        <Ground key={flank.side} area={flank} side="enemy" label="Enemy flank" />
+        <Ground
+          key={flank.side}
+          area={flank}
+          side="enemy"
+          label="Enemy flank"
+        />
       ))}
 
       {!editing &&
@@ -1005,7 +1049,10 @@ export function BoardStage(props: BoardStageProps) {
             className="absolute flex"
           >
             {Array.from({ length: building.blocks }, (_, block) => (
-              <span key={block} className={`flex-1 border ${TONES[side].wall}`} />
+              <span
+                key={block}
+                className={`flex-1 border ${TONES[side].wall}`}
+              />
             ))}
           </div>
         ) : (

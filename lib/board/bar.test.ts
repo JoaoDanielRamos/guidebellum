@@ -1,12 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  barOf,
-  displayWidth,
-  roomBeside,
-  ROW,
-  TILE_GAP,
-} from "./bar.ts";
+import { barOf, displayWidth, roomBeside, ROW, TILE_GAP } from "./bar.ts";
 
 /** How many pixels the widest row of a bar takes. */
 function widest({ size, across }: ReturnType<typeof barOf>): number {
