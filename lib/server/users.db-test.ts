@@ -3,7 +3,6 @@ import { after, beforeEach, describe, it } from "node:test";
 
 import { eq, sql } from "drizzle-orm";
 
-import { EDIT_LIMIT, VOTE_LIMIT } from "../strategies/rules.ts";
 import {
   accounts,
   rateLimits,
@@ -13,7 +12,7 @@ import {
   votes,
 } from "./db/schema.ts";
 import { testDb } from "./db/test-db.ts";
-import { limitKey, withinLimit } from "./limits.ts";
+import { limitKey, LIMITS, withinLimit } from "./limits.ts";
 import {
   claimUsername,
   findPlayer,
@@ -204,9 +203,9 @@ describe(
 
     it("takes the counts of how fast the player acted, and no one else's", async () => {
       const address = "203.0.113.7|/sign-in/email";
-      await withinLimit(db, limitKey("vote", "a"), VOTE_LIMIT);
-      await withinLimit(db, limitKey("edit", "a"), EDIT_LIMIT);
-      await withinLimit(db, limitKey("vote", "b"), VOTE_LIMIT);
+      await withinLimit(db, limitKey("vote", "a"), LIMITS.vote);
+      await withinLimit(db, limitKey("edit", "a"), LIMITS.edit);
+      await withinLimit(db, limitKey("vote", "b"), LIMITS.vote);
       await db
         .insert(rateLimits)
         .values({ id: "address", key: address, count: 1, lastRequest: 1 });

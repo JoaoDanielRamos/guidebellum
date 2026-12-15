@@ -9,7 +9,7 @@ import {
 } from "../accounts/rules.ts";
 import type { Database } from "./db/index.ts";
 import { told } from "./db/told.ts";
-import { LIMITED, limitKey } from "./limits.ts";
+import { LIMITS, limitKey, type Limited } from "./limits.ts";
 import { countScore } from "./votes.ts";
 
 export type RemovedUser = {
@@ -74,7 +74,8 @@ export function removeUser(
 
     // How fast they voted and edited is counted under their id, in a table
     // that knows nothing of accounts, so nothing else would take it away.
-    const keys = LIMITED.map((kind) => sql`${limitKey(kind, userId)}`);
+    const kinds = Object.keys(LIMITS) as Limited[];
+    const keys = kinds.map((kind) => sql`${limitKey(kind, userId)}`);
     await tx.execute(sql`
       delete from rate_limits where key in (${sql.join(keys, sql`, `)})
     `);
