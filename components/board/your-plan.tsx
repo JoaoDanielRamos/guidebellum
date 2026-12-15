@@ -24,7 +24,7 @@ import { artOf } from "@/lib/game/icon-art";
 import { toggled } from "@/lib/game/loadout";
 
 /** The three lists of Your Plan, each with a list to pick from. */
-type Part = keyof YourPlan;
+type YourPlanPart = keyof YourPlan;
 
 /** Where a list opens: over the panel, which lies under the board. */
 const OVER = "bottom-[calc(100%+0.375rem)]";
@@ -213,14 +213,14 @@ export function YourPlanPanel({
   reinforcements,
   onChange,
 }: YourPlanPanelProps) {
-  const [open, setOpen] = useState<Part>();
+  const [open, setOpen] = useState<YourPlanPart>();
   // What the pointer is on in the list that is open, by its id.
   const [shown, setShown] = useState<string>();
   const specialistsOpener = useRef<HTMLButtonElement>(null);
   const lineupsOpener = useRef<HTMLButtonElement>(null);
   const cardsOpener = useRef<HTMLButtonElement>(null);
 
-  function toggle(part: Part) {
+  function toggle(part: YourPlanPart) {
     setShown(undefined);
     setOpen(open === part ? undefined : part);
   }
@@ -231,7 +231,7 @@ export function YourPlanPanel({
   }
 
   /** Puts one thing in a list of Your Plan, or takes it out. */
-  function pick(part: Part, id: string) {
+  function pick(part: YourPlanPart, id: string) {
     onChange({ ...yourPlan, [part]: toggled(yourPlan[part], id) });
   }
 

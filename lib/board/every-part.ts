@@ -35,7 +35,7 @@ export const PARTS = [
   "yourPlan.reinforcements",
 ] as const;
 
-export type Part = (typeof PARTS)[number];
+export type LayoutPart = (typeof PARTS)[number];
 
 const boards = boardsData.boards as Board[];
 
@@ -45,7 +45,7 @@ const boards = boardsData.boards as Board[];
  * with its unit, an army purchase with how many times it was taken. `items` are
  * the player's own, and so are `levels` whoever the squad belongs to.
  */
-export function partsIn(layout: Layout): Record<Part, string[]> {
+export function partsIn(layout: Layout): Record<LayoutPart, string[]> {
   const seat = boards
     .find(({ id }) => id === layout.board)
     ?.seats.find(({ id }) => id === layout.seat);
@@ -95,7 +95,7 @@ export function partsIn(layout: Layout): Record<Part, string[]> {
 }
 
 /** The parts of which `before` has something that `after` has not. */
-export function lostParts(before: Layout, after: Layout): Part[] {
+export function lostParts(before: Layout, after: Layout): LayoutPart[] {
   const had = partsIn(before);
   const has = partsIn(after);
 

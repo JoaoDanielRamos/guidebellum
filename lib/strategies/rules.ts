@@ -89,7 +89,7 @@ export function checkTitleAndDescription(
   return { ok: true, title, description: description || null };
 }
 
-type Board =
+type CheckedBoard =
   { ok: true; code: string; board: string } | { ok: false; message: string };
 
 const UNREADABLE = "That board could not be read.";
@@ -104,7 +104,7 @@ export const NO_SQUADS = "Place a squad on the board first.";
  * than one text, with something after its end say, and is kept as one. A
  * board with no squad on it is no strategy.
  */
-export function readBoard(code: unknown, tables: CodeTables): Board {
+export function readBoard(code: unknown, tables: CodeTables): CheckedBoard {
   const layout =
     typeof code === "string" ? unpackLayout(code, tables) : undefined;
   if (!layout) return { ok: false, message: UNREADABLE };
