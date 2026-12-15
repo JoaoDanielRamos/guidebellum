@@ -1,20 +1,20 @@
 import Link from "next/link";
-import { Formation } from "@/components/formation";
-import { ItemGrid } from "@/components/item-grid";
-import { MatchupList } from "@/components/matchup-list";
-import { PatchMark } from "@/components/patch-mark";
-import {
-  ReinforcementCard,
-  ReinforcementCardTints,
-} from "@/components/reinforcement-card";
-import { TechList } from "@/components/tech-list";
 import { CardCarousel } from "@/components/ui/card-carousel";
 import { Frame, frameStyles } from "@/components/ui/frame";
 import { ChevronsIcon } from "@/components/ui/icons";
 import { SectionTab } from "@/components/ui/section-tab";
-import { UnitArt } from "@/components/unit-art";
-import { UnitStats } from "@/components/unit-stats";
-import { UnitTags } from "@/components/unit-tags";
+import { Formation } from "@/components/units/formation";
+import { ItemGrid } from "@/components/units/item-grid";
+import { MatchupList } from "@/components/units/matchup-list";
+import { PatchMark } from "@/components/units/patch-mark";
+import {
+  ReinforcementCard,
+  ReinforcementCardTints,
+} from "@/components/units/reinforcement-card";
+import { TechList } from "@/components/units/tech-list";
+import { UnitArt } from "@/components/units/unit-art";
+import { UnitStats } from "@/components/units/unit-stats";
+import { UnitTags } from "@/components/units/unit-tags";
 import { getUnitItems } from "@/lib/game/items";
 import { getUnitPatch } from "@/lib/game/patch";
 import {

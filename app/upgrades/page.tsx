@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Artwork } from "@/components/ui/artwork";
 import {
   ReinforcementCard,
   ReinforcementCardTints,
-} from "@/components/reinforcement-card";
-import { Artwork } from "@/components/ui/artwork";
-import { UpgradeList } from "@/components/upgrade-list";
+} from "@/components/units/reinforcement-card";
+import { UpgradeList } from "@/components/units/upgrade-list";
 import { units, type Unit } from "@/lib/game/units";
 import { CATEGORIES, upgrades, type Upgrade } from "@/lib/game/upgrades";
 

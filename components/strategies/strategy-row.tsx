@@ -5,7 +5,7 @@ import { UnitChips } from "@/components/strategies/unit-chips";
 import { Artwork } from "@/components/ui/artwork";
 import { Frame, frameStyles } from "@/components/ui/frame";
 import { TimeAgo } from "@/components/ui/time-ago";
-import { UnitStrip, UnitStrips } from "@/components/unit-strips";
+import { UnitStrip, UnitStrips } from "@/components/units/unit-strips";
 import type { ListedStrategy, RowArt } from "@/lib/strategies/list";
 
 /** How many of a strategy's units stand behind its row as slices of their art. */

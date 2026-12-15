@@ -1,6 +1,6 @@
 import { JsonLd } from "@/components/json-ld";
-import { UnitCard } from "@/components/unit-card";
-import { UnitGrid } from "@/components/unit-grid";
+import { UnitCard } from "@/components/units/unit-card";
+import { UnitGrid } from "@/components/units/unit-grid";
 import { tags, units } from "@/lib/game/units";
 import { GAME } from "@/lib/site/links";
 import { SITE_URL } from "@/lib/site/site";

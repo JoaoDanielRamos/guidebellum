@@ -8,7 +8,7 @@ import {
 import { ConfirmStrip } from "@/components/accounts/confirm-strip";
 import { SiteNav, SiteNavFallback } from "@/components/site-nav";
 import { SoundToggle } from "@/components/sound-toggle";
-import { UnitStrip, UnitStrips } from "@/components/unit-strips";
+import { UnitStrip, UnitStrips } from "@/components/units/unit-strips";
 import { units } from "@/lib/game/units";
 
 // The units lined up in the header, from cool colours to warm. The first ones

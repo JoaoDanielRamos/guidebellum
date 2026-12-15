@@ -1,11 +1,11 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { UNIT_TINTS } from "@/components/reinforcement-card";
 import { CardCarousel } from "@/components/ui/card-carousel";
 import { FilterBar } from "@/components/ui/filter-bar";
 import { SectionTab } from "@/components/ui/section-tab";
 import { useFilters, type Filter } from "@/components/ui/use-filters";
+import { UNIT_TINTS } from "@/components/units/reinforcement-card";
 import type { Upgrade } from "@/lib/game/upgrades";
 
 type Entry = {
