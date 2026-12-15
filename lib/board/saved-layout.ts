@@ -5,7 +5,7 @@ import {
   unpackLayout,
   type CodeTables,
 } from "@/lib/board/code";
-import { writeLayout } from "@/lib/board/placement";
+import { writeLayout } from "@/lib/board/layout-text";
 import { shownOf, stepFor } from "@/lib/board/shown";
 
 const KEY = "guidebellum.board";

@@ -4,10 +4,10 @@ import { BoardPicker, Opener, Price } from "@/components/board/board-picker";
 import { MinusIcon, PlusIcon } from "@/components/ui/icons";
 import { RunningNumber } from "@/components/ui/running-number";
 import { StepButton } from "@/components/ui/step-button";
-import { firstOf } from "@/lib/board/army-purchases";
-import type { ArmyPurchase } from "@/lib/board/boards";
-import { timesOf, type Army, type Side } from "@/lib/board/placement";
+import { firstOf, timesOf, isTowerUpgrade } from "@/lib/board/army-purchases";
+import type { Army, Side } from "@/lib/board/layout";
 import { changesReach } from "@/lib/board/reach";
+import type { ArmyPurchase } from "@/lib/board/types";
 
 const SIDES: {
   side: Side;
@@ -40,17 +40,17 @@ const SHELVES: { label: string; holds: (purchase: ArmyPurchase) => boolean }[] =
   [
     {
       label: "Reinforcement Cards",
-      holds: (purchase) => !("center" in purchase),
+      holds: (purchase) => !isTowerUpgrade(purchase),
     },
     {
       label: "Research Center",
       holds: (purchase) =>
-        "center" in purchase && purchase.center === "research",
+        isTowerUpgrade(purchase) && purchase.center === "research",
     },
     {
       label: "Command Center",
       holds: (purchase) =>
-        "center" in purchase && purchase.center === "command",
+        isTowerUpgrade(purchase) && purchase.center === "command",
     },
   ];
 

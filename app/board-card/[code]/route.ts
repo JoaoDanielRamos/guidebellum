@@ -1,7 +1,7 @@
 import { cardPage } from "@/lib/board/card";
 import { boardAddress } from "@/lib/board/code";
 import { INVITATION } from "@/lib/board/headline";
-import { writeLayout } from "@/lib/board/placement";
+import { writeLayout } from "@/lib/board/layout-text";
 import { pictureAddress, previewOf } from "@/lib/board/preview";
 import { SHARED, SITE_URL } from "@/lib/site/site";
 

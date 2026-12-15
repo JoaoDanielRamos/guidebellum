@@ -1,13 +1,14 @@
-import type { BoardUnit, Seat } from "@/lib/board/boards";
+import type { BoardUnit } from "@/lib/board/types";
 import type { Part } from "../board/every-part.ts";
 import {
   isStarting,
-  sideOf,
   type Built,
   type Layout,
+  type OpenLayout,
   type Side,
   type Squad,
-} from "../board/placement.ts";
+} from "../board/layout.ts";
+import { sideOf } from "../board/placement.ts";
 
 /** One unit of an army: its squads counted, and what all of them share. */
 export type UnitLine = {
@@ -71,7 +72,7 @@ export type PartsData = {
 };
 
 /** A layout with the seat it is seen from, which says whose each squad is. */
-type Seated = Layout & { at: Seat };
+type Seated = Layout & Pick<OpenLayout, "at">;
 
 /** What squads cost together. A level and an item are not counted. */
 export function supplyOf(squads: Squad[], units: PartsData["units"]): number {

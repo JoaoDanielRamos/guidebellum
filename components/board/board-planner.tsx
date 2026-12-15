@@ -28,17 +28,21 @@ import { RunningNumber } from "@/components/ui/running-number";
 import { useSignedInHint } from "@/lib/accounts/signed-in-hint";
 import { withoutOrphans } from "@/lib/board/army-purchases";
 import type {
-  ArmyPurchase,
-  Board,
-  BoardUnit,
-  Building,
   YourPlanReinforcement,
   YourPlanLineup,
   YourPlanSpecialist,
-  Seat,
-  Square,
 } from "@/lib/board/boards";
 import { boardAddress, packLayout, type CodeTables } from "@/lib/board/code";
+import {
+  NO_ARMIES,
+  EMPTY_YOUR_PLAN,
+  type Built,
+  type Kit,
+  type Layout,
+  type Side,
+  type Squad,
+} from "@/lib/board/layout";
+import { readLayout, writeLayout } from "@/lib/board/layout-text";
 import {
   areasOf,
   carried,
@@ -48,22 +52,13 @@ import {
   mirrored,
   nextFree,
   nextShift,
-  NO_ARMIES,
-  EMPTY_YOUR_PLAN,
-  readLayout,
   rebuilt,
   settle,
   shifted,
   sideOf,
   squadKey,
   standing,
-  writeLayout,
-  type Built,
-  type Kit,
-  type Layout,
   type Shift,
-  type Side,
-  type Squad,
 } from "@/lib/board/placement";
 import { ringsOf, squadReach, type Reach } from "@/lib/board/reach";
 import {
@@ -72,6 +67,14 @@ import {
   useIsLive,
   useLayoutText,
 } from "@/lib/board/saved-layout";
+import type {
+  ArmyPurchase,
+  Board,
+  BoardUnit,
+  Building,
+  Seat,
+  Square,
+} from "@/lib/board/types";
 import type { Level } from "@/lib/game/units";
 import { track } from "@/lib/site/analytics";
 import { supplyOf } from "@/lib/strategies/parts";

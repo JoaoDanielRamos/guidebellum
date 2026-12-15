@@ -2,14 +2,14 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import type { Board, BoardUnit, Seat } from "../board/boards.ts";
+import type { Board, BoardUnit, Seat } from "@/lib/board/types";
 import {
   NO_ARMIES,
   EMPTY_YOUR_PLAN,
   STARTING,
   type Layout,
   type Squad,
-} from "../board/placement.ts";
+} from "../board/layout.ts";
 import {
   isEnemyUntouched,
   missingParts,

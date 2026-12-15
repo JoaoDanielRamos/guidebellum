@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/popover-menu";
 import { withNext } from "@/lib/accounts/rules";
 import { boardAddress } from "@/lib/board/code";
-import type { YourPlan } from "@/lib/board/placement";
+import type { YourPlan } from "@/lib/board/layout";
 
 /**
  * A strategy's score with the arrows to vote on it, beside its title. The

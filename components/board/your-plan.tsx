@@ -18,8 +18,8 @@ import type {
   YourPlanLineup,
   YourPlanSpecialist,
 } from "@/lib/board/boards";
+import { MOST_SPECIALISTS, type YourPlan } from "@/lib/board/layout";
 import { lineupTable } from "@/lib/board/lineup-table";
-import { MOST_SPECIALISTS, type YourPlan } from "@/lib/board/placement";
 
 /** The three lists of Your Plan, each with a list to pick from. */
 type Part = keyof YourPlan;

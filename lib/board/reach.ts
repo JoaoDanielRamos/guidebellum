@@ -1,5 +1,6 @@
-import type { ArmyPurchase, BoardUnit } from "@/lib/board/boards";
-import type { Army, Squad } from "@/lib/board/placement";
+import { isTowerUpgrade } from "@/lib/board/army-purchases";
+import type { Army, Squad } from "@/lib/board/layout";
+import type { ArmyPurchase, BoardUnit } from "@/lib/board/types";
 import type { Effects } from "@/lib/game/effects";
 import { applyLoadout, type Build } from "@/lib/game/loadout";
 import type { Level } from "@/lib/game/units";
@@ -89,11 +90,11 @@ export function squadReach(
             kit?.reinforcements.includes(id),
           ),
           ...bought.flatMap((purchase) =>
-            "center" in purchase ? [] : purchase,
+            isTowerUpgrade(purchase) ? [] : purchase,
           ),
         ],
         towerUpgrades: bought.flatMap((purchase) =>
-          "center" in purchase ? purchase : [],
+          isTowerUpgrade(purchase) ? purchase : [],
         ),
       },
       levels,

@@ -9,7 +9,7 @@ import {
   partsIn,
   type Part,
 } from "./every-part.ts";
-import type { Layout } from "./placement.ts";
+import type { Layout } from "./layout.ts";
 
 const tables: CodeTables = JSON.parse(
   readFileSync(new URL("../../data/board-codes.json", import.meta.url), "utf8"),

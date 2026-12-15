@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { Artwork } from "@/components/ui/artwork";
-import type { BoardUnit } from "@/lib/board/boards";
+import type { BoardUnit } from "@/lib/board/types";
 
 type BoardRosterProps = {
   units: BoardUnit[];

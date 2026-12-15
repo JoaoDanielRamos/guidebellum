@@ -1,12 +1,7 @@
-import type { Board } from "@/lib/board/boards";
+import type { Board } from "@/lib/board/types";
 import boardsData from "../../data/boards.json" with { type: "json" };
-import {
-  isStarting,
-  sideOf,
-  type Layout,
-  type Side,
-  type Squad,
-} from "./placement.ts";
+import { isStarting, type Layout, type Side, type Squad } from "./layout.ts";
+import { sideOf } from "./placement.ts";
 
 /**
  * A board with one of everything a board can hold, as its code. It was laid out

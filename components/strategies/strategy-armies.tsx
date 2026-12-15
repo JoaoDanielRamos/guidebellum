@@ -3,7 +3,7 @@ import { PickSquare } from "@/components/strategies/recommended-cards";
 import { Artwork } from "@/components/ui/artwork";
 import { CostIcon } from "@/components/ui/icons";
 import { buildings, catalog } from "@/lib/board/boards";
-import type { Built } from "@/lib/board/placement";
+import type { Built } from "@/lib/board/layout";
 import { items } from "@/lib/game/items";
 import { reinforcements } from "@/lib/game/reinforcements";
 import { towerUpgrades } from "@/lib/game/tower-upgrades";

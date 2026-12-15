@@ -1,13 +1,7 @@
-import { catalog, type Board, type Seat } from "@/lib/board/boards";
-import { unpackLayout } from "@/lib/board/code";
 import { described, headline } from "@/lib/board/headline";
-import {
-  readLayout,
-  sideOf,
-  writeLayout,
-  type Layout,
-} from "@/lib/board/placement";
-import { tables } from "@/lib/board/tables";
+import type { OpenLayout } from "@/lib/board/layout";
+import { sideOf } from "@/lib/board/placement";
+import { openCode } from "@/lib/board/tables";
 
 /**
  * Which look the picture of a shared board has. It is part of the picture's
@@ -42,7 +36,7 @@ export type Preview = {
   title: string;
   /** See `described`. */
   words: string;
-  layout: Layout & { on: Board; at: Seat };
+  layout: OpenLayout;
 };
 
 /**
@@ -51,12 +45,9 @@ export type Preview = {
  * link is previewed as the page itself.
  */
 export function previewOf(code: string): Preview | undefined {
-  const packed = unpackLayout(code, tables);
-  if (!packed) return undefined;
+  const layout = openCode(code);
+  if (!layout) return undefined;
 
-  // Through its text, as the page reads it: a squad that cannot stand where
-  // the code puts it is left out here too.
-  const layout = readLayout(writeLayout(packed), catalog);
   const yours = layout.squads.filter(
     (squad) => sideOf(layout.at, squad) === "yours",
   ).length;

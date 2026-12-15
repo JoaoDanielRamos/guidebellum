@@ -10,7 +10,7 @@ import {
   type YourPlan,
   type Side,
   type Squad,
-} from "./placement.ts";
+} from "./layout.ts";
 
 /**
  * The names a code stands for. A code holds a name's place in its list, not

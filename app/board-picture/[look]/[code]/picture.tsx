@@ -6,23 +6,16 @@ import {
   ROW,
   TILE_GAP,
 } from "@/lib/board/bar";
-import {
-  boardUnits,
-  buildings,
-  catalog,
-  type Area,
-  type BoardUnit,
-  type Seat,
-} from "@/lib/board/boards";
+import { boardUnits, buildings, catalog } from "@/lib/board/boards";
+import type { Side, Squad } from "@/lib/board/layout";
 import {
   footprintOf,
   sideOf,
   standing,
-  type Side,
-  type Squad,
   type Standing,
 } from "@/lib/board/placement";
 import { THUMB, type Preview } from "@/lib/board/preview";
+import type { Area, BoardUnit, Seat } from "@/lib/board/types";
 import { isEnemyUntouched } from "@/lib/strategies/parts";
 import { picture } from "./files";
 

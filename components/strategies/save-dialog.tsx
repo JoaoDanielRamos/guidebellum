@@ -11,7 +11,7 @@ import { TextField } from "@/components/ui/text-field";
 import { FAILED } from "@/lib/accounts/auth-client";
 import { withNext } from "@/lib/accounts/rules";
 import type { YourPlanSpecialist } from "@/lib/board/boards";
-import type { YourPlan } from "@/lib/board/placement";
+import type { YourPlan } from "@/lib/board/layout";
 import { track } from "@/lib/site/analytics";
 import {
   publishStrategy,

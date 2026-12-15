@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { ChevronDownIcon } from "@/components/ui/icons";
 import { RunningNumber } from "@/components/ui/running-number";
-import type { Area, BoardUnit, Seat, Square, Tower } from "@/lib/board/boards";
+import type { Side, Squad } from "@/lib/board/layout";
 import {
   contains,
   footprintOf,
@@ -13,11 +13,10 @@ import {
   sideOf,
   squadKey,
   type Shift,
-  type Side,
-  type Squad,
   type Standing,
 } from "@/lib/board/placement";
 import { AGAINST, ringsOf, type Reach } from "@/lib/board/reach";
+import type { Area, BoardUnit, Seat, Square, Tower } from "@/lib/board/types";
 
 /** The two core buildings, by the names the game gives them. */
 const TOWERS = {
