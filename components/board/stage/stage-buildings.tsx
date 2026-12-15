@@ -4,15 +4,16 @@ import { at } from "@/components/board/stage/stage-area";
 import { SIDES } from "@/lib/board/layout";
 import type { Standing } from "@/lib/board/placement";
 import type { Seat } from "@/lib/board/types";
+import { CENTER_NAMES } from "@/lib/game/centers";
 
 /** The two core buildings, by the names the game gives them. */
 const TOWERS = {
   "command-center": {
-    name: "Command Center",
+    name: CENTER_NAMES.command,
     image: "/site/command-center.png",
   },
   "research-center": {
-    name: "Research Center",
+    name: CENTER_NAMES.research,
     image: "/site/research-center.png",
   },
 };

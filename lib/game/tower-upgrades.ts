@@ -1,9 +1,8 @@
 import towerUpgradesData from "@/data/centers.json";
+import type { Center } from "@/lib/game/centers";
 import type { Effects } from "@/lib/game/effects";
 import { meets, type ItemRequirement } from "@/lib/game/items";
 import type { Unit } from "@/lib/game/units";
-
-export type Center = "research" | "command";
 
 /**
  * A tower upgrade: something bought at the Research Center or the Command

@@ -9,6 +9,7 @@ import {
   type Squad,
 } from "../board/layout.ts";
 import { sideOf } from "../board/placement.ts";
+import type { Center } from "../game/centers.ts";
 
 /** One unit of an army: its squads counted, and what all of them share. */
 export type UnitLine = {
@@ -66,7 +67,7 @@ export type StrategyParts = {
 export type PartsData = {
   units: Map<string, BoardUnit>;
   /** The tower upgrades, in the game's order. */
-  towerUpgrades: { id: string; center: "research" | "command" }[];
+  towerUpgrades: { id: string; center: Center }[];
   /** The category of each reinforcement, by its id. */
   categories: Map<string, string>;
 };
@@ -149,7 +150,7 @@ export function partsOf(layout: Seated, data: PartsData): StrategyParts {
   const theirs = linesOf(layout, "enemy", data);
   const mine = bought(layout.armies.yours.purchases);
   const towerUpgrades = new Set(data.towerUpgrades.map(({ id }) => id));
-  const from = (center: "research" | "command") =>
+  const from = (center: Center) =>
     data.towerUpgrades
       .filter((one) => one.center === center)
       .flatMap(({ id }) => (mine.some(([taken]) => taken === id) ? id : []));

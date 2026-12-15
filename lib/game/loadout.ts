@@ -1,3 +1,4 @@
+import { CENTER_NAMES, type Center } from "@/lib/game/centers";
 import type { Effects } from "@/lib/game/effects";
 import type { Item } from "@/lib/game/items";
 import type { Specialist } from "@/lib/game/openings";
@@ -222,7 +223,7 @@ export function applyLoadout(
   const techListed = sum(
     techs.map((tech) => getTechPrice(tech, { ...loadout, techs: [] })),
   );
-  const priceOf = (center: TowerUpgrade["center"]) =>
+  const priceOf = (center: Center) =>
     sum(
       towerUpgrades
         .filter((upgrade) => upgrade.center === center)
@@ -251,9 +252,9 @@ export function applyLoadout(
         amount: sum(reinforcements.map((reinforcement) => reinforcement.cost)),
       },
       { label: "Items", amount: sum(items.map((item) => item.cost ?? 0)) },
-      { label: "Research Center", amount: priceOf("research") },
+      { label: CENTER_NAMES.research, amount: priceOf("research") },
       {
-        label: "Command Center",
+        label: CENTER_NAMES.command,
         detail: "one round",
         amount: priceOf("command"),
       },

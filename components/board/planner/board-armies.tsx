@@ -12,10 +12,11 @@ import {
 import { MinusIcon, PlusIcon } from "@/components/ui/icons";
 import { RunningNumber } from "@/components/ui/running-number";
 import { StepButton } from "@/components/ui/step-button";
-import { firstOf, timesOf, isTowerUpgrade } from "@/lib/board/army-purchases";
+import { isTowerUpgrade, timesOf } from "@/lib/board/army-purchases";
 import { SIDES, type Army, type Side } from "@/lib/board/layout";
 import { changesReach } from "@/lib/board/reach";
 import type { ArmyPurchase } from "@/lib/board/types";
+import { canStand, CENTER_NAMES, firstOf } from "@/lib/game/centers";
 import { artOf } from "@/lib/game/icon-art";
 
 /** What is said of each army, and the colour of its counts. */
@@ -39,16 +40,11 @@ const SHELVES: { label: string; holds: (purchase: ArmyPurchase) => boolean }[] =
       label: "Reinforcement Cards",
       holds: (purchase) => !isTowerUpgrade(purchase),
     },
-    {
-      label: "Research Center",
-      holds: (purchase) =>
-        isTowerUpgrade(purchase) && purchase.center === "research",
-    },
-    {
-      label: "Command Center",
-      holds: (purchase) =>
-        isTowerUpgrade(purchase) && purchase.center === "command",
-    },
+    ...(["research", "command"] as const).map((center) => ({
+      label: CENTER_NAMES[center],
+      holds: (purchase: ArmyPurchase) =>
+        isTowerUpgrade(purchase) && purchase.center === center,
+    })),
   ];
 
 /** The metres a purchase adds to the range of every unit it reaches. */
@@ -251,7 +247,8 @@ function ArmySide({ side, purchases, taken, onChange }: ArmySideProps) {
                   const times = taken[purchase.id] ?? 0;
                   const first = firstOf(purchase.id);
                   const waits =
-                    first !== undefined && times === 0 && !(taken[first] > 0);
+                    times === 0 &&
+                    !canStand(purchase.id, (id) => taken[id] > 0);
 
                   return (
                     <PurchaseRow

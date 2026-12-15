@@ -1,18 +1,6 @@
 import type { ArmyPurchase } from "@/lib/board/types";
 import type { TowerUpgrade } from "@/lib/game/tower-upgrades";
-import towerUpgrades from "../../data/centers.json" with { type: "json" };
-
-/** Each tower upgrade that is bought after another, with the one it is bought after. */
-const NEEDS = new Map(
-  (towerUpgrades as { id: string; after?: string }[]).flatMap(
-    ({ id, after }) => (after ? [[id, after] as const] : []),
-  ),
-);
-
-/** The tower upgrade that has to be bought before this one: the I that a II needs. */
-export function firstOf(id: string): string | undefined {
-  return NEEDS.get(id);
-}
+import { canStand } from "../game/centers.ts";
 
 /**
  * What an army has bought, by the id of each purchase, without what it could
@@ -21,16 +9,10 @@ export function firstOf(id: string): string | undefined {
 export function withoutOrphans(
   purchases: Record<string, number>,
 ): Record<string, number> {
-  const stands = (id: string): boolean => {
-    const first = firstOf(id);
-
-    return (
-      first === undefined || ((purchases[first] ?? 0) > 0 && stands(first))
-    );
-  };
+  const isBought = (id: string) => (purchases[id] ?? 0) > 0;
 
   return Object.fromEntries(
-    Object.entries(purchases).filter(([id]) => stands(id)),
+    Object.entries(purchases).filter(([id]) => canStand(id, isBought)),
   );
 }
 
@@ -45,7 +27,7 @@ export function isTowerUpgrade(
  * The most times one army purchase can be taken on the board. The game sets no
  * limit to a card it offers again. This one keeps the count to one digit.
  */
-export const MOST_TIMES = 9;
+const MOST_TIMES = 9;
 
 /** How many times an army purchase can be taken. */
 export function timesOf(purchase: ArmyPurchase): number {

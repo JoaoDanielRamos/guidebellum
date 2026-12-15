@@ -5,6 +5,7 @@ import { CostIcon } from "@/components/ui/icons";
 import { LABEL } from "@/components/ui/labels";
 import { Tooltip } from "@/components/ui/tooltip";
 import { catalog } from "@/lib/board/boards";
+import { CENTER_NAMES } from "@/lib/game/centers";
 import { artOf } from "@/lib/game/icon-art";
 import { items } from "@/lib/game/items";
 import { reinforcements } from "@/lib/game/reinforcements";
@@ -79,8 +80,8 @@ const KINDS = {
   power: { name: "Battlefield Power", tone: "text-sky" },
   support: { name: "Support", tone: "text-sky" },
   army: { name: "Army Upgrade", tone: "text-credit-soft" },
-  research: { name: "Research Center", tone: "text-credit-soft" },
-  command: { name: "Command Center", tone: "text-credit-soft" },
+  research: { name: CENTER_NAMES.research, tone: "text-credit-soft" },
+  command: { name: CENTER_NAMES.command, tone: "text-credit-soft" },
   unit: { name: "Unit Card", tone: "text-ice" },
   equipment: { name: "Equipment", tone: "text-ice" },
 };
