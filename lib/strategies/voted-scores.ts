@@ -5,13 +5,12 @@
  * the score from before it.
  */
 
+import { KEPT_FOR } from "../site/kept.ts";
+
 const KEY = "gb_voted_scores";
 
-/**
- * How old an answer about scores can be: the minute the host keeps it, and
- * the five more in which it may still hand it out while it asks again.
- */
-const LIFE = 6 * 60 * 1000;
+/** How old an answer about scores can be, in milliseconds. */
+const LIFE = KEPT_FOR * 1000;
 
 type Kept = Record<string, { score: number; at: number }>;
 
