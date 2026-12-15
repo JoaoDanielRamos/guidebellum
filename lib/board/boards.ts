@@ -14,7 +14,12 @@ import type {
   Building,
 } from "@/lib/board/types";
 import { getUnitItems } from "@/lib/game/items";
-import { lineups, specialists, type Specialist } from "@/lib/game/openings";
+import {
+  lineupName,
+  lineups,
+  specialists,
+  type Specialist,
+} from "@/lib/game/openings";
 import {
   getArmyReinforcements,
   getUnitReinforcements,
@@ -110,7 +115,7 @@ export const yourPlanLineups: YourPlanLineup[] = lineups.map(
       id,
       hp,
       squads: listed,
-      name: listed.map(({ unit, count }) => `${count} ${unit}`).join(", "),
+      name: lineupName(listed),
     };
   },
 );
