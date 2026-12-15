@@ -4,10 +4,10 @@ import { BoardPicker, Opener, Price } from "@/components/board-picker";
 import { MinusIcon, PlusIcon } from "@/components/icons";
 import { RunningNumber } from "@/components/running-number";
 import { StepButton } from "@/components/step-button";
-import { firstOf } from "@/lib/army-picks";
-import type { ArmyUpgrade } from "@/lib/boards";
-import { timesOf, type Army, type Side } from "@/lib/placement";
-import { changesReach } from "@/lib/reach";
+import { firstOf } from "@/lib/board/army-picks";
+import type { ArmyUpgrade } from "@/lib/board/boards";
+import { timesOf, type Army, type Side } from "@/lib/board/placement";
+import { changesReach } from "@/lib/board/reach";
 
 const SIDES: {
   side: Side;

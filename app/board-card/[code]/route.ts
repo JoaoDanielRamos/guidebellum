@@ -1,8 +1,8 @@
-import { cardPage } from "@/lib/board-card";
-import { boardAddress } from "@/lib/board-code";
-import { INVITATION } from "@/lib/board-headline";
-import { pictureAddress, previewOf } from "@/lib/board-preview";
-import { writeLayout } from "@/lib/placement";
+import { cardPage } from "@/lib/board/card";
+import { boardAddress } from "@/lib/board/code";
+import { INVITATION } from "@/lib/board/headline";
+import { writeLayout } from "@/lib/board/placement";
+import { pictureAddress, previewOf } from "@/lib/board/preview";
 import { SHARED, SITE_URL } from "@/lib/site";
 
 /**

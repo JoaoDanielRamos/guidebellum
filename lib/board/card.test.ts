@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cardPage } from "./board-card.ts";
+import { cardPage } from "./card.ts";
 
 const CARD = {
   title: "2v2 Compact Board | Guidebellum",

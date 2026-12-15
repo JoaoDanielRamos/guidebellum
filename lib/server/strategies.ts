@@ -3,7 +3,7 @@ import "server-only";
 import { sql, type SQL } from "drizzle-orm";
 
 import { USERNAME } from "../account-rules.ts";
-import type { CodeTables } from "../board-code.ts";
+import type { CodeTables } from "../board/code.ts";
 import {
   DAILY_CAP,
   PAGE_SIZE,

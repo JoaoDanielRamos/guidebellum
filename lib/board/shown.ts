@@ -1,6 +1,6 @@
 /**
  * Which layout the board page shows, and what its address then needs. The
- * rules `lib/saved-layout.ts` goes by, apart from the browser it reads.
+ * rules `lib/board/saved-layout.ts` goes by, apart from the browser it reads.
  */
 
 /** Where a layout can come from. */

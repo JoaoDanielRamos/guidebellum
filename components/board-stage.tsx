@@ -9,7 +9,7 @@ import {
 } from "react";
 import { ChevronDownIcon } from "@/components/icons";
 import { RunningNumber } from "@/components/running-number";
-import type { Area, BoardUnit, Seat, Square, Tower } from "@/lib/boards";
+import type { Area, BoardUnit, Seat, Square, Tower } from "@/lib/board/boards";
 import {
   contains,
   footprintOf,
@@ -21,8 +21,8 @@ import {
   type Side,
   type Squad,
   type Standing,
-} from "@/lib/placement";
-import { AGAINST, ringsOf, type Reach } from "@/lib/reach";
+} from "@/lib/board/placement";
+import { AGAINST, ringsOf, type Reach } from "@/lib/board/reach";
 
 /** The two core buildings, by the names the game gives them. */
 const TOWERS = {

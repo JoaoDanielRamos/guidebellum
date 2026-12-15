@@ -1,4 +1,4 @@
-import centers from "../data/centers.json" with { type: "json" };
+import centers from "../../data/centers.json" with { type: "json" };
 
 /** Each upgrade that is bought after another, with the one it is bought after. */
 const NEEDS = new Map(

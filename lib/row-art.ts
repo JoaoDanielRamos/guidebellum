@@ -1,5 +1,5 @@
-import { THUMB } from "@/lib/board-preview";
-import { boards } from "@/lib/boards";
+import { boards } from "@/lib/board/boards";
+import { THUMB } from "@/lib/board/preview";
 import { specialists } from "@/lib/game/openings";
 import { units } from "@/lib/game/units";
 import type { RowArt } from "@/lib/strategy-list";

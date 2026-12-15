@@ -2,11 +2,11 @@ import type { ReactNode } from "react";
 import { Artwork } from "@/components/artwork";
 import { CostIcon } from "@/components/icons";
 import { PickSquare } from "@/components/recommended-cards";
-import { buildings, catalog } from "@/lib/boards";
+import { buildings, catalog } from "@/lib/board/boards";
+import type { Built } from "@/lib/board/placement";
 import { centerUpgrades } from "@/lib/game/centers";
 import { items } from "@/lib/game/items";
 import { upgrades } from "@/lib/game/upgrades";
-import type { Built } from "@/lib/placement";
 import type { StrategyParts, UnitLine } from "@/lib/strategy-parts";
 
 const LABEL = "font-display text-xs tracking-[0.12em] uppercase";

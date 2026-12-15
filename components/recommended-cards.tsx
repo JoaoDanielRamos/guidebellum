@@ -3,7 +3,7 @@ import { Artwork } from "@/components/artwork";
 import { Frame } from "@/components/frame";
 import { CostIcon } from "@/components/icons";
 import { Tooltip } from "@/components/tooltip";
-import { catalog } from "@/lib/boards";
+import { catalog } from "@/lib/board/boards";
 import { centerUpgrades } from "@/lib/game/centers";
 import { items } from "@/lib/game/items";
 import { upgrades } from "@/lib/game/upgrades";

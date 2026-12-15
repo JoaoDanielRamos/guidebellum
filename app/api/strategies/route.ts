@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { thumbAddress } from "@/lib/board-preview";
+import { thumbAddress } from "@/lib/board/preview";
 import { patch } from "@/lib/game/patch";
 import { db } from "@/lib/server/db";
 import { KEPT, NOT_KEPT } from "@/lib/server/kept";

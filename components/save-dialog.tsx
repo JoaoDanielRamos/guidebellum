@@ -16,8 +16,8 @@ import { TextField } from "@/components/text-field";
 import { withNext } from "@/lib/account-rules";
 import { track } from "@/lib/analytics";
 import { FAILED } from "@/lib/auth-client";
-import type { PlanSpecialist } from "@/lib/boards";
-import type { Plan } from "@/lib/placement";
+import type { PlanSpecialist } from "@/lib/board/boards";
+import type { Plan } from "@/lib/board/placement";
 import {
   checkWords,
   comesWithBoard,

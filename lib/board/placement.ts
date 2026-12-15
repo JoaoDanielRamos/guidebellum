@@ -6,7 +6,7 @@ import type {
   Building,
   Seat,
   Square,
-} from "@/lib/boards";
+} from "@/lib/board/boards";
 
 /** One squad set down on a board, named by its top left square. */
 export type Squad = Square & {

@@ -77,7 +77,7 @@ const most = (bits: number) => 2 ** bits - 1;
 /**
  * What a code has room for: how many names each list can hold before there
  * is no number for the next, and the most a level, a board's side or a count
- * can be. See `lib/board-guard.ts`.
+ * can be. See `lib/board/guard.ts`.
  */
 export const ROOM = {
   boards: 2 ** BITS.board,

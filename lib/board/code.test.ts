@@ -8,8 +8,8 @@ import {
   packLayout,
   unpackLayout,
   type CodeTables,
-} from "./board-code.ts";
-import { KNOWN } from "./board-guard.ts";
+} from "./code.ts";
+import { KNOWN } from "./guard.ts";
 import {
   NO_ARMIES,
   NO_PLAN,
@@ -21,7 +21,7 @@ import {
 } from "./placement.ts";
 
 const tables: CodeTables = JSON.parse(
-  readFileSync(new URL("../data/board-codes.json", import.meta.url), "utf8"),
+  readFileSync(new URL("../../data/board-codes.json", import.meta.url), "utf8"),
 );
 
 /** A layout as its keys and values alone, so one with `level: undefined` equals one with no level. */

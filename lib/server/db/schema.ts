@@ -16,7 +16,7 @@ import {
   type ExtraConfigColumn,
 } from "drizzle-orm/pg-core";
 
-import { MAX_CODE } from "../../board-code.ts";
+import { MAX_CODE } from "../../board/code.ts";
 import { TOPICS } from "../../contact-rules.ts";
 
 const moment = (name: string) => timestamp(name, { withTimezone: true });

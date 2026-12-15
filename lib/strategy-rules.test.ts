@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { packLayout, unpackLayout, type CodeTables } from "./board-code.ts";
-import { EVERY_PART } from "./every-part.ts";
+import { packLayout, unpackLayout, type CodeTables } from "./board/code.ts";
+import { EVERY_PART } from "./board/every-part.ts";
 import {
   canTakePart,
   checkWords,

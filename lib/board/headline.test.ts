@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { described, headline } from "./board-headline.ts";
+import { described, headline } from "./headline.ts";
 
 test("a shared board is called by its board's name alone", () => {
   assert.equal(headline("1v1"), "1v1 Board");

@@ -1,8 +1,8 @@
 import { BoardOption } from "@/components/board-option";
 import { SwapIcon } from "@/components/icons";
 import { StepButton } from "@/components/step-button";
-import type { Building } from "@/lib/boards";
-import type { Built, Side } from "@/lib/placement";
+import type { Building } from "@/lib/board/boards";
+import type { Built, Side } from "@/lib/board/placement";
 
 const SIDES: { side: Side; label: string; name: string; tone: string }[] = [
   { side: "yours", label: "Yours", name: "Your buildings", tone: "text-white" },

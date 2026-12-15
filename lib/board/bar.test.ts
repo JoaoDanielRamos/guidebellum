@@ -6,7 +6,7 @@ import {
   roomBeside,
   ROW,
   TILE_GAP,
-} from "./board-bar.ts";
+} from "./bar.ts";
 
 /** How many pixels the widest row of a bar takes. */
 function widest({ size, across }: ReturnType<typeof barOf>): number {

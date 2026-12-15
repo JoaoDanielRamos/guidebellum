@@ -1,14 +1,14 @@
 import codes from "@/data/board-codes.json";
-import { unpackLayout, type CodeTables } from "@/lib/board-code";
-import { faultIn, outgrown } from "@/lib/board-guard";
-import { boards, buildings, catalog } from "@/lib/boards";
-import { EVERY_PART, lostParts, PARTS } from "@/lib/every-part";
+import { boards, buildings, catalog } from "@/lib/board/boards";
+import { unpackLayout, type CodeTables } from "@/lib/board/code";
+import { EVERY_PART, lostParts, PARTS } from "@/lib/board/every-part";
+import { faultIn, outgrown } from "@/lib/board/guard";
+import { readLayout, timesOf, writeLayout } from "@/lib/board/placement";
 import { centerUpgrades } from "@/lib/game/centers";
 import { items } from "@/lib/game/items";
 import { lineups, specialists } from "@/lib/game/openings";
 import { units } from "@/lib/game/units";
 import { upgrades } from "@/lib/game/upgrades";
-import { readLayout, timesOf, writeLayout } from "@/lib/placement";
 
 /** The names a board's code stands for, by their place. See `CodeTables`. */
 export const tables: CodeTables = codes;

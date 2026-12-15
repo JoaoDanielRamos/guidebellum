@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { shownOf, stepFor } from "./board-shown.ts";
+import { shownOf, stepFor } from "./shown.ts";
 
 const FRIENDS = "1v1/solo/crawler.12.40";
 const MINE = "1v1/solo/fang.20.50";

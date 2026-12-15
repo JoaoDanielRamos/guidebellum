@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { packLayout, unpackLayout, type CodeTables } from "./board-code.ts";
+import { packLayout, unpackLayout, type CodeTables } from "./code.ts";
 import {
   EVERY_PART,
   lostParts,
@@ -12,7 +12,7 @@ import {
 import type { Layout } from "./placement.ts";
 
 const tables: CodeTables = JSON.parse(
-  readFileSync(new URL("../data/board-codes.json", import.meta.url), "utf8"),
+  readFileSync(new URL("../../data/board-codes.json", import.meta.url), "utf8"),
 );
 
 test("the every-part board reads back to its own code", () => {

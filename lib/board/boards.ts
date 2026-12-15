@@ -1,5 +1,12 @@
 import boardsData from "@/data/boards.json";
 import {
+  REVERSED,
+  STARTING,
+  UNBUILT,
+  type Catalog,
+} from "@/lib/board/placement";
+import { changesReach } from "@/lib/board/reach";
+import {
   centerUpgrades,
   getCenterUpgrades,
   type CenterUpgrade,
@@ -13,13 +20,6 @@ import {
   upgrades,
   type Upgrade,
 } from "@/lib/game/upgrades";
-import {
-  REVERSED,
-  STARTING,
-  UNBUILT,
-  type Catalog,
-} from "@/lib/placement";
-import { changesReach } from "@/lib/reach";
 
 /** One square of the deployment grid. Row 0 is the far edge of the enemy's field. */
 export type Square = { column: number; row: number };

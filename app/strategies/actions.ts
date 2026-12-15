@@ -1,7 +1,7 @@
 "use server";
 
 import { updateTag } from "next/cache";
-import { tables } from "@/lib/board-tables";
+import { tables } from "@/lib/board/tables";
 import { strategyTag } from "@/lib/cache-tags";
 import { patch } from "@/lib/game/patch";
 import { db } from "@/lib/server/db";

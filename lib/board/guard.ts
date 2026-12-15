@@ -3,14 +3,14 @@ import {
   ROOM,
   unpackLayout,
   type CodeTables,
-} from "./board-code.ts";
+} from "./code.ts";
 import { writeLayout } from "./placement.ts";
 
 /**
  * What stops the build before a link could come to mean another board: the
  * lists a code is read with must name all the game has and keep every name
  * in its place, and the game must not have grown past what a code can say.
- * `lib/board-tables.ts` runs both checks on the game's data.
+ * `lib/board/tables.ts` runs both checks on the game's data.
  */
 
 /**
@@ -144,11 +144,11 @@ export function faultIn(
     const now = markOf(names.slice(0, count));
 
     if (now !== mark) {
-      return `The first ${count} names of ${list} in data/board-codes.json are not the ones the site's links were made with: one was moved, removed or put in the middle, and links people have shared now open other boards. Put the list back as it was and add new names at its end. If the game only renamed something and its new name is in the old one's place, the list is right, and its mark in SEALED in lib/board-guard.ts becomes "${now}".`;
+      return `The first ${count} names of ${list} in data/board-codes.json are not the ones the site's links were made with: one was moved, removed or put in the middle, and links people have shared now open other boards. Put the list back as it was and add new names at its end. If the game only renamed something and its new name is in the old one's place, the list is right, and its mark in SEALED in lib/board/guard.ts becomes "${now}".`;
     }
 
     if (names.length > count) {
-      return `data/board-codes.json has ${names.length} names in ${list} and SEALED in lib/board-guard.ts holds the first ${count} in place. Until the new ones are sealed too, they could change places and nothing would notice. If they were added at the end, set ${list} in SEALED to [${names.length}, "${markOf(names)}"].`;
+      return `data/board-codes.json has ${names.length} names in ${list} and SEALED in lib/board/guard.ts holds the first ${count} in place. Until the new ones are sealed too, they could change places and nothing would notice. If they were added at the end, set ${list} in SEALED to [${names.length}, "${markOf(names)}"].`;
     }
   }
 
@@ -157,7 +157,7 @@ export function faultIn(
     const now = read ? writeLayout(read) : "nothing";
 
     if (now !== text || (read && packLayout(read, tables) !== code)) {
-      return `The board code "${code}" no longer stands for "${text}": it reads as "${now}". The way a code is written changed, and links people have shared now open other boards. If the game only renamed something, change the text kept with the code in lib/board-guard.ts.`;
+      return `The board code "${code}" no longer stands for "${text}": it reads as "${now}". The way a code is written changed, and links people have shared now open other boards. If the game only renamed something, change the text kept with the code in lib/board/guard.ts.`;
     }
   }
 
@@ -203,6 +203,6 @@ export function outgrown(sizes: Sizes): string | undefined {
   const over = parts.find(([has, room]) => has > room);
 
   return over
-    ? `The game now has ${over[2]} and a board code has room for ${over[1]}. It needs a new format beside this one in lib/board-code.ts.`
+    ? `The game now has ${over[2]} and a board code has room for ${over[1]}. It needs a new format beside this one in lib/board/code.ts.`
     : undefined;
 }

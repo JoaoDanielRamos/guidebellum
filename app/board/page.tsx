@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { BoardPlanner } from "@/components/board-planner";
-import { tables } from "@/lib/board-tables";
 import {
   armyUpgrades,
   boards,
@@ -10,7 +9,8 @@ import {
   planLineups,
   planSpecialists,
   SQUARE,
-} from "@/lib/boards";
+} from "@/lib/board/boards";
+import { tables } from "@/lib/board/tables";
 import { patch } from "@/lib/game/patch";
 import { levels } from "@/lib/game/units";
 

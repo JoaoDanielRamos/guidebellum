@@ -1,5 +1,5 @@
-import type { BoardUnit, Seat } from "@/lib/boards";
-import type { Part } from "./every-part.ts";
+import type { BoardUnit, Seat } from "@/lib/board/boards";
+import type { Part } from "./board/every-part.ts";
 import {
   isStarting,
   sideOf,
@@ -7,7 +7,7 @@ import {
   type Layout,
   type Side,
   type Squad,
-} from "./placement.ts";
+} from "./board/placement.ts";
 
 /** One unit of an army: its squads counted, and what all of them share. */
 export type UnitLine = {
@@ -206,7 +206,7 @@ export function rowPartsOf(parts: StrategyParts): RowParts {
 }
 
 /**
- * The parts a strategy has nothing in, by the names `lib/every-part.ts`
+ * The parts a strategy has nothing in, by the names `lib/board/every-part.ts`
  * gives them. The board with one of everything has to come out with none.
  */
 export function missingParts(parts: StrategyParts): Part[] {

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { asOneBoardPage } from "./board-visits.ts";
+import { asOneBoardPage } from "./visits.ts";
 
 const SITE = "https://www.guidebellum.com";
 

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import type { BoardUnit } from "@/lib/boards";
+import type { BoardUnit } from "@/lib/board/boards";
 import {
   NO_PLAN,
   readLayout,
@@ -11,7 +11,7 @@ import {
 } from "./placement.ts";
 
 const { boards, buildings }: Pick<Catalog, "boards" | "buildings"> = JSON.parse(
-  readFileSync(new URL("../data/boards.json", import.meta.url), "utf8"),
+  readFileSync(new URL("../../data/boards.json", import.meta.url), "utf8"),
 );
 
 /** A Crawler as far as a layout's text goes: its name and the squares a squad takes up. */

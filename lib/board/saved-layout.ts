@@ -4,9 +4,9 @@ import {
   codeIn,
   unpackLayout,
   type CodeTables,
-} from "@/lib/board-code";
-import { shownOf, stepFor } from "@/lib/board-shown";
-import { writeLayout } from "@/lib/placement";
+} from "@/lib/board/code";
+import { writeLayout } from "@/lib/board/placement";
+import { shownOf, stepFor } from "@/lib/board/shown";
 
 const KEY = "guidebellum.board";
 const listeners = new Set<() => void>();

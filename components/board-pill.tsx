@@ -5,8 +5,8 @@ import { Fragment, useState, type ReactNode } from "react";
 import { frameStyles } from "@/components/frame";
 import { CostIcon, GameIcon } from "@/components/icons";
 import { RunningNumber } from "@/components/running-number";
-import type { Side } from "@/lib/placement";
-import { AGAINST, ringsOf, type Reach } from "@/lib/reach";
+import type { Side } from "@/lib/board/placement";
+import { AGAINST, ringsOf, type Reach } from "@/lib/board/reach";
 
 export type PillSubject = {
   /** Different whenever anything the pill shows is. */

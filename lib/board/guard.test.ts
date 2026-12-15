@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { packLayout, unpackLayout, type CodeTables } from "./board-code.ts";
-import { faultIn, KNOWN, outgrown, SEALED } from "./board-guard.ts";
+import { packLayout, unpackLayout, type CodeTables } from "./code.ts";
+import { faultIn, KNOWN, outgrown, SEALED } from "./guard.ts";
 import { writeLayout } from "./placement.ts";
 
 const tables: CodeTables = JSON.parse(
-  readFileSync(new URL("../data/board-codes.json", import.meta.url), "utf8"),
+  readFileSync(new URL("../../data/board-codes.json", import.meta.url), "utf8"),
 );
 
 const there = (code: string) => unpackLayout(code, tables);

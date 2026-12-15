@@ -1,5 +1,5 @@
-import boardsData from "../data/boards.json" with { type: "json" };
-import type { Board } from "@/lib/boards";
+import type { Board } from "@/lib/board/boards";
+import boardsData from "../../data/boards.json" with { type: "json" };
 import {
   isStarting,
   sideOf,

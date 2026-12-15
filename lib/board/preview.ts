@@ -1,13 +1,13 @@
-import { unpackLayout } from "@/lib/board-code";
-import { described, headline } from "@/lib/board-headline";
-import { tables } from "@/lib/board-tables";
-import { catalog, type Board, type Seat } from "@/lib/boards";
+import { catalog, type Board, type Seat } from "@/lib/board/boards";
+import { unpackLayout } from "@/lib/board/code";
+import { described, headline } from "@/lib/board/headline";
 import {
   readLayout,
   sideOf,
   writeLayout,
   type Layout,
-} from "@/lib/placement";
+} from "@/lib/board/placement";
+import { tables } from "@/lib/board/tables";
 
 /**
  * Which look the picture of a shared board has. It is part of the picture's

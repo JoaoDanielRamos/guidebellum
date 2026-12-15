@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { LOOK, pictureAddress, previewOf } from "@/lib/board-preview";
+import { LOOK, pictureAddress, previewOf } from "@/lib/board/preview";
 import { fonts } from "./files";
 import { drawn, HEIGHT, WIDTH } from "./picture";
 

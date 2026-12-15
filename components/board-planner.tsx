@@ -26,8 +26,7 @@ import {
   type SaveMode,
 } from "@/components/save-dialog";
 import { track } from "@/lib/analytics";
-import { withoutOrphans } from "@/lib/army-picks";
-import { boardAddress, packLayout, type CodeTables } from "@/lib/board-code";
+import { withoutOrphans } from "@/lib/board/army-picks";
 import type {
   ArmyUpgrade,
   Board,
@@ -38,8 +37,8 @@ import type {
   PlanSpecialist,
   Seat,
   Square,
-} from "@/lib/boards";
-import type { Level } from "@/lib/game/units";
+} from "@/lib/board/boards";
+import { boardAddress, packLayout, type CodeTables } from "@/lib/board/code";
 import {
   areasOf,
   carried,
@@ -65,14 +64,15 @@ import {
   type Shift,
   type Side,
   type Squad,
-} from "@/lib/placement";
-import { ringsOf, squadReach, type Reach } from "@/lib/reach";
+} from "@/lib/board/placement";
+import { ringsOf, squadReach, type Reach } from "@/lib/board/reach";
 import {
   saveLayoutText,
   showInAddress,
   useIsLive,
   useLayoutText,
-} from "@/lib/saved-layout";
+} from "@/lib/board/saved-layout";
+import type { Level } from "@/lib/game/units";
 import { useSignedInHint } from "@/lib/signed-in-hint";
 import { supplyOf } from "@/lib/strategy-parts";
 import { isStrategyId, NO_SQUADS } from "@/lib/strategy-rules";

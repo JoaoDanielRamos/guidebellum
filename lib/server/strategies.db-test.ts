@@ -5,8 +5,8 @@ import { eq, sql } from "drizzle-orm";
 
 import { readFileSync } from "node:fs";
 
-import type { CodeTables } from "../board-code.ts";
-import { EVERY_PART } from "../every-part.ts";
+import type { CodeTables } from "../board/code.ts";
+import { EVERY_PART } from "../board/every-part.ts";
 import { PAGE_SIZE, type ListQuery } from "../strategy-rules.ts";
 import { strategies, users } from "./db/schema.ts";
 import { testDb } from "./db/test-db.ts";

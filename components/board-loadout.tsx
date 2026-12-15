@@ -5,9 +5,9 @@ import { BoardPicker, Opener, Price } from "@/components/board-picker";
 import { MinusIcon, PlusIcon } from "@/components/icons";
 import { StepButton } from "@/components/step-button";
 import { Tooltip } from "@/components/tooltip";
-import type { BoardUnit } from "@/lib/boards";
-import type { Kit, Side } from "@/lib/placement";
-import { changesReach } from "@/lib/reach";
+import type { BoardUnit } from "@/lib/board/boards";
+import type { Kit, Side } from "@/lib/board/placement";
+import { changesReach } from "@/lib/board/reach";
 
 type GroupProps = {
   label: string;

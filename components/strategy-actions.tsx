@@ -14,8 +14,8 @@ import {
 } from "@/components/popover-menu";
 import { SaveDialog, type SavedBoard } from "@/components/save-dialog";
 import { withNext } from "@/lib/account-rules";
-import { boardAddress } from "@/lib/board-code";
-import type { Plan } from "@/lib/placement";
+import { boardAddress } from "@/lib/board/code";
+import type { Plan } from "@/lib/board/placement";
 
 /**
  * A strategy's score with the arrows to vote on it, beside its title. The

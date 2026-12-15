@@ -1,10 +1,10 @@
-import { unpackLayout } from "@/lib/board-code";
-import { tables } from "@/lib/board-tables";
-import { catalog, type Board, type Seat } from "@/lib/boards";
-import { EVERY_PART } from "@/lib/every-part";
+import { catalog, type Board, type Seat } from "@/lib/board/boards";
+import { unpackLayout } from "@/lib/board/code";
+import { EVERY_PART } from "@/lib/board/every-part";
+import { readLayout, writeLayout, type Layout } from "@/lib/board/placement";
+import { tables } from "@/lib/board/tables";
 import { centerUpgrades } from "@/lib/game/centers";
 import { upgrades } from "@/lib/game/upgrades";
-import { readLayout, writeLayout, type Layout } from "@/lib/placement";
 import {
   missingParts,
   partsOf,

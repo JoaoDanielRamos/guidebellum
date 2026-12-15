@@ -5,8 +5,7 @@ import {
   roomBeside,
   ROW,
   TILE_GAP,
-} from "@/lib/board-bar";
-import { THUMB, type Preview } from "@/lib/board-preview";
+} from "@/lib/board/bar";
 import {
   boardUnits,
   buildings,
@@ -14,7 +13,7 @@ import {
   type Area,
   type BoardUnit,
   type Seat,
-} from "@/lib/boards";
+} from "@/lib/board/boards";
 import {
   footprintOf,
   sideOf,
@@ -22,7 +21,8 @@ import {
   type Side,
   type Squad,
   type Standing,
-} from "@/lib/placement";
+} from "@/lib/board/placement";
+import { THUMB, type Preview } from "@/lib/board/preview";
 import { isEnemyUntouched } from "@/lib/strategy-parts";
 import { picture } from "./files";
 
