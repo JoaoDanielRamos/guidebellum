@@ -13,7 +13,7 @@ import { maskEmail, withNext } from "@/lib/accounts/rules";
 import { useSignedInHint } from "@/lib/accounts/signed-in-hint";
 import { track } from "@/lib/site/analytics";
 import { MESSAGE_MAX, type Topic } from "@/lib/site/contact-rules";
-import { lengthOf } from "@/lib/strategies/rules";
+import { lengthOf } from "@/lib/site/text";
 import { sendContactMessage } from "./actions";
 
 const CHOICES: [Topic, string][] = [

@@ -13,6 +13,7 @@ import { withNext } from "@/lib/accounts/rules";
 import type { YourPlanSpecialist } from "@/lib/board/boards";
 import type { YourPlan } from "@/lib/board/layout";
 import { track } from "@/lib/site/analytics";
+import { lengthOf } from "@/lib/site/text";
 import {
   publishStrategy,
   updateStrategy,
@@ -22,7 +23,6 @@ import {
   checkTitleAndDescription,
   comesWithBoard,
   DESCRIPTION_MAX,
-  lengthOf,
   TITLE,
   type TitleAndDescription,
 } from "@/lib/strategies/rules";

@@ -9,7 +9,7 @@ import {
   SIGNED_OUT_HOURLY,
   type Topic,
 } from "../site/contact-rules.ts";
-import { newId } from "../strategies/rules.ts";
+import { newId } from "../site/ids.ts";
 import type { Database } from "./db/index.ts";
 import { withNewId, type Handle } from "./db/new-row.ts";
 import { told } from "./db/told.ts";

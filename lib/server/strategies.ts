@@ -11,11 +11,11 @@ import {
   decodeCursor,
   encodeCursor,
   isStrategyId,
-  newId,
   readBoard,
   type ListQuery,
   type TitleAndDescription,
 } from "../strategies/rules.ts";
+import { newId } from "../site/ids.ts";
 import type { Database } from "./db/index.ts";
 import { withNewId, type Handle } from "./db/new-row.ts";
 import { told, toldExactly } from "./db/told.ts";

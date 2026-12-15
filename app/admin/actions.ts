@@ -22,12 +22,9 @@ import {
   strategiesOf,
 } from "@/lib/server/users";
 import { MESSAGE_MAX } from "@/lib/site/contact-rules";
+import { cleanText, lengthOf } from "@/lib/site/text";
 import { strategyTag } from "@/lib/strategies/cache-tags";
-import {
-  cleanDescription,
-  isStrategyId,
-  lengthOf,
-} from "@/lib/strategies/rules";
+import { isStrategyId } from "@/lib/strategies/rules";
 
 /**
  * What the site's owner does on the Admin page. Every action here begins by
@@ -194,7 +191,7 @@ export async function replyToMessage(
   await requireOwner();
   if (typeof messageId !== "string" || typeof body !== "string") return FAILED;
 
-  const answer = cleanDescription(body);
+  const answer = cleanText(body);
   if (!answer) return { error: "Write your reply first." };
   if (lengthOf(answer) > MESSAGE_MAX) {
     return { error: "Up to 2,000 characters." };

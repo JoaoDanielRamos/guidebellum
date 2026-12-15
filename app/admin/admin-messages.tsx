@@ -16,7 +16,7 @@ import { TextArea } from "@/components/ui/text-area";
 import { TimeAgo } from "@/components/ui/time-ago";
 import type { ListedMessage } from "@/lib/server/messages";
 import { MESSAGE_MAX, type Topic } from "@/lib/site/contact-rules";
-import { lengthOf } from "@/lib/strategies/rules";
+import { lengthOf } from "@/lib/site/text";
 
 const TOPICS: Record<Topic, string> = {
   verified: "Verified badge",

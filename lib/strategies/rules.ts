@@ -14,6 +14,8 @@ import {
   unpackLayout,
   type CodeTables,
 } from "../board/code.ts";
+import { isId } from "../site/ids.ts";
+import { cleanLine, cleanText, lengthOf } from "../site/text.ts";
 
 export const TITLE = { min: 3, max: 80 };
 
@@ -48,41 +50,6 @@ export function isVote(value: unknown): value is Vote {
   return value === 1 || value === -1 || value === 0;
 }
 
-/**
- * How long a text is, as the database counts it: by character, where an
- * emoji is one and not the two that a string's own length makes of it.
- */
-export function lengthOf(text: string): number {
-  return Array.from(text).length;
-}
-
-/**
- * Marks that turn the text around them to run the other way. Left in, one
- * could reach past the words it came with on a page.
- */
-const TURNS = /[‪-‮⁦-⁩]/g;
-
-/** A title is one line: every run of blanks and of what is no text is one space. */
-function cleanTitle(title: string): string {
-  return title
-    .replace(TURNS, "")
-    .replace(/[\p{Cc}\s]+/gu, " ")
-    .trim();
-}
-
-/**
- * A description keeps its line breaks, however they were sent, and its tabs.
- * Whatever else is no text is taken out: the database refuses some of it.
- * A message to the site is cleaned the same way.
- */
-export function cleanDescription(description: string): string {
-  return description
-    .replace(/\r\n?/g, "\n")
-    .replace(TURNS, "")
-    .replace(/[^\P{Cc}\n\t]/gu, "")
-    .trim();
-}
-
 /** A strategy's title and description, as its author typed them. */
 export type TitleAndDescription = { title: string; description: string };
 
@@ -99,7 +66,7 @@ export function checkTitleAndDescription(
 ): CheckedTitleAndDescription {
   const tooLong = `Up to ${DESCRIPTION_MAX.toLocaleString("en-US")} characters.`;
 
-  const title = typeof input?.title === "string" ? cleanTitle(input.title) : "";
+  const title = typeof input?.title === "string" ? cleanLine(input.title) : "";
   const size = lengthOf(title);
   if (size < TITLE.min || size > TITLE.max) {
     return {
@@ -114,7 +81,7 @@ export function checkTitleAndDescription(
   if (typeof sent !== "string") {
     return { ok: false, field: "description", message: tooLong };
   }
-  const description = cleanDescription(sent);
+  const description = cleanText(sent);
   if (lengthOf(description) > DESCRIPTION_MAX) {
     return { ok: false, field: "description", message: tooLong };
   }
@@ -202,21 +169,9 @@ export function canTakePart(user: {
   return user.emailVerified ? "ok" : "unconfirmed";
 }
 
-const ID_LENGTH = 10;
-const ID_CHARACTERS =
-  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-const ID = /^[A-Za-z0-9]{10}$/;
-
-/**
- * A byte below this picks every character equally often: it is the largest
- * multiple of their number that a byte can reach. The few bytes from it up
- * are thrown away, or the first characters would come up more than the rest.
- */
-const ID_FAIR = 256 - (256 % ID_CHARACTERS.length);
-
 /** Whether a text is shaped like a strategy's id. It says nothing of whether one exists. */
 export function isStrategyId(text: unknown): text is string {
-  return typeof text === "string" && ID.test(text);
+  return isId(text);
 }
 
 /**
@@ -228,13 +183,13 @@ export function strategyIdIn(text: unknown): string | undefined {
   if (typeof text !== "string") return undefined;
 
   const typed = text.trim();
-  if (ID.test(typed)) return typed;
+  if (isStrategyId(typed)) return typed;
 
   const named =
     /\/strategies\/([A-Za-z0-9]+)\/?(?:[?#]|$)/.exec(typed) ??
     /[?&]strategy=([A-Za-z0-9]+)(?:[&#]|$)/.exec(typed);
 
-  return named && ID.test(named[1]) ? named[1] : undefined;
+  return named && isStrategyId(named[1]) ? named[1] : undefined;
 }
 
 /**
@@ -249,31 +204,6 @@ export function readIds(text: string | null): string[] | undefined {
   if (ids.length > MY_VOTES_MAX || !ids.every(isStrategyId)) return undefined;
 
   return ids;
-}
-
-/**
- * A new strategy's id: ten random letters and digits. Two could come out the
- * same, once in a very long while, so whoever stores one tries again then.
- */
-export function newId(
-  random: (bytes: Uint8Array) => Uint8Array = (bytes) =>
-    crypto.getRandomValues(bytes),
-): string {
-  let id = "";
-
-  // One draw is nearly always enough. A source that never gives a byte that
-  // can be used is broken, and is not waited on.
-  for (let draws = 0; id.length < ID_LENGTH; draws += 1) {
-    if (draws === 32) throw new Error("No random bytes to make an id from.");
-
-    for (const byte of random(new Uint8Array(2 * ID_LENGTH))) {
-      if (byte < ID_FAIR && id.length < ID_LENGTH) {
-        id += ID_CHARACTERS[byte % ID_CHARACTERS.length];
-      }
-    }
-  }
-
-  return id;
 }
 
 const BOARDS = ["all", "1v1", "2v2", "2v2-compact"] as const;
