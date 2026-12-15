@@ -204,16 +204,16 @@ function Ground({ area, side, label }: GroundProps) {
   );
 }
 
-/** Half the side of the landing pad between the towers, in squares. */
+/** Half the side of the room the H between the towers has, in squares. */
 const PAD = 3;
 
 type MarksProps = { field: Area; towers: Tower[]; side: Side };
 
 /**
- * What the game paints on a field to find its middle by: the landing pad
- * between the two towers, and a line down the middle with arrowheads towards
- * the other side. All of it lies on the ground, under whatever stands on the
- * field.
+ * What the game paints on a field to find its middle by: the H of the landing
+ * pad between the two towers, and a line down the middle with arrowheads
+ * towards the other side. All of it lies on the ground, under whatever stands
+ * on the field.
  */
 function Marks({ field, towers, side }: MarksProps) {
   const [left, right] = towers;
@@ -250,7 +250,7 @@ function Marks({ field, towers, side }: MarksProps) {
       </svg>
       <div
         style={at({ column: middle - PAD, row: row - PAD, columns: PAD * 2, rows: PAD * 2 })}
-        className="absolute grid place-items-center border border-current bg-void/60"
+        className="absolute grid place-items-center"
       >
         <span className="font-display text-[length:calc(var(--cell)*3.5)] leading-none">H</span>
       </div>

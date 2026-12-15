@@ -158,7 +158,7 @@ const MARKS = {
   enemy: "rgba(248,113,113,0.55)",
 } as const;
 
-/** Half the side of the landing pad between the towers, in squares. */
+/** Half the side of the room the H between the towers has, in squares. */
 const PAD = 3;
 
 /**
@@ -178,7 +178,7 @@ function padOf(towers: Seat["towers"]): { column: number; row: number } | undefi
 /**
  * The ground of the small picture, drawn as the board's own page draws it:
  * a faint line a square, and on each field what the game paints there, the
- * landing pad between the towers and a line down the middle with arrowheads
+ * H between the towers and a line down the middle with arrowheads
  * towards the other side. Beside a narrower board lies the teammate's side,
  * dimmed, so every board fills the same picture.
  */
@@ -245,7 +245,6 @@ function smallGround(seat: Seat, cell: number, { columns, shift, line }: Small):
     parts.push(
       `<line x1="${x}" y1="${field.row * cell}" x2="${x}" y2="${(field.row + field.rows) * cell}" stroke="${mark}" stroke-width="${line}" stroke-dasharray="${3 * line} ${2 * line}"/>`,
       `<g transform="translate(${x - 1.5 * cell} ${arrows}) scale(${cell / 10})${up ? "" : " rotate(180 15 17.5)"}" fill="none" stroke="${mark}" stroke-width="3"><polyline points="3,15 15,3 27,15"/><polyline points="3,32 15,20 27,32"/></g>`,
-      `<rect x="${x - PAD * cell + line / 2}" y="${(pad.row - PAD) * cell + line / 2}" width="${2 * PAD * cell - line}" height="${2 * PAD * cell - line}" fill="rgba(11,13,19,0.6)" stroke="${mark}" stroke-width="${line}"/>`,
     );
   }
 
@@ -367,7 +366,7 @@ function Board({
         alt=""
       />
 
-      {/* The letter of each landing pad, in the site's own typeface. */}
+      {/* The H between each two towers, in the site's own typeface. */}
       {small &&
         (["enemy", "yours"] as const).map((side) => {
           const pad = padOf(side === "yours" ? seat.towers : seat.enemyTowers);
