@@ -2,10 +2,10 @@ import "server-only";
 
 import { notFound } from "next/navigation";
 
-import { isOwner } from "../accounts/owner-rule.ts";
 import { isRecentSignIn } from "../accounts/rules.ts";
 import { db } from "./db/index.ts";
 import { adminLog } from "./db/schema.ts";
+import { isOwner } from "./owner-rule.ts";
 import { currentUser, type SessionUser } from "./session.ts";
 
 /** What the site's owner can do on the Admin page, as the log names it. */

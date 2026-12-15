@@ -1,4 +1,5 @@
-import type { Player, StrategySummary } from "../server/strategies.ts";
+import type { StrategySummary } from "../server/strategies.ts";
+import type { Player } from "../server/users.ts";
 import type { RowParts } from "./parts.ts";
 
 /**

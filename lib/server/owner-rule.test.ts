@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { isOwner } from "./owner-rule.ts";
-import { isRecentSignIn } from "./rules.ts";
+import { isRecentSignIn } from "../accounts/rules.ts";
 
 const owner = { email: "owner@example.com", emailVerified: true };
 
