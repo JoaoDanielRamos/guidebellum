@@ -11,8 +11,8 @@ import {
   planSpecialists,
   SQUARE,
 } from "@/lib/boards";
-import { patch } from "@/lib/patch";
-import { levels } from "@/lib/units";
+import { patch } from "@/lib/game/patch";
+import { levels } from "@/lib/game/units";
 
 /**
  * This one page is the board at every address: `/board`, and `/board/` with

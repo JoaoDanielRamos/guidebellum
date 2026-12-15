@@ -11,18 +11,18 @@ import { LevelStepper } from "@/components/level-stepper";
 import { RunningNumber } from "@/components/running-number";
 import { SectionTab } from "@/components/section-tab";
 import { track } from "@/lib/analytics";
-import type { CenterUpgrade } from "@/lib/centers";
-import type { Item } from "@/lib/items";
-import type { Specialist } from "@/lib/openings";
+import type { CenterUpgrade } from "@/lib/game/centers";
+import type { Item } from "@/lib/game/items";
 import {
   applyLoadout,
   getItemSlots,
   getTechPrice,
   TECH_PRICE_STEP,
   type Loadout,
-} from "@/lib/loadout";
-import type { Upgrade } from "@/lib/upgrades";
-import type { Level, Tech, Unit } from "@/lib/units";
+} from "@/lib/game/loadout";
+import type { Specialist } from "@/lib/game/openings";
+import type { Level, Tech, Unit } from "@/lib/game/units";
+import type { Upgrade } from "@/lib/game/upgrades";
 
 /** The two centers. How long a purchase lasts is in the game's own words. */
 const CENTERS = [

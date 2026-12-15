@@ -3,9 +3,16 @@ import {
   centerUpgrades,
   getCenterUpgrades,
   type CenterUpgrade,
-} from "@/lib/centers";
-import { getUnitItems, type Item } from "@/lib/items";
-import { lineups, specialists, type Specialist } from "@/lib/openings";
+} from "@/lib/game/centers";
+import { getUnitItems, type Item } from "@/lib/game/items";
+import { lineups, specialists, type Specialist } from "@/lib/game/openings";
+import { levels, units, type Unit } from "@/lib/game/units";
+import {
+  getArmyUpgrades,
+  getUnitUpgrades,
+  upgrades,
+  type Upgrade,
+} from "@/lib/game/upgrades";
 import {
   REVERSED,
   STARTING,
@@ -13,13 +20,6 @@ import {
   type Catalog,
 } from "@/lib/placement";
 import { changesReach } from "@/lib/reach";
-import { levels, units, type Unit } from "@/lib/units";
-import {
-  getArmyUpgrades,
-  getUnitUpgrades,
-  upgrades,
-  type Upgrade,
-} from "@/lib/upgrades";
 
 /** One square of the deployment grid. Row 0 is the far edge of the enemy's field. */
 export type Square = { column: number; row: number };

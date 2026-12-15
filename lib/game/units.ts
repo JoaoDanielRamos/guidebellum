@@ -3,7 +3,7 @@ import matchupsData from "@/data/matchups.json";
 import tagsData from "@/data/tags.json";
 import techMatchupsData from "@/data/tech-matchups.json";
 import unitsData from "@/data/units.json";
-import type { Effects } from "@/lib/effects";
+import type { Effects } from "@/lib/game/effects";
 
 export type Tech = {
   id: string;

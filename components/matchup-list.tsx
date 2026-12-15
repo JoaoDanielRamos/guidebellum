@@ -4,7 +4,7 @@ import { Fold } from "@/components/fold";
 import { Frame } from "@/components/frame";
 import { CostIcon } from "@/components/icons";
 import { Tooltip } from "@/components/tooltip";
-import type { TechMatchup, Unit } from "@/lib/units";
+import type { TechMatchup, Unit } from "@/lib/game/units";
 
 // A box shows this many of its tech matchups, two rows of two on a wide
 // screen, and folds the rest away.

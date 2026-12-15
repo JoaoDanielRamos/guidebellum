@@ -4,7 +4,7 @@ import {
   PlayerStrategies,
   PlayerStrategiesWaiting,
 } from "@/components/player-strategies";
-import { patch } from "@/lib/patch";
+import { patch } from "@/lib/game/patch";
 import { boardNames, rowArt } from "@/lib/row-art";
 
 /**

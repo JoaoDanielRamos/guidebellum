@@ -3,7 +3,7 @@ import { frameStyles } from "@/components/frame";
 import { HpChange } from "@/components/hp-change";
 import { SpecialistPlate } from "@/components/specialist-plate";
 import { SquadPicture } from "@/components/squad-picture";
-import type { OpeningLineup, OpeningSpecialist } from "@/lib/openings";
+import type { OpeningLineup, OpeningSpecialist } from "@/lib/game/openings";
 
 type TileProps = {
   picked: boolean;

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import type { Stat } from "@/lib/stats";
+import type { Stat } from "@/lib/game/stats";
 
 type IconProps = {
   className?: string;

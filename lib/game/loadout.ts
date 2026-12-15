@@ -1,9 +1,9 @@
-import type { CenterUpgrade } from "@/lib/centers";
-import type { Effects } from "@/lib/effects";
-import type { Item } from "@/lib/items";
-import type { Specialist } from "@/lib/openings";
-import type { Upgrade } from "@/lib/upgrades";
-import type { Level, Tech, Unit, UnitStats } from "@/lib/units";
+import type { CenterUpgrade } from "@/lib/game/centers";
+import type { Effects } from "@/lib/game/effects";
+import type { Item } from "@/lib/game/items";
+import type { Specialist } from "@/lib/game/openings";
+import type { Level, Tech, Unit, UnitStats } from "@/lib/game/units";
+import type { Upgrade } from "@/lib/game/upgrades";
 
 /** What has been put on a unit in the lab. */
 export type Loadout = {

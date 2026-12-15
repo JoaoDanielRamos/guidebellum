@@ -4,12 +4,12 @@ import { Suspense } from "react";
 import { JsonLd } from "@/components/json-ld";
 import { LabUnitPicker } from "@/components/lab-unit-picker";
 import { UnitLab } from "@/components/unit-lab";
-import { getCenterUpgrades } from "@/lib/centers";
-import { getUnitItems } from "@/lib/items";
-import { getUnitSpecialists } from "@/lib/openings";
+import { getCenterUpgrades } from "@/lib/game/centers";
+import { getUnitItems } from "@/lib/game/items";
+import { getUnitSpecialists } from "@/lib/game/openings";
+import { getUnit, levels, units } from "@/lib/game/units";
+import { getArmyUpgrades, getUnitUpgrades } from "@/lib/game/upgrades";
 import { breadcrumbs } from "@/lib/site";
-import { getArmyUpgrades, getUnitUpgrades } from "@/lib/upgrades";
-import { getUnit, levels, units } from "@/lib/units";
 
 type Props = PageProps<"/lab/[slug]">;
 

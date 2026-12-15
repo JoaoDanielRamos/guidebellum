@@ -6,8 +6,8 @@ import {
   ReinforcementCardTints,
 } from "@/components/reinforcement-card";
 import { UpgradeList } from "@/components/upgrade-list";
-import { units, type Unit } from "@/lib/units";
-import { CATEGORIES, upgrades, type Upgrade } from "@/lib/upgrades";
+import { units, type Unit } from "@/lib/game/units";
+import { CATEGORIES, upgrades, type Upgrade } from "@/lib/game/upgrades";
 
 export const metadata: Metadata = {
   title: "Mechabellum Powers and Upgrades",

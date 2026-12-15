@@ -1,8 +1,8 @@
 import openingsData from "@/data/openings.json";
-import type { Effects } from "@/lib/effects";
-import { meets, type Item, type ItemRequirement } from "@/lib/items";
-import type { Stat } from "@/lib/stats";
-import type { Unit } from "@/lib/units";
+import type { Effects } from "@/lib/game/effects";
+import { meets, type Item, type ItemRequirement } from "@/lib/game/items";
+import type { Stat } from "@/lib/game/stats";
+import type { Unit } from "@/lib/game/units";
 
 export type Mode = "1v1" | "2v2";
 

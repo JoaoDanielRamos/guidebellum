@@ -1,8 +1,8 @@
 import { CostIcon, StatIcon } from "@/components/icons";
 import { RunningNumber } from "@/components/running-number";
-import { getDps, type Build } from "@/lib/loadout";
-import { STATS, type Stat } from "@/lib/stats";
-import type { Unit, UnitStats } from "@/lib/units";
+import { getDps, type Build } from "@/lib/game/loadout";
+import { STATS, type Stat } from "@/lib/game/stats";
+import type { Unit, UnitStats } from "@/lib/game/units";
 
 type Row = {
   id: string;

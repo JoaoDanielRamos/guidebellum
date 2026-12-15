@@ -1,7 +1,7 @@
 import centersData from "@/data/centers.json";
-import type { Effects } from "@/lib/effects";
-import { meets, type ItemRequirement } from "@/lib/items";
-import type { Unit } from "@/lib/units";
+import type { Effects } from "@/lib/game/effects";
+import { meets, type ItemRequirement } from "@/lib/game/items";
+import type { Unit } from "@/lib/game/units";
 
 export type Center = "research" | "command";
 

@@ -1,4 +1,4 @@
-import type { UnitStats } from "@/lib/units";
+import type { UnitStats } from "@/lib/game/units";
 
 export type Stat = {
   key: Exclude<keyof UnitStats, "unitCount">;

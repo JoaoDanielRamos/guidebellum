@@ -4,10 +4,10 @@ import { Frame } from "@/components/frame";
 import { CostIcon } from "@/components/icons";
 import { Tooltip } from "@/components/tooltip";
 import { catalog } from "@/lib/boards";
-import { centerUpgrades } from "@/lib/centers";
-import { items } from "@/lib/items";
+import { centerUpgrades } from "@/lib/game/centers";
+import { items } from "@/lib/game/items";
+import { upgrades } from "@/lib/game/upgrades";
 import type { StrategyParts } from "@/lib/strategy-parts";
-import { upgrades } from "@/lib/upgrades";
 
 /** How a small picture sits in its square: the ground under it, and how it fills it. */
 const ART = {

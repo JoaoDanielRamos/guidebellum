@@ -4,8 +4,8 @@ import { CostIcon } from "@/components/icons";
 import { PatchMark } from "@/components/patch-mark";
 import { Tooltip } from "@/components/tooltip";
 import { UnitArt } from "@/components/unit-art";
-import { getUnitPatch } from "@/lib/patch";
-import type { Unit } from "@/lib/units";
+import { getUnitPatch } from "@/lib/game/patch";
+import type { Unit } from "@/lib/game/units";
 
 // Up to this many techs fit on one row; more are split over two even rows.
 const TECHS_PER_ROW = 5;

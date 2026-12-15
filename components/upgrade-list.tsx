@@ -6,7 +6,7 @@ import { FilterBar } from "@/components/filter-bar";
 import { UNIT_TINTS } from "@/components/reinforcement-card";
 import { SectionTab } from "@/components/section-tab";
 import { useFilters, type Filter } from "@/components/use-filters";
-import type { Upgrade } from "@/lib/upgrades";
+import type { Upgrade } from "@/lib/game/upgrades";
 
 type Entry = {
   id: string;

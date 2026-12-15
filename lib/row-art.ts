@@ -1,8 +1,8 @@
 import { THUMB } from "@/lib/board-preview";
 import { boards } from "@/lib/boards";
-import { specialists } from "@/lib/openings";
+import { specialists } from "@/lib/game/openings";
+import { units } from "@/lib/game/units";
 import type { RowArt } from "@/lib/strategy-list";
-import { units } from "@/lib/units";
 
 /**
  * The names and pictures the rows of a list draw. A page hands this to its

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { Artwork } from "@/components/artwork";
 import { signed } from "@/components/hp-change";
-import { specialists } from "@/lib/openings";
+import { specialists } from "@/lib/game/openings";
 
 /*
  * The card the game deals a specialist on when a match starts, laid out as

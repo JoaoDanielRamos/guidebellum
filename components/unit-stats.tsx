@@ -4,9 +4,9 @@ import { useState } from "react";
 import { BurstIcon, LevelUpIcon, StatIcon } from "@/components/icons";
 import { LevelStepper } from "@/components/level-stepper";
 import { RunningNumber } from "@/components/running-number";
-import { STATS } from "@/lib/stats";
-import { expAt } from "@/lib/unit-exp";
-import type { Level, UnitStats as Stats } from "@/lib/units";
+import { STATS } from "@/lib/game/stats";
+import { expAt } from "@/lib/game/unit-exp";
+import type { Level, UnitStats as Stats } from "@/lib/game/units";
 
 /** A list of stats: the name with its icon, then the value. */
 const LIST =

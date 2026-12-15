@@ -39,6 +39,7 @@ import type {
   Seat,
   Square,
 } from "@/lib/boards";
+import type { Level } from "@/lib/game/units";
 import {
   areasOf,
   carried,
@@ -75,7 +76,6 @@ import {
 import { useSignedInHint } from "@/lib/signed-in-hint";
 import { supplyOf } from "@/lib/strategy-parts";
 import { isStrategyId, NO_SQUADS } from "@/lib/strategy-rules";
-import type { Level } from "@/lib/units";
 
 /** How many changes can be taken back. */
 const UNDO_STEPS = 50;

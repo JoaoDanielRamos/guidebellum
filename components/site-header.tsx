@@ -6,7 +6,7 @@ import { ConfirmStrip } from "@/components/confirm-strip";
 import { SiteNav, SiteNavFallback } from "@/components/site-nav";
 import { SoundToggle } from "@/components/sound-toggle";
 import { UnitStrip, UnitStrips } from "@/components/unit-strips";
-import { units } from "@/lib/units";
+import { units } from "@/lib/game/units";
 
 // The units lined up in the header, from cool colours to warm. The first ones
 // only come in where the screen is wide enough to leave the wordmark clear.

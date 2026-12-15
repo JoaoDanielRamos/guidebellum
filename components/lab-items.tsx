@@ -1,7 +1,7 @@
 import { Artwork } from "@/components/artwork";
 import { CostIcon } from "@/components/icons";
 import { Tooltip } from "@/components/tooltip";
-import type { Item } from "@/lib/items";
+import type { Item } from "@/lib/game/items";
 
 type LabItemsProps = {
   /** The items the unit can mount. */

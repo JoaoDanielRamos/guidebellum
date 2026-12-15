@@ -1,8 +1,8 @@
 import type { ArmyUpgrade, BoardUnit } from "@/lib/boards";
-import type { Effects } from "@/lib/effects";
-import { applyLoadout, type Build } from "@/lib/loadout";
+import type { Effects } from "@/lib/game/effects";
+import { applyLoadout, type Build } from "@/lib/game/loadout";
+import type { Level } from "@/lib/game/units";
 import type { Army, Squad } from "@/lib/placement";
-import type { Level } from "@/lib/units";
 
 /** How far a unit reaches, in metres. */
 export type Reach = {

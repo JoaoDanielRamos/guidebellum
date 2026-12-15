@@ -3,7 +3,7 @@
 import { updateTag } from "next/cache";
 import { tables } from "@/lib/board-tables";
 import { strategyTag } from "@/lib/cache-tags";
-import { patch } from "@/lib/patch";
+import { patch } from "@/lib/game/patch";
 import { db } from "@/lib/server/db";
 import { limitKey, withinLimit } from "@/lib/server/limits";
 import { failed } from "@/lib/server/log";

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { StrategyList, StrategyListWaiting } from "@/components/strategy-list";
-import { patch } from "@/lib/patch";
+import { patch } from "@/lib/game/patch";
 import { boardNames, rowArt } from "@/lib/row-art";
 
 export const metadata: Metadata = {

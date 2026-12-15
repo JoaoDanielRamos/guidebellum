@@ -1,5 +1,5 @@
 import patchData from "@/data/patch.json";
-import { getUnit, type Unit } from "@/lib/units";
+import { getUnit, type Unit } from "@/lib/game/units";
 
 /** Which way one change goes for the unit. `mixed` is one that cuts both ways. */
 export type PatchEffect = "buff" | "nerf" | "mixed";

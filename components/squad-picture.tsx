@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Artwork } from "@/components/artwork";
 import { Tooltip } from "@/components/tooltip";
-import type { Squad } from "@/lib/openings";
+import type { Squad } from "@/lib/game/openings";
 
 const SIZES = {
   large: { box: "size-26", sizes: "6.5rem", mark: "pr-2 pl-2.5 text-base" },

@@ -15,16 +15,16 @@ import { TechList } from "@/components/tech-list";
 import { UnitArt } from "@/components/unit-art";
 import { UnitStats } from "@/components/unit-stats";
 import { UnitTags } from "@/components/unit-tags";
-import { getUnitItems } from "@/lib/items";
-import { getUnitPatch } from "@/lib/patch";
-import { getUnitUpgrades } from "@/lib/upgrades";
+import { getUnitItems } from "@/lib/game/items";
+import { getUnitPatch } from "@/lib/game/patch";
 import {
   getAdjacentUnits,
   getMatchups,
   getUnitTags,
   levels,
   type Unit,
-} from "@/lib/units";
+} from "@/lib/game/units";
+import { getUnitUpgrades } from "@/lib/game/upgrades";
 
 export function UnitProfile({ unit }: { unit: Unit }) {
   const { previous, next } = getAdjacentUnits(unit);

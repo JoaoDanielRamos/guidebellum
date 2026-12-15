@@ -4,10 +4,10 @@ import { frameStyles } from "@/components/frame";
 import { HpChange, signed } from "@/components/hp-change";
 import { HpTotal } from "@/components/hp-total";
 import { RunningNumber } from "@/components/running-number";
-import { SpecialistPlate } from "@/components/specialist-plate";
 import { SpecialistGifts } from "@/components/specialist-gifts";
+import { SpecialistPlate } from "@/components/specialist-plate";
 import { SquadPicture } from "@/components/squad-picture";
-import type { OpeningLineup, OpeningSpecialist } from "@/lib/openings";
+import type { OpeningLineup, OpeningSpecialist } from "@/lib/game/openings";
 
 type SeatPanelProps = {
   /** Whose opening it is: "You" or "Teammate". */

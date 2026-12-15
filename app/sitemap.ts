@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
+import { units } from "@/lib/game/units";
 import { SITE_URL } from "@/lib/site";
-import { units } from "@/lib/units";
 
 /**
  * Every page of the site that is the same for everyone: the sections, then

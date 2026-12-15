@@ -7,7 +7,7 @@ import {
   type PatchChange,
   type PatchEffect,
   type UnitPatch,
-} from "@/lib/patch";
+} from "@/lib/game/patch";
 
 // Better and worse, in the colours the rest of the site gives them.
 const UP = "text-sky";

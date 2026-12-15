@@ -6,7 +6,11 @@ import { HpTotal } from "@/components/hp-total";
 import { RunningNumber } from "@/components/running-number";
 import { SpecialistGifts } from "@/components/specialist-gifts";
 import { SquadPicture } from "@/components/squad-picture";
-import type { Mode, OpeningLineup, OpeningSpecialist } from "@/lib/openings";
+import type {
+  Mode,
+  OpeningLineup,
+  OpeningSpecialist,
+} from "@/lib/game/openings";
 
 /*
  * The game's blueprint paper, behind the description. The game has it as a

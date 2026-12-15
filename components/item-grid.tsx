@@ -1,6 +1,6 @@
 import { Artwork } from "@/components/artwork";
 import { Tooltip } from "@/components/tooltip";
-import type { Item } from "@/lib/items";
+import type { Item } from "@/lib/game/items";
 
 export function ItemGrid({ items }: { items: Item[] }) {
   return (

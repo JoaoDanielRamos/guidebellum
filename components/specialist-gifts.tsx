@@ -1,7 +1,7 @@
 import { Artwork } from "@/components/artwork";
 import { SquadPicture } from "@/components/squad-picture";
 import { Tooltip } from "@/components/tooltip";
-import type { Gift } from "@/lib/openings";
+import type { Gift } from "@/lib/game/openings";
 
 const NAME = "font-display text-sm leading-tight text-ice";
 const WHEN = "text-base leading-tight text-text-dim";

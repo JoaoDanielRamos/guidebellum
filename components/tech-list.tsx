@@ -1,7 +1,7 @@
 import { Artwork } from "@/components/artwork";
 import { CostIcon } from "@/components/icons";
 import { Tooltip } from "@/components/tooltip";
-import type { Tech } from "@/lib/units";
+import type { Tech } from "@/lib/game/units";
 
 export function TechList({ techs }: { techs: Tech[] }) {
   return (

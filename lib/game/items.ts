@@ -1,6 +1,6 @@
 import itemsData from "@/data/items.json";
-import type { Effects } from "@/lib/effects";
-import type { Unit } from "@/lib/units";
+import type { Effects } from "@/lib/game/effects";
+import type { Unit } from "@/lib/game/units";
 
 export type ItemRequirement =
   | "air"

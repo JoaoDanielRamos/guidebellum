@@ -13,7 +13,7 @@ import type {
   OpeningLineup,
   OpeningPick,
   OpeningSpecialist,
-} from "@/lib/openings";
+} from "@/lib/game/openings";
 
 const MODES: Mode[] = ["1v1", "2v2"];
 

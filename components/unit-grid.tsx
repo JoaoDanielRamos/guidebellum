@@ -12,8 +12,8 @@ import {
 } from "@/components/icons";
 import { useFilters, type Filter } from "@/components/use-filters";
 import { track } from "@/lib/analytics";
-import { STATS } from "@/lib/stats";
-import type { Tag, UnitStats } from "@/lib/units";
+import { STATS } from "@/lib/game/stats";
+import type { Tag, UnitStats } from "@/lib/game/units";
 
 type GridUnit = {
   slug: string;

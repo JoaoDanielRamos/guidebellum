@@ -1,5 +1,5 @@
 import { Artwork } from "@/components/artwork";
-import type { Unit } from "@/lib/units";
+import type { Unit } from "@/lib/game/units";
 
 type FormationProps = {
   count: number;

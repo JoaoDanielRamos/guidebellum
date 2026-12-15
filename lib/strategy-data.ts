@@ -1,8 +1,9 @@
 import { unpackLayout } from "@/lib/board-code";
 import { tables } from "@/lib/board-tables";
 import { catalog, type Board, type Seat } from "@/lib/boards";
-import { centerUpgrades } from "@/lib/centers";
 import { EVERY_PART } from "@/lib/every-part";
+import { centerUpgrades } from "@/lib/game/centers";
+import { upgrades } from "@/lib/game/upgrades";
 import { readLayout, writeLayout, type Layout } from "@/lib/placement";
 import {
   missingParts,
@@ -10,7 +11,6 @@ import {
   type PartsData,
   type StrategyParts,
 } from "@/lib/strategy-parts";
-import { upgrades } from "@/lib/upgrades";
 
 /** What the game has, as a strategy's parts are read against it. */
 const data: PartsData = {

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Artwork } from "@/components/artwork";
 import { frameStyles } from "@/components/frame";
-import type { Unit } from "@/lib/units";
+import type { Unit } from "@/lib/game/units";
 
 /**
  * How much of the game's card art shows. Toward the bottom the art fades into
