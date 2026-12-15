@@ -5,16 +5,15 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { VerifiedBadge } from "@/components/accounts/verified-badge";
 import { BoardView } from "@/components/board/stage/board-view";
-import { HpChange } from "@/components/openings/hp-change";
-import { SpecialistCards } from "@/components/openings/specialist-card";
 import { MyVotes } from "@/components/strategies/my-votes";
 import { RecommendedCards } from "@/components/strategies/recommended-cards";
+import { RecommendedLineups } from "@/components/strategies/recommended-lineups";
+import { RecommendedSpecialists } from "@/components/strategies/recommended-specialists";
 import {
   StrategyActions,
   StrategyVote,
 } from "@/components/strategies/strategy-actions";
 import { StrategyArmies } from "@/components/strategies/strategy-armies";
-import { Artwork } from "@/components/ui/artwork";
 import { Frame } from "@/components/ui/frame";
 import { LABEL, TAG } from "@/components/ui/labels";
 import { TimeAgo } from "@/components/ui/time-ago";
@@ -232,39 +231,16 @@ async function StrategyById({ params }: Pick<Props, "params">) {
             <section className="mt-10 first:mt-0">
               <h2 className={HEADING}>Recommended Specialists</h2>
               <div className="mt-4">
-                <SpecialistCards ids={parts.specialists} />
+                <RecommendedSpecialists ids={parts.specialists} />
               </div>
             </section>
           )}
           {lineups.length > 0 && (
             <section className="mt-8 first:mt-0">
               <h2 className={HEADING}>Recommended Starting Lineups</h2>
-              <ul className="mt-4 flex flex-wrap gap-x-10 gap-y-4">
-                {lineups.map(({ id: lineup, name, hp, squads }) => (
-                  <li key={lineup} className="flex flex-col gap-1.5">
-                    <span className="sr-only">{name}</span>
-                    <span aria-hidden="true" className="flex gap-1.5">
-                      {squads.map(({ unit, thumbnail, count }) => (
-                        <span key={unit} title={unit} className="relative">
-                          <Artwork
-                            src={thumbnail}
-                            alt=""
-                            width={174}
-                            height={174}
-                            unoptimized
-                            boxed
-                            className="size-14 border border-edge object-cover"
-                          />
-                          <span className="absolute right-0 bottom-0 bg-void/85 px-1 font-display text-[0.55rem] text-white">
-                            {count}×
-                          </span>
-                        </span>
-                      ))}
-                    </span>
-                    <HpChange value={hp} className="text-sm" />
-                  </li>
-                ))}
-              </ul>
+              <div className="mt-4">
+                <RecommendedLineups lineups={lineups} />
+              </div>
             </section>
           )}
           <div className="mt-10 first:mt-0 empty:hidden">

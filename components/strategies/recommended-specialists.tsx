@@ -20,7 +20,7 @@ import { specialists } from "@/lib/game/openings";
 const PIECE = "absolute max-w-none";
 
 /** A specialist a strategy recommends. One the game no longer has is left out. */
-export function SpecialistCard({ id }: { id: string }) {
+function SpecialistCard({ id }: { id: string }) {
   const specialist = specialists.find((one) => one.id === id);
 
   if (!specialist) return null;
@@ -100,7 +100,7 @@ export function SpecialistCard({ id }: { id: string }) {
  * with the column to stay three abreast, never past a pixel to the game's
  * unit, and where the words would get too small to read they wrap instead.
  */
-export function SpecialistCards({ ids }: { ids: string[] }) {
+export function RecommendedSpecialists({ ids }: { ids: string[] }) {
   return (
     <div className="@container">
       <ul className="flex flex-wrap gap-4 [--specialist-card-unit:clamp(0.045rem,calc((100cqw_-_2rem_-_1px)/3/282.311),0.0625rem)]">
