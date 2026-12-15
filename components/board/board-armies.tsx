@@ -1,40 +1,29 @@
 import { useRef, useState } from "react";
+import { SIDE_HEADING } from "@/components/board/board-look";
 import { BoardOption, OptionSquare } from "@/components/board/board-option";
 import { BoardPicker, Opener, Price } from "@/components/board/board-picker";
 import { MinusIcon, PlusIcon } from "@/components/ui/icons";
 import { RunningNumber } from "@/components/ui/running-number";
 import { StepButton } from "@/components/ui/step-button";
 import { firstOf, timesOf, isTowerUpgrade } from "@/lib/board/army-purchases";
-import type { Army, Side } from "@/lib/board/layout";
+import { SIDES, type Army, type Side } from "@/lib/board/layout";
 import { changesReach } from "@/lib/board/reach";
 import type { ArmyPurchase } from "@/lib/board/types";
 import { artOf } from "@/lib/game/icon-art";
 
-const SIDES: {
-  side: Side;
-  label: string;
-  name: string;
-  tone: string;
-  count: string;
-  add: string;
-}[] = [
-  {
-    side: "yours",
-    label: "Yours",
+/** What is said of each army, and the colour of its counts. */
+const ARMIES: Record<Side, { name: string; add: string; count: string }> = {
+  yours: {
     name: "Your army",
-    tone: "text-white",
-    count: "bg-edge-bright",
     add: "Add an upgrade to your army",
+    count: "bg-edge-bright",
   },
-  {
-    side: "enemy",
-    label: "Enemy",
+  enemy: {
     name: "Enemy army",
-    tone: "text-red-300",
-    count: "bg-red-300",
     add: "Add an upgrade to the enemy army",
+    count: "bg-red-300",
   },
-];
+};
 
 /** Where each purchase is made, in the order the list shows them. */
 const SHELVES: { label: string; holds: (purchase: ArmyPurchase) => boolean }[] =
@@ -150,7 +139,8 @@ function PurchaseRow({
   );
 }
 
-type ArmySideProps = (typeof SIDES)[number] & {
+type ArmySideProps = {
+  side: Side;
   purchases: ArmyPurchase[];
   /** How many times the army has each purchase, by its id. */
   taken: Record<string, number>;
@@ -162,17 +152,9 @@ type ArmySideProps = (typeof SIDES)[number] & {
  * can buy. On a wide screen the list opens beside the block this is in, over
  * the board, so that block has to be the one it is placed against.
  */
-function ArmySide({
-  side,
-  label,
-  name,
-  tone,
-  count,
-  add,
-  purchases,
-  taken,
-  onChange,
-}: ArmySideProps) {
+function ArmySide({ side, purchases, taken, onChange }: ArmySideProps) {
+  const { label, tone } = SIDE_HEADING[side];
+  const { name, add, count } = ARMIES[side];
   const [open, setOpen] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
 
@@ -307,13 +289,13 @@ export function BoardArmies({ purchases, armies, onChange }: BoardArmiesProps) {
     <section aria-label="Army Upgrades" className="flex flex-col gap-2.5">
       <h2 className="font-display text-sm text-ice uppercase">Army Upgrades</h2>
 
-      {SIDES.map((about) => (
+      {SIDES.map((side) => (
         <ArmySide
-          key={about.side}
-          {...about}
+          key={side}
+          side={side}
           purchases={purchases}
-          taken={armies[about.side].purchases}
-          onChange={(purchase, times) => onChange(about.side, purchase, times)}
+          taken={armies[side].purchases}
+          onChange={(purchase, times) => onChange(side, purchase, times)}
         />
       ))}
     </section>

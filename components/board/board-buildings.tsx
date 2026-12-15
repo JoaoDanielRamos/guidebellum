@@ -1,18 +1,14 @@
+import { SIDE_HEADING } from "@/components/board/board-look";
 import { BoardOption } from "@/components/board/board-option";
 import { SwapIcon } from "@/components/ui/icons";
 import { StepButton } from "@/components/ui/step-button";
-import type { Built, Side } from "@/lib/board/layout";
+import { SIDES, type Built, type Side } from "@/lib/board/layout";
 import type { Building } from "@/lib/board/types";
 
-const SIDES: { side: Side; label: string; name: string; tone: string }[] = [
-  { side: "yours", label: "Yours", name: "Your buildings", tone: "text-white" },
-  {
-    side: "enemy",
-    label: "Enemy",
-    name: "Enemy buildings",
-    tone: "text-red-300",
-  },
-];
+const NAMES: Record<Side, string> = {
+  yours: "Your buildings",
+  enemy: "Enemy buildings",
+};
 
 /** What a building's tooltip says: the game's words, then its numbers. */
 function tell({ description, range, sells }: Building): string {
@@ -52,8 +48,10 @@ export function BoardBuildings({
     <section aria-label="Buildings" className="relative flex flex-col gap-2">
       <h2 className="font-display text-sm text-ice uppercase">Buildings</h2>
 
-      {SIDES.map(({ side, label, name, tone }) => {
+      {SIDES.map((side) => {
         const { ids } = built[side];
+        const { label, tone } = SIDE_HEADING[side];
+        const name = NAMES[side];
 
         return (
           <div

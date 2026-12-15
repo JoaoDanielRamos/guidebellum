@@ -1,6 +1,12 @@
 import type { Board } from "@/lib/board/types";
 import boardsData from "../../data/boards.json" with { type: "json" };
-import { isStarting, type Layout, type Side, type Squad } from "./layout.ts";
+import {
+  isStarting,
+  SIDES,
+  type Layout,
+  type Side,
+  type Squad,
+} from "./layout.ts";
 import { sideOf } from "./placement.ts";
 
 /**
@@ -81,7 +87,7 @@ export function partsIn(layout: Layout): Record<LayoutPart, string[]> {
     "enemy.purchases": army("enemy"),
     // The buildings a board starts with are no part of a layout: only a
     // change to them is.
-    built: (["yours", "enemy"] as const).flatMap((side) => {
+    built: SIDES.flatMap((side) => {
       const { ids, reversed } = layout.built[side];
 
       return isStarting(ids) && !reversed

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { glowOf, SIDE_LOOK, TOWER } from "@/components/board/board-look";
 import { at } from "@/components/board/stage-area";
+import { SIDES } from "@/lib/board/layout";
 import type { Standing } from "@/lib/board/placement";
 import type { Seat } from "@/lib/board/types";
 
@@ -32,7 +33,7 @@ export function StageBuildings({
 }: StageBuildingsProps) {
   return (
     <>
-      {(["yours", "enemy"] as const).map((side) =>
+      {SIDES.map((side) =>
         (side === "yours" ? seat.towers : seat.enemyTowers).map((tower) => {
           const name = `${side === "yours" ? "Your" : "Enemy"} ${TOWERS[tower.kind].name}`;
 

@@ -17,7 +17,7 @@ import {
   TILE_GAP,
 } from "@/lib/board/bar";
 import { boardUnits } from "@/lib/board/boards";
-import type { OpenLayout, Side } from "@/lib/board/layout";
+import { SIDES, type OpenLayout, type Side } from "@/lib/board/layout";
 
 /** The size a link's picture is asked for by the sites that show one. */
 export const WIDTH = 1200;
@@ -107,9 +107,7 @@ export async function sharePicture(layout: OpenLayout): Promise<ReactElement> {
     yours: await rosterOf("yours"),
     enemy: await rosterOf("enemy"),
   };
-  const sides = (["yours", "enemy"] as const).filter(
-    (side) => rosters[side].length > 0,
-  );
+  const sides = SIDES.filter((side) => rosters[side].length > 0);
 
   // Which half every squad is on, if there is one.
   const half = placed.every(({ area }) => area.row >= seat.field.row)

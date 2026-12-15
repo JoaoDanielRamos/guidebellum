@@ -49,6 +49,9 @@ export type YourPlan = {
 /** A squad belongs to whoever deploys on the ground it stands on. */
 export type Side = "yours" | "enemy";
 
+/** Both sides, the player's own first. */
+export const SIDES: Side[] = ["yours", "enemy"];
+
 /** Everything a board can hold: what a link to it opens. */
 export type Layout = {
   board: string;

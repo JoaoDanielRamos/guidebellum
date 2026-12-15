@@ -1,4 +1,3 @@
-import type { Built, Side, Squad } from "@/lib/board/layout";
 import type {
   Area,
   BoardUnit,
@@ -6,6 +5,7 @@ import type {
   Seat,
   Square,
 } from "@/lib/board/types";
+import { SIDES, type Built, type Side, type Squad } from "./layout.ts";
 
 /** What tells one squad on a board from another: no two share a top left square. */
 export function squadKey({ column, row }: Square): string {
@@ -90,7 +90,7 @@ export function standing(
   built: Record<Side, Built>,
   buildings: Building[],
 ): Standing[] {
-  return (["yours", "enemy"] as const).flatMap((side) => {
+  return SIDES.flatMap((side) => {
     const ways = side === "yours" ? seat.sites : seat.enemySites;
     const sites = (built[side].reversed && ways[1]) || ways[0];
 

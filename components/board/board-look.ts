@@ -109,6 +109,14 @@ export const SIDE_LOOK: Record<Side, SideLook> = {
 };
 
 /**
+ * Whose a list beside the board is, in the words and the colour it begins with.
+ */
+export const SIDE_HEADING: Record<Side, { label: string; tone: string }> = {
+  yours: { label: "Yours", tone: "text-white" },
+  enemy: { label: "Enemy", tone: "text-red-300" },
+};
+
+/**
  * What is written over the board in a side's colour: a squad's name, and the
  * metres it reaches. The page alone has it.
  */

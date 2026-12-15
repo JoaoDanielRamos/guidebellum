@@ -18,7 +18,12 @@ import {
 } from "@/components/board/picture/ground";
 import { BODY, DISPLAY } from "@/components/board/picture/typefaces";
 import { buildings, catalog } from "@/lib/board/boards";
-import type { OpenLayout, Side, Squad } from "@/lib/board/layout";
+import {
+  SIDES,
+  type OpenLayout,
+  type Side,
+  type Squad,
+} from "@/lib/board/layout";
 import {
   footprintOf,
   sideOf,
@@ -488,7 +493,7 @@ export async function boardOf(
       })),
   );
   const towers = await Promise.all(
-    (["yours", "enemy"] as const).flatMap((side) =>
+    SIDES.flatMap((side) =>
       (side === "yours" ? seat.towers : seat.enemyTowers).map(
         async (tower) => ({
           area: tower,
