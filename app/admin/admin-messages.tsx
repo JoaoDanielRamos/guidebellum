@@ -7,8 +7,8 @@ import {
   replyToMessage,
   setVerified,
 } from "@/app/admin/actions";
+import { SaidLine, useOwnerAction } from "@/app/admin/admin-action";
 import { VerifiedBadge } from "@/components/accounts/verified-badge";
-import { SaidLine, useOwnerAction } from "@/components/admin-action";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Frame, frameStyles } from "@/components/ui/frame";

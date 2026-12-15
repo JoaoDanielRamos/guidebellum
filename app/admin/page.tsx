@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { AdminMessages } from "@/components/admin-messages";
-import { AdminPlayers } from "@/components/admin-players";
-import { AdminStrategies } from "@/components/admin-strategies";
-import { AdminVerified } from "@/components/admin-verified";
+import { AdminMessages } from "@/app/admin/admin-messages";
+import { AdminPlayers } from "@/app/admin/admin-players";
+import { AdminStrategies } from "@/app/admin/admin-strategies";
+import { AdminVerified } from "@/app/admin/admin-verified";
 import { frameStyles } from "@/components/ui/frame";
 import { isFresh, isOwner } from "@/lib/accounts/owner-rule";
 import { db } from "@/lib/server/db";

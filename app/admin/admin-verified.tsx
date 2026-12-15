@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { setVerified } from "@/app/admin/actions";
+import { SaidLine, useOwnerAction } from "@/app/admin/admin-action";
 import { VerifiedBadge } from "@/components/accounts/verified-badge";
-import { SaidLine, useOwnerAction } from "@/components/admin-action";
 import { Button } from "@/components/ui/button";
 import { Frame } from "@/components/ui/frame";
 import type { VerifiedPlayer } from "@/lib/server/users";

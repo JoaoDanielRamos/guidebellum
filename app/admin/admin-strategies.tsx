@@ -9,9 +9,9 @@ import {
   refreshPages,
   setHidden,
 } from "@/app/admin/actions";
+import { SaidLine, useOwnerAction } from "@/app/admin/admin-action";
+import { NOT_FRESH, scored } from "@/app/admin/admin-players";
 import { VerifiedBadge } from "@/components/accounts/verified-badge";
-import { SaidLine, useOwnerAction } from "@/components/admin-action";
-import { NOT_FRESH, scored } from "@/components/admin-players";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Frame } from "@/components/ui/frame";
