@@ -17,6 +17,7 @@ import { UnitStats } from "@/components/units/unit-stats";
 import { UnitTags } from "@/components/units/unit-tags";
 import { getUnitItems } from "@/lib/game/items";
 import { getUnitPatch } from "@/lib/game/patch";
+import { getUnitReinforcements } from "@/lib/game/reinforcements";
 import {
   getAdjacentUnits,
   getMatchups,
@@ -24,7 +25,6 @@ import {
   levels,
   type Unit,
 } from "@/lib/game/units";
-import { getUnitUpgrades } from "@/lib/game/upgrades";
 
 export function UnitProfile({ unit }: { unit: Unit }) {
   const { previous, next } = getAdjacentUnits(unit);
@@ -32,7 +32,7 @@ export function UnitProfile({ unit }: { unit: Unit }) {
     getMatchups(unit);
   const items = getUnitItems(unit);
   // The cheapest first, as on the page of every card.
-  const upgrades = getUnitUpgrades(unit).toSorted((a, b) => a.cost - b.cost);
+  const reinforcements = getUnitReinforcements(unit).toSorted((a, b) => a.cost - b.cost);
   const patched = getUnitPatch(unit);
 
   return (
@@ -157,7 +157,7 @@ export function UnitProfile({ unit }: { unit: Unit }) {
         </section>
       </div>
 
-      {upgrades.length > 0 && (
+      {reinforcements.length > 0 && (
         <section aria-label="Reinforcements" className="mt-10">
           <SectionTab>Reinforcements</SectionTab>
           <ReinforcementCardTints />
@@ -175,9 +175,9 @@ export function UnitProfile({ unit }: { unit: Unit }) {
                 </Link>
               </>
             }
-            slides={upgrades.map((upgrade) => ({
-              id: upgrade.id,
-              content: <ReinforcementCard upgrade={upgrade} />,
+            slides={reinforcements.map((reinforcement) => ({
+              id: reinforcement.id,
+              content: <ReinforcementCard reinforcement={reinforcement} />,
             }))}
           />
         </section>

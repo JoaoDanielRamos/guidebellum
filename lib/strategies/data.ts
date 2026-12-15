@@ -3,8 +3,8 @@ import { unpackLayout } from "@/lib/board/code";
 import { EVERY_PART } from "@/lib/board/every-part";
 import { readLayout, writeLayout, type Layout } from "@/lib/board/placement";
 import { tables } from "@/lib/board/tables";
+import { reinforcements } from "@/lib/game/reinforcements";
 import { towerUpgrades } from "@/lib/game/tower-upgrades";
-import { upgrades } from "@/lib/game/upgrades";
 import {
   missingParts,
   partsOf,
@@ -16,7 +16,7 @@ import {
 const data: PartsData = {
   units: catalog.units,
   towerUpgrades: towerUpgrades.map(({ id, center }) => ({ id, center })),
-  categories: new Map(upgrades.map(({ id, category }) => [id, category])),
+  categories: new Map(reinforcements.map(({ id, category }) => [id, category])),
 };
 
 /**

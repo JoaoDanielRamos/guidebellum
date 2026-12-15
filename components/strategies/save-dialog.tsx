@@ -194,7 +194,7 @@ function SaveForm({
             copy: mode.kind === "copy",
             specialist_count: yourPlan.specialists.length,
             lineup_count: yourPlan.lineups.length,
-            card_count: yourPlan.cards.length,
+            card_count: yourPlan.reinforcements.length,
             enemy_side: board.enemySquads > 0,
           });
           // The dialog stays as it is until the strategy's page takes over.

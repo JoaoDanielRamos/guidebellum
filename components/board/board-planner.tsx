@@ -32,7 +32,7 @@ import type {
   Board,
   BoardUnit,
   Building,
-  YourPlanCard,
+  YourPlanReinforcement,
   YourPlanLineup,
   YourPlanSpecialist,
   Seat,
@@ -273,8 +273,8 @@ type BoardPlannerProps = {
   specialists: YourPlanSpecialist[];
   /** The starting lineups it can name. */
   lineups: YourPlanLineup[];
-  /** The powers and the support cards it can name. */
-  yourPlanCards: YourPlanCard[];
+  /** The reinforcements it can name: powers and support cards. */
+  yourPlanReinforcements: YourPlanReinforcement[];
   /** How many metres one side of a grid square is. */
   metres: number;
   /** The names a layout's code stands for. */
@@ -296,7 +296,7 @@ export function BoardPlanner({
   levels,
   specialists,
   lineups,
-  yourPlanCards,
+  yourPlanReinforcements,
   metres,
   tables,
   update,
@@ -316,7 +316,7 @@ export function BoardPlanner({
       highest: levels.length,
       specialists: specialists.map(({ id }) => id),
       lineups: lineups.map(({ id }) => id),
-      yourPlanCards: yourPlanCards.map(({ id }) => id),
+      yourPlanReinforcements: yourPlanReinforcements.map(({ id }) => id),
     }),
     [
       boards,
@@ -326,7 +326,7 @@ export function BoardPlanner({
       levels,
       specialists,
       lineups,
-      yourPlanCards,
+      yourPlanReinforcements,
     ],
   );
   const text = useLayoutText(tables);
@@ -424,8 +424,8 @@ export function BoardPlanner({
   const turns =
     subject !== undefined &&
     subject.formation.footprint.columns !== subject.formation.footprint.rows;
-  // What is in hand: the unit being set down, or else the squad that is
-  // picked, with the army its tech and its cards are bought for. A unit being
+  // What is in hand: the unit being set down, or else the squad that is picked,
+  // with the army its tech and its reinforcements are bought for. A unit being
   // set down is the player's own until a squad of it lands on the enemy's
   // ground.
   const held = armedUnit ? armed : picked;
@@ -468,7 +468,7 @@ export function BoardPlanner({
           onLevel={setLevel}
           onItem={toggleItem}
           onTech={toggleTech}
-          onCard={toggleCard}
+          onReinforcement={toggleReinforcement}
         />
       ),
     };
@@ -491,9 +491,9 @@ export function BoardPlanner({
     saveLayoutText(nextText, codeOf(nextText, next));
   }
 
-  /** The tech and the cards every squad of a unit has on one side. */
+  /** The tech and the reinforcements every squad of a unit has on one side. */
   function kitOf(side: Side, unit: BoardUnit): Kit {
-    return armies[side].kits[unit.slug] ?? { techs: [], cards: [] };
+    return armies[side].kits[unit.slug] ?? { techs: [], reinforcements: [] };
   }
 
   function setLevel(level: number) {
@@ -575,18 +575,18 @@ export function BoardPlanner({
     });
   }
 
-  function toggleCard(id: string) {
+  function toggleReinforcement(id: string) {
     if (!hand) return;
 
-    const { cards } = kitOf(hand.side, hand.unit);
-    setKit({ cards: toggled(cards, id) });
+    const { reinforcements } = kitOf(hand.side, hand.unit);
+    setKit({ reinforcements: toggled(reinforcements, id) });
     track("board_loadout_updated", {
       board_id: board.id,
       side: hand.side,
       category: "reinforcement",
       unit_slug: hand.unit.slug,
       option: id,
-      on: !cards.includes(id),
+      on: !reinforcements.includes(id),
     });
   }
 
@@ -730,7 +730,7 @@ export function BoardPlanner({
     commit({ squads: [...squads, squad] });
     // The next squad starts over, at the first level and with no item. One
     // that took them over unasked would reach further than its player thinks
-    // it should. The tech and the cards stay: they are the unit's.
+    // it should. The tech and the reinforcements stay: they are the unit's.
     setArmed({ unit: armed.unit, turned: armed.turned });
     track("board_squad_placed", {
       board_id: board.id,
@@ -1284,7 +1284,7 @@ export function BoardPlanner({
             specialists={specialists}
             lineups={lineups}
             order={unitNames}
-            cards={yourPlanCards}
+            reinforcements={yourPlanReinforcements}
             onChange={(next) => commit({ yourPlan: next })}
           />
 

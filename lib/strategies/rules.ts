@@ -160,7 +160,7 @@ export function readBoard(code: unknown, tables: CodeTables): Board {
 export function comesWithBoard(yourPlan: {
   specialists: readonly unknown[];
   lineups: readonly unknown[];
-  cards: readonly unknown[];
+  reinforcements: readonly unknown[];
 }): { what: string; one: boolean } | undefined {
   const counted = (count: number, one: string, many: string) =>
     count === 0 ? [] : [`${count} ${count === 1 ? one : many}`];
@@ -169,7 +169,7 @@ export function comesWithBoard(yourPlan: {
     ...counted(yourPlan.specialists.length, "specialist", "specialists"),
     ...counted(yourPlan.lineups.length, "starting lineup", "starting lineups"),
     ...counted(
-      yourPlan.cards.length,
+      yourPlan.reinforcements.length,
       "power or support card",
       "powers and support cards",
     ),
@@ -180,7 +180,7 @@ export function comesWithBoard(yourPlan: {
   const total =
     yourPlan.specialists.length +
     yourPlan.lineups.length +
-    yourPlan.cards.length;
+    yourPlan.reinforcements.length;
 
   return {
     what: parts.length > 0 ? `${parts.join(", ")} and ${last}` : last,

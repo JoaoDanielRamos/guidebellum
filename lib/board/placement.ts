@@ -19,8 +19,11 @@ export type Squad = Square & {
   item?: string;
 };
 
-/** The tech and the cards of one unit. Every squad of the unit has them. */
-export type Kit = { techs: string[]; cards: string[] };
+/**
+ * The tech and the reinforcements of one unit. Every squad of the unit has
+ * them.
+ */
+export type Kit = { techs: string[]; reinforcements: string[] };
 
 /** What a player has bought beyond the squads themselves. */
 export type Army = {
@@ -47,8 +50,8 @@ export type YourPlan = {
   specialists: string[];
   /** The ids of the starting lineups. */
   lineups: string[];
-  /** The ids of the powers and the support cards. */
-  cards: string[];
+  /** The ids of its reinforcements: powers and support cards. */
+  reinforcements: string[];
 };
 
 export type Layout = {
@@ -74,8 +77,8 @@ export type Catalog = {
   specialists: string[];
   /** The ids of the starting lineups it can name. */
   lineups: string[];
-  /** The ids of the powers and the support cards it can name. */
-  yourPlanCards: string[];
+  /** The ids of the reinforcements it can name: powers and support cards. */
+  yourPlanReinforcements: string[];
 };
 
 export const NO_ARMIES: Record<Side, Army> = {
@@ -83,7 +86,7 @@ export const NO_ARMIES: Record<Side, Army> = {
   enemy: { purchases: {}, kits: {} },
 };
 
-export const EMPTY_YOUR_PLAN: YourPlan = { specialists: [], lineups: [], cards: [] };
+export const EMPTY_YOUR_PLAN: YourPlan = { specialists: [], lineups: [], reinforcements: [] };
 
 /** The most specialists Your Plan can name. */
 export const MOST_SPECIALISTS = 3;
@@ -320,7 +323,7 @@ export function mirrored(
  * What the two players have beyond their squads follows where there is any,
  * the player's own and then the enemy's: an army purchase by its name, with
  * the times it was taken if more than once, and a unit with its techs and
- * its cards.
+ * its reinforcements.
  *
  *   .../advanced-targeting-system.2_marksman.range-enhancement/enhanced-range
  *
@@ -369,10 +372,10 @@ export function writeLayout({
   return `${board}/${seat}/${parts.join("_")}${beyond}`;
 }
 
-function writeYourPlan({ specialists, lineups, cards }: YourPlan): string {
-  if (specialists.length + lineups.length + cards.length === 0) return "";
+function writeYourPlan({ specialists, lineups, reinforcements }: YourPlan): string {
+  if (specialists.length + lineups.length + reinforcements.length === 0) return "";
 
-  return [specialists.join("."), lineups.join("."), cards.join(".")].join("_");
+  return [specialists.join("."), lineups.join("."), reinforcements.join(".")].join("_");
 }
 
 function writeSide({ ids, reversed }: Built, { purchases, kits }: Army): string {
@@ -382,9 +385,9 @@ function writeSide({ ids, reversed }: Built, { purchases, kits }: Army): string 
     ...Object.entries(purchases).flatMap(([id, times]) =>
       times > 1 ? `${id}.${times}` : times === 1 ? id : [],
     ),
-    ...Object.entries(kits).flatMap(([unit, { techs, cards }]) =>
-      techs.length + cards.length > 0
-        ? [unit, ...techs, ...cards].join(".")
+    ...Object.entries(kits).flatMap(([unit, { techs, reinforcements }]) =>
+      techs.length + reinforcements.length > 0
+        ? [unit, ...techs, ...reinforcements].join(".")
         : [],
     ),
   ].join("_");
@@ -454,7 +457,7 @@ export function readLayout(
 
 function readYourPlan(
   text: string,
-  { specialists, lineups, yourPlanCards }: Catalog,
+  { specialists, lineups, yourPlanReinforcements }: Catalog,
 ): YourPlan {
   const [first = "", second = "", third = ""] = text.split("_");
   const among = (known: string[], names: string) => {
@@ -466,7 +469,7 @@ function readYourPlan(
   return {
     specialists: among(specialists, first).slice(0, MOST_SPECIALISTS),
     lineups: among(lineups, second),
-    cards: among(yourPlanCards, third),
+    reinforcements: among(yourPlanReinforcements, third),
   };
 }
 
@@ -556,7 +559,7 @@ function readArmy(text: string, { units, purchases }: Catalog): Army {
         techs: named
           .filter((id) => unit.techs.some((tech) => tech.id === id))
           .slice(0, unit.techSlots),
-        cards: named.filter((id) => unit.cards.some((card) => card.id === id)),
+        reinforcements: named.filter((id) => unit.reinforcements.some((reinforcement) => reinforcement.id === id)),
       };
     } else if (purchase) {
       // Named with no number, it was taken once.

@@ -9,17 +9,17 @@ import { changesReach } from "@/lib/board/reach";
 import { getUnitItems, type Item } from "@/lib/game/items";
 import { lineups, specialists, type Specialist } from "@/lib/game/openings";
 import {
+  getArmyReinforcements,
+  getUnitReinforcements,
+  reinforcements,
+  type Reinforcement,
+} from "@/lib/game/reinforcements";
+import {
   towerUpgrades,
   getTowerUpgrades,
   type TowerUpgrade,
 } from "@/lib/game/tower-upgrades";
 import { levels, units, type Unit } from "@/lib/game/units";
-import {
-  getArmyUpgrades,
-  getUnitUpgrades,
-  upgrades,
-  type Upgrade,
-} from "@/lib/game/upgrades";
 
 /** One square of the deployment grid. Row 0 is the far edge of the enemy's field. */
 export type Square = { column: number; row: number };
@@ -93,9 +93,9 @@ export type Board = {
 };
 
 /**
- * Something bought for a whole army: a reinforcement card, or a tower upgrade.
+ * Something bought for a whole army: a reinforcement, or a tower upgrade.
  */
-export type ArmyPurchase = Upgrade | TowerUpgrade;
+export type ArmyPurchase = Reinforcement | TowerUpgrade;
 
 /** What the planner needs to know of a unit. */
 export type BoardUnit = Pick<
@@ -111,8 +111,8 @@ export type BoardUnit = Pick<
 > & {
   /** The items it can carry. */
   items: Item[];
-  /** The cards that change it and no other unit. */
-  cards: Upgrade[];
+  /** The reinforcements that change it and no other unit. */
+  reinforcements: Reinforcement[];
   /** The ids of the army purchases that change how far it reaches. */
   army: string[];
 };
@@ -126,13 +126,13 @@ export const boards = boardsData.boards as Board[];
 export const buildings = boardsData.buildings as Building[];
 
 export const armyPurchases: ArmyPurchase[] = [
-  ...upgrades.filter(({ category }) => category === "army"),
+  ...reinforcements.filter(({ category }) => category === "army"),
   ...towerUpgrades,
 ];
 
 /** Every unit, in the order of the game's collection screen. */
 export const boardUnits: BoardUnit[] = units.map((unit) => {
-  const reaching = [...getArmyUpgrades(unit), ...getTowerUpgrades(unit)];
+  const reaching = [...getArmyReinforcements(unit), ...getTowerUpgrades(unit)];
 
   return {
     slug: unit.slug,
@@ -144,12 +144,12 @@ export const boardUnits: BoardUnit[] = units.map((unit) => {
     techSlots: unit.techSlots,
     techs: unit.techs,
     items: getUnitItems(unit),
-    cards: getUnitUpgrades(unit),
+    reinforcements: getUnitReinforcements(unit),
     army: armyPurchases
       .filter(
-        (upgrade) =>
-          changesReach(upgrade.effects) &&
-          reaching.some(({ id }) => id === upgrade.id),
+        (reinforcement) =>
+          changesReach(reinforcement.effects) &&
+          reaching.some(({ id }) => id === reinforcement.id),
       )
       .map(({ id }) => id),
   };
@@ -172,8 +172,8 @@ export type YourPlanLineup = {
 };
 
 /** A Battlefield Power or a support card, as Your Plan shows it. */
-export type YourPlanCard = Pick<
-  Upgrade,
+export type YourPlanReinforcement = Pick<
+  Reinforcement,
   "id" | "name" | "description" | "category" | "cost" | "icon" | "glyph"
 >;
 
@@ -199,7 +199,7 @@ export const yourPlanLineups: YourPlanLineup[] = lineups.map(({ id, hp, squads }
 });
 
 /** The powers, then the support cards, each in the game's order. */
-export const yourPlanCards: YourPlanCard[] = upgrades
+export const yourPlanReinforcements: YourPlanReinforcement[] = reinforcements
   .filter(({ category }) => category === "power" || category === "support")
   .map(({ id, name, description, category, cost, icon, glyph }) => ({
     id,
@@ -220,15 +220,15 @@ export const catalog: Catalog = {
   highest: levels.length,
   specialists: yourPlanSpecialists.map(({ id }) => id),
   lineups: yourPlanLineups.map(({ id }) => id),
-  yourPlanCards: yourPlanCards.map(({ id }) => id),
+  yourPlanReinforcements: yourPlanReinforcements.map(({ id }) => id),
 };
 
-// A layout is written as text in which a unit's techs and cards share one
-// list, and a unit, an army purchase and a building share another. Two that
-// went by the same name there could not be told apart, so the build stops on
-// a pair.
-for (const { name, techs, cards } of boardUnits) {
-  const shared = cards.find((card) => techs.some(({ id }) => id === card.id));
+// A layout is written as text in which a unit's techs and reinforcements share
+// one list, and a unit, an army purchase and a building share another. Two that
+// went by the same name there could not be told apart, so the build stops on a
+// pair.
+for (const { name, techs, reinforcements } of boardUnits) {
+  const shared = reinforcements.find((reinforcement) => techs.some(({ id }) => id === reinforcement.id));
   if (shared) {
     throw new Error(`${name} has a tech and a card called "${shared.id}"`);
   }

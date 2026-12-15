@@ -22,10 +22,10 @@ export type CodeTables = {
   units: string[];
   items: string[];
   techs: string[];
-  /** The reinforcement cards, then the tower upgrades. */
+  /** The reinforcements, then the tower upgrades. */
   upgrades: string[];
   buildings: string[];
-  /** What Your Plan names, with the powers and support cards among the upgrades. */
+  /** What Your Plan names, with its reinforcements among the upgrades. */
   specialists: string[];
   lineups: string[];
 };
@@ -50,13 +50,13 @@ const BITS = {
   board: 3,
   seat: 2,
   buildings: 8,
-  /** How many upgrades a side has, and how many kits. */
+  /** How many purchases a side has, and how many kits. */
   bought: 6,
-  /** A tech or an upgrade. */
+  /** A tech, a reinforcement or a tower upgrade. */
   name: 9,
   times: 4,
   unit: 6,
-  /** How many techs a kit has, and how many cards. */
+  /** How many techs a kit has, and how many reinforcements. */
   kit: 4,
   squads: 10,
   /** A column or a row. */
@@ -66,7 +66,7 @@ const BITS = {
   /** How many specialists Your Plan has. */
   specialists: 2,
   specialist: 5,
-  /** How many lineups Your Plan has, and how many cards. */
+  /** How many lineups Your Plan has, and how many reinforcements. */
   listed: 6,
   lineup: 6,
 };
@@ -90,11 +90,11 @@ export const ROOM = {
   level: most(BITS.level),
   /** The squares a board is across, or down. */
   squares: 2 ** BITS.square,
-  /** The techs of one unit, and its cards. */
+  /** The techs of one unit, and its reinforcements. */
   kit: most(BITS.kit),
-  /** One upgrade, taken again and again. */
+  /** One purchase, made again and again. */
   times: most(BITS.times) + 1,
-  /** The kits one side has, and its upgrades. */
+  /** The kits one side has, and its purchases. */
   bought: most(BITS.bought),
   specialists: 2 ** BITS.specialist,
   lineups: 2 ** BITS.lineup,
@@ -188,12 +188,12 @@ function putSide(
     .filter(({ place, times }) => place >= 0 && times >= 1)
     .slice(0, most(BITS.bought));
   const kitted = Object.entries(kits)
-    .map(([unit, { techs, cards }]) => ({
+    .map(([unit, { techs, reinforcements }]) => ({
       unit: tables.units.indexOf(unit),
       techs: placesOf(techs, tables.techs, most(BITS.kit)),
-      cards: placesOf(cards, tables.upgrades, most(BITS.kit)),
+      reinforcements: placesOf(reinforcements, tables.upgrades, most(BITS.kit)),
     }))
-    .filter(({ unit, techs, cards }) => unit >= 0 && techs.length + cards.length > 0)
+    .filter(({ unit, techs, reinforcements }) => unit >= 0 && techs.length + reinforcements.length > 0)
     .slice(0, most(BITS.bought));
 
   // Most sides have the buildings a board starts with and nothing bought, and
@@ -214,12 +214,12 @@ function putSide(
   }
 
   bits.put(kitted.length, BITS.bought);
-  for (const { unit, techs, cards } of kitted) {
+  for (const { unit, techs, reinforcements } of kitted) {
     bits.put(unit, BITS.unit);
     bits.put(techs.length, BITS.kit);
     for (const tech of techs) bits.put(tech, BITS.name);
-    bits.put(cards.length, BITS.kit);
-    for (const card of cards) bits.put(card, BITS.name);
+    bits.put(reinforcements.length, BITS.kit);
+    for (const reinforcement of reinforcements) bits.put(reinforcement, BITS.name);
   }
 }
 
@@ -250,23 +250,23 @@ function takeSide(bits: Reader, tables: CodeTables): { built: Built; army: Army 
       Array.from({ length: bits.take(BITS.kit) }, () => list[bits.take(BITS.name)])
         .filter((name) => name !== undefined);
     const techs = named(tables.techs);
-    const cards = named(tables.upgrades);
+    const reinforcements = named(tables.upgrades);
 
-    if (unit && techs.length + cards.length > 0) army.kits[unit] = { techs, cards };
+    if (unit && techs.length + reinforcements.length > 0) army.kits[unit] = { techs, reinforcements };
   }
 
   return { built, army };
 }
 
-type Places = { specialists: number[]; lineups: number[]; cards: number[] };
+type Places = { specialists: number[]; lineups: number[]; reinforcements: number[] };
 
-function putYourPlan(bits: Writer, { specialists, lineups, cards }: Places) {
+function putYourPlan(bits: Writer, { specialists, lineups, reinforcements }: Places) {
   bits.put(specialists.length, BITS.specialists);
   for (const place of specialists) bits.put(place, BITS.specialist);
   bits.put(lineups.length, BITS.listed);
   for (const place of lineups) bits.put(place, BITS.lineup);
-  bits.put(cards.length, BITS.listed);
-  for (const place of cards) bits.put(place, BITS.name);
+  bits.put(reinforcements.length, BITS.listed);
+  for (const place of reinforcements) bits.put(place, BITS.name);
 }
 
 function takeYourPlan(bits: Reader, tables: CodeTables): YourPlan {
@@ -284,7 +284,7 @@ function takeYourPlan(bits: Reader, tables: CodeTables): YourPlan {
   return {
     specialists: named(tables.specialists, BITS.specialists, BITS.specialist),
     lineups: named(tables.lineups, BITS.listed, BITS.lineup),
-    cards: named(tables.upgrades, BITS.listed, BITS.name),
+    reinforcements: named(tables.upgrades, BITS.listed, BITS.name),
   };
 }
 
@@ -341,10 +341,10 @@ export function packLayout(layout: Layout, tables: CodeTables): string {
       most(BITS.specialists),
     ),
     lineups: inOrder(yourPlan.lineups, tables.lineups, most(BITS.listed)),
-    cards: inOrder(yourPlan.cards, tables.upgrades, most(BITS.listed)),
+    reinforcements: inOrder(yourPlan.reinforcements, tables.upgrades, most(BITS.listed)),
   };
   const listed =
-    places.specialists.length + places.lineups.length + places.cards.length > 0;
+    places.specialists.length + places.lineups.length + places.reinforcements.length > 0;
   if (!listed) return PLAIN + bits.text();
 
   putYourPlan(bits, places);

@@ -331,7 +331,7 @@ async function StrategyById({ params }: Pick<Props, "params">) {
             </section>
           )}
           <div className="mt-10 first:mt-0 empty:hidden">
-            <RecommendedCards cards={parts.cards} />
+            <RecommendedCards recommended={parts.recommended} />
           </div>
         </div>
 

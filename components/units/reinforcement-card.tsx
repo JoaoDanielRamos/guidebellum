@@ -1,7 +1,10 @@
 import Image from "next/image";
 import { Artwork } from "@/components/ui/artwork";
 import { CostIcon } from "@/components/ui/icons";
-import type { Upgrade, UpgradeCategory } from "@/lib/game/upgrades";
+import type {
+  Reinforcement,
+  ReinforcementCategory,
+} from "@/lib/game/reinforcements";
 
 /*
  * The card the game deals a reinforcement on, laid out as the game lays it
@@ -11,7 +14,7 @@ import type { Upgrade, UpgradeCategory } from "@/lib/game/upgrades";
  */
 
 /** The game has a back for each kind of card, and colours each by the card's level. */
-const BACKS: Record<UpgradeCategory, string> = {
+const BACKS: Record<ReinforcementCategory, string> = {
   power: "power",
   equipment: "item",
   unit: "unit",
@@ -34,7 +37,7 @@ export const UNIT_TINTS = {
 const PIECE = "absolute max-w-none";
 
 /** The lines under the description: a power's cooldown, as its card in the game states it, and the rounds a card is limited to. */
-function getNotes({ cooldown, rounds }: Upgrade): string[] {
+function getNotes({ cooldown, rounds }: Reinforcement): string[] {
   const notes = [];
 
   if (cooldown) {
@@ -78,11 +81,11 @@ export function ReinforcementCardTints() {
   );
 }
 
-function Picture({ upgrade }: { upgrade: Upgrade }) {
-  if (upgrade.painted) {
+function Picture({ reinforcement }: { reinforcement: Reinforcement }) {
+  if (reinforcement.painted) {
     return (
       <Artwork
-        src={upgrade.art}
+        src={reinforcement.art}
         alt=""
         width={324}
         height={394}
@@ -92,21 +95,21 @@ function Picture({ upgrade }: { upgrade: Upgrade }) {
     );
   }
 
-  if (upgrade.category === "unit") {
+  if (reinforcement.category === "unit") {
     return (
       <>
         <Artwork
-          src={upgrade.art}
+          src={reinforcement.art}
           alt=""
           width={340}
           height={340}
           sizes="18rem"
-          style={{ filter: `url(#card-tint-${upgrade.tier})` }}
+          style={{ filter: `url(#card-tint-${reinforcement.tier})` }}
           className={`${PIECE} top-[calc(var(--u)*42.333)] left-[calc(var(--u)*0.156)] size-[calc(var(--u)*282)]`}
         />
         {/* The mark of the upgrade itself, in the card's corner. */}
         <Artwork
-          src={upgrade.icon}
+          src={reinforcement.icon}
           alt=""
           width={92}
           height={92}
@@ -116,10 +119,10 @@ function Picture({ upgrade }: { upgrade: Upgrade }) {
     );
   }
 
-  if (upgrade.category === "power") {
+  if (reinforcement.category === "power") {
     return (
       <Artwork
-        src={upgrade.art}
+        src={reinforcement.art}
         alt=""
         width={244}
         height={244}
@@ -133,7 +136,7 @@ function Picture({ upgrade }: { upgrade: Upgrade }) {
     // The game lifts an item's drawing when the text under it is long. Here
     // the name pushes it up, as far as the game lifts it.
     <Artwork
-      src={upgrade.art}
+      src={reinforcement.art}
       alt=""
       width={276}
       height={276}
@@ -144,16 +147,16 @@ function Picture({ upgrade }: { upgrade: Upgrade }) {
 }
 
 type ReinforcementCardProps = {
-  upgrade: Upgrade;
+  reinforcement: Reinforcement;
   /** The level of the name, to fit the headings around the card. */
   heading?: "h3" | "h4";
 };
 
 export function ReinforcementCard({
-  upgrade,
+  reinforcement,
   heading: Heading = "h3",
 }: ReinforcementCardProps) {
-  const notes = getNotes(upgrade);
+  const notes = getNotes(reinforcement);
   const mark =
     "absolute top-1/2 h-[calc(var(--u)*22.044)] w-[calc(var(--u)*8.178)] -translate-y-1/2 bg-[#e9e9e9]";
 
@@ -162,7 +165,7 @@ export function ReinforcementCard({
     <article className="group relative isolate flex h-[calc(var(--u)*433.067)] w-[calc(var(--u)*282.311)] shrink-0 flex-col justify-end [--u:min(0.0625rem,calc((100vw_-_2.75rem)/282.311))]">
       {/* The bar, with one lit pip for each level of the card. The card lies over its lower edge. */}
       <Image
-        src={`/upgrades/frame/bar-${upgrade.tier}.png`}
+        src={`/upgrades/frame/bar-${reinforcement.tier}.png`}
         alt=""
         width={296}
         height={140}
@@ -170,7 +173,7 @@ export function ReinforcementCard({
         className={`${PIECE} top-0 left-0 h-[calc(var(--u)*114.844)] w-[calc(var(--u)*246.756)]`}
       />
       <Image
-        src={`/upgrades/frame/back-${BACKS[upgrade.category]}-${upgrade.tier}.png`}
+        src={`/upgrades/frame/back-${BACKS[reinforcement.category]}-${reinforcement.tier}.png`}
         alt=""
         width={324}
         height={484}
@@ -180,16 +183,16 @@ export function ReinforcementCard({
 
       {/* What is left of the card above the text. */}
       <div className="relative min-h-0 flex-1">
-        <Picture upgrade={upgrade} />
+        <Picture reinforcement={reinforcement} />
       </div>
 
       {/* The price, in the orange the game writes it in on a card. */}
       <p className="absolute top-[calc(var(--u)*33)] flex -translate-y-1/2 items-center font-display leading-none text-[#f7a137]">
-        {upgrade.cost > 0 ? (
+        {reinforcement.cost > 0 ? (
           <span className="ml-[calc(var(--u)*57.7)] flex items-center gap-[calc(var(--u)*3.2)] text-[calc(var(--u)*14.4)]">
             <CostIcon className="size-[calc(var(--u)*17.6)]" />
             <span className="sr-only">Cost:</span>
-            {upgrade.cost}
+            {reinforcement.cost}
           </span>
         ) : (
           <span className="ml-[calc(var(--u)*58.03)] text-[calc(var(--u)*19.2)]">
@@ -214,7 +217,7 @@ export function ReinforcementCard({
                 aria-hidden="true"
                 className={`${mark} right-full mr-[calc(var(--u)*5)]`}
               />
-              {upgrade.name}
+              {reinforcement.name}
               <span
                 aria-hidden="true"
                 className={`${mark} left-full ml-[calc(var(--u)*5)]`}
@@ -225,7 +228,7 @@ export function ReinforcementCard({
 
         {/* The game sets this at 17 in a narrower face. At this size the site's face fills the same lines. */}
         <p className="w-[calc(var(--u)*235)] text-[calc(var(--u)*18.15)] leading-[calc(var(--u)*20.385)] text-text">
-          {upgrade.description}
+          {reinforcement.description}
         </p>
         {notes.length > 0 && (
           <p className="w-[calc(var(--u)*235)] text-[calc(var(--u)*17.08)] leading-[calc(var(--u)*19.2)] text-white/60">
@@ -240,7 +243,7 @@ export function ReinforcementCard({
 
       {/* The frame the game puts around the card under the pointer. */}
       <Image
-        src={`/upgrades/frame/frame-${upgrade.tier}.png`}
+        src={`/upgrades/frame/frame-${reinforcement.tier}.png`}
         alt=""
         width={412}
         height={624}

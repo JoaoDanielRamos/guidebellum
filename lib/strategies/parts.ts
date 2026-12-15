@@ -22,10 +22,12 @@ export type UnitLine = {
   techs: string[];
 };
 
-/** What one unit gets: its own cards, and the items its squads carry. */
-export type UnitCards = {
+/**
+ * What one unit gets: its own reinforcements, and the items its squads carry.
+ */
+export type RecommendedForUnit = {
   unit: string;
-  cards: string[];
+  reinforcements: string[];
   /** Each item once, however many squads carry it. */
   items: string[];
 };
@@ -38,8 +40,8 @@ export type StrategyParts = {
   enemy: {
     units: UnitLine[];
     built: Built;
-    /** The cards of its units. */
-    cards: string[];
+    /** The reinforcements of its units. */
+    reinforcements: string[];
     items: string[];
     /** How many times each purchase for the whole army was made. */
     army: Record<string, number>;
@@ -47,10 +49,10 @@ export type StrategyParts = {
   specialists: string[];
   lineups: string[];
   /** What the player means to take, beyond the squads and their tech. */
-  cards: {
+  recommended: {
     /** A row for each of the player's units that gets something. */
-    units: UnitCards[];
-    /** The army's cards, with how many times each was taken. */
+    units: RecommendedForUnit[];
+    /** The army's reinforcements, with how many times each was taken. */
     army: Record<string, number>;
     research: string[];
     command: string[];
@@ -64,7 +66,7 @@ export type PartsData = {
   units: Map<string, BoardUnit>;
   /** The tower upgrades, in the game's order. */
   towerUpgrades: { id: string; center: "research" | "command" }[];
-  /** The category of each card, by its id. */
+  /** The category of each reinforcement, by its id. */
   categories: Map<string, string>;
 };
 
@@ -94,8 +96,8 @@ function once(ids: string[]): string[] {
 
 /**
  * A side's units, the one most was spent on first, and of two that cost the
- * same the one with more squads. Tech and cards belong to a unit and not to
- * a squad, so the ones of a unit with no squad left on the board are not
+ * same the one with more squads. Tech and reinforcements belong to a unit and
+ * not to a squad, so the ones of a unit with no squad left on the board are not
  * here: the planner shows them nowhere either.
  */
 function linesOf(layout: Seated, side: Side, data: PartsData) {
@@ -116,7 +118,7 @@ function linesOf(layout: Seated, side: Side, data: PartsData) {
           supply: supplyOf(squads, data.units),
           techs: kit?.techs ?? [],
         } satisfies UnitLine,
-        cards: kit?.cards ?? [],
+        reinforcements: kit?.reinforcements ?? [],
         items: once(squads.flatMap(({ item }) => item ?? [])),
       };
     })
@@ -151,7 +153,9 @@ export function partsOf(layout: Seated, data: PartsData): StrategyParts {
       .filter((one) => one.center === center)
       .flatMap(({ id }) => (mine.some(([taken]) => taken === id) ? id : []));
   const picked = (category: string) =>
-    layout.yourPlan.cards.filter((id) => data.categories.get(id) === category);
+    layout.yourPlan.reinforcements.filter(
+      (id) => data.categories.get(id) === category,
+    );
 
   return {
     board: layout.board,
@@ -161,16 +165,18 @@ export function partsOf(layout: Seated, data: PartsData): StrategyParts {
       : {
           units: theirs.map(({ line }) => line),
           built: layout.built.enemy,
-          cards: once(theirs.flatMap(({ cards }) => cards)),
+          reinforcements: once(
+            theirs.flatMap(({ reinforcements }) => reinforcements),
+          ),
           items: once(theirs.flatMap(({ items }) => items)),
           army: Object.fromEntries(bought(layout.armies.enemy.purchases)),
         },
     specialists: layout.yourPlan.specialists,
     lineups: layout.yourPlan.lineups,
-    cards: {
-      units: yours.flatMap(({ line, cards, items }) =>
-        cards.length + items.length > 0
-          ? { unit: line.unit, cards, items }
+    recommended: {
+      units: yours.flatMap(({ line, reinforcements, items }) =>
+        reinforcements.length + items.length > 0
+          ? { unit: line.unit, reinforcements, items }
           : [],
       ),
       army: Object.fromEntries(mine.filter(([id]) => !towerUpgrades.has(id))),
@@ -210,7 +216,7 @@ export function rowPartsOf(parts: StrategyParts): RowParts {
  * gives them. The board with one of everything has to come out with none.
  */
 export function missingParts(parts: StrategyParts): Part[] {
-  const { yours, enemy, cards } = parts;
+  const { yours, enemy, recommended } = parts;
   const lines = [...yours.units, ...(enemy?.units ?? [])];
   const changed = ({ ids, reversed }: Built) => !isStarting(ids) || reversed;
 
@@ -218,22 +224,25 @@ export function missingParts(parts: StrategyParts): Part[] {
   const has: Record<Part, boolean> = {
     squads: lines.length > 0,
     levels: lines.some(({ levels }) => levels.some((level) => level > 1)),
-    items: cards.units.some(({ items }) => items.length > 0),
+    items: recommended.units.some(({ items }) => items.length > 0),
     "yours.techs": yours.units.some(({ techs }) => techs.length > 0),
-    "yours.cards": cards.units.some((unit) => unit.cards.length > 0),
-    "yours.army":
-      Object.keys(cards.army).length +
-        cards.research.length +
-        cards.command.length >
+    "yours.reinforcements": recommended.units.some(
+      (unit) => unit.reinforcements.length > 0,
+    ),
+    "yours.purchases":
+      Object.keys(recommended.army).length +
+        recommended.research.length +
+        recommended.command.length >
       0,
     "enemy.techs": (enemy?.units ?? []).some(({ techs }) => techs.length > 0),
-    "enemy.cards": (enemy?.cards ?? []).length > 0,
+    "enemy.reinforcements": (enemy?.reinforcements ?? []).length > 0,
     "enemy.items": (enemy?.items ?? []).length > 0,
-    "enemy.army": Object.keys(enemy?.army ?? {}).length > 0,
+    "enemy.purchases": Object.keys(enemy?.army ?? {}).length > 0,
     built: changed(yours.built) || (enemy !== null && changed(enemy.built)),
     "yourPlan.specialists": parts.specialists.length > 0,
     "yourPlan.lineups": parts.lineups.length > 0,
-    "yourPlan.cards": cards.powers.length + cards.support.length > 0,
+    "yourPlan.reinforcements":
+      recommended.powers.length + recommended.support.length > 0,
   };
 
   return (Object.keys(has) as Part[]).filter((name) => !has[name]);

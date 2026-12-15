@@ -177,7 +177,7 @@ const TODAY = {
   level: 9,
   squares: 72,
   techs: 10,
-  cards: 6,
+  reinforcements: 6,
   times: 5,
   units: 30,
   purchases: 14,
@@ -195,7 +195,7 @@ test("the most a code has room for still fits", () => {
       level: 15,
       squares: 128,
       techs: 15,
-      cards: 15,
+      reinforcements: 15,
       times: 16,
       units: 63,
       purchases: 63,
@@ -210,7 +210,7 @@ test("the build stops when the game outgrows a part of a code", () => {
   assert.match(outgrown({ ...TODAY, level: 16 })!, /level 16.*15/);
   assert.match(outgrown({ ...TODAY, squares: 129 })!, /129 squares.*128/);
   assert.match(outgrown({ ...TODAY, techs: 16 })!, /16 techs.*15/);
-  assert.match(outgrown({ ...TODAY, cards: 16 })!, /16 cards.*15/);
+  assert.match(outgrown({ ...TODAY, reinforcements: 16 })!, /16 cards.*15/);
   assert.match(outgrown({ ...TODAY, times: 17 })!, /17 times.*16/);
   // A side's kits and its upgrades are each counted in a code, up to 63.
   assert.match(outgrown({ ...TODAY, units: 64 })!, /64 units.*63/);

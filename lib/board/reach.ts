@@ -58,9 +58,9 @@ export function ringsOf({ ground, air }: Reach): Ring[] {
 }
 
 /**
- * How far a squad reaches with what its army has bought: the squad's own
- * level and item, the tech and the cards of its unit, and the purchases of the
- * whole army that reach the unit. The arithmetic is the lab's.
+ * How far a squad reaches with what its army has bought: the squad's own level
+ * and item, the tech and the reinforcements of its unit, and the purchases of
+ * the whole army that reach the unit. The arithmetic is the lab's.
  */
 export function squadReach(
   unit: BoardUnit,
@@ -84,8 +84,10 @@ export function squadReach(
         level: squad.level ?? 1,
         techs: unit.techs.filter(({ id }) => kit?.techs.includes(id)),
         items: unit.items.filter(({ id }) => id === squad.item),
-        cards: [
-          ...unit.cards.filter(({ id }) => kit?.cards.includes(id)),
+        reinforcements: [
+          ...unit.reinforcements.filter(({ id }) =>
+            kit?.reinforcements.includes(id),
+          ),
           ...bought.flatMap((purchase) =>
             "center" in purchase ? [] : purchase,
           ),

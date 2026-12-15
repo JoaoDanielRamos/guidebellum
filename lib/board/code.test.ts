@@ -72,14 +72,14 @@ const everything: Layout = {
       kits: {
         marksman: {
           techs: [tables.techs[119], tables.techs[0], tables.techs[57]],
-          cards: [tables.upgrades[40]],
+          reinforcements: [tables.upgrades[40]],
         },
-        crawler: { techs: [], cards: [tables.upgrades[41], tables.upgrades[42]] },
+        crawler: { techs: [], reinforcements: [tables.upgrades[41], tables.upgrades[42]] },
       },
     },
     enemy: {
       purchases: { [tables.upgrades[77]]: 2 },
-      kits: { fang: { techs: [tables.techs[5]], cards: [] } },
+      kits: { fang: { techs: [tables.techs[5]], reinforcements: [] } },
     },
   },
   built: {
@@ -125,7 +125,7 @@ function anyLayout(seed: number): Layout {
           techs: [tables.techs[roll(tables.techs.length)], ...some(roll, tables.techs, 5)].filter(
             (id, index, all) => all.indexOf(id) === index,
           ),
-          cards: some(roll, tables.upgrades, 2),
+          reinforcements: some(roll, tables.upgrades, 2),
         },
       ]),
     ),
@@ -186,7 +186,7 @@ test("what the layout's text leaves out, the code leaves out", () => {
     armies: {
       yours: {
         purchases: { [tables.upgrades[0]]: 0 },
-        kits: { crawler: { techs: [], cards: [] } },
+        kits: { crawler: { techs: [], reinforcements: [] } },
       },
       enemy: NO_ARMIES.enemy,
     },
@@ -215,13 +215,13 @@ test("a board of forty squads is a code of under 220 characters", () => {
       yours: {
         purchases: { [tables.upgrades[3]]: 2, [tables.upgrades[9]]: 1 },
         kits: {
-          marksman: { techs: tables.techs.slice(0, 4), cards: [tables.upgrades[50]] },
-          crawler: { techs: tables.techs.slice(10, 13), cards: [] },
+          marksman: { techs: tables.techs.slice(0, 4), reinforcements: [tables.upgrades[50]] },
+          crawler: { techs: tables.techs.slice(10, 13), reinforcements: [] },
         },
       },
       enemy: {
         purchases: {},
-        kits: { fang: { techs: tables.techs.slice(20, 22), cards: [] } },
+        kits: { fang: { techs: tables.techs.slice(20, 22), reinforcements: [] } },
       },
     },
     built: {
@@ -315,7 +315,7 @@ test("a board with Your Plan is format 2 and comes back whole", () => {
     yourPlan: {
       specialists: ["fortified-specialist", "training-specialist"],
       lineups: ["marksman-sledgehammer"],
-      cards: ["shield-airdrop", "supply-enhancement"],
+      reinforcements: ["shield-airdrop", "supply-enhancement"],
     },
   };
   const code = packLayout(withYourPlan, tables);
@@ -328,12 +328,12 @@ test("Your Plan put together in any order, with a name twice, has one code", () 
   const yourPlan = {
     specialists: ["fortified-specialist", "training-specialist"],
     lineups: ["marksman-sledgehammer", "crawler-mustang"],
-    cards: ["shield-airdrop", "supply-enhancement"],
+    reinforcements: ["shield-airdrop", "supply-enhancement"],
   };
   const jumbled = {
     specialists: ["training-specialist", "fortified-specialist", "training-specialist"],
     lineups: ["crawler-mustang", "marksman-sledgehammer"],
-    cards: ["supply-enhancement", "shield-airdrop", "supply-enhancement"],
+    reinforcements: ["supply-enhancement", "shield-airdrop", "supply-enhancement"],
   };
 
   assert.equal(
@@ -344,7 +344,7 @@ test("Your Plan put together in any order, with a name twice, has one code", () 
 });
 
 test("Your Plan of names the tables lack is empty, and the code stays format 1", () => {
-  const yourPlan = { specialists: ["future-specialist"], lineups: [], cards: [] };
+  const yourPlan = { specialists: ["future-specialist"], lineups: [], reinforcements: [] };
 
   assert.equal(packLayout({ ...base, yourPlan }, tables), KNOWN[1][0]);
 });
@@ -354,7 +354,7 @@ test("a specialist the tables do not have yet is left out, the rest kept", () =>
   const code = packLayout(
     {
       ...base,
-      yourPlan: { specialists: ["future-specialist", "giant-specialist"], lineups: [], cards: [] },
+      yourPlan: { specialists: ["future-specialist", "giant-specialist"], lineups: [], reinforcements: [] },
     },
     newer,
   );
@@ -366,7 +366,7 @@ test("a specialist the tables do not have yet is left out, the rest kept", () =>
 
 test("a format-2 code cut inside Your Plan reads as nothing", () => {
   const code = packLayout(
-    { ...base, yourPlan: { specialists: [], lineups: tables.lineups.slice(0, 10), cards: [] } },
+    { ...base, yourPlan: { specialists: [], lineups: tables.lineups.slice(0, 10), reinforcements: [] } },
     tables,
   );
 

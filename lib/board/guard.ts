@@ -170,9 +170,9 @@ export type Sizes = {
   level: number;
   /** How many squares the largest board is across, or down. */
   squares: number;
-  /** The most techs one unit has, and the most cards. */
+  /** The most techs one unit has, and the most reinforcements. */
   techs: number;
-  cards: number;
+  reinforcements: number;
   /** The most times one army purchase can be taken. */
   times: number;
   /** How many units can have a kit, and how much an army can buy. */
@@ -193,7 +193,7 @@ export function outgrown(sizes: Sizes): string | undefined {
     [sizes.level, ROOM.level, `a squad of level ${sizes.level}`],
     [sizes.squares, ROOM.squares, `a board of ${sizes.squares} squares`],
     [sizes.techs, ROOM.kit, `a unit with ${sizes.techs} techs`],
-    [sizes.cards, ROOM.kit, `a unit with ${sizes.cards} cards`],
+    [sizes.reinforcements, ROOM.kit, `a unit with ${sizes.reinforcements} cards`],
     [sizes.times, ROOM.times, `an upgrade taken ${sizes.times} times`],
     [sizes.units, ROOM.bought, `${sizes.units} units that can each have a kit`],
     [sizes.purchases, ROOM.bought, `${sizes.purchases} upgrades for an army`],

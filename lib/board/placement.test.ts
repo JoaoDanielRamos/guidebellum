@@ -21,7 +21,7 @@ const crawler = {
   techSlots: 0,
   techs: [],
   items: [],
-  cards: [],
+  reinforcements: [],
   army: [],
 } as unknown as BoardUnit;
 
@@ -33,14 +33,14 @@ const fake: Catalog = {
   highest: 9,
   specialists: ["a-specialist", "b-specialist", "c-specialist", "d-specialist"],
   lineups: ["x-y", "y-z"],
-  yourPlanCards: ["shield-airdrop", "supply-enhancement"],
+  yourPlanReinforcements: ["shield-airdrop", "supply-enhancement"],
 };
 
 const one = readLayout("1v1/solo/crawler.10.32", fake);
 const yourPlan: YourPlan = {
   specialists: ["a-specialist"],
   lineups: ["x-y"],
-  cards: ["shield-airdrop", "supply-enhancement"],
+  reinforcements: ["shield-airdrop", "supply-enhancement"],
 };
 
 test("a layout with nothing in Your Plan is written as before", () => {
@@ -63,7 +63,7 @@ test("reading keeps known names once, in the catalog's order, three specialists 
   assert.deepEqual(read.yourPlan, {
     specialists: ["a-specialist", "b-specialist", "c-specialist"],
     lineups: ["x-y", "y-z"],
-    cards: ["shield-airdrop", "supply-enhancement"],
+    reinforcements: ["shield-airdrop", "supply-enhancement"],
   });
 });
 

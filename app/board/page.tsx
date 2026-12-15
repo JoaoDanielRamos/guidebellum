@@ -5,7 +5,7 @@ import {
   boards,
   boardUnits,
   buildings,
-  yourPlanCards,
+  yourPlanReinforcements,
   yourPlanLineups,
   yourPlanSpecialists,
   SQUARE,
@@ -51,7 +51,7 @@ export default function BoardPage() {
         levels={levels}
         specialists={yourPlanSpecialists}
         lineups={yourPlanLineups}
-        yourPlanCards={yourPlanCards}
+        yourPlanReinforcements={yourPlanReinforcements}
         metres={SQUARE}
         tables={tables}
         update={patch.name}

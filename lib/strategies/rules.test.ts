@@ -207,10 +207,14 @@ test("a board with no squad, or that is no board, is no strategy", () => {
 });
 
 test("what Your Plan brings along is put in words", () => {
-  const yourPlan = (specialists: number, lineups: number, cards: number) => ({
+  const yourPlan = (
+    specialists: number,
+    lineups: number,
+    reinforcements: number,
+  ) => ({
     specialists: Array(specialists).fill("s"),
     lineups: Array(lineups).fill("l"),
-    cards: Array(cards).fill("c"),
+    reinforcements: Array(reinforcements).fill("c"),
   });
 
   assert.deepEqual(comesWithBoard(yourPlan(2, 3, 3)), {

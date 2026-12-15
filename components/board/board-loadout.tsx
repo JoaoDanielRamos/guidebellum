@@ -45,20 +45,23 @@ type BoardLoadoutProps = {
   /** The highest level there is. */
   highest: number;
   item?: string;
-  /** The tech and the cards of every squad of the unit on that side. */
+  /**
+   * The tech and the reinforcements of every squad of the unit on that side.
+   */
   kit: Kit;
   onLevel: (level: number) => void;
   onItem: (id: string) => void;
   onTech: (id: string) => void;
-  onCard: (id: string) => void;
+  onReinforcement: (id: string) => void;
   ref?: Ref<HTMLDivElement>;
 };
 
 /**
- * What hangs under the pill of a squad that is picked: its level and its
- * item, and the tech and the cards of its unit. Every tech is there, since a
- * unit has room for only so many. The item and the cards are behind a plus,
- * which opens all the unit can have. A unit that can have none has no plus.
+ * What hangs under the pill of a squad that is picked: its level and its item,
+ * and the tech and the reinforcements of its unit. Every tech is there, since a
+ * unit has room for only so many. The item and the reinforcements are behind a
+ * plus, which opens all the unit can have. A unit that can have none has no
+ * plus.
  */
 export function BoardLoadout({
   unit,
@@ -70,12 +73,12 @@ export function BoardLoadout({
   onLevel,
   onItem,
   onTech,
-  onCard,
+  onReinforcement,
   ref,
 }: BoardLoadoutProps) {
   const techsFull = kit.techs.length >= unit.techSlots;
   // Which list is open, and the item in it the pointer or the focus is on.
-  const [open, setOpen] = useState<"item" | "cards">();
+  const [open, setOpen] = useState<"item" | "reinforcements">();
   const [shown, setShown] = useState<string>();
   const itemOpener = useRef<HTMLButtonElement>(null);
   const cardsOpener = useRef<HTMLButtonElement>(null);
@@ -83,11 +86,13 @@ export function BoardLoadout({
 
   const carried = unit.items.find(({ id }) => id === item);
   const told = unit.items.find(({ id }) => id === shown) ?? carried;
-  const taken = unit.cards.filter(({ id }) => kit.cards.includes(id));
-  const cardsLeft = unit.cards.length - taken.length;
+  const taken = unit.reinforcements.filter(({ id }) =>
+    kit.reinforcements.includes(id),
+  );
+  const reinforcementsLeft = unit.reinforcements.length - taken.length;
   const whose = side === "enemy" ? "the enemy's" : "your";
 
-  function toggle(list: "item" | "cards") {
+  function toggle(list: "item" | "reinforcements") {
     setOpen(open === list ? undefined : list);
     setShown(undefined);
   }
@@ -221,31 +226,31 @@ export function BoardLoadout({
         </Group>
       )}
 
-      {unit.cards.length > 0 && (
+      {unit.reinforcements.length > 0 && (
         <Group label="Cards" ref={cardsGroup}>
-          {taken.map((card) => (
+          {taken.map((reinforcement) => (
             <BoardOption
-              key={card.id}
-              name={card.name}
-              description={card.description}
-              icon={card.icon}
-              art={card.glyph ? "glyph" : "picture"}
+              key={reinforcement.id}
+              name={reinforcement.name}
+              description={reinforcement.description}
+              icon={reinforcement.icon}
+              art={reinforcement.glyph ? "glyph" : "picture"}
               side={side}
               pressed
-              reaches={changesReach(card.effects)}
+              reaches={changesReach(reinforcement.effects)}
               asIs
               tip="under"
-              onToggle={() => onCard(card.id)}
+              onToggle={() => onReinforcement(reinforcement.id)}
             />
           ))}
-          {/* The plus is there while a card is left to add. With the last
+          {/* The plus is there while one is left to add. With the last
               one picked it stays until its list is closed. */}
-          {(cardsLeft > 0 || open === "cards") && (
+          {(reinforcementsLeft > 0 || open === "reinforcements") && (
             <Opener
               ref={cardsOpener}
               label="Add a card"
-              open={open === "cards"}
-              onClick={() => toggle("cards")}
+              open={open === "reinforcements"}
+              onClick={() => toggle("reinforcements")}
             />
           )}
         </Group>
@@ -315,12 +320,12 @@ export function BoardLoadout({
       <BoardPicker
         label={`${unit.name} Cards`}
         note={`Every ${unit.name} on ${whose} side gets them`}
-        open={open === "cards"}
+        open={open === "reinforcements"}
         onClose={() => {
           setOpen(undefined);
-          // With every card picked the plus is gone, and focus has to be
-          // somewhere: on the last card.
-          if (cardsLeft === 0) {
+          // With every reinforcement picked the plus is gone, and focus has to
+          // be somewhere: on the last one.
+          if (reinforcementsLeft === 0) {
             const squares = cardsGroup.current?.querySelectorAll("button");
             squares?.[taken.length - 1]?.focus();
           }
@@ -329,34 +334,34 @@ export function BoardLoadout({
         className="w-[26rem]"
       >
         <div className="grid gap-1">
-          {unit.cards.map((card) => {
-            const pressed = kit.cards.includes(card.id);
+          {unit.reinforcements.map((reinforcement) => {
+            const pressed = kit.reinforcements.includes(reinforcement.id);
 
             return (
               <button
-                key={card.id}
+                key={reinforcement.id}
                 type="button"
                 aria-pressed={pressed}
-                onClick={() => onCard(card.id)}
+                onClick={() => onReinforcement(reinforcement.id)}
                 className="group/option flex items-center gap-2.5 p-1 text-left hover:bg-panel aria-pressed:bg-panel"
               >
                 <OptionSquare
-                  icon={card.icon}
-                  art={card.glyph ? "glyph" : "picture"}
+                  icon={reinforcement.icon}
+                  art={reinforcement.glyph ? "glyph" : "picture"}
                   side={side}
                   picked={pressed}
-                  reaches={changesReach(card.effects)}
+                  reaches={changesReach(reinforcement.effects)}
                   asIs
                 />
                 <span className="min-w-0 flex-1">
                   <span className="block text-base leading-tight text-white">
-                    {card.name}
+                    {reinforcement.name}
                   </span>
                   <span className="block text-sm text-text-dim">
-                    {card.description}
+                    {reinforcement.description}
                   </span>
                 </span>
-                <Price cost={card.cost} />
+                <Price cost={reinforcement.cost} />
               </button>
             );
           })}

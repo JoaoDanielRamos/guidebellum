@@ -19,9 +19,9 @@ import {
   type Loadout,
 } from "@/lib/game/loadout";
 import type { Specialist } from "@/lib/game/openings";
+import type { Reinforcement } from "@/lib/game/reinforcements";
 import type { TowerUpgrade } from "@/lib/game/tower-upgrades";
 import type { Level, Tech, Unit } from "@/lib/game/units";
-import type { Upgrade } from "@/lib/game/upgrades";
 import { track } from "@/lib/site/analytics";
 
 /** The two centers. How long a purchase lasts is in the game's own words. */
@@ -45,8 +45,8 @@ type Picks = {
   /** In the order they were bought. */
   techs: string[];
   items: string[];
-  /** A card taken twice is in the list twice. */
-  cards: string[];
+  /** A reinforcement taken twice is in the list twice. */
+  reinforcements: string[];
   towerUpgrades: string[];
   specialist?: string;
 };
@@ -55,7 +55,7 @@ const NO_PICKS: Picks = {
   level: 1,
   techs: [],
   items: [],
-  cards: [],
+  reinforcements: [],
   towerUpgrades: [],
 };
 
@@ -78,8 +78,11 @@ type UnitLabProps = {
   levels: Level[];
   /** The items the unit can mount. */
   items: Item[];
-  /** The cards that change the unit: its own first, then the army upgrades. */
-  cards: Upgrade[];
+  /**
+   * The reinforcements that change the unit: its own first, then the army
+   * upgrades.
+   */
+  reinforcements: Reinforcement[];
   /** The tower upgrades that reach the unit. */
   towerUpgrades: TowerUpgrade[];
   /** The specialists that change the unit. */
@@ -94,7 +97,7 @@ export function UnitLab({
   unit,
   levels,
   items,
-  cards,
+  reinforcements,
   towerUpgrades,
   specialists,
 }: UnitLabProps) {
@@ -103,21 +106,21 @@ export function UnitLab({
     level: picks.level,
     techs: withIds(unit.techs, picks.techs),
     items: withIds(items, picks.items),
-    cards: withIds(cards, picks.cards),
+    reinforcements: withIds(reinforcements, picks.reinforcements),
     towerUpgrades: withIds(towerUpgrades, picks.towerUpgrades),
     specialist: specialists.find(({ id }) => id === picks.specialist),
   };
   const build = applyLoadout(unit, loadout, levels);
-  const itemSlots = getItemSlots(unit, loadout.cards);
+  const itemSlots = getItemSlots(unit, loadout.reinforcements);
   const techsFull = loadout.techs.length >= unit.techSlots;
 
   function update(change: (current: Picks) => Partial<Picks>) {
     setPicks((current) => ({ ...current, ...change(current) }));
   }
 
-  /** How many items the unit can carry with these cards on it. */
-  function slotsWith(cardIds: string[]) {
-    return getItemSlots(unit, withIds(cards, cardIds));
+  /** How many items the unit can carry with these reinforcements on it. */
+  function slotsWith(reinforcementIds: string[]) {
+    return getItemSlots(unit, withIds(reinforcements, reinforcementIds));
   }
 
   /** For the count of what people try in the lab: what changed, on which unit. */
@@ -134,17 +137,19 @@ export function UnitLab({
     update(({ techs }) => ({ techs: toggled(techs, tech.id) }));
   }
 
-  /** Puts a card on the unit that many times. Most cards can be taken once. */
-  function setCopies(card: Upgrade, copies: number) {
-    note("reinforcement", card.name, copies > 0);
+  /**
+   * Puts a reinforcement on the unit that many times. Most can be taken once.
+   */
+  function setCopies(reinforcement: Reinforcement, copies: number) {
+    note("reinforcement", reinforcement.name, copies > 0);
     update((current) => {
       const taken = [
-        ...current.cards.filter((id) => id !== card.id),
-        ...Array<string>(copies).fill(card.id),
+        ...current.reinforcements.filter((id) => id !== reinforcement.id),
+        ...Array<string>(copies).fill(reinforcement.id),
       ];
 
       // An item slot that goes takes the item in it along.
-      return { cards: taken, items: current.items.slice(0, slotsWith(taken)) };
+      return { reinforcements: taken, items: current.items.slice(0, slotsWith(taken)) };
     });
   }
 
@@ -168,7 +173,7 @@ export function UnitLab({
       }
 
       // With every slot taken, the item replaces the last one mounted.
-      const kept = current.items.slice(0, slotsWith(current.cards) - 1);
+      const kept = current.items.slice(0, slotsWith(current.reinforcements) - 1);
       return { items: [...kept, item.id] };
     });
   }
@@ -239,23 +244,23 @@ export function UnitLab({
             more than once.
           </p>
           <ul className="mt-4 grid gap-1.5 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-            {cards.map((card) => {
-              const copies = loadout.cards.filter(
-                (other) => other === card,
+            {reinforcements.map((reinforcement) => {
+              const copies = loadout.reinforcements.filter(
+                (other) => other === reinforcement,
               ).length;
 
               return (
-                <li key={card.id}>
+                <li key={reinforcement.id}>
                   <LabOption
-                    name={card.name}
-                    description={card.description}
-                    icon={card.icon}
-                    art={card.glyph ? "glyph" : "picture"}
-                    cost={card.cost}
+                    name={reinforcement.name}
+                    description={reinforcement.description}
+                    icon={reinforcement.icon}
+                    art={reinforcement.glyph ? "glyph" : "picture"}
+                    cost={reinforcement.cost}
                     selected={copies > 0}
-                    onToggle={() => setCopies(card, copies > 0 ? 0 : 1)}
-                    copies={card.repeatable ? copies : undefined}
-                    onCopies={(next) => setCopies(card, next)}
+                    onToggle={() => setCopies(reinforcement, copies > 0 ? 0 : 1)}
+                    copies={reinforcement.repeatable ? copies : undefined}
+                    onCopies={(next) => setCopies(reinforcement, next)}
                   />
                 </li>
               );

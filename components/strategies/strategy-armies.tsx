@@ -5,8 +5,8 @@ import { CostIcon } from "@/components/ui/icons";
 import { buildings, catalog } from "@/lib/board/boards";
 import type { Built } from "@/lib/board/placement";
 import { items } from "@/lib/game/items";
+import { reinforcements } from "@/lib/game/reinforcements";
 import { towerUpgrades } from "@/lib/game/tower-upgrades";
-import { upgrades } from "@/lib/game/upgrades";
 import type { StrategyParts, UnitLine } from "@/lib/strategies/parts";
 
 const LABEL = "font-display text-xs tracking-[0.12em] uppercase";
@@ -166,20 +166,25 @@ function EnemyChip({ line }: { line: UnitLine }) {
   );
 }
 
-/** What the enemy took beyond its squads and their tech: cards, items and upgrades, in one line. */
+/**
+ * What the enemy took beyond its squads and their tech: reinforcements, items
+ * and army purchases, in one line.
+ */
 function takenBy(enemy: NonNullable<StrategyParts["enemy"]>) {
-  const cards = enemy.cards.flatMap((id) => {
-    const card = upgrades.find((one) => one.id === id);
-    if (!card) return [];
+  const forUnits = enemy.reinforcements.flatMap((id) => {
+    const reinforcement = reinforcements.find((one) => one.id === id);
+    if (!reinforcement) return [];
 
-    const unit = card.unit && catalog.units.get(card.unit);
+    const unit = reinforcement.unit && catalog.units.get(reinforcement.unit);
     return (
       <PickSquare
         key={`card ${id}`}
         small
-        icon={card.icon}
-        art={card.glyph ? "glyph" : "picture"}
-        label={unit ? `${unit.name}: ${card.name}` : card.name}
+        icon={reinforcement.icon}
+        art={reinforcement.glyph ? "glyph" : "picture"}
+        label={
+          unit ? `${unit.name}: ${reinforcement.name}` : reinforcement.name
+        }
       />
     );
   });
@@ -199,23 +204,23 @@ function takenBy(enemy: NonNullable<StrategyParts["enemy"]>) {
     );
   });
   const army = Object.entries(enemy.army).flatMap(([id, times]) => {
-    const upgrade =
-      upgrades.find((one) => one.id === id) ??
+    const purchase =
+      reinforcements.find((one) => one.id === id) ??
       towerUpgrades.find((one) => one.id === id);
-    if (!upgrade) return [];
+    if (!purchase) return [];
 
     return (
       <PickSquare
         key={`army ${id}`}
         small
-        icon={upgrade.icon}
-        art={"glyph" in upgrade && !upgrade.glyph ? "picture" : "glyph"}
-        label={`${upgrade.name}${times > 1 ? ` ×${times}` : ""}`}
+        icon={purchase.icon}
+        art={"glyph" in purchase && !purchase.glyph ? "picture" : "glyph"}
+        label={`${purchase.name}${times > 1 ? ` ×${times}` : ""}`}
       />
     );
   });
 
-  return [...cards, ...carried, ...army];
+  return [...forUnits, ...carried, ...army];
 }
 
 /**
