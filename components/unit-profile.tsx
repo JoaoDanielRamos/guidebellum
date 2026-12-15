@@ -1,14 +1,18 @@
 import Link from "next/link";
+import { CardCarousel } from "@/components/card-carousel";
 import { Formation } from "@/components/formation";
 import { Frame, frameStyles } from "@/components/frame";
 import { ChevronsIcon } from "@/components/icons";
 import { ItemGrid } from "@/components/item-grid";
 import { MatchupList } from "@/components/matchup-list";
 import { PatchMark } from "@/components/patch-mark";
+import {
+  ReinforcementCard,
+  ReinforcementCardTints,
+} from "@/components/reinforcement-card";
 import { SectionTab } from "@/components/section-tab";
 import { TechList } from "@/components/tech-list";
 import { UnitArt } from "@/components/unit-art";
-import { UpgradeCard } from "@/components/upgrade-card";
 import { UnitStats } from "@/components/unit-stats";
 import { UnitTags } from "@/components/unit-tags";
 import { getUnitItems } from "@/lib/items";
@@ -27,7 +31,8 @@ export function UnitProfile({ unit }: { unit: Unit }) {
   const { strongAgainst, weakAgainst, strongWithTech, weakToTech } =
     getMatchups(unit);
   const items = getUnitItems(unit);
-  const upgrades = getUnitUpgrades(unit);
+  // The cheapest first, as on the page of every card.
+  const upgrades = getUnitUpgrades(unit).toSorted((a, b) => a.cost - b.cost);
   const patched = getUnitPatch(unit);
 
   return (
@@ -155,23 +160,26 @@ export function UnitProfile({ unit }: { unit: Unit }) {
       {upgrades.length > 0 && (
         <section aria-label="Reinforcements" className="mt-10">
           <SectionTab>Reinforcements</SectionTab>
-          <p className="mt-3 text-text-dim">
-            Cards for {unit.name} that can be offered between rounds.{" "}
-            {/* Underlined, since inside a sentence colour alone must not be what marks a link. */}
-            <Link
-              href="/upgrades"
-              className="text-sky underline decoration-sky/40 underline-offset-4 transition-colors hover:decoration-sky"
-            >
-              All powers and upgrades
-            </Link>
-          </p>
-          <ul className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {upgrades.map((upgrade) => (
-              <li key={upgrade.id}>
-                <UpgradeCard upgrade={upgrade} />
-              </li>
-            ))}
-          </ul>
+          <ReinforcementCardTints />
+          <CardCarousel
+            label="Reinforcements"
+            caption={
+              <>
+                Cards for {unit.name} that can be offered between rounds.{" "}
+                {/* Underlined, since inside a sentence colour alone must not be what marks a link. */}
+                <Link
+                  href="/upgrades"
+                  className="text-sky underline decoration-sky/40 underline-offset-4 transition-colors hover:decoration-sky"
+                >
+                  All powers and upgrades
+                </Link>
+              </>
+            }
+            slides={upgrades.map((upgrade) => ({
+              id: upgrade.id,
+              content: <ReinforcementCard upgrade={upgrade} />,
+            }))}
+          />
         </section>
       )}
     </article>
