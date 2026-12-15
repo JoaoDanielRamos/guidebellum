@@ -62,8 +62,8 @@ export type StrategyParts = {
 /** What the parts are read against. */
 export type PartsData = {
   units: Map<string, BoardUnit>;
-  /** The upgrades the two centers sell, in the game's order. */
-  centers: { id: string; center: "research" | "command" }[];
+  /** The tower upgrades, in the game's order. */
+  towerUpgrades: { id: string; center: "research" | "command" }[];
   /** The category of each card, by its id. */
   categories: Map<string, string>;
 };
@@ -145,9 +145,9 @@ export function partsOf(layout: Seated, data: PartsData): StrategyParts {
   const yours = linesOf(layout, "yours", data);
   const theirs = linesOf(layout, "enemy", data);
   const mine = bought(layout.armies.yours.upgrades);
-  const centers = new Set(data.centers.map(({ id }) => id));
+  const towerUpgrades = new Set(data.towerUpgrades.map(({ id }) => id));
   const from = (center: "research" | "command") =>
-    data.centers
+    data.towerUpgrades
       .filter((one) => one.center === center)
       .flatMap(({ id }) => (mine.some(([taken]) => taken === id) ? id : []));
   const picked = (category: string) =>
@@ -173,7 +173,7 @@ export function partsOf(layout: Seated, data: PartsData): StrategyParts {
           ? { unit: line.unit, cards, items }
           : [],
       ),
-      army: Object.fromEntries(mine.filter(([id]) => !centers.has(id))),
+      army: Object.fromEntries(mine.filter(([id]) => !towerUpgrades.has(id))),
       research: from("research"),
       command: from("command"),
       powers: picked("power"),

@@ -174,7 +174,7 @@ Fifteen items in those files are left out. The game allows them in 1v1 and 2v2, 
 
 Three numbers are worked out from those files instead of read off them. The EXP a squad gives when killed is the EXP of one of its units, which the files have, times the units in the squad. A reinforcement card with no price of its own is priced by its level, using the game's price table. The starting HP adds the specialist's change and the lineup's change to the base HP of the mode. In 2v2 the page also adds the two teammates' HP into a team total. The files give the base HP of each player and say nothing of a total for the team, so that sum is the page's own.
 
-The lab works its numbers out from the same files. The change each tech, item, card, specialist and center upgrade makes is stored there as a number, and a level multiplies HP and ATK. What the files do not say is how several changes to one stat combine. The lab adds bonuses together and multiplies penalties in, which is the rule the [game's wiki](https://mbwiki.dreamhaven.com/mechanics/buffs-debuffs-items/) gives. It also adds seconds to an attack interval before it applies percentages, and that order is my own reading. If a number in the lab disagrees with the game, look there first.
+The lab works its numbers out from the same files. The change each tech, item, card, specialist and tower upgrade makes is stored there as a number, and a level multiplies HP and ATK. What the files do not say is how several changes to one stat combine. The lab adds bonuses together and multiplies penalties in, which is the rule the [game's wiki](https://mbwiki.dreamhaven.com/mechanics/buffs-debuffs-items/) gives. It also adds seconds to an attack interval before it applies percentages, and that order is my own reading. If a number in the lab disagrees with the game, look there first.
 
 Two things in the lab come from the game on screen instead of its files. HP and ATK lose their decimals instead of being rounded: an Abyss with 3859 ATK and a tech worth 35% more shows 5209, and the product is 5209.65. And the 200 that each tech adds to the price of the next is nowhere in the files, which only hold a per-unit setting that would replace it and is left at zero in 1v1 and 2v2. Both were checked in the Testing Grounds.
 
@@ -255,7 +255,7 @@ The token is public by design, since all it can do is send events. `next.config.
 ```
 app/          the unit grid, one page per unit, powers and upgrades, specialists, the unit lab, strategies and the players' pages, the board planner, signing in and the account page, the contact box, the Admin page, and the card and the picture a shared board is previewed with
 components/   interface pieces, styled with Tailwind
-data/         units, tags, items, levels, upgrades, center upgrades, openings, boards, the lists behind board links, button sounds, matchups and the last patch as JSON
+data/         units, tags, items, levels, reinforcements, tower upgrades, openings, boards, the lists behind board links, button sounds, matchups and the last patch as JSON
 drizzle/      the database's migrations
 lib/          typed access to the data, the stat list, the item rules, the lab's arithmetic, the board's placement rules and ranges, the code of a board link, the button sounds and the visit count, the rules for accounts, strategies and messages, and in `lib/server/` what reads and writes the database, signs players in and sends the emails
 public/       artwork, icons and button sounds from the game

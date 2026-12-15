@@ -4,9 +4,9 @@ import { Suspense } from "react";
 import { LabUnitPicker } from "@/components/lab/lab-unit-picker";
 import { UnitLab } from "@/components/lab/unit-lab";
 import { JsonLd } from "@/components/site/json-ld";
-import { getCenterUpgrades } from "@/lib/game/centers";
 import { getUnitItems } from "@/lib/game/items";
 import { getUnitSpecialists } from "@/lib/game/openings";
+import { getTowerUpgrades } from "@/lib/game/tower-upgrades";
 import { getUnit, levels, units } from "@/lib/game/units";
 import { getArmyUpgrades, getUnitUpgrades } from "@/lib/game/upgrades";
 import { breadcrumbs } from "@/lib/site/site";
@@ -67,7 +67,7 @@ async function LabBySlug({ params }: Pick<Props, "params">) {
         levels={levels}
         items={getUnitItems(unit)}
         cards={cards}
-        centers={getCenterUpgrades(unit)}
+        towerUpgrades={getTowerUpgrades(unit)}
         specialists={getUnitSpecialists(unit)}
       />
     </>

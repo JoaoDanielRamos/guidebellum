@@ -10,7 +10,6 @@ import { CostIcon, GameIcon } from "@/components/ui/icons";
 import { LevelStepper } from "@/components/ui/level-stepper";
 import { RunningNumber } from "@/components/ui/running-number";
 import { SectionTab } from "@/components/ui/section-tab";
-import type { CenterUpgrade } from "@/lib/game/centers";
 import type { Item } from "@/lib/game/items";
 import {
   applyLoadout,
@@ -20,6 +19,7 @@ import {
   type Loadout,
 } from "@/lib/game/loadout";
 import type { Specialist } from "@/lib/game/openings";
+import type { TowerUpgrade } from "@/lib/game/tower-upgrades";
 import type { Level, Tech, Unit } from "@/lib/game/units";
 import type { Upgrade } from "@/lib/game/upgrades";
 import { track } from "@/lib/site/analytics";
@@ -47,7 +47,7 @@ type Picks = {
   items: string[];
   /** A card taken twice is in the list twice. */
   cards: string[];
-  centers: string[];
+  towerUpgrades: string[];
   specialist?: string;
 };
 
@@ -56,7 +56,7 @@ const NO_PICKS: Picks = {
   techs: [],
   items: [],
   cards: [],
-  centers: [],
+  towerUpgrades: [],
 };
 
 /** The list with the id taken out if it is in it, and added if it is not. */
@@ -80,8 +80,8 @@ type UnitLabProps = {
   items: Item[];
   /** The cards that change the unit: its own first, then the army upgrades. */
   cards: Upgrade[];
-  /** The center upgrades that reach the unit. */
-  centers: CenterUpgrade[];
+  /** The tower upgrades that reach the unit. */
+  towerUpgrades: TowerUpgrade[];
   /** The specialists that change the unit. */
   specialists: Specialist[];
 };
@@ -95,7 +95,7 @@ export function UnitLab({
   levels,
   items,
   cards,
-  centers,
+  towerUpgrades,
   specialists,
 }: UnitLabProps) {
   const [picks, setPicks] = useState(NO_PICKS);
@@ -104,7 +104,7 @@ export function UnitLab({
     techs: withIds(unit.techs, picks.techs),
     items: withIds(items, picks.items),
     cards: withIds(cards, picks.cards),
-    centers: withIds(centers, picks.centers),
+    towerUpgrades: withIds(towerUpgrades, picks.towerUpgrades),
     specialist: specialists.find(({ id }) => id === picks.specialist),
   };
   const build = applyLoadout(unit, loadout, levels);
@@ -148,15 +148,15 @@ export function UnitLab({
     });
   }
 
-  function toggleCenter(upgrade: CenterUpgrade) {
-    note("tower_upgrade", upgrade.name, !picks.centers.includes(upgrade.id));
+  function toggleTowerUpgrade(upgrade: TowerUpgrade) {
+    note("tower_upgrade", upgrade.name, !picks.towerUpgrades.includes(upgrade.id));
     update((current) => ({
-      centers: current.centers.includes(upgrade.id)
+      towerUpgrades: current.towerUpgrades.includes(upgrade.id)
         ? // A second level goes when its first one does.
-          withIds(centers, current.centers)
+          withIds(towerUpgrades, current.towerUpgrades)
             .filter(({ id, after }) => id !== upgrade.id && after !== upgrade.id)
             .map(({ id }) => id)
-        : [...current.centers, upgrade.id],
+        : [...current.towerUpgrades, upgrade.id],
     }));
   }
 
@@ -333,13 +333,13 @@ export function UnitLab({
                 <h3 className="text-xl text-ice">{label}</h3>
                 <p className="text-base text-text-dim">{lasts}</p>
                 <ul className="mt-2 grid gap-1.5">
-                  {centers
+                  {towerUpgrades
                     .filter((upgrade) => upgrade.center === id)
                     .map((upgrade) => {
-                      const selected = loadout.centers.includes(upgrade);
+                      const selected = loadout.towerUpgrades.includes(upgrade);
                       const ready =
                         !upgrade.after ||
-                        loadout.centers.some(
+                        loadout.towerUpgrades.some(
                           (other) => other.id === upgrade.after,
                         );
 
@@ -353,7 +353,7 @@ export function UnitLab({
                             cost={upgrade.cost}
                             selected={selected}
                             unavailable={!ready && !selected}
-                            onToggle={() => toggleCenter(upgrade)}
+                            onToggle={() => toggleTowerUpgrade(upgrade)}
                           />
                         </li>
                       );

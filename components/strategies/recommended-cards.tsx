@@ -4,8 +4,8 @@ import { Frame } from "@/components/ui/frame";
 import { CostIcon } from "@/components/ui/icons";
 import { Tooltip } from "@/components/ui/tooltip";
 import { catalog } from "@/lib/board/boards";
-import { centerUpgrades } from "@/lib/game/centers";
 import { items } from "@/lib/game/items";
+import { towerUpgrades } from "@/lib/game/tower-upgrades";
 import { upgrades } from "@/lib/game/upgrades";
 import type { StrategyParts } from "@/lib/strategies/parts";
 
@@ -118,8 +118,8 @@ function card(id: string, kind: Taken["kind"], times = 1): Taken[] {
   ];
 }
 
-function center(id: string): Taken[] {
-  const found = centerUpgrades.find((upgrade) => upgrade.id === id);
+function towerUpgrade(id: string): Taken[] {
+  const found = towerUpgrades.find((upgrade) => upgrade.id === id);
   if (!found) return [];
 
   const { name, description, icon, cost, center: kind } = found;
@@ -218,8 +218,8 @@ export function RecommendedCards({ cards }: { cards: StrategyParts["cards"] }) {
     ...Object.entries(cards.army).flatMap(([id, times]) =>
       card(id, "army", times),
     ),
-    ...cards.research.flatMap(center),
-    ...cards.command.flatMap(center),
+    ...cards.research.flatMap(towerUpgrade),
+    ...cards.command.flatMap(towerUpgrade),
   ];
   const powers = cards.powers.flatMap((id) => card(id, "power"));
   const support = cards.support.flatMap((id) => card(id, "support"));

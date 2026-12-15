@@ -22,7 +22,7 @@ export type CodeTables = {
   units: string[];
   items: string[];
   techs: string[];
-  /** The reinforcement cards, then what the two centers sell. */
+  /** The reinforcement cards, then the tower upgrades. */
   upgrades: string[];
   buildings: string[];
   /** What Your Plan names, with the powers and support cards among the upgrades. */

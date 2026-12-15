@@ -88,7 +88,7 @@ export function squadReach(
           ...unit.cards.filter(({ id }) => kit?.cards.includes(id)),
           ...bought.flatMap((upgrade) => ("center" in upgrade ? [] : upgrade)),
         ],
-        centers: bought.flatMap((upgrade) =>
+        towerUpgrades: bought.flatMap((upgrade) =>
           "center" in upgrade ? upgrade : [],
         ),
       },

@@ -4,8 +4,8 @@ import { Artwork } from "@/components/ui/artwork";
 import { CostIcon } from "@/components/ui/icons";
 import { buildings, catalog } from "@/lib/board/boards";
 import type { Built } from "@/lib/board/placement";
-import { centerUpgrades } from "@/lib/game/centers";
 import { items } from "@/lib/game/items";
+import { towerUpgrades } from "@/lib/game/tower-upgrades";
 import { upgrades } from "@/lib/game/upgrades";
 import type { StrategyParts, UnitLine } from "@/lib/strategies/parts";
 
@@ -201,7 +201,7 @@ function takenBy(enemy: NonNullable<StrategyParts["enemy"]>) {
   const army = Object.entries(enemy.army).flatMap(([id, times]) => {
     const upgrade =
       upgrades.find((one) => one.id === id) ??
-      centerUpgrades.find((one) => one.id === id);
+      towerUpgrades.find((one) => one.id === id);
     if (!upgrade) return [];
 
     return (

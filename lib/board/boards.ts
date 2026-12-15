@@ -6,13 +6,13 @@ import {
   type Catalog,
 } from "@/lib/board/placement";
 import { changesReach } from "@/lib/board/reach";
-import {
-  centerUpgrades,
-  getCenterUpgrades,
-  type CenterUpgrade,
-} from "@/lib/game/centers";
 import { getUnitItems, type Item } from "@/lib/game/items";
 import { lineups, specialists, type Specialist } from "@/lib/game/openings";
+import {
+  towerUpgrades,
+  getTowerUpgrades,
+  type TowerUpgrade,
+} from "@/lib/game/tower-upgrades";
 import { levels, units, type Unit } from "@/lib/game/units";
 import {
   getArmyUpgrades,
@@ -93,10 +93,9 @@ export type Board = {
 };
 
 /**
- * Something bought for a whole army: a reinforcement card, or an upgrade from
- * one of the two centers.
+ * Something bought for a whole army: a reinforcement card, or a tower upgrade.
  */
-export type ArmyUpgrade = Upgrade | CenterUpgrade;
+export type ArmyUpgrade = Upgrade | TowerUpgrade;
 
 /** What the planner needs to know of a unit. */
 export type BoardUnit = Pick<
@@ -128,12 +127,12 @@ export const buildings = boardsData.buildings as Building[];
 
 export const armyUpgrades: ArmyUpgrade[] = [
   ...upgrades.filter(({ category }) => category === "army"),
-  ...centerUpgrades,
+  ...towerUpgrades,
 ];
 
 /** Every unit, in the order of the game's collection screen. */
 export const boardUnits: BoardUnit[] = units.map((unit) => {
-  const reaching = [...getArmyUpgrades(unit), ...getCenterUpgrades(unit)];
+  const reaching = [...getArmyUpgrades(unit), ...getTowerUpgrades(unit)];
 
   return {
     slug: unit.slug,

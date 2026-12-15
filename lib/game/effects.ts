@@ -1,5 +1,5 @@
 /**
- * What a tech, an item, a reinforcement, a specialist or a center upgrade
+ * What a tech, an item, a reinforcement, a specialist or a tower upgrade
  * changes on a unit, as the game stores it. Anything it does that is not a
  * number on the unit panel or a price is only in its description.
  */

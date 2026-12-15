@@ -1,7 +1,7 @@
-import type { CenterUpgrade } from "@/lib/game/centers";
 import type { Effects } from "@/lib/game/effects";
 import type { Item } from "@/lib/game/items";
 import type { Specialist } from "@/lib/game/openings";
+import type { TowerUpgrade } from "@/lib/game/tower-upgrades";
 import type { Level, Tech, Unit, UnitStats } from "@/lib/game/units";
 import type { Upgrade } from "@/lib/game/upgrades";
 
@@ -14,8 +14,7 @@ export type Loadout = {
   items: Item[];
   /** Reinforcement cards. A card taken twice is in the list twice. */
   cards: Upgrade[];
-  /** Bought at the Research Center or the Command Center. */
-  centers: CenterUpgrade[];
+  towerUpgrades: TowerUpgrade[];
   /** The one specialist the match was opened with. It costs no supply. */
   specialist?: Specialist;
 };
@@ -76,9 +75,9 @@ const whole = (value: number) => Math.floor(value + 1e-6);
 export const TECH_PRICE_STEP = 200;
 
 function effectsOf(loadout: Loadout): Effects[] {
-  const { techs, items, cards, centers, specialist } = loadout;
+  const { techs, items, cards, towerUpgrades, specialist } = loadout;
 
-  return [...techs, ...items, ...cards, ...centers, specialist].flatMap(
+  return [...techs, ...items, ...cards, ...towerUpgrades, specialist].flatMap(
     (source) => source?.effects ?? [],
   );
 }
@@ -150,7 +149,7 @@ export function applyLoadout(
   loadout: Loadout,
   levels: Level[],
 ): Build {
-  const { level, techs, items, cards, centers } = loadout;
+  const { level, techs, items, cards, towerUpgrades } = loadout;
   const effects = effectsOf(loadout);
   const all = (key: Amount) => collect(effects, key, level);
   const base = unit.stats;
@@ -209,9 +208,9 @@ export function applyLoadout(
   const techListed = sum(
     techs.map((tech) => getTechPrice(tech, { ...loadout, techs: [] })),
   );
-  const priceOf = (center: CenterUpgrade["center"]) =>
+  const priceOf = (center: TowerUpgrade["center"]) =>
     sum(
-      centers
+      towerUpgrades
         .filter((upgrade) => upgrade.center === center)
         .map((upgrade) => upgrade.cost),
     );

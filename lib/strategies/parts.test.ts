@@ -36,7 +36,7 @@ const data: PartsData = {
     unit("fortress", 400),
     unit("vulcan", 400),
   ]),
-  centers: [
+  towerUpgrades: [
     { id: "field-recovery", center: "research" },
     { id: "elite-recruitment", center: "command" },
   ],
@@ -206,7 +206,7 @@ test("a unit's cards and items share its row", () => {
   ]);
 });
 
-test("what the army bought is split into its cards and the two centers", () => {
+test("what the army bought is split into its cards and its tower upgrades", () => {
   const { cards } = partsOf(
     layout({
       squads: [mine("marksman", 0)],

@@ -53,7 +53,7 @@ function metresOf({ effects }: ArmyUpgrade): number {
   return typeof effects?.range === "number" ? effects.range : 0;
 }
 
-/** A card is drawn as its picture, a center upgrade as its sign. */
+/** A card is drawn as its picture, a tower upgrade as its sign. */
 function artOf(upgrade: ArmyUpgrade) {
   return "glyph" in upgrade && !upgrade.glyph ? "picture" : "glyph";
 }
@@ -290,7 +290,7 @@ type BoardArmiesProps = {
 
 /**
  * What each player has bought between rounds that reaches a whole army: the
- * reinforcement cards and the upgrades of the two centers. Each side shows
+ * reinforcement cards and the tower upgrades. Each side shows
  * what it has, with a plus that opens the rest. The line of metres counts
  * only what adds range.
  */

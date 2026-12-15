@@ -1,4 +1,4 @@
-import centersData from "@/data/centers.json";
+import towerUpgradesData from "@/data/centers.json";
 import type { Effects } from "@/lib/game/effects";
 import { meets, type ItemRequirement } from "@/lib/game/items";
 import type { Unit } from "@/lib/game/units";
@@ -6,11 +6,11 @@ import type { Unit } from "@/lib/game/units";
 export type Center = "research" | "command";
 
 /**
- * Something bought at the Research Center or the Command Center that changes
- * the stats of a commander's units. The powers, the supply and the recruiting
- * the two centers also sell are not here.
+ * A tower upgrade: something bought at the Research Center or the Command
+ * Center that changes the stats of a commander's units. The powers, the
+ * supply and the recruiting the two centers also sell are not here.
  */
-export type CenterUpgrade = {
+export type TowerUpgrade = {
   id: string;
   name: string;
   description: string;
@@ -25,11 +25,11 @@ export type CenterUpgrade = {
   effects: Effects;
 };
 
-export const centerUpgrades = centersData as CenterUpgrade[];
+export const towerUpgrades = towerUpgradesData as TowerUpgrade[];
 
-/** The center upgrades that reach this unit. */
-export function getCenterUpgrades(unit: Unit): CenterUpgrade[] {
-  return centerUpgrades.filter((upgrade) =>
+/** The tower upgrades that reach this unit. */
+export function getTowerUpgrades(unit: Unit): TowerUpgrade[] {
+  return towerUpgrades.filter((upgrade) =>
     (upgrade.requires ?? []).every((requirement) => meets(unit, requirement)),
   );
 }
