@@ -152,12 +152,12 @@ export function readBoard(code: unknown, tables: CodeTables): Board {
 }
 
 /**
- * What a board's plan brings along when the board is saved, in words: "2
+ * What Your Plan brings along when the board is saved, in words: "2
  * specialists, 3 starting lineups and 3 powers and support cards". Nothing
- * for a plan with nothing in it. `one` says whether it is a single thing, for
+ * when there is nothing in it. `one` says whether it is a single thing, for
  * the words that follow.
  */
-export function comesWithBoard(plan: {
+export function comesWithBoard(yourPlan: {
   specialists: readonly unknown[];
   lineups: readonly unknown[];
   cards: readonly unknown[];
@@ -166,10 +166,10 @@ export function comesWithBoard(plan: {
     count === 0 ? [] : [`${count} ${count === 1 ? one : many}`];
 
   const parts = [
-    ...counted(plan.specialists.length, "specialist", "specialists"),
-    ...counted(plan.lineups.length, "starting lineup", "starting lineups"),
+    ...counted(yourPlan.specialists.length, "specialist", "specialists"),
+    ...counted(yourPlan.lineups.length, "starting lineup", "starting lineups"),
     ...counted(
-      plan.cards.length,
+      yourPlan.cards.length,
       "power or support card",
       "powers and support cards",
     ),
@@ -178,7 +178,9 @@ export function comesWithBoard(plan: {
 
   const last = parts.pop()!;
   const total =
-    plan.specialists.length + plan.lineups.length + plan.cards.length;
+    yourPlan.specialists.length +
+    yourPlan.lineups.length +
+    yourPlan.cards.length;
 
   return {
     what: parts.length > 0 ? `${parts.join(", ")} and ${last}` : last,

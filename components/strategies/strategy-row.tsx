@@ -28,7 +28,7 @@ type StrategyRowProps = {
 /**
  * A strategy in a list: its board as a match shows one, what it is called,
  * whose it is, the specialists and units it is played with, and its score
- * with the arrows to vote on it. Its plan is read on its own page.
+ * with the arrows to vote on it. Its description is read on its own page.
  *
  * A narrow card has the board across its top and the rest under it. One wide
  * enough is a row, with the board at its left edge, and then the strategy's

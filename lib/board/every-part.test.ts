@@ -66,7 +66,7 @@ const full: Layout = {
     yours: { ids: ["defensive-wall", "anti-armor-cannon"], reversed: false },
     enemy: { ids: ["defensive-wall", "rapid-fire-cannon"], reversed: false },
   },
-  plan: {
+  yourPlan: {
     specialists: ["fortified-specialist", "training-specialist"],
     lineups: ["fang-steel-ball", "hound-mustang"],
     cards: ["missile-strike", "supply-enhancement"],
@@ -92,7 +92,7 @@ test("what a layout has gained is not a loss", () => {
   const more = copy();
   more.squads.push({ unit: "crawler", column: 40, row: 50, turned: false });
   more.armies.enemy.upgrades["enhanced-range"] = 1;
-  more.plan.cards.push("smoke-bomb");
+  more.yourPlan.cards.push("smoke-bomb");
 
   assert.deepEqual(lostParts(full, more), []);
 });
@@ -114,9 +114,9 @@ const WITHOUT: Record<Part, (layout: Layout) => void> = {
     delete armies.enemy.upgrades["advanced-offensive-tactics"],
   built: ({ built }) =>
     (built.yours.ids = ["defensive-wall", "rapid-fire-cannon"]),
-  "plan.specialists": ({ plan }) => plan.specialists.pop(),
-  "plan.lineups": ({ plan }) => plan.lineups.pop(),
-  "plan.cards": ({ plan }) => plan.cards.shift(),
+  "yourPlan.specialists": ({ yourPlan }) => yourPlan.specialists.pop(),
+  "yourPlan.lineups": ({ yourPlan }) => yourPlan.lineups.pop(),
+  "yourPlan.cards": ({ yourPlan }) => yourPlan.cards.shift(),
 };
 
 for (const name of PARTS) {
@@ -130,14 +130,14 @@ for (const name of PARTS) {
 
 test("every loss is named, in the order of the parts", () => {
   const less = copy();
-  WITHOUT["plan.cards"](less);
+  WITHOUT["yourPlan.cards"](less);
   WITHOUT["enemy.items"](less);
   WITHOUT.levels(less);
 
   assert.deepEqual(lostParts(full, less), [
     "levels",
     "enemy.items",
-    "plan.cards",
+    "yourPlan.cards",
   ]);
 });
 

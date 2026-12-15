@@ -150,8 +150,8 @@ export function partsOf(layout: Seated, data: PartsData): StrategyParts {
     data.centers
       .filter((one) => one.center === center)
       .flatMap(({ id }) => (mine.some(([taken]) => taken === id) ? id : []));
-  const planned = (category: string) =>
-    layout.plan.cards.filter((id) => data.categories.get(id) === category);
+  const picked = (category: string) =>
+    layout.yourPlan.cards.filter((id) => data.categories.get(id) === category);
 
   return {
     board: layout.board,
@@ -165,8 +165,8 @@ export function partsOf(layout: Seated, data: PartsData): StrategyParts {
           items: once(theirs.flatMap(({ items }) => items)),
           army: Object.fromEntries(bought(layout.armies.enemy.upgrades)),
         },
-    specialists: layout.plan.specialists,
-    lineups: layout.plan.lineups,
+    specialists: layout.yourPlan.specialists,
+    lineups: layout.yourPlan.lineups,
     cards: {
       units: yours.flatMap(({ line, cards, items }) =>
         cards.length + items.length > 0
@@ -176,8 +176,8 @@ export function partsOf(layout: Seated, data: PartsData): StrategyParts {
       army: Object.fromEntries(mine.filter(([id]) => !centers.has(id))),
       research: from("research"),
       command: from("command"),
-      powers: planned("power"),
-      support: planned("support"),
+      powers: picked("power"),
+      support: picked("support"),
     },
   };
 }
@@ -231,9 +231,9 @@ export function missingParts(parts: StrategyParts): Part[] {
     "enemy.items": (enemy?.items ?? []).length > 0,
     "enemy.army": Object.keys(enemy?.army ?? {}).length > 0,
     built: changed(yours.built) || (enemy !== null && changed(enemy.built)),
-    "plan.specialists": parts.specialists.length > 0,
-    "plan.lineups": parts.lineups.length > 0,
-    "plan.cards": cards.powers.length + cards.support.length > 0,
+    "yourPlan.specialists": parts.specialists.length > 0,
+    "yourPlan.lineups": parts.lineups.length > 0,
+    "yourPlan.cards": cards.powers.length + cards.support.length > 0,
   };
 
   return (Object.keys(has) as Part[]).filter((name) => !has[name]);

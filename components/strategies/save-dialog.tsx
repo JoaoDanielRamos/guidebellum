@@ -10,8 +10,8 @@ import { TextArea } from "@/components/ui/text-area";
 import { TextField } from "@/components/ui/text-field";
 import { FAILED } from "@/lib/accounts/auth-client";
 import { withNext } from "@/lib/accounts/rules";
-import type { PlanSpecialist } from "@/lib/board/boards";
-import type { Plan } from "@/lib/board/placement";
+import type { YourPlanSpecialist } from "@/lib/board/boards";
+import type { YourPlan } from "@/lib/board/placement";
 import { track } from "@/lib/site/analytics";
 import {
   publishStrategy,
@@ -67,22 +67,22 @@ type Problem = { error: string; field?: "title" | "description" };
 type FormProps = {
   /** The board's code, as its address has it. */
   code: string;
-  plan: Plan;
+  yourPlan: YourPlan;
   mode: SaveMode;
   board: SavedBoard;
-  /** Every specialist a plan can name, for the portraits. */
-  specialists: PlanSpecialist[];
+  /** Every specialist Your Plan can name, for the portraits. */
+  specialists: YourPlanSpecialist[];
   onClose: () => void;
 };
 
-/** What the plan under the board adds to the strategy, in a line. */
+/** What Your Plan adds to the strategy, in a line. */
 function ComesWith({
-  plan,
+  yourPlan,
   specialists,
-}: Pick<FormProps, "plan" | "specialists">) {
-  const comes = comesWithBoard(plan);
+}: Pick<FormProps, "yourPlan" | "specialists">) {
+  const comes = comesWithBoard(yourPlan);
   const portraits = specialists.filter(({ id }) =>
-    plan.specialists.includes(id),
+    yourPlan.specialists.includes(id),
   );
 
   return (
@@ -123,7 +123,7 @@ function ComesWith({
 
 function SaveForm({
   code,
-  plan,
+  yourPlan,
   mode,
   board,
   specialists,
@@ -192,9 +192,9 @@ function SaveForm({
             board_id: board.id,
             squad_count: board.squads,
             copy: mode.kind === "copy",
-            specialist_count: plan.specialists.length,
-            lineup_count: plan.lineups.length,
-            card_count: plan.cards.length,
+            specialist_count: yourPlan.specialists.length,
+            lineup_count: yourPlan.lineups.length,
+            card_count: yourPlan.cards.length,
             enemy_side: board.enemySquads > 0,
           });
           // The dialog stays as it is until the strategy's page takes over.
@@ -252,7 +252,7 @@ function SaveForm({
         />
       </div>
 
-      {!changes && <ComesWith plan={plan} specialists={specialists} />}
+      {!changes && <ComesWith yourPlan={yourPlan} specialists={specialists} />}
 
       <p role="alert" className="mt-4 text-base text-red-300 empty:hidden">
         {problem && !problem.field ? problem.error : undefined}

@@ -3,11 +3,11 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { BoardUnit } from "@/lib/board/boards";
 import {
-  NO_PLAN,
+  EMPTY_YOUR_PLAN,
   readLayout,
   writeLayout,
   type Catalog,
-  type Plan,
+  type YourPlan,
 } from "./placement.ts";
 
 const { boards, buildings }: Pick<Catalog, "boards" | "buildings"> = JSON.parse(
@@ -33,23 +33,23 @@ const fake: Catalog = {
   highest: 9,
   specialists: ["a-specialist", "b-specialist", "c-specialist", "d-specialist"],
   lineups: ["x-y", "y-z"],
-  planCards: ["shield-airdrop", "supply-enhancement"],
+  yourPlanCards: ["shield-airdrop", "supply-enhancement"],
 };
 
 const one = readLayout("1v1/solo/crawler.10.32", fake);
-const plan: Plan = {
+const yourPlan: YourPlan = {
   specialists: ["a-specialist"],
   lineups: ["x-y"],
   cards: ["shield-airdrop", "supply-enhancement"],
 };
 
-test("a layout with no plan is written as before", () => {
-  assert.equal(writeLayout({ ...one, plan: NO_PLAN }), "1v1/solo/crawler.10.32");
+test("a layout with nothing in Your Plan is written as before", () => {
+  assert.equal(writeLayout({ ...one, yourPlan: EMPTY_YOUR_PLAN }), "1v1/solo/crawler.10.32");
 });
 
-test("a plan is the sixth part", () => {
+test("Your Plan is the sixth part", () => {
   assert.equal(
-    writeLayout({ ...one, plan }),
+    writeLayout({ ...one, yourPlan }),
     "1v1/solo/crawler.10.32///a-specialist_x-y_shield-airdrop.supply-enhancement",
   );
 });
@@ -60,19 +60,19 @@ test("reading keeps known names once, in the catalog's order, three specialists 
     fake,
   );
 
-  assert.deepEqual(read.plan, {
+  assert.deepEqual(read.yourPlan, {
     specialists: ["a-specialist", "b-specialist", "c-specialist"],
     lineups: ["x-y", "y-z"],
     cards: ["shield-airdrop", "supply-enhancement"],
   });
 });
 
-test("text from before plans reads with an empty plan", () => {
-  assert.deepEqual(readLayout("1v1/solo/crawler.10.32", fake).plan, NO_PLAN);
+test("text from before Your Plan reads with an empty one", () => {
+  assert.deepEqual(readLayout("1v1/solo/crawler.10.32", fake).yourPlan, EMPTY_YOUR_PLAN);
 });
 
-test("a plan survives its own text", () => {
-  const read = readLayout(writeLayout({ ...one, plan }), fake);
+test("Your Plan survives its own text", () => {
+  const read = readLayout(writeLayout({ ...one, yourPlan }), fake);
 
-  assert.equal(writeLayout(read), writeLayout({ ...one, plan }));
+  assert.equal(writeLayout(read), writeLayout({ ...one, yourPlan }));
 });

@@ -13,10 +13,10 @@ import { BoardArmies } from "@/components/board/board-armies";
 import { BoardBuildings } from "@/components/board/board-buildings";
 import { BoardLoadout } from "@/components/board/board-loadout";
 import { BoardPill, type PillSubject } from "@/components/board/board-pill";
-import { BoardPlan } from "@/components/board/board-plan";
 import { BoardRoster } from "@/components/board/board-roster";
 import { BoardStage } from "@/components/board/board-stage";
 import { EditingStrip, type Opened } from "@/components/board/editing-strip";
+import { YourPlanPanel } from "@/components/board/your-plan";
 import {
   SaveDialog,
   SignInToSave,
@@ -32,9 +32,9 @@ import type {
   Board,
   BoardUnit,
   Building,
-  PlanCard,
-  PlanLineup,
-  PlanSpecialist,
+  YourPlanCard,
+  YourPlanLineup,
+  YourPlanSpecialist,
   Seat,
   Square,
 } from "@/lib/board/boards";
@@ -49,7 +49,7 @@ import {
   nextFree,
   nextShift,
   NO_ARMIES,
-  NO_PLAN,
+  EMPTY_YOUR_PLAN,
   readLayout,
   rebuilt,
   settle,
@@ -269,12 +269,12 @@ type BoardPlannerProps = {
   buildings: Building[];
   /** In ascending order, starting from level 1. */
   levels: Level[];
-  /** The specialists a plan can name. */
-  specialists: PlanSpecialist[];
+  /** The specialists Your Plan can name. */
+  specialists: YourPlanSpecialist[];
   /** The starting lineups it can name. */
-  lineups: PlanLineup[];
+  lineups: YourPlanLineup[];
   /** The powers and the support cards it can name. */
-  planCards: PlanCard[];
+  yourPlanCards: YourPlanCard[];
   /** How many metres one side of a grid square is. */
   metres: number;
   /** The names a layout's code stands for. */
@@ -296,7 +296,7 @@ export function BoardPlanner({
   levels,
   specialists,
   lineups,
-  planCards,
+  yourPlanCards,
   metres,
   tables,
   update,
@@ -305,7 +305,7 @@ export function BoardPlanner({
     () => new Map(units.map((unit) => [unit.slug, unit])),
     [units],
   );
-  // The plan lays its lineups out by unit, in the order the units come in.
+  // Your Plan lays its lineups out by unit, in the order the units come in.
   const unitNames = useMemo(() => units.map(({ name }) => name), [units]);
   const catalog = useMemo(
     () => ({
@@ -316,7 +316,7 @@ export function BoardPlanner({
       highest: levels.length,
       specialists: specialists.map(({ id }) => id),
       lineups: lineups.map(({ id }) => id),
-      planCards: planCards.map(({ id }) => id),
+      yourPlanCards: yourPlanCards.map(({ id }) => id),
     }),
     [
       boards,
@@ -326,7 +326,7 @@ export function BoardPlanner({
       levels,
       specialists,
       lineups,
-      planCards,
+      yourPlanCards,
     ],
   );
   const text = useLayoutText(tables);
@@ -337,7 +337,7 @@ export function BoardPlanner({
     squads,
     armies,
     built,
-    plan,
+    yourPlan,
   } = useMemo(() => readLayout(text, catalog), [text, catalog]);
   const layout: Layout = {
     board: board.id,
@@ -345,7 +345,7 @@ export function BoardPlanner({
     squads,
     armies,
     built,
-    plan,
+    yourPlan,
   };
   // The buildings that stand, and the squares no squad can take for them.
   const stood = standing(seat, built, buildings);
@@ -353,7 +353,7 @@ export function BoardPlanner({
   const current = writeLayout(layout);
   const isBlank =
     current ===
-    writeLayout({ ...layout, squads: [], armies: NO_ARMIES, plan: NO_PLAN });
+    writeLayout({ ...layout, squads: [], armies: NO_ARMIES, yourPlan: EMPTY_YOUR_PLAN });
   // The board a first visit opens on. Its address is the page's own, bare.
   const untouched = useMemo(
     () => writeLayout(readLayout("", catalog)),
@@ -1120,9 +1120,9 @@ export function BoardPlanner({
                 if (isBlank) return;
 
                 // What the two armies have bought goes with the squads, and
-                // so does the plan. The buildings are the board's, and stay.
+                // so does Your Plan. The buildings are the board's, and stay.
                 setSelected([]);
-                commit({ squads: [], armies: NO_ARMIES, plan: NO_PLAN });
+                commit({ squads: [], armies: NO_ARMIES, yourPlan: EMPTY_YOUR_PLAN });
                 track("board_cleared", {
                   board_id: board.id,
                   squad_count: squads.length,
@@ -1279,13 +1279,13 @@ export function BoardPlanner({
             </div>
           </div>
 
-          <BoardPlan
-            plan={plan}
+          <YourPlanPanel
+            yourPlan={yourPlan}
             specialists={specialists}
             lineups={lineups}
             order={unitNames}
-            cards={planCards}
-            onChange={(next) => commit({ plan: next })}
+            cards={yourPlanCards}
+            onChange={(next) => commit({ yourPlan: next })}
           />
 
           {/* Fixed to the top of the screen, and after the board in the
@@ -1360,7 +1360,7 @@ export function BoardPlanner({
 
       <SaveDialog
         code={code}
-        plan={plan}
+        yourPlan={yourPlan}
         mode={signedIn ? saveMode : undefined}
         board={{
           id: board.id,

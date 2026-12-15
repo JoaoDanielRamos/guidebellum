@@ -215,7 +215,7 @@ test("the build stops when the game outgrows a part of a code", () => {
   // A side's kits and its upgrades are each counted in a code, up to 63.
   assert.match(outgrown({ ...TODAY, units: 64 })!, /64 units.*63/);
   assert.match(outgrown({ ...TODAY, upgrades: 64 })!, /64 upgrades.*63/);
-  // A plan names a specialist and a lineup by its place in a list.
+  // Your Plan names a specialist and a lineup by its place in a list.
   assert.match(outgrown({ ...TODAY, specialists: 33 })!, /33 specialists.*32/);
   assert.match(outgrown({ ...TODAY, lineups: 65 })!, /65 starting lineups.*64/);
 });

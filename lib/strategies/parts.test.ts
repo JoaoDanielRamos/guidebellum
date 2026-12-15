@@ -5,7 +5,7 @@ import { test } from "node:test";
 import type { Board, BoardUnit, Seat } from "../board/boards.ts";
 import {
   NO_ARMIES,
-  NO_PLAN,
+  EMPTY_YOUR_PLAN,
   STARTING,
   type Layout,
   type Squad,
@@ -80,7 +80,7 @@ const layout = (change: Partial<Layout> = {}): Layout & { at: Seat } => ({
   squads: [],
   armies: NO_ARMIES,
   built: { yours: START, enemy: START },
-  plan: NO_PLAN,
+  yourPlan: EMPTY_YOUR_PLAN,
   ...change,
   at: seat,
 });
@@ -106,7 +106,7 @@ const FULL = layout({
     yours: START,
     enemy: { ids: ["defensive-wall", "anti-armor-cannon"], reversed: false },
   },
-  plan: {
+  yourPlan: {
     specialists: ["fortified-specialist"],
     lineups: ["hounds-and-mustangs"],
     cards: ["missile-strike", "shield-generator"],
@@ -231,7 +231,7 @@ test("what the army bought is split into its cards and the two centers", () => {
   assert.deepEqual(cards.command, ["elite-recruitment"]);
 });
 
-test("a plan's cards are split into powers and support", () => {
+test("the cards of Your Plan are split into powers and support", () => {
   const parts = partsOf(FULL, data);
 
   assert.deepEqual(parts.cards.powers, ["missile-strike"]);
@@ -363,11 +363,11 @@ test("each part that is empty is named", () => {
   const without = (change: Partial<Layout>) =>
     missingParts(partsOf({ ...FULL, ...change }, data));
 
-  assert.deepEqual(without({ plan: { ...FULL.plan, lineups: [] } }), [
-    "plan.lineups",
+  assert.deepEqual(without({ yourPlan: { ...FULL.yourPlan, lineups: [] } }), [
+    "yourPlan.lineups",
   ]);
-  assert.deepEqual(without({ plan: { ...FULL.plan, cards: [] } }), [
-    "plan.cards",
+  assert.deepEqual(without({ yourPlan: { ...FULL.yourPlan, cards: [] } }), [
+    "yourPlan.cards",
   ]);
   assert.deepEqual(without({ built: { yours: START, enemy: START } }), [
     "built",
@@ -397,9 +397,9 @@ test("each part that is empty is named", () => {
     "enemy.items",
     "enemy.army",
     "built",
-    "plan.specialists",
-    "plan.lineups",
-    "plan.cards",
+    "yourPlan.specialists",
+    "yourPlan.lineups",
+    "yourPlan.cards",
   ]);
 });
 
@@ -416,7 +416,7 @@ test("a row shows the units most was spent on, and the specialists", () => {
         mine("sabertooth", 36),
         theirs("vulcan", 0),
       ],
-      plan: { ...NO_PLAN, specialists: ["giant-specialist"] },
+      yourPlan: { ...EMPTY_YOUR_PLAN, specialists: ["giant-specialist"] },
     }),
     {
       ...data,

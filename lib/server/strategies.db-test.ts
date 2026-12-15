@@ -639,7 +639,7 @@ describe(
       ]);
     });
 
-    it("lists a strategy as a row shows it, without its plan", async () => {
+    it("lists a strategy as a row shows it, without its description", async () => {
       await db.insert(strategies).values([
         {
           ...row("s1", "a", {

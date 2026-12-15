@@ -521,7 +521,7 @@ type Viewed = Shown & {
   notes?: Record<string, SquadNote>;
 };
 
-type Planned = Shown & {
+type Edited = Shown & {
   readOnly?: false;
   /** How many metres one side of a square is. */
   metres: number;
@@ -542,7 +542,7 @@ type Planned = Shown & {
   onEdit: () => void;
 };
 
-type BoardStageProps = Planned | Viewed;
+type BoardStageProps = Edited | Viewed;
 
 /** What is picked on a board that is only looked at. */
 const NONE: string[] = [];
@@ -556,10 +556,10 @@ const NONE: string[] = [];
 export function BoardStage(props: BoardStageProps) {
   const { seat, squads, unitsBySlug, buildings } = props;
   // A board that is only looked at has nothing in hand and nothing picked.
-  const plan = props.readOnly ? undefined : props;
+  const editing = props.readOnly ? undefined : props;
   const notes = props.readOnly ? props.notes : undefined;
-  const armed = plan?.armed;
-  const selected = plan?.selected ?? NONE;
+  const armed = editing?.armed;
+  const selected = editing?.selected ?? NONE;
 
   // The square under the pointer; the squads being dragged, from the square
   // the press was on; and the box being drawn to pick squads, with the ones
@@ -692,7 +692,7 @@ export function BoardStage(props: BoardStageProps) {
   const ringed =
     ghosts.length > 0 ? (ghost?.free ? ghost : undefined) : picked;
   const ringedSide = ringed && sideOf(seat, ringed.area);
-  const reach = ringed && ringedSide && plan?.reachOf(ringed.squad, ringedSide);
+  const reach = ringed && ringedSide && editing?.reachOf(ringed.squad, ringedSide);
 
   function lookOf({ free, area }: Ghost) {
     if (!free) return GHOSTS.blocked;
@@ -731,13 +731,13 @@ export function BoardStage(props: BoardStageProps) {
     if (event.button !== 0) return;
     // On a board that is only looked at, a finger that comes down may be on
     // its way to scrolling the page. Its tap counts once it is lifted.
-    if (!plan && event.pointerType === "touch") return;
+    if (!editing && event.pointerType === "touch") return;
 
     const square = squareAt(event);
     setPointer(square);
-    if (armed || !plan) return;
+    if (armed || !editing) return;
 
-    const { onSelect } = plan;
+    const { onSelect } = editing;
     pressing.current = true;
     // As with files on a computer, Shift, Ctrl or Cmd adds to what is picked.
     const adding = event.shiftKey || event.ctrlKey || event.metaKey;
@@ -780,7 +780,7 @@ export function BoardStage(props: BoardStageProps) {
 
   function track(event: PointerEvent<HTMLDivElement>) {
     // A finger that moves on a board that is only looked at is scrolling.
-    if (!plan && event.pointerType === "touch") return;
+    if (!editing && event.pointerType === "touch") return;
 
     const square = squareAt(event);
 
@@ -795,14 +795,14 @@ export function BoardStage(props: BoardStageProps) {
 
     const square = squareAt(event);
 
-    if (!plan) {
+    if (!editing) {
       // A finger does not hover: the squad it tapped stays named until it
       // taps another, or the ground.
       if (event.pointerType === "touch") setPointer(square);
       return;
     }
 
-    const { onMove, onPlace, onSelect } = plan;
+    const { onMove, onPlace, onSelect } = editing;
 
     if (drag) {
       const moved = movedTo(square);
@@ -836,7 +836,7 @@ export function BoardStage(props: BoardStageProps) {
 
   function leave(event: PointerEvent<HTMLDivElement>) {
     // A finger leaves as it is lifted, and its tap is still to be shown.
-    if (!plan && event.pointerType === "touch") return;
+    if (!editing && event.pointerType === "touch") return;
 
     pressing.current = false;
     setDrag(undefined);
@@ -862,7 +862,7 @@ export function BoardStage(props: BoardStageProps) {
         } as CSSProperties
       }
       // Looked at, the two halves stand apart, with the page between them.
-      className={`relative ${plan ? "bg-void " : ""}h-[calc(var(--cell)*var(--rows))] w-[calc(var(--cell)*var(--columns))] overflow-hidden select-none [--cell:max(0.625rem,round(down,min(calc(100cqw/var(--columns)),1.125rem),1px))] ${
+      className={`relative ${editing ? "bg-void " : ""}h-[calc(var(--cell)*var(--rows))] w-[calc(var(--cell)*var(--columns))] overflow-hidden select-none [--cell:max(0.625rem,round(down,min(calc(100cqw/var(--columns)),1.125rem),1px))] ${
         ghosts.length > 0 && !allFree
           ? "cursor-not-allowed"
           : armed
@@ -880,7 +880,7 @@ export function BoardStage(props: BoardStageProps) {
         <Ground key={flank.side} area={flank} side="enemy" label="Enemy flank" />
       ))}
 
-      {!plan &&
+      {!editing &&
         (["enemy", "yours"] as const).map((side) => {
           const { row, rows } = side === "yours" ? seat.field : seat.enemy;
 
@@ -979,7 +979,7 @@ export function BoardStage(props: BoardStageProps) {
                   width={256}
                   height={256}
                   sizes="2.25rem"
-                  unoptimized={!plan}
+                  unoptimized={!editing}
                   draggable={false}
                   // The towers are thin in their pictures. A little larger,
                   // and from the top, where the two differ the most.
@@ -1022,7 +1022,7 @@ export function BoardStage(props: BoardStageProps) {
               height={174}
               sizes="2.25rem"
               quality={90}
-              unoptimized={!plan}
+              unoptimized={!editing}
               draggable={false}
               className="size-full object-cover"
             />
@@ -1030,14 +1030,14 @@ export function BoardStage(props: BoardStageProps) {
         );
       })}
 
-      {plan && ringed && ringedSide && reach && (
+      {editing && ringed && ringedSide && reach && (
         <RangeRings
           // A squad that is picked next starts with rings of its own.
           key={ghost ? "ghost" : squadKey(ringed.area)}
           reach={reach}
           area={ringed.area}
           side={ringedSide}
-          metres={plan.metres}
+          metres={editing.metres}
           rows={seat.rows}
           settled={ghosts.length === 0}
         />
@@ -1048,7 +1048,7 @@ export function BoardStage(props: BoardStageProps) {
         const { level = 1 } = squad;
         const dragged = drag?.keys.includes(key) && ghosts.length > 0;
 
-        if (!plan) {
+        if (!editing) {
           const note = notes?.[key];
           const said = [
             nameOf(unit, squad, side),
@@ -1081,7 +1081,7 @@ export function BoardStage(props: BoardStageProps) {
           );
         }
 
-        const { onEdit, onSelect } = plan;
+        const { onEdit, onSelect } = editing;
 
         return (
           <button

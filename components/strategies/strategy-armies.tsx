@@ -219,7 +219,7 @@ function takenBy(enemy: NonNullable<StrategyParts["enemy"]>) {
 }
 
 /**
- * Both armies beside a strategy's plan. Yours: each unit with its squads
+ * Both armies beside a strategy's description. Yours: each unit with its squads
  * counted, their levels, what they cost and its tech, then what is built.
  * The enemy's is shorter: its units, their tech, and everything else it took
  * in one line. It is left out where the author set nothing on that side.

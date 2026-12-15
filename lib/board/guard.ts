@@ -36,7 +36,7 @@ export const KNOWN: [code: string, text: string][] = [
     "1RQAAEAAAAESMZAQklZA",
     "2v2-compact/left/stormcaller.12.50_arclight.18.37.9/anti-armor-cannon/no-buildings",
   ],
-  // The second format: a plan alone, and a plan after squads and armies.
+  // The second format: Your Plan alone, and Your Plan after squads and armies.
   [
     "2AABAcEAEEBjQ",
     "1v1/solo////giant-specialist.training-specialist_marksman-sledgehammer.fang-steel-ball_shield-airdrop.supply-enhancement",

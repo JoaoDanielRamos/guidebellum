@@ -13,7 +13,7 @@ import {
  * out once in the planner: two of the player's units, one of them at level 3
  * with an item, two techs and a card, an army card taken twice and an upgrade
  * from each center; an enemy squad with an item, a tech and a card, and an
- * army card; a cannon changed for the other; and a plan of two specialists,
+ * army card; a cannon changed for the other; and Your Plan with two specialists,
  * two lineups, a power and a support card.
  *
  * Whatever reads a board has to come out with all of it. A new kind of thing
@@ -35,9 +35,9 @@ export const PARTS = [
   "enemy.items",
   "enemy.army",
   "built",
-  "plan.specialists",
-  "plan.lineups",
-  "plan.cards",
+  "yourPlan.specialists",
+  "yourPlan.lineups",
+  "yourPlan.cards",
 ] as const;
 
 export type Part = (typeof PARTS)[number];
@@ -93,9 +93,9 @@ export function partsIn(layout: Layout): Record<Part, string[]> {
         ? []
         : `${side}.${[...ids].sort().join("+")}${reversed ? ".reversed" : ""}`;
     }),
-    "plan.specialists": layout.plan.specialists,
-    "plan.lineups": layout.plan.lineups,
-    "plan.cards": layout.plan.cards,
+    "yourPlan.specialists": layout.yourPlan.specialists,
+    "yourPlan.lineups": layout.yourPlan.lineups,
+    "yourPlan.cards": layout.yourPlan.cards,
   };
 }
 

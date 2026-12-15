@@ -17,7 +17,7 @@ import { StrategyArmies } from "@/components/strategies/strategy-armies";
 import { Artwork } from "@/components/ui/artwork";
 import { Frame } from "@/components/ui/frame";
 import { TimeAgo } from "@/components/ui/time-ago";
-import { buildings, catalog, planLineups } from "@/lib/board/boards";
+import { buildings, catalog, yourPlanLineups } from "@/lib/board/boards";
 import { sideOf, squadKey, standing } from "@/lib/board/placement";
 import { pictureAddress } from "@/lib/board/preview";
 import { items } from "@/lib/game/items";
@@ -171,7 +171,7 @@ async function StrategyById({ params }: Pick<Props, "params">) {
   const stood = standing(layout.at, layout.built, buildings).filter(
     ({ side }) => side === "yours" || parts.enemy !== null,
   );
-  const lineups = planLineups.filter((lineup) =>
+  const lineups = yourPlanLineups.filter((lineup) =>
     parts.lineups.includes(lineup.id),
   );
 
@@ -212,7 +212,7 @@ async function StrategyById({ params }: Pick<Props, "params">) {
             code={strategy.code}
             title={strategy.title}
             description={strategy.description}
-            plan={layout.plan}
+            yourPlan={layout.yourPlan}
             board={{
               id: board.id,
               name: board.name,

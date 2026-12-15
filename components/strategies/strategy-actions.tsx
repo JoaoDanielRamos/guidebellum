@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/popover-menu";
 import { withNext } from "@/lib/accounts/rules";
 import { boardAddress } from "@/lib/board/code";
-import type { Plan } from "@/lib/board/placement";
+import type { YourPlan } from "@/lib/board/placement";
 
 /**
  * A strategy's score with the arrows to vote on it, beside its title. The
@@ -65,7 +65,7 @@ type StrategyActionsProps = {
   title: string;
   description: string | null;
   board: SavedBoard;
-  plan: Plan;
+  yourPlan: YourPlan;
 };
 
 /**
@@ -81,7 +81,7 @@ export function StrategyActions({
   title,
   description,
   board,
-  plan,
+  yourPlan,
 }: StrategyActionsProps) {
   const { signedIn, known, waiting, own, mine, problem: noVote } = useStand(id);
   // The page is built as for a visitor who is not signed in, and stays so
@@ -217,7 +217,7 @@ export function StrategyActions({
 
       <SaveDialog
         code={code}
-        plan={plan}
+        yourPlan={yourPlan}
         mode={
           open === "words"
             ? { kind: "words", id, title, description }

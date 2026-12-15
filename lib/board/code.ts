@@ -2,12 +2,12 @@
 // this file with nothing but Node.
 import {
   isStarting,
-  NO_PLAN,
+  EMPTY_YOUR_PLAN,
   STARTING,
   type Army,
   type Built,
   type Layout,
-  type Plan,
+  type YourPlan,
   type Side,
   type Squad,
 } from "./placement.ts";
@@ -25,7 +25,7 @@ export type CodeTables = {
   /** The reinforcement cards, then what the two centers sell. */
   upgrades: string[];
   buildings: string[];
-  /** What a plan names, with the powers and support cards among the upgrades. */
+  /** What Your Plan names, with the powers and support cards among the upgrades. */
   specialists: string[];
   lineups: string[];
 };
@@ -35,11 +35,11 @@ export const MAX_CODE = 2048;
 
 /**
  * The first character of a code: which way of writing the rest it is. The
- * second way is the first with a plan after it. A board with no plan is still
+ * second way is the first with Your Plan after it. A board with nothing in it is still
  * written the first way, so it keeps the code it always had.
  */
 const PLAIN = "1";
-const PLANNED = "2";
+const WITH_YOUR_PLAN = "2";
 
 /** Each stands for six bits. All of them can be in an address as they are. */
 const ALPHABET =
@@ -63,11 +63,11 @@ const BITS = {
   square: 7,
   level: 4,
   item: 6,
-  /** How many specialists a plan has. */
+  /** How many specialists Your Plan has. */
   specialists: 2,
   specialist: 5,
-  /** How many lineups a plan has, and how many cards. */
-  planned: 6,
+  /** How many lineups Your Plan has, and how many cards. */
+  listed: 6,
   lineup: 6,
 };
 
@@ -168,8 +168,8 @@ function placesOf(names: string[], list: string[], atMost: number): number[] {
 }
 
 /**
- * The places of a plan's names, each once and the lowest first, so a plan has
- * one code however it was put together.
+ * The places of the names in Your Plan, each once and the lowest first, so it
+ * has one code however it was put together.
  */
 function inOrder(names: string[], list: string[], atMost: number): number[] {
   return [...new Set(placesOf(names, list, Infinity))]
@@ -260,16 +260,16 @@ function takeSide(bits: Reader, tables: CodeTables): { built: Built; army: Army 
 
 type Places = { specialists: number[]; lineups: number[]; cards: number[] };
 
-function putPlan(bits: Writer, { specialists, lineups, cards }: Places) {
+function putYourPlan(bits: Writer, { specialists, lineups, cards }: Places) {
   bits.put(specialists.length, BITS.specialists);
   for (const place of specialists) bits.put(place, BITS.specialist);
-  bits.put(lineups.length, BITS.planned);
+  bits.put(lineups.length, BITS.listed);
   for (const place of lineups) bits.put(place, BITS.lineup);
-  bits.put(cards.length, BITS.planned);
+  bits.put(cards.length, BITS.listed);
   for (const place of cards) bits.put(place, BITS.name);
 }
 
-function takePlan(bits: Reader, tables: CodeTables): Plan {
+function takeYourPlan(bits: Reader, tables: CodeTables): YourPlan {
   // A place said twice counts once, and what comes back is in the list's order.
   const named = (list: string[], count: number, each: number) => {
     const places = new Set<number>();
@@ -283,8 +283,8 @@ function takePlan(bits: Reader, tables: CodeTables): Plan {
 
   return {
     specialists: named(tables.specialists, BITS.specialists, BITS.specialist),
-    lineups: named(tables.lineups, BITS.planned, BITS.lineup),
-    cards: named(tables.upgrades, BITS.planned, BITS.name),
+    lineups: named(tables.lineups, BITS.listed, BITS.lineup),
+    cards: named(tables.upgrades, BITS.listed, BITS.name),
   };
 }
 
@@ -296,7 +296,8 @@ function takePlan(bits: Reader, tables: CodeTables): Plan {
  * What the text leaves out is left out here, and so is anything the lists do
  * not name. A layout on a board they do not name has no code at all.
  *
- * A plan follows the rest, and only a board that has one is written with it.
+ * Your Plan follows the rest, and only a board with something in it is written
+ * with it.
  */
 export function packLayout(layout: Layout, tables: CodeTables): string {
   const board = tables.boards.findIndex(({ id }) => id === layout.board);
@@ -332,29 +333,29 @@ export function packLayout(layout: Layout, tables: CodeTables): string {
     if (carried >= 0) bits.put(carried, BITS.item);
   }
 
-  const { plan } = layout;
+  const { yourPlan } = layout;
   const places: Places = {
     specialists: inOrder(
-      plan.specialists,
+      yourPlan.specialists,
       tables.specialists,
       most(BITS.specialists),
     ),
-    lineups: inOrder(plan.lineups, tables.lineups, most(BITS.planned)),
-    cards: inOrder(plan.cards, tables.upgrades, most(BITS.planned)),
+    lineups: inOrder(yourPlan.lineups, tables.lineups, most(BITS.listed)),
+    cards: inOrder(yourPlan.cards, tables.upgrades, most(BITS.listed)),
   };
-  const planned =
+  const listed =
     places.specialists.length + places.lineups.length + places.cards.length > 0;
-  if (!planned) return PLAIN + bits.text();
+  if (!listed) return PLAIN + bits.text();
 
-  putPlan(bits, places);
+  putYourPlan(bits, places);
 
-  return PLANNED + bits.text();
+  return WITH_YOUR_PLAN + bits.text();
 }
 
 /**
  * Reads a code back. Nothing comes back for text that is not a code: one of
  * another format, one with a character no code has, one cut short, one that
- * names a board the lists lack. A squad, anything bought or a part of a plan
+ * names a board the lists lack. A squad, anything bought or a part of Your Plan
  * whose number the lists have no name for is left out and the rest kept, as
  * when a link was made by a newer version of the site than the one reading it.
  */
@@ -363,7 +364,7 @@ export function unpackLayout(
   tables: CodeTables,
 ): Layout | undefined {
   const format = code[0];
-  if (code.length > MAX_CODE || (format !== PLAIN && format !== PLANNED)) {
+  if (code.length > MAX_CODE || (format !== PLAIN && format !== WITH_YOUR_PLAN)) {
     return undefined;
   }
 
@@ -396,7 +397,7 @@ export function unpackLayout(
     }
   }
 
-  const plan = format === PLANNED ? takePlan(bits, tables) : NO_PLAN;
+  const yourPlan = format === WITH_YOUR_PLAN ? takeYourPlan(bits, tables) : EMPTY_YOUR_PLAN;
 
   if (bits.short || !board || !seat) return undefined;
 
@@ -406,7 +407,7 @@ export function unpackLayout(
     squads,
     armies: { yours: yours.army, enemy: enemy.army },
     built: { yours: yours.built, enemy: enemy.built },
-    plan,
+    yourPlan,
   };
 }
 

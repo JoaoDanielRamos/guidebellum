@@ -156,14 +156,14 @@ export const boardUnits: BoardUnit[] = units.map((unit) => {
   };
 });
 
-/** What a plan shows of a specialist. */
-export type PlanSpecialist = Pick<
+/** What Your Plan shows of a specialist. */
+export type YourPlanSpecialist = Pick<
   Specialist,
   "id" | "name" | "description" | "icon" | "hp"
 >;
 
-/** What a plan shows of a starting lineup. */
-export type PlanLineup = {
+/** What Your Plan shows of a starting lineup. */
+export type YourPlanLineup = {
   id: string;
   /** Its squads in words, as in "3 Hound, 2 Mustang". */
   name: string;
@@ -172,19 +172,19 @@ export type PlanLineup = {
   squads: { unit: string; thumbnail: string; count: number }[];
 };
 
-/** A Battlefield Power or a support card, as a plan shows it. */
-export type PlanCard = Pick<
+/** A Battlefield Power or a support card, as Your Plan shows it. */
+export type YourPlanCard = Pick<
   Upgrade,
   "id" | "name" | "description" | "category" | "cost" | "icon" | "glyph"
 >;
 
-/** The specialists a plan can name, the ones that leave the most HP first. */
-export const planSpecialists: PlanSpecialist[] = specialists.map(
+/** The specialists Your Plan can name, the ones that leave the most HP first. */
+export const yourPlanSpecialists: YourPlanSpecialist[] = specialists.map(
   ({ id, name, description, icon, hp }) => ({ id, name, description, icon, hp }),
 );
 
-/** The starting lineups a plan can name, in the same order. */
-export const planLineups: PlanLineup[] = lineups.map(({ id, hp, squads }) => {
+/** The starting lineups Your Plan can name, in the same order. */
+export const yourPlanLineups: YourPlanLineup[] = lineups.map(({ id, hp, squads }) => {
   const listed = squads.flatMap(({ unit: slug, count }) => {
     const unit = units.find((one) => one.slug === slug);
 
@@ -200,7 +200,7 @@ export const planLineups: PlanLineup[] = lineups.map(({ id, hp, squads }) => {
 });
 
 /** The powers, then the support cards, each in the game's order. */
-export const planCards: PlanCard[] = upgrades
+export const yourPlanCards: YourPlanCard[] = upgrades
   .filter(({ category }) => category === "power" || category === "support")
   .map(({ id, name, description, category, cost, icon, glyph }) => ({
     id,
@@ -219,9 +219,9 @@ export const catalog: Catalog = {
   upgrades: armyUpgrades,
   buildings,
   highest: levels.length,
-  specialists: planSpecialists.map(({ id }) => id),
-  lineups: planLineups.map(({ id }) => id),
-  planCards: planCards.map(({ id }) => id),
+  specialists: yourPlanSpecialists.map(({ id }) => id),
+  lineups: yourPlanLineups.map(({ id }) => id),
+  yourPlanCards: yourPlanCards.map(({ id }) => id),
 };
 
 // A layout is written as text in which a unit's techs and cards share one

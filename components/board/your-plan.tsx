@@ -13,12 +13,16 @@ import { Artwork } from "@/components/ui/artwork";
 import { Frame } from "@/components/ui/frame";
 import { CheckIcon } from "@/components/ui/icons";
 import { Tooltip } from "@/components/ui/tooltip";
-import type { PlanCard, PlanLineup, PlanSpecialist } from "@/lib/board/boards";
+import type {
+  YourPlanCard,
+  YourPlanLineup,
+  YourPlanSpecialist,
+} from "@/lib/board/boards";
 import { lineupTable } from "@/lib/board/lineup-table";
-import { MOST_SPECIALISTS, type Plan } from "@/lib/board/placement";
+import { MOST_SPECIALISTS, type YourPlan } from "@/lib/board/placement";
 
-/** The three lists of a plan, each with a list to pick from. */
-type Part = keyof Plan;
+/** The three lists of Your Plan, each with a list to pick from. */
+type Part = keyof YourPlan;
 
 /** Where a list opens: over the panel, which lies under the board. */
 const OVER = "bottom-[calc(100%+0.375rem)]";
@@ -34,7 +38,7 @@ function shortName(name: string): string {
 }
 
 /** A power is drawn as its sign, a support card as its picture. */
-function artOf({ glyph }: PlanCard) {
+function artOf({ glyph }: YourPlanCard) {
   return glyph ? "glyph" : "picture";
 }
 
@@ -47,7 +51,7 @@ function Tick() {
   );
 }
 
-type SquadsProps = Pick<PlanLineup, "squads"> & {
+type SquadsProps = Pick<YourPlanLineup, "squads"> & {
   /** Set where the two share the room there is, up to their full size. */
   fit?: boolean;
 };
@@ -95,7 +99,7 @@ type PickedProps = {
 };
 
 /**
- * Something in the plan. Its tooltip says what it does. A click picks it,
+ * Something in Your Plan. Its tooltip says what it does. A click picks it,
  * and Delete then takes it off.
  */
 function Picked({
@@ -185,17 +189,17 @@ function Told({ room, children }: ToldProps) {
   );
 }
 
-type BoardPlanProps = {
-  plan: Plan;
-  /** Every specialist a plan can name. */
-  specialists: PlanSpecialist[];
+type YourPlanPanelProps = {
+  yourPlan: YourPlan;
+  /** Every specialist Your Plan can name. */
+  specialists: YourPlanSpecialist[];
   /** Every starting lineup. */
-  lineups: PlanLineup[];
+  lineups: YourPlanLineup[];
   /** The units' names in the game's order, which the list of lineups keeps. */
   order: string[];
   /** Every Battlefield Power and support card. */
-  cards: PlanCard[];
-  onChange: (plan: Plan) => void;
+  cards: YourPlanCard[];
+  onChange: (yourPlan: YourPlan) => void;
 };
 
 /**
@@ -204,14 +208,14 @@ type BoardPlanProps = {
  * cards to take. Each list shows what is in it, then a plus that opens all
  * there is. It goes with the board, in its link.
  */
-export function BoardPlan({
-  plan,
+export function YourPlanPanel({
+  yourPlan,
   specialists,
   lineups,
   order,
   cards,
   onChange,
-}: BoardPlanProps) {
+}: YourPlanPanelProps) {
   const [open, setOpen] = useState<Part>();
   // What the pointer is on in the list that is open, by its id.
   const [shown, setShown] = useState<string>();
@@ -229,12 +233,12 @@ export function BoardPlan({
     setOpen(undefined);
   }
 
-  /** Puts one thing in a list of the plan, or takes it out. */
+  /** Puts one thing in a list of Your Plan, or takes it out. */
   function pick(part: Part, id: string) {
-    const list = plan[part];
+    const list = yourPlan[part];
 
     onChange({
-      ...plan,
+      ...yourPlan,
       [part]: list.includes(id)
         ? list.filter((other) => other !== id)
         : [...list, id],
@@ -247,7 +251,7 @@ export function BoardPlan({
     onFocus: () => setShown(id),
   });
 
-  const isFull = plan.specialists.length >= MOST_SPECIALISTS;
+  const isFull = yourPlan.specialists.length >= MOST_SPECIALISTS;
   const powers = cards.filter(({ category }) => category === "power");
   const support = cards.filter(({ category }) => category !== "power");
 
@@ -257,27 +261,27 @@ export function BoardPlan({
   const shownLineup = lineups.find(({ id }) => id === shown);
   const shownCard = cards.find(({ id }) => id === shown);
 
-  const lineupTile = ({ id, name, hp, squads }: PlanLineup) => (
+  const lineupTile = ({ id, name, hp, squads }: YourPlanLineup) => (
     <li key={id}>
       <button
         type="button"
-        aria-pressed={plan.lineups.includes(id)}
+        aria-pressed={yourPlan.lineups.includes(id)}
         aria-label={`${name}, ${hpText(hp)}`}
         onClick={() => pick("lineups", id)}
         {...shows(id)}
         className="relative flex w-full justify-center border border-edge/70 bg-void p-1.5 hover:border-edge-bright aria-pressed:border-edge-bright aria-pressed:bg-signal-deep/50"
       >
         <Squads squads={squads} fit />
-        {plan.lineups.includes(id) && <Tick />}
+        {yourPlan.lineups.includes(id) && <Tick />}
       </button>
     </li>
   );
 
-  const cardRow = (card: PlanCard) => (
+  const cardRow = (card: YourPlanCard) => (
     <li key={card.id}>
       <button
         type="button"
-        aria-pressed={plan.cards.includes(card.id)}
+        aria-pressed={yourPlan.cards.includes(card.id)}
         onClick={() => pick("cards", card.id)}
         {...shows(card.id)}
         className="group/option flex w-full items-center gap-2.5 p-1 text-left hover:bg-panel aria-pressed:bg-panel"
@@ -286,7 +290,7 @@ export function BoardPlan({
           icon={card.icon}
           art={artOf(card)}
           side="yours"
-          picked={plan.cards.includes(card.id)}
+          picked={yourPlan.cards.includes(card.id)}
           asIs
         />
         <span className="min-w-0 flex-1 text-base leading-tight text-white">
@@ -314,7 +318,7 @@ export function BoardPlan({
         <div className="flex flex-wrap gap-x-10 gap-y-4">
           <Group label="Your Specialists" note={`up to ${MOST_SPECIALISTS}`}>
             {specialists
-              .filter(({ id }) => plan.specialists.includes(id))
+              .filter(({ id }) => yourPlan.specialists.includes(id))
               .map(({ id, name, description, icon, hp }) => (
                 <Picked
                   key={id}
@@ -354,7 +358,7 @@ export function BoardPlan({
 
           <Group label="Your Starting Lineups" note="as many as fit">
             {lineups
-              .filter(({ id }) => plan.lineups.includes(id))
+              .filter(({ id }) => yourPlan.lineups.includes(id))
               .map(({ id, name, hp, squads }) => (
                 <Picked
                   key={id}
@@ -382,7 +386,7 @@ export function BoardPlan({
 
           <Group label="Your Powers and Support Cards">
             {cards
-              .filter(({ id }) => plan.cards.includes(id))
+              .filter(({ id }) => yourPlan.cards.includes(id))
               .map((card) => (
                 <Picked
                   key={card.id}
@@ -446,7 +450,7 @@ export function BoardPlan({
       >
         <ul className="grid grid-cols-4 gap-1 sm:grid-cols-8">
           {specialists.map(({ id, name, icon }) => {
-            const picked = plan.specialists.includes(id);
+            const picked = yourPlan.specialists.includes(id);
             const unavailable = isFull && !picked;
 
             return (
