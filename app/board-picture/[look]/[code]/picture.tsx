@@ -52,8 +52,7 @@ const TONES = {
     border: SKY,
     fill: ICE,
     text: SKY,
-    tower: SKY,
-    towerEdge: "#ffffff",
+    builtEdge: "#ffffff",
     wall: ["#ffffff", "#88b0ec"],
     glow: "rgba(168,200,253,0.3)",
     wash: "transparent",
@@ -65,14 +64,17 @@ const TONES = {
     border: "#fb2c36",
     fill: "#ffc9c9",
     text: "#ffa2a2",
-    tower: "#ffa2a2",
-    towerEdge: "#ffe2e2",
+    builtEdge: "#ffe2e2",
     wall: ["#ffc9c9", "#fb2c36"],
     glow: "rgba(248,113,113,0.3)",
     // Over a portrait, so a squad of one shows its side too.
     wash: "rgba(251,44,54,0.25)",
   },
 } as const;
+
+/** A tower's gold plate, and how much larger than it its picture is. */
+const PLATE = "radial-gradient(circle at 50% 40%, #ffd27a, #fd8b20)";
+const ZOOM = 1.2;
 
 const DISPLAY = "Xolonium";
 const BODY = "Barlow Condensed";
@@ -158,7 +160,7 @@ const MARKS = {
   enemy: "rgba(248,113,113,0.55)",
 } as const;
 
-/** Half the side of the landing pad between the towers, in squares. */
+/** Half the side of the room the H between the towers has, in squares. */
 const PAD = 3;
 
 /**
@@ -178,7 +180,7 @@ function padOf(towers: Seat["towers"]): { column: number; row: number } | undefi
 /**
  * The ground of the small picture, drawn as the board's own page draws it:
  * a faint line a square, and on each field what the game paints there, the
- * landing pad between the towers and a line down the middle with arrowheads
+ * H between the towers and a line down the middle with arrowheads
  * towards the other side. Beside a narrower board lies the teammate's side,
  * dimmed, so every board fills the same picture.
  */
@@ -245,7 +247,6 @@ function smallGround(seat: Seat, cell: number, { columns, shift, line }: Small):
     parts.push(
       `<line x1="${x}" y1="${field.row * cell}" x2="${x}" y2="${(field.row + field.rows) * cell}" stroke="${mark}" stroke-width="${line}" stroke-dasharray="${3 * line} ${2 * line}"/>`,
       `<g transform="translate(${x - 1.5 * cell} ${arrows}) scale(${cell / 10})${up ? "" : " rotate(180 15 17.5)"}" fill="none" stroke="${mark}" stroke-width="3"><polyline points="3,15 15,3 27,15"/><polyline points="3,32 15,20 27,32"/></g>`,
-      `<rect x="${x - PAD * cell + line / 2}" y="${(pad.row - PAD) * cell + line / 2}" width="${2 * PAD * cell - line}" height="${2 * PAD * cell - line}" fill="rgba(11,13,19,0.6)" stroke="${mark}" stroke-width="${line}"/>`,
     );
   }
 
@@ -367,7 +368,7 @@ function Board({
         alt=""
       />
 
-      {/* The letter of each landing pad, in the site's own typeface. */}
+      {/* The H between each two towers, in the site's own typeface. */}
       {small &&
         (["enemy", "yours"] as const).map((side) => {
           const pad = padOf(side === "yours" ? seat.towers : seat.enemyTowers);
@@ -478,22 +479,28 @@ function Board({
         ))}
       </div>
 
-      {standingTowers.map(({ area, side, face }, index) => (
+      {standingTowers.map(({ area, face }, index) => (
         <div
           key={`tower${index}`}
           style={{
             ...at(area),
             display: "flex",
-            border: `2px solid ${TONES[side].towerEdge}`,
-            backgroundColor: TONES[side].tower,
+            overflow: "hidden",
+            border: "2px solid #ffffff",
+            backgroundImage: PLATE,
           }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={face}
-            width={area.columns * cell - 4}
-            height={area.rows * cell - 4}
+            width={(area.columns * cell - 4) * ZOOM}
+            height={(area.rows * cell - 4) * ZOOM}
             alt=""
+            style={{
+              position: "absolute",
+              left: ((area.columns * cell - 4) * (1 - ZOOM)) / 2,
+              top: 0,
+            }}
           />
         </div>
       ))}
@@ -518,7 +525,7 @@ function Board({
             style={{
               ...at(area),
               display: "flex",
-              border: `2px solid ${TONES[side].towerEdge}`,
+              border: `2px solid ${TONES[side].builtEdge}`,
               backgroundColor: TONES[side].fill,
             }}
           >

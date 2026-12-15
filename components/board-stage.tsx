@@ -33,6 +33,13 @@ const TOWERS = {
 /** How many squares the light around a tower reaches past it. */
 const GLOW = 1.5;
 
+/**
+ * A tower's plate: gold on both sides, a colour neither side has, so the four
+ * are found at a glance. The light around it says whose it is.
+ */
+const PLATE =
+  "border-white bg-[radial-gradient(circle_at_50%_40%,#ffd27a,var(--color-credit))]";
+
 /** Where an area sits on the stage, in grid squares. */
 function at({ column, row, columns, rows }: Area): CSSProperties {
   return {
@@ -57,15 +64,16 @@ const GRID: CSSProperties = {
 
 /**
  * Blue is the player's and red is the enemy's: ground, towers, buildings,
- * squads and rings. What is built has a white frame, which no squad has, and
- * a tower has a faint light around it as well, so it is found at a glance.
+ * squads and rings. What is built has a white frame, which no squad has. A
+ * tower has a plate of its own, `PLATE`, and a faint light in its side's
+ * colour around it.
  */
 const TONES: Record<
   Side,
   {
     ground: string;
+    edge: string;
     label: string;
-    tower: string;
     glow: string;
     building: string;
     wall: string;
@@ -77,10 +85,9 @@ const TONES: Record<
 > = {
   yours: {
     ground:
-      "bg-panel/70 [--line:rgb(77_92_128/0.45)]",
-    label:
-      "text-text-dim/80 [--ground:color-mix(in_srgb,var(--color-panel)_70%,var(--color-void))]",
-    tower: "border-white bg-sky",
+      "bg-(--ground) [--ground:color-mix(in_srgb,var(--color-panel)_70%,var(--color-void))] [--line:rgb(77_92_128/0.45)]",
+    edge: "border-edge-bright/55",
+    label: "text-text-dim/80",
     glow: "bg-[radial-gradient(closest-side,rgb(168_200_253/0.3),transparent)]",
     building: "border-white bg-ice",
     wall: "border-void bg-linear-to-b from-white to-edge-bright",
@@ -91,10 +98,9 @@ const TONES: Record<
   },
   enemy: {
     ground:
-      "bg-red-500/10 [--line:rgb(248_113_113/0.16)]",
-    label:
-      "text-red-300/75 [--ground:color-mix(in_srgb,var(--color-red-500)_10%,var(--color-void))]",
-    tower: "border-red-100 bg-red-300",
+      "bg-(--ground) [--ground:color-mix(in_srgb,var(--color-red-500)_10%,var(--color-void))] [--line:rgb(248_113_113/0.16)]",
+    edge: "border-[rgb(248_113_113/0.5)]",
+    label: "text-red-300/75",
     glow: "bg-[radial-gradient(closest-side,rgb(248_113_113/0.3),transparent)]",
     building:
       "border-red-100 bg-red-200 after:absolute after:inset-0 after:bg-red-500/25",
@@ -204,16 +210,16 @@ function Ground({ area, side, label }: GroundProps) {
   );
 }
 
-/** Half the side of the landing pad between the towers, in squares. */
+/** Half the side of the room the H between the towers has, in squares. */
 const PAD = 3;
 
 type MarksProps = { field: Area; towers: Tower[]; side: Side };
 
 /**
- * What the game paints on a field to find its middle by: the landing pad
- * between the two towers, and a line down the middle with arrowheads towards
- * the other side. All of it lies on the ground, under whatever stands on the
- * field.
+ * What the game paints on a field to find its middle by: the H of the landing
+ * pad between the two towers, and a line down the middle with arrowheads
+ * towards the other side. All of it lies on the ground, under whatever stands
+ * on the field.
  */
 function Marks({ field, towers, side }: MarksProps) {
   const [left, right] = towers;
@@ -250,7 +256,7 @@ function Marks({ field, towers, side }: MarksProps) {
       </svg>
       <div
         style={at({ column: middle - PAD, row: row - PAD, columns: PAD * 2, rows: PAD * 2 })}
-        className="absolute grid place-items-center border border-current bg-void/60"
+        className="absolute grid place-items-center"
       >
         <span className="font-display text-[length:calc(var(--cell)*3.5)] leading-none">H</span>
       </div>
@@ -855,7 +861,8 @@ export function BoardStage(props: BoardStageProps) {
           "--rows": seat.rows,
         } as CSSProperties
       }
-      className={`relative h-[calc(var(--cell)*var(--rows))] w-[calc(var(--cell)*var(--columns))] overflow-hidden bg-void select-none [--cell:max(0.625rem,round(down,min(calc(100cqw/var(--columns)),1.125rem),1px))] ${
+      // Looked at, the two halves stand apart, with the page between them.
+      className={`relative ${plan ? "bg-void " : ""}h-[calc(var(--cell)*var(--rows))] w-[calc(var(--cell)*var(--columns))] overflow-hidden select-none [--cell:max(0.625rem,round(down,min(calc(100cqw/var(--columns)),1.125rem),1px))] ${
         ghosts.length > 0 && !allFree
           ? "cursor-not-allowed"
           : armed
@@ -872,6 +879,20 @@ export function BoardStage(props: BoardStageProps) {
       {seat.enemyFlanks.map((flank) => (
         <Ground key={flank.side} area={flank} side="enemy" label="Enemy flank" />
       ))}
+
+      {!plan &&
+        (["enemy", "yours"] as const).map((side) => {
+          const { row, rows } = side === "yours" ? seat.field : seat.enemy;
+
+          return (
+            <div
+              key={side}
+              aria-hidden
+              style={at({ column: 0, row, columns: seat.columns, rows })}
+              className={`pointer-events-none absolute border ${TONES[side].edge}`}
+            />
+          );
+        })}
 
       <Marks field={seat.enemy} towers={seat.enemyTowers} side="enemy" />
       <Marks field={seat.field} towers={seat.towers} side="yours" />
@@ -950,7 +971,7 @@ export function BoardStage(props: BoardStageProps) {
               <div
                 title={name}
                 style={at(tower)}
-                className={`absolute border-2 shadow-[0_0_0_1px_var(--color-void)] ${TONES[side].tower}`}
+                className={`absolute overflow-hidden border-2 shadow-[0_0_0_1px_var(--color-void)] ${PLATE}`}
               >
                 <Image
                   src={TOWERS[tower.kind].image}
@@ -960,7 +981,9 @@ export function BoardStage(props: BoardStageProps) {
                   sizes="2.25rem"
                   unoptimized={!plan}
                   draggable={false}
-                  className="size-full object-contain"
+                  // The towers are thin in their pictures. A little larger,
+                  // and from the top, where the two differ the most.
+                  className="size-full origin-top scale-120 object-contain"
                 />
               </div>
             </div>

@@ -223,22 +223,36 @@ async function StrategyById({ params }: Pick<Props, "params">) {
         </MyVotes>
       </header>
 
-      <div className="mx-auto mt-6 max-w-5xl">
-        <div className="@container overflow-x-auto border border-edge/60 bg-void p-2">
-          <div className="mx-auto w-fit">
-            <BoardStage
-              readOnly
-              seat={layout.at}
-              squads={layout.squads}
-              unitsBySlug={unitsBySlug}
-              buildings={stood}
-              notes={notes}
+      <div className="@container mx-auto mt-6 max-w-5xl">
+        <div className="mx-auto w-fit max-w-full">
+          <div className="relative">
+            {/*
+             * The light around each half, 30 of the board's 62 rows. It lies
+             * behind the part that scrolls, which would cut it off.
+             */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 top-0 h-[calc(100%*30/62)] shadow-[0_0_4rem_rgb(251_44_54/0.14)]"
             />
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-[calc(100%*30/62)] shadow-[0_0_4rem_rgb(56_105_177/0.3)]"
+            />
+            <div className="relative overflow-x-auto">
+              <BoardStage
+                readOnly
+                seat={layout.at}
+                squads={layout.squads}
+                unitsBySlug={unitsBySlug}
+                buildings={stood}
+                notes={notes}
+              />
+            </div>
           </div>
+          <p className="mt-2 text-base text-text-dim">
+            Point at a squad for its name, level, tech and item.
+          </p>
         </div>
-        <p className="mt-2 text-base text-text-dim">
-          Point at a squad for its name, level, tech and item.
-        </p>
       </div>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
