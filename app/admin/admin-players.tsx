@@ -3,7 +3,7 @@
 import Form from "next/form";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type SubmitEvent } from "react";
+import { useState } from "react";
 import {
   deleteUserAsOwner,
   refreshPages,
@@ -12,6 +12,7 @@ import {
 import { SaidLine, useOwnerAction } from "@/app/admin/admin-action";
 import { VerifiedBadge } from "@/components/accounts/verified-badge";
 import { Button, buttonStyles } from "@/components/ui/button";
+import { ConfirmDelete } from "@/components/ui/confirm-delete";
 import { Dialog } from "@/components/ui/dialog";
 import { Frame } from "@/components/ui/frame";
 import { TextField } from "@/components/ui/text-field";
@@ -58,18 +59,9 @@ type DeletePlayerProps = {
 };
 
 function DeletePlayer({ player, onCancel, onGone }: DeletePlayerProps) {
-  const name = player.displayUsername;
   const { busy, said, run, forget } = useOwnerAction();
-  const [typed, setTyped] = useState("");
-  const [wrong, setWrong] = useState(false);
 
-  async function submit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (typed.trim() !== name) {
-      setWrong(true);
-      return;
-    }
-
+  async function remove(typed: string) {
     const gone = await run(
       "dialog",
       () => deleteUserAsOwner(player.username, typed),
@@ -79,43 +71,23 @@ function DeletePlayer({ player, onCancel, onGone }: DeletePlayerProps) {
   }
 
   return (
-    <form method="post" onSubmit={submit}>
-      <p className="mt-2 text-lg">
-        {taken(player.strategies)} with it, and the scores they voted on are
-        repaired. This cannot be undone. Type{" "}
-        <span className="text-white">{name}</span> to confirm.
-      </p>
-      <div className="mt-4">
-        <TextField
-          label="Username"
-          name="confirm-username"
-          autoComplete="off"
-          autoCapitalize="none"
-          spellCheck={false}
-          value={typed}
-          onChange={(event) => {
-            setTyped(event.target.value);
-            setWrong(false);
-            forget();
-          }}
-          error={
-            wrong
-              ? "That is not their username."
-              : said?.wrong
-                ? said.words
-                : undefined
-          }
-        />
-      </div>
-      <div className="mt-6 flex justify-end gap-2">
-        <Button kind="secondary" onClick={onCancel}>
-          Cancel
-        </Button>
-        <Button kind="danger" type="submit" disabled={busy}>
-          Delete Forever
-        </Button>
-      </div>
-    </form>
+    <ConfirmDelete
+      name={player.displayUsername}
+      field={{
+        label: "Username",
+        name: "confirm-username",
+        autoCapitalize: "none",
+      }}
+      mismatch="That is not their username."
+      refused={said?.wrong ? said.words : undefined}
+      busy={busy}
+      onType={forget}
+      onConfirm={remove}
+      onCancel={onCancel}
+    >
+      {taken(player.strategies)} with it, and the scores they voted on are
+      repaired. This cannot be undone.
+    </ConfirmDelete>
   );
 }
 

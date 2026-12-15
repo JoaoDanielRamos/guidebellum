@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, type SubmitEvent } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { ConfirmDelete } from "@/components/ui/confirm-delete";
 import { Dialog } from "@/components/ui/dialog";
-import { TextField } from "@/components/ui/text-field";
 import { deleteAccount } from "@/lib/accounts/actions";
 import { FAILED } from "@/lib/accounts/auth-client";
 import { track } from "@/lib/site/analytics";
@@ -20,29 +20,21 @@ function Form({
   takes,
   onCancel,
 }: DeleteAccountProps & { onCancel: () => void }) {
-  const [typed, setTyped] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string>();
+  const [refused, setRefused] = useState<string>();
 
-  async function submit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (busy) return;
-    if (typed.trim() !== name) {
-      setError("That is not your username.");
-      return;
-    }
-
+  async function remove(typed: string) {
     setBusy(true);
-    setError(undefined);
+    setRefused(undefined);
     try {
-      const refused = await deleteAccount(typed);
-      if (refused) {
-        setError(refused.error);
+      const answer = await deleteAccount(typed);
+      if (answer) {
+        setRefused(answer.error);
         setBusy(false);
         return;
       }
     } catch {
-      setError(FAILED);
+      setRefused(FAILED);
       setBusy(false);
       return;
     }
@@ -54,35 +46,22 @@ function Form({
   }
 
   return (
-    <form method="post" onSubmit={submit}>
-      <p className="mt-2 text-lg">
-        {takes[0].toUpperCase() + takes.slice(1)} go with it. Type{" "}
-        <span className="text-white">{name}</span> to confirm.
-      </p>
-      <div className="mt-4">
-        <TextField
-          label="Username"
-          name="confirm-username"
-          autoComplete="off"
-          autoCapitalize="none"
-          spellCheck={false}
-          value={typed}
-          onChange={(event) => {
-            setTyped(event.target.value);
-            setError(undefined);
-          }}
-          error={error}
-        />
-      </div>
-      <div className="mt-6 flex justify-end gap-2">
-        <Button kind="secondary" onClick={onCancel}>
-          Cancel
-        </Button>
-        <Button kind="danger" type="submit" disabled={busy}>
-          Delete Forever
-        </Button>
-      </div>
-    </form>
+    <ConfirmDelete
+      name={name}
+      field={{
+        label: "Username",
+        name: "confirm-username",
+        autoCapitalize: "none",
+      }}
+      mismatch="That is not your username."
+      refused={refused}
+      busy={busy}
+      onType={() => setRefused(undefined)}
+      onConfirm={remove}
+      onCancel={onCancel}
+    >
+      {takes[0].toUpperCase() + takes.slice(1)} go with it.
+    </ConfirmDelete>
   );
 }
 

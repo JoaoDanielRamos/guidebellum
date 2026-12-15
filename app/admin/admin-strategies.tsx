@@ -3,7 +3,7 @@
 import Form from "next/form";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type SubmitEvent } from "react";
+import { useState } from "react";
 import {
   deleteStrategyAsOwner,
   refreshPages,
@@ -13,6 +13,7 @@ import { SaidLine, useOwnerAction } from "@/app/admin/admin-action";
 import { NOT_FRESH, scored } from "@/app/admin/admin-players";
 import { VerifiedBadge } from "@/components/accounts/verified-badge";
 import { Button, buttonStyles } from "@/components/ui/button";
+import { ConfirmDelete } from "@/components/ui/confirm-delete";
 import { Dialog } from "@/components/ui/dialog";
 import { Frame } from "@/components/ui/frame";
 import { TextField } from "@/components/ui/text-field";
@@ -29,16 +30,8 @@ type DeleteStrategyProps = {
 
 function DeleteStrategy({ strategy, onCancel, onGone }: DeleteStrategyProps) {
   const { busy, said, run, forget } = useOwnerAction();
-  const [typed, setTyped] = useState("");
-  const [wrong, setWrong] = useState(false);
 
-  async function submit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (typed.trim() !== strategy.title) {
-      setWrong(true);
-      return;
-    }
-
+  async function remove(typed: string) {
     const gone = await run(
       "dialog",
       () => deleteStrategyAsOwner(strategy.id, typed),
@@ -48,42 +41,19 @@ function DeleteStrategy({ strategy, onCancel, onGone }: DeleteStrategyProps) {
   }
 
   return (
-    <form method="post" onSubmit={submit}>
-      <p className="mt-2 text-lg">
-        It goes for good, with its votes. Copies that other players saved from
-        it stay. This cannot be undone. Type{" "}
-        <span className="text-white">{strategy.title}</span> to confirm.
-      </p>
-      <div className="mt-4">
-        <TextField
-          label="Title"
-          name="confirm-title"
-          autoComplete="off"
-          spellCheck={false}
-          value={typed}
-          onChange={(event) => {
-            setTyped(event.target.value);
-            setWrong(false);
-            forget();
-          }}
-          error={
-            wrong
-              ? "That is not its title."
-              : said?.wrong
-                ? said.words
-                : undefined
-          }
-        />
-      </div>
-      <div className="mt-6 flex justify-end gap-2">
-        <Button kind="secondary" onClick={onCancel}>
-          Cancel
-        </Button>
-        <Button kind="danger" type="submit" disabled={busy}>
-          Delete Forever
-        </Button>
-      </div>
-    </form>
+    <ConfirmDelete
+      name={strategy.title}
+      field={{ label: "Title", name: "confirm-title" }}
+      mismatch="That is not its title."
+      refused={said?.wrong ? said.words : undefined}
+      busy={busy}
+      onType={forget}
+      onConfirm={remove}
+      onCancel={onCancel}
+    >
+      It goes for good, with its votes. Copies that other players saved from it
+      stay. This cannot be undone.
+    </ConfirmDelete>
   );
 }
 
