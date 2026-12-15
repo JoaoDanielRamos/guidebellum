@@ -6,6 +6,7 @@ import { db } from "@/lib/server/db";
 import { contactNotice, sendEmail } from "@/lib/server/email";
 import { failed } from "@/lib/server/log";
 import { insertMessage, type Stored } from "@/lib/server/messages";
+import { ownerEmail } from "@/lib/server/owner";
 import { currentUser, type SessionUser } from "@/lib/server/session";
 import {
   checkMessage,
@@ -77,8 +78,7 @@ export async function sendContactMessage(input: {
     };
   }
 
-  // The owner's address is a setting of the host, and goes no further.
-  const owner = process.env.OWNER_EMAIL?.trim();
+  const owner = ownerEmail();
   if (stored.notify && owner) {
     await sendEmail({
       to: owner,

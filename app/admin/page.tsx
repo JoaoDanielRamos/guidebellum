@@ -6,11 +6,10 @@ import { AdminPlayers } from "@/app/admin/admin-players";
 import { AdminStrategies } from "@/app/admin/admin-strategies";
 import { AdminVerified } from "@/app/admin/admin-verified";
 import { frameStyles } from "@/components/ui/frame";
-import { isFresh, isOwner } from "@/lib/accounts/owner-rule";
+import { isRecentSignIn } from "@/lib/accounts/rules";
 import { db } from "@/lib/server/db";
 import { listMessages } from "@/lib/server/messages";
-import { requireOwner } from "@/lib/server/owner";
-import { currentUser } from "@/lib/server/session";
+import { isOwnerAsking, requireOwner } from "@/lib/server/owner";
 import { findStrategy } from "@/lib/server/strategies";
 import { findPlayer, verifiedPlayers } from "@/lib/server/users";
 import { boardNames } from "@/lib/strategies/row-art";
@@ -21,7 +20,7 @@ import { strategyIdIn } from "@/lib/strategies/rules";
  * gets the title the site itself has, and nothing that says what is here.
  */
 export async function generateMetadata(): Promise<Metadata> {
-  const owner = isOwner(await currentUser(), process.env.OWNER_EMAIL);
+  const owner = await isOwnerAsking();
 
   return { ...(owner && { title: "Admin" }), robots: { index: false } };
 }
@@ -56,7 +55,7 @@ async function Body({
     verifiedPlayers(db),
   ]);
   // Deleting an account or a strategy asks for a sign-in from the last day.
-  const fresh = isFresh(owner.sessionCreatedAt, new Date());
+  const fresh = isRecentSignIn(owner.sessionCreatedAt);
 
   const name = tab === "players" ? one(query.name) : undefined;
   const found = name ? await findPlayer(db, name) : null;

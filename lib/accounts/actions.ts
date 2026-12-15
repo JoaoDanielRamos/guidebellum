@@ -4,7 +4,6 @@ import { eq } from "drizzle-orm";
 import { updateTag } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { after } from "next/server";
-import { isOwner } from "@/lib/accounts/owner-rule";
 import {
   HINT_COOKIE,
   isRecentSignIn,
@@ -24,6 +23,7 @@ import { auth } from "@/lib/server/auth";
 import { db } from "@/lib/server/db";
 import { accounts } from "@/lib/server/db/schema";
 import { accountDeleted, sendEmail } from "@/lib/server/email";
+import { isOwnerAsking } from "@/lib/server/owner";
 import { passwordLeaked } from "@/lib/server/password-check";
 import { currentUser } from "@/lib/server/session";
 import { claimUsername, removeUser, renameUser } from "@/lib/server/users";
@@ -207,7 +207,7 @@ export async function disconnectService(
  */
 export async function isOwnerNow(): Promise<boolean> {
   try {
-    return isOwner(await currentUser(), process.env.OWNER_EMAIL);
+    return await isOwnerAsking();
   } catch {
     return false;
   }
