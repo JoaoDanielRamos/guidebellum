@@ -2,16 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useState, type SubmitEvent } from "react";
-import { Button, buttonStyles } from "@/components/ui/button";
-import { TextField } from "@/components/ui/text-field";
-import { authClient, FAILED, TOO_MANY } from "@/lib/accounts/auth-client";
 import {
-  LEAKED_CODE,
-  PASSWORD_LEAKED,
-  PASSWORD_MIN,
-  passwordProblem,
-  passwordsProblem,
-} from "@/lib/accounts/rules";
+  NewPasswordFields,
+  useNewPassword,
+} from "@/components/accounts/new-password";
+import { Button, buttonStyles } from "@/components/ui/button";
+import { authClient, FAILED, TOO_MANY } from "@/lib/accounts/auth-client";
+import { LEAKED_CODE } from "@/lib/accounts/rules";
 import { useQuery } from "@/lib/site/use-query";
 
 /** The token the emailed link carries. Only the browser has the address. */
@@ -26,12 +23,7 @@ export function ResetPasswordForm() {
   const refused = useQuery().has("error");
   const [token] = useState(tokenInAddress);
 
-  const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
-  const [confirmLeft, setConfirmLeft] = useState(false);
-  const [tried, setTried] = useState(false);
-  // A password the server refused as leaked, to say so while it is typed.
-  const [leaked, setLeaked] = useState<string>();
+  const password = useNewPassword();
   const [state, setState] = useState<"form" | "busy" | "done" | "dead">("form");
   const [problem, setProblem] = useState<string>();
 
@@ -45,21 +37,10 @@ export function ResetPasswordForm() {
     window.history.replaceState(window.history.state, "", url);
   }, []);
 
-  const short = passwordProblem(password);
-  const pair = passwordsProblem(password, confirm);
-  const passwordError = tried
-    ? (short ?? (password === leaked ? PASSWORD_LEAKED : undefined))
-    : undefined;
-  const confirmError =
-    !short && pair && (tried || (confirmLeft && confirm !== ""))
-      ? pair
-      : undefined;
-
   async function change(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    setTried(true);
-    if (pair) return;
+    if (!password.check()) return;
     if (!token) {
       setState("dead");
       return;
@@ -70,7 +51,7 @@ export function ResetPasswordForm() {
 
     try {
       const { error } = await authClient.resetPassword({
-        newPassword: password,
+        newPassword: password.value,
         token,
       });
 
@@ -80,7 +61,7 @@ export function ResetPasswordForm() {
       }
       // The link is not used up by a refused password.
       if (error.code === LEAKED_CODE) {
-        setLeaked(password);
+        password.refuseLeaked();
         setState("form");
         return;
       }
@@ -129,30 +110,10 @@ export function ResetPasswordForm() {
 
   return (
     <form method="post" onSubmit={change} className="mt-6 space-y-4">
-      <TextField
-        label="New Password"
-        name="password"
-        type="password"
-        autoComplete="new-password"
-        required
-        value={password}
-        onChange={(event) => setPassword(event.target.value)}
-        error={passwordError}
-        // The error says the same words.
-        hint={
-          passwordError ? undefined : `At least ${PASSWORD_MIN} characters.`
-        }
-      />
-      <TextField
-        label="Confirm Password"
-        name="confirm"
-        type="password"
-        autoComplete="new-password"
-        required
-        value={confirm}
-        onChange={(event) => setConfirm(event.target.value)}
-        onBlur={() => setConfirmLeft(true)}
-        error={confirmError}
+      <NewPasswordFields
+        password={password}
+        first={{ label: "New Password", name: "password" }}
+        second={{ label: "Confirm Password", name: "confirm" }}
       />
 
       {problem && (

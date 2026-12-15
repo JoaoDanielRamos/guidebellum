@@ -1,53 +1,35 @@
 "use client";
 
 import { useState, type SubmitEvent } from "react";
+import {
+  NewPasswordFields,
+  useNewPassword,
+} from "@/components/accounts/new-password";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { TextField } from "@/components/ui/text-field";
 import { authClient, FAILED, TOO_MANY } from "@/lib/accounts/auth-client";
-import {
-  LEAKED_CODE,
-  PASSWORD_LEAKED,
-  PASSWORD_MIN,
-  passwordProblem,
-  passwordsProblem,
-} from "@/lib/accounts/rules";
+import { LEAKED_CODE } from "@/lib/accounts/rules";
 
 type FormProps = { onDone: () => void; onCancel: () => void };
 
 function Form({ onDone, onCancel }: FormProps) {
   const [current, setCurrent] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
-  const [confirmLeft, setConfirmLeft] = useState(false);
-  const [tried, setTried] = useState(false);
-  // A password the server refused as leaked, to say so while it is typed.
-  const [leaked, setLeaked] = useState<string>();
+  const password = useNewPassword();
   const [busy, setBusy] = useState(false);
   const [wrong, setWrong] = useState(false);
   const [failed, setFailed] = useState<string>();
 
-  const short = passwordProblem(password);
-  const pair = passwordsProblem(password, confirm);
-  const passwordError = tried
-    ? (short ?? (password === leaked ? PASSWORD_LEAKED : undefined))
-    : undefined;
-  const confirmError =
-    !short && pair && (tried || (confirmLeft && confirm !== ""))
-      ? pair
-      : undefined;
-
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    setTried(true);
     setFailed(undefined);
-    if (busy || current === "" || pair) return;
+    if (!password.check() || busy || current === "") return;
 
     setBusy(true);
     try {
       const { error } = await authClient.changePassword({
         currentPassword: current,
-        newPassword: password,
+        newPassword: password.value,
         // A new password ends every other sign-in of the account.
         revokeOtherSessions: true,
       });
@@ -58,7 +40,7 @@ function Form({ onDone, onCancel }: FormProps) {
       }
 
       if (error.code === "INVALID_PASSWORD") setWrong(true);
-      else if (error.code === LEAKED_CODE) setLeaked(password);
+      else if (error.code === LEAKED_CODE) password.refuseLeaked();
       else setFailed(error.status === 429 ? TOO_MANY : FAILED);
     } catch {
       setFailed(FAILED);
@@ -81,29 +63,10 @@ function Form({ onDone, onCancel }: FormProps) {
         }}
         error={wrong ? "That is not your current password." : undefined}
       />
-      <TextField
-        label="New Password"
-        name="new-password"
-        type="password"
-        autoComplete="new-password"
-        required
-        value={password}
-        onChange={(event) => setPassword(event.target.value)}
-        error={passwordError}
-        hint={
-          passwordError ? undefined : `At least ${PASSWORD_MIN} characters.`
-        }
-      />
-      <TextField
-        label="Confirm New Password"
-        name="confirm-password"
-        type="password"
-        autoComplete="new-password"
-        required
-        value={confirm}
-        onChange={(event) => setConfirm(event.target.value)}
-        onBlur={() => setConfirmLeft(true)}
-        error={confirmError}
+      <NewPasswordFields
+        password={password}
+        first={{ label: "New Password", name: "new-password" }}
+        second={{ label: "Confirm New Password", name: "confirm-password" }}
       />
 
       <p role="alert" className="text-base text-red-300">

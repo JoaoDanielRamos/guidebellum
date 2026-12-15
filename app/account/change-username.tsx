@@ -1,21 +1,15 @@
 "use client";
 
-import { useEffect, useState, type SubmitEvent } from "react";
+import { useState, type SubmitEvent } from "react";
+import {
+  UsernameField,
+  useUsername,
+} from "@/components/accounts/username-field";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import { TextField } from "@/components/ui/text-field";
 import { changeUsername } from "@/lib/accounts/actions";
-import { authClient, FAILED } from "@/lib/accounts/auth-client";
-import {
-  USERNAME,
-  USERNAME_HOLD_DAYS,
-  USERNAME_SAME,
-  USERNAME_TAKEN,
-  usernameProblem,
-} from "@/lib/accounts/rules";
-
-/** How long typing has to rest before a name is asked about. */
-const REST = 400;
+import { FAILED } from "@/lib/accounts/auth-client";
+import { USERNAME_HOLD_DAYS, USERNAME_TAKEN } from "@/lib/accounts/rules";
 
 type FormProps = {
   /** The username the player has, as they typed it. */
@@ -24,61 +18,18 @@ type FormProps = {
 };
 
 function Form({ current, onCancel }: FormProps) {
-  const [name, setName] = useState("");
-  const [nameLeft, setNameLeft] = useState(false);
-  /** What the server last said about a name, kept with the name it was about. */
-  const [answer, setAnswer] = useState<{ name: string; free: boolean }>();
-  const [tried, setTried] = useState(false);
+  const username = useUsername({ current });
   const [problem, setProblem] = useState<string>();
   const [busy, setBusy] = useState(false);
 
-  // Their own name in other capitals is theirs to take, though nobody else
-  // could have it.
-  const own = name.toLowerCase() === current.toLowerCase();
-
-  useEffect(() => {
-    if (own || usernameProblem(name)) return;
-
-    let stale = false;
-    const timer = window.setTimeout(async () => {
-      try {
-        const { data } = await authClient.isUsernameAvailable({
-          username: name,
-        });
-        if (data && !stale) {
-          setAnswer({ name: name.toLowerCase(), free: data.available });
-        }
-      } catch {
-        // The server checks again when the name is changed.
-      }
-    }, REST);
-
-    return () => {
-      stale = true;
-      window.clearTimeout(timer);
-    };
-  }, [name, own]);
-
-  const rule = name === "" ? undefined : usernameProblem(name);
-  // A name still being typed is not yet too short.
-  const typing = name.length < USERNAME.min && !nameLeft && !tried;
-  const known =
-    !own && answer?.name === name.toLowerCase() ? answer : undefined;
-  const same = name === current ? USERNAME_SAME : undefined;
-  const nameError = typing
-    ? undefined
-    : (rule ?? same ?? (known?.free === false ? USERNAME_TAKEN : undefined));
-  const nameOk = !rule && known?.free ? `${name} is available.` : undefined;
-
   async function change(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    setTried(true);
-    if (busy || usernameProblem(name) || same || known?.free === false) return;
+    if (!username.check() || busy) return;
 
     setBusy(true);
     setProblem(undefined);
     try {
-      const refused = await changeUsername(name);
+      const refused = await changeUsername(username.name);
       if (!refused) {
         // A page loaded anew, so that all of it knows the player's name.
         window.location.reload();
@@ -86,7 +37,7 @@ function Form({ current, onCancel }: FormProps) {
       }
 
       if (refused.error === USERNAME_TAKEN) {
-        setAnswer({ name: name.toLowerCase(), free: false });
+        username.refuseTaken();
       } else {
         setProblem(refused.error);
       }
@@ -104,20 +55,7 @@ function Form({ current, onCancel }: FormProps) {
         take. The new name stays for {USERNAME_HOLD_DAYS} days.
       </p>
 
-      <TextField
-        label="New Username"
-        name="username"
-        autoComplete="off"
-        autoCapitalize="none"
-        spellCheck={false}
-        required
-        value={name}
-        onChange={(event) => setName(event.target.value)}
-        onBlur={() => setNameLeft(true)}
-        error={nameError}
-        ok={nameOk}
-        hint={`${USERNAME.min} to ${USERNAME.max} letters, numbers, _ or -.`}
-      />
+      <UsernameField username={username} changing />
 
       <p role="alert" className="text-base text-red-300">
         {problem}

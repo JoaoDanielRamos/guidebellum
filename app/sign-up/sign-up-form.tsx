@@ -1,31 +1,28 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type SubmitEvent } from "react";
+import { useState, type SubmitEvent } from "react";
+import {
+  NewPasswordFields,
+  useNewPassword,
+} from "@/components/accounts/new-password";
 import { ServiceButtons } from "@/components/accounts/service-button";
+import {
+  UsernameField,
+  useUsername,
+} from "@/components/accounts/username-field";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
 import { authClient, FAILED, TOO_MANY } from "@/lib/accounts/auth-client";
 import {
   CONFIRM_LANDING,
   LEAKED_CODE,
-  PASSWORD_LEAKED,
-  PASSWORD_MIN,
-  passwordProblem,
-  passwordsProblem,
   safeNext,
-  USERNAME,
-  USERNAME_HOLD_DAYS,
-  USERNAME_TAKEN,
-  usernameProblem,
   withNext,
   type Service,
 } from "@/lib/accounts/rules";
 import { track } from "@/lib/site/analytics";
 import { useQuery } from "@/lib/site/use-query";
-
-/** How long typing has to rest before a name is asked about. */
-const REST = 400;
 
 type SignUpFormProps = {
   /** The services this deployment can sign a player up through. */
@@ -35,68 +32,19 @@ type SignUpFormProps = {
 export function SignUpForm({ services }: SignUpFormProps) {
   const next = safeNext(useQuery().get("next"));
 
-  const [name, setName] = useState("");
-  const [nameLeft, setNameLeft] = useState(false);
-  /** What the server last said about a name, kept with the name it was about. */
-  const [answer, setAnswer] = useState<{ name: string; free: boolean }>();
-  const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
-  const [confirmLeft, setConfirmLeft] = useState(false);
-  const [tried, setTried] = useState(false);
-  // A password the server refused as leaked, to say so while it is typed.
-  const [leaked, setLeaked] = useState<string>();
+  const username = useUsername();
+  const password = useNewPassword();
   const [emailProblem, setEmailProblem] = useState<string>();
   const [problem, setProblem] = useState<string>();
   const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    if (usernameProblem(name)) return;
-
-    let stale = false;
-    const timer = window.setTimeout(async () => {
-      try {
-        const { data } = await authClient.isUsernameAvailable({
-          username: name,
-        });
-        if (data && !stale) {
-          setAnswer({ name: name.toLowerCase(), free: data.available });
-        }
-      } catch {
-        // The server checks again when the account is made.
-      }
-    }, REST);
-
-    return () => {
-      stale = true;
-      window.clearTimeout(timer);
-    };
-  }, [name]);
-
-  const rule = name === "" ? undefined : usernameProblem(name);
-  // A name still being typed is not yet too short.
-  const typing = name.length < USERNAME.min && !nameLeft && !tried;
-  const known = answer?.name === name.toLowerCase() ? answer : undefined;
-  const nameError = typing
-    ? undefined
-    : (rule ?? (known?.free === false ? USERNAME_TAKEN : undefined));
-  const nameOk = !rule && known?.free ? `${name} is available.` : undefined;
-
-  const short = passwordProblem(password);
-  const pair = passwordsProblem(password, confirm);
-  const passwordError = tried
-    ? (short ?? (password === leaked ? PASSWORD_LEAKED : undefined))
-    : undefined;
-  const confirmError =
-    !short && pair && (tried || (confirmLeft && confirm !== ""))
-      ? pair
-      : undefined;
 
   async function create(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const email = String(new FormData(event.currentTarget).get("email"));
 
-    setTried(true);
-    if (usernameProblem(name) || pair || known?.free === false) return;
+    const nameWillDo = username.check();
+    const passwordWillDo = password.check();
+    if (!nameWillDo || !passwordWillDo) return;
 
     setBusy(true);
     setProblem(undefined);
@@ -105,9 +53,9 @@ export function SignUpForm({ services }: SignUpFormProps) {
     try {
       const { error } = await authClient.signUp.email({
         email,
-        password,
-        name,
-        username: name,
+        password: password.value,
+        name: username.name,
+        username: username.name,
         callbackURL: CONFIRM_LANDING,
       });
 
@@ -118,13 +66,13 @@ export function SignUpForm({ services }: SignUpFormProps) {
       }
 
       if (error.code === "USERNAME_IS_ALREADY_TAKEN") {
-        setAnswer({ name: name.toLowerCase(), free: false });
+        username.refuseTaken();
       } else if (error.code?.startsWith("USER_ALREADY_EXISTS")) {
         setEmailProblem("That email already has an account.");
       } else if (error.code === "INVALID_EMAIL") {
         setEmailProblem("That is not an email address.");
       } else if (error.code === LEAKED_CODE) {
-        setLeaked(password);
+        password.refuseLeaked();
       } else {
         setProblem(error.status === 429 ? TOO_MANY : FAILED);
       }
@@ -144,20 +92,7 @@ export function SignUpForm({ services }: SignUpFormProps) {
     >
       {/* Posted, so that a form sent before the page is ready puts nothing in the address. */}
       <form method="post" onSubmit={create} className="space-y-4">
-        <TextField
-          label="Username"
-          name="username"
-          autoComplete="username"
-          autoCapitalize="none"
-          spellCheck={false}
-          required
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          onBlur={() => setNameLeft(true)}
-          error={nameError}
-          ok={nameOk}
-          hint={`${USERNAME.min} to ${USERNAME.max} letters, numbers, _ or -. It can be changed after ${USERNAME_HOLD_DAYS} days.`}
-        />
+        <UsernameField username={username} />
         <TextField
           label="Email"
           name="email"
@@ -167,30 +102,10 @@ export function SignUpForm({ services }: SignUpFormProps) {
           onChange={() => setEmailProblem(undefined)}
           error={emailProblem}
         />
-        <TextField
-          label="Password"
-          name="password"
-          type="password"
-          autoComplete="new-password"
-          required
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          error={passwordError}
-          // The error says the same words.
-          hint={
-            passwordError ? undefined : `At least ${PASSWORD_MIN} characters.`
-          }
-        />
-        <TextField
-          label="Confirm Password"
-          name="confirm"
-          type="password"
-          autoComplete="new-password"
-          required
-          value={confirm}
-          onChange={(event) => setConfirm(event.target.value)}
-          onBlur={() => setConfirmLeft(true)}
-          error={confirmError}
+        <NewPasswordFields
+          password={password}
+          first={{ label: "Password", name: "password" }}
+          second={{ label: "Confirm Password", name: "confirm" }}
         />
 
         {problem && (

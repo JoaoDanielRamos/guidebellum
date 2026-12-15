@@ -1,19 +1,14 @@
 "use client";
 
-import { useEffect, useState, type SubmitEvent } from "react";
+import { useState, type SubmitEvent } from "react";
+import {
+  UsernameField,
+  useUsername,
+} from "@/components/accounts/username-field";
 import { Button } from "@/components/ui/button";
-import { TextField } from "@/components/ui/text-field";
 import { setUsername } from "@/lib/accounts/actions";
 import { authClient, FAILED } from "@/lib/accounts/auth-client";
-import {
-  USERNAME,
-  USERNAME_HOLD_DAYS,
-  USERNAME_TAKEN,
-  usernameProblem,
-} from "@/lib/accounts/rules";
-
-/** How long typing has to rest before a name is asked about. */
-const REST = 400;
+import { USERNAME_TAKEN } from "@/lib/accounts/rules";
 
 type WelcomeFormProps = {
   /** Where the player was going when they signed in. */
@@ -28,55 +23,18 @@ type WelcomeFormProps = {
  * without a name until they come back.
  */
 export function WelcomeForm({ next, suggestion = "" }: WelcomeFormProps) {
-  const [name, setName] = useState(suggestion);
-  const [nameLeft, setNameLeft] = useState(false);
-  /** What the server last said about a name, kept with the name it was about. */
-  const [answer, setAnswer] = useState<{ name: string; free: boolean }>();
-  const [tried, setTried] = useState(false);
+  const username = useUsername({ initial: suggestion });
   const [problem, setProblem] = useState<string>();
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    if (usernameProblem(name)) return;
-
-    let stale = false;
-    const timer = window.setTimeout(async () => {
-      try {
-        const { data } = await authClient.isUsernameAvailable({
-          username: name,
-        });
-        if (data && !stale) {
-          setAnswer({ name: name.toLowerCase(), free: data.available });
-        }
-      } catch {
-        // The server checks again when the name is set.
-      }
-    }, REST);
-
-    return () => {
-      stale = true;
-      window.clearTimeout(timer);
-    };
-  }, [name]);
-
-  const rule = name === "" ? undefined : usernameProblem(name);
-  // A name still being typed is not yet too short.
-  const typing = name.length < USERNAME.min && !nameLeft && !tried;
-  const known = answer?.name === name.toLowerCase() ? answer : undefined;
-  const nameError = typing
-    ? undefined
-    : (rule ?? (known?.free === false ? USERNAME_TAKEN : undefined));
-  const nameOk = !rule && known?.free ? `${name} is available.` : undefined;
-
   async function pick(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    setTried(true);
-    if (busy || usernameProblem(name) || known?.free === false) return;
+    if (!username.check() || busy) return;
 
     setBusy(true);
     setProblem(undefined);
     try {
-      const refused = await setUsername(name);
+      const refused = await setUsername(username.name);
       if (!refused) {
         // A page loaded anew, so that all of it knows the player's name.
         window.location.replace(next);
@@ -84,7 +42,7 @@ export function WelcomeForm({ next, suggestion = "" }: WelcomeFormProps) {
       }
 
       if (refused.error === USERNAME_TAKEN) {
-        setAnswer({ name: name.toLowerCase(), free: false });
+        username.refuseTaken();
       } else {
         setProblem(refused.error);
       }
@@ -106,20 +64,7 @@ export function WelcomeForm({ next, suggestion = "" }: WelcomeFormProps) {
 
   return (
     <form method="post" onSubmit={pick} className="mt-6 space-y-4">
-      <TextField
-        label="Username"
-        name="username"
-        autoComplete="username"
-        autoCapitalize="none"
-        spellCheck={false}
-        required
-        value={name}
-        onChange={(event) => setName(event.target.value)}
-        onBlur={() => setNameLeft(true)}
-        error={nameError}
-        ok={nameOk}
-        hint={`${USERNAME.min} to ${USERNAME.max} letters, numbers, _ or -. It can be changed after ${USERNAME_HOLD_DAYS} days.`}
-      />
+      <UsernameField username={username} />
 
       {problem && (
         <p role="alert" className="text-base text-red-300">
