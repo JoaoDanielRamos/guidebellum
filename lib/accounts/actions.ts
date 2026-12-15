@@ -1,6 +1,5 @@
 "use server";
 
-import { eq } from "drizzle-orm";
 import { cookies, headers } from "next/headers";
 import { after } from "next/server";
 import {
@@ -20,7 +19,6 @@ import {
 } from "@/lib/accounts/rules";
 import { auth } from "@/lib/server/auth";
 import { db } from "@/lib/server/db";
-import { accounts } from "@/lib/server/db/schema";
 import { accountDeleted, sendEmail } from "@/lib/server/email";
 import { isOwnerAsking } from "@/lib/server/owner";
 import { passwordLeaked } from "@/lib/server/password-check";
@@ -31,6 +29,7 @@ import {
   renameUser,
   staleAfter,
 } from "@/lib/server/users";
+import { waysIn } from "@/lib/server/ways-in";
 import { FAILED, SIGNED_OUT, type Refused } from "@/lib/site/refused";
 import { refreshStrategyPages } from "@/lib/strategies/cache-tags";
 
@@ -177,10 +176,7 @@ export async function disconnectService(
   const user = await currentUser();
   if (!user) return { error: SIGNED_OUT };
 
-  const held = await db
-    .select({ id: accounts.id, providerId: accounts.providerId })
-    .from(accounts)
-    .where(eq(accounts.userId, user.id));
+  const held = await waysIn(user.id);
   const account = held.find(({ providerId }) => providerId === service);
   if (!account) return;
 

@@ -12,6 +12,7 @@ import { listMessages } from "@/lib/server/messages";
 import { isOwnerAsking, requireOwner } from "@/lib/server/owner";
 import { findStrategy } from "@/lib/server/strategies";
 import { findPlayer, verifiedPlayers } from "@/lib/server/users";
+import { wayInWords } from "@/lib/server/ways-in";
 import { boardNames } from "@/lib/strategies/row-art";
 import { strategyIdIn } from "@/lib/strategies/rules";
 
@@ -68,7 +69,7 @@ async function Body({
     strategies: found.strategies,
     hidden: found.hidden,
     score: found.score,
-    ways: found.ways,
+    ways: found.ways.map(wayInWords),
     own: found.id === owner.id,
   };
 

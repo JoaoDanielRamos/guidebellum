@@ -20,13 +20,6 @@ import { monthOf } from "@/lib/site/dates";
 
 const AND = new Intl.ListFormat("en", { type: "conjunction" });
 
-/** The ways in to an account, as the sign-ins are kept, in words. */
-const WAYS: Record<string, string> = {
-  credential: "a password",
-  discord: "Discord",
-  google: "Google",
-};
-
 /** What goes with a deleted account, in words. */
 function taken(strategies: number): string {
   if (strategies === 0) return "Their votes go";
@@ -35,7 +28,9 @@ function taken(strategies: number): string {
 }
 
 /** A player as the page shows them to the owner. No email, no account id. */
-export type ShownPlayer = Omit<FoundPlayer, "id"> & {
+export type ShownPlayer = Omit<FoundPlayer, "id" | "ways"> & {
+  /** How they sign in, in words. */
+  ways: string[];
   /** Whether it is the owner's own account. */
   own: boolean;
 };
@@ -137,7 +132,7 @@ export function AdminPlayers({ asked, player, fresh }: AdminPlayersProps) {
             {player.hidden > 0 && `, ${player.hidden} hidden`} · score{" "}
             {scored(player.score)} in all ·{" "}
             {player.ways.length > 0
-              ? `signs in with ${AND.format(player.ways.map((way) => WAYS[way] ?? way))}`
+              ? `signs in with ${AND.format(player.ways)}`
               : "no way to sign in"}
           </p>
 
