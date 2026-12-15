@@ -47,12 +47,14 @@ function Label({
   );
 }
 
-/** What goes with a deleted account, in words. */
-function taken(strategies: number): string {
-  if (strategies === 0) return "your votes";
-  if (strategies === 1) return "your strategy and your votes";
-  return `your ${strategies} strategies and your votes`;
+/** What goes with a deleted account, each in words. */
+function taken(strategies: number): string[] {
+  if (strategies === 0) return ["your votes"];
+  if (strategies === 1) return ["your strategy", "your votes"];
+  return [`your ${strategies} strategies`, "your votes"];
 }
+
+const LIST = new Intl.ListFormat("en-GB");
 
 const ROW = "flex flex-wrap items-center gap-x-4 gap-y-3 py-3";
 const MARK =
@@ -199,11 +201,11 @@ async function Body({
       <Frame tone="danger" className="p-6">
         <Label danger>Delete Account</Label>
         <p className="mt-3 text-lg">
-          Removes your account{takes.includes(" and ") ? ", " : " and "}
-          {takes}. This cannot be undone.
+          Removes {LIST.format(["your account", ...takes])}. This cannot be
+          undone.
         </p>
         <div className="mt-4">
-          <DeleteAccount name={name} takes={takes} />
+          <DeleteAccount name={name} takes={LIST.format(takes)} />
         </div>
       </Frame>
     </div>
