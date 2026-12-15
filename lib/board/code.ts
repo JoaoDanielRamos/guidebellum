@@ -98,6 +98,10 @@ export const ROOM = {
   bought: most(BITS.bought),
   specialists: 2 ** BITS.specialist,
   lineups: 2 ** BITS.lineup,
+  /** The specialists Your Plan has. */
+  planned: most(BITS.specialists),
+  /** The lineups Your Plan has, and its reinforcements. */
+  listed: most(BITS.listed),
 };
 
 type Writer = {

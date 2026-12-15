@@ -215,6 +215,8 @@ const TODAY = {
   purchases: 14,
   specialists: 16,
   lineups: 29,
+  planned: 3,
+  listed: 29,
 };
 
 test("the game as it is today fits in a code", () => {
@@ -233,6 +235,8 @@ test("the most a code has room for still fits", () => {
       purchases: 63,
       specialists: 32,
       lineups: 64,
+      planned: 3,
+      listed: 63,
     }),
     undefined,
   );
@@ -253,6 +257,9 @@ test("the build stops when the game outgrows a part of a code", () => {
   // Your Plan names a specialist and a lineup by its place in a list.
   assert.match(outgrown({ ...TODAY, specialists: 33 })!, /33 specialists.*32/);
   assert.match(outgrown({ ...TODAY, lineups: 65 })!, /65 starting lineups.*64/);
+  // It also says how many it names of each.
+  assert.match(outgrown({ ...TODAY, planned: 4 })!, /4 specialists.*3/);
+  assert.match(outgrown({ ...TODAY, listed: 64 })!, /64 lineups or.*63/);
 });
 
 test("what to do about it is in the message", () => {
