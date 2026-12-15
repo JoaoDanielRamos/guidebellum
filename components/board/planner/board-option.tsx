@@ -1,21 +1,16 @@
 import { useId } from "react";
 import { Artwork } from "@/components/ui/artwork";
+import { ICON_GROUND, type IconKind } from "@/components/ui/icon-ground";
 import { CheckIcon, GameIcon } from "@/components/ui/icons";
 import { Tooltip } from "@/components/ui/tooltip";
 import type { Side } from "@/lib/board/layout";
 
-const ART = {
-  /** A tech icon on the game's steel square. */
-  tech: { tile: "bg-steel p-1", image: "object-contain" },
-  /** An item, drawn with a ground of its own. */
-  item: { tile: "bg-row p-0.5", image: "object-contain" },
-  /** A drawing on a clear background. */
-  glyph: {
-    tile: "bg-linear-to-b from-signal to-signal-deep p-1",
-    image: "object-contain",
-  },
-  /** A picture that fills its square. */
-  picture: { tile: "bg-row-dim", image: "object-cover" },
+/** The room around each kind of icon. */
+const ROOM: Record<IconKind, string> = {
+  tech: "p-1",
+  item: "p-0.5",
+  glyph: "p-1",
+  picture: "",
 };
 
 /** What is picked is lit and ticked in its side's colour. */
@@ -32,7 +27,7 @@ const PICKED: Record<Side, { lit: string; tick: string }> = {
 
 type OptionSquareProps = {
   icon: string;
-  art: keyof typeof ART;
+  art: IconKind;
   /** Whose it is, which colours it once it is picked. */
   side: Side;
   picked: boolean;
@@ -61,7 +56,7 @@ export function OptionSquare({
   asIs = false,
   className = "size-9",
 }: OptionSquareProps) {
-  const { tile, image } = ART[art];
+  const { ground, image } = ICON_GROUND[art];
   const { lit, tick } = PICKED[side];
 
   return (
@@ -72,7 +67,7 @@ export function OptionSquare({
           : unavailable
             ? "border-transparent"
             : "border-transparent group-hover/option:border-edge"
-      } ${tile} ${className}`}
+      } ${ground} ${ROOM[art]} ${className}`}
     >
       <Artwork
         src={icon}
@@ -110,7 +105,7 @@ type BoardOptionProps = {
   name: string;
   description: string;
   icon: string;
-  art: keyof typeof ART;
+  art: IconKind;
   /** Whose it is, which colours it once it is picked. */
   side: Side;
   pressed: boolean;

@@ -1,4 +1,5 @@
 import { Artwork } from "@/components/ui/artwork";
+import { ICON_GROUND } from "@/components/ui/icon-ground";
 import { CostIcon } from "@/components/ui/icons";
 import { Tooltip } from "@/components/ui/tooltip";
 import type { Tech } from "@/lib/game/units";
@@ -14,7 +15,9 @@ export function TechList({ techs }: { techs: Tech[] }) {
             placement="beside"
             className="flex items-stretch bg-row"
           >
-            <span className="grid size-14 shrink-0 place-items-center bg-steel">
+            <span
+              className={`grid size-14 shrink-0 place-items-center ${ICON_GROUND.tech.ground}`}
+            >
               <Artwork
                 src={tech.icon}
                 alt=""

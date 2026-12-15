@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { PickSquare } from "@/components/strategies/recommended-cards";
+import { PickSquare } from "@/components/strategies/pick-square";
 import { Artwork } from "@/components/ui/artwork";
 import { CostIcon } from "@/components/ui/icons";
 import { LABEL } from "@/components/ui/labels";

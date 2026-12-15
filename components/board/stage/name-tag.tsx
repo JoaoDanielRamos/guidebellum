@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { SIDE_LABEL } from "@/components/board/board-look";
 import { at } from "@/components/board/stage/stage-area";
+import { ICON_GROUND } from "@/components/ui/icon-ground";
 import type { Side } from "@/lib/board/layout";
 import type { Area } from "@/lib/board/types";
 
@@ -15,29 +16,22 @@ export type NotePick = { name: string; icon: string };
 /** What a board that is only looked at says of a squad, under its name. */
 export type SquadNote = { techs: NotePick[]; item?: NotePick };
 
-/** The ground under a pick's picture, as the lists beside the board have it. */
-const NOTE_GROUND = { tech: "bg-steel", item: "bg-row" };
-
 /** A line of a tag: a pick's picture and its name. */
 const PICK = "mt-1.5 flex items-center gap-2 text-sm leading-none text-text";
 
 /** A pick's picture in a small square, before its name. */
-function NoteIcon({
-  icon,
-  art,
-}: {
-  icon: string;
-  art: keyof typeof NOTE_GROUND;
-}) {
+function NoteIcon({ icon, art }: { icon: string; art: "tech" | "item" }) {
+  const { ground, image } = ICON_GROUND[art];
+
   return (
-    <span className={`block size-7 shrink-0 p-0.5 ${NOTE_GROUND[art]}`}>
+    <span className={`block size-7 shrink-0 p-0.5 ${ground}`}>
       <Image
         src={icon}
         alt=""
         width={128}
         height={128}
         unoptimized
-        className="size-full object-contain"
+        className={`size-full ${image}`}
       />
     </span>
   );
