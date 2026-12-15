@@ -198,7 +198,10 @@ export function readIds(text: string | null): string[] | undefined {
  * `data.ts` holds them to the boards there are.
  */
 export const LIST_BOARDS = ["all", "1v1", "2v2", "2v2-compact"] as const;
-const SORTS = ["new", "top"] as const;
+
+/** The orders the list can come in. */
+export const SORTS = ["new", "top"] as const;
+
 const UPDATES = ["current", "all"] as const;
 
 /**

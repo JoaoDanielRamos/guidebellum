@@ -1,10 +1,14 @@
 import { useId } from "react";
 import { Select } from "@/components/ui/select";
-import type { ListQuery } from "@/lib/strategies/rules";
+import { SORTS, type ListQuery } from "@/lib/strategies/rules";
+
+type Sort = ListQuery["sort"];
+
+const NAMES: Record<Sort, string> = { new: "New", top: "Top Rated" };
 
 type SortByProps = {
-  sort: ListQuery["sort"];
-  onChange?: (sort: string) => void;
+  sort: Sort;
+  onChange?: (sort: Sort) => void;
 };
 
 /** What order a list of strategies is in: the newest first, or the best. */
@@ -19,11 +23,14 @@ export function SortBy({ sort, onChange }: SortByProps) {
       <Select
         id={id}
         value={sort}
-        onChange={(event) => onChange?.(event.target.value)}
+        onChange={(event) => onChange?.(event.target.value as Sort)}
         className="min-w-36 text-base text-white"
       >
-        <option value="new">New</option>
-        <option value="top">Top Rated</option>
+        {SORTS.map((one) => (
+          <option key={one} value={one}>
+            {NAMES[one]}
+          </option>
+        ))}
       </Select>
     </>
   );
