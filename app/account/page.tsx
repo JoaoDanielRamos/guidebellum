@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { ServiceLogo } from "@/components/accounts/service-logo";
 import { VerifiedBadge } from "@/components/accounts/verified-badge";
+import { FormProblem } from "@/components/ui/form-problem";
 import { Frame } from "@/components/ui/frame";
 import { LABEL } from "@/components/ui/labels";
 import {
@@ -141,11 +142,7 @@ async function Body({
             from now on.
           </p>
         )}
-        {tripProblem && (
-          <p role="alert" className="mt-3 text-base text-red-300">
-            {tripProblem}
-          </p>
-        )}
+        <FormProblem problem={tripProblem} className="mt-3" />
         <ul className="mt-3 divide-y divide-edge/40">
           <li className={ROW}>
             <span

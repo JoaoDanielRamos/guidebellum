@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { FormProblem } from "@/components/ui/form-problem";
 import { disconnectService } from "@/lib/accounts/actions";
 import { authClient, TOO_MANY } from "@/lib/accounts/auth-client";
 import { NOT_RECENT, SERVICE_NAMES, type Service } from "@/lib/accounts/rules";
@@ -11,13 +12,8 @@ import { FAILED } from "@/lib/site/refused";
 
 type ServiceProps = { service: Service };
 
-function Problem({ words }: { words?: string }) {
-  return (
-    <p role="alert" className="basis-full text-base text-red-300 empty:hidden">
-      {words}
-    </p>
-  );
-}
+/** The line under a way to sign in, for why it could not be changed. */
+const UNDER = "basis-full empty:hidden";
 
 /**
  * Connect on the account page. The player leaves for the service and comes
@@ -65,7 +61,7 @@ export function ConnectService({ service }: ServiceProps) {
       >
         Connect
       </Button>
-      <Problem words={problem} />
+      <FormProblem problem={problem} always className={UNDER} />
     </>
   );
 }
@@ -106,7 +102,7 @@ export function DisconnectService({
       >
         Disconnect
       </Button>
-      <Problem words={problem} />
+      <FormProblem problem={problem} always className={UNDER} />
     </>
   );
 }

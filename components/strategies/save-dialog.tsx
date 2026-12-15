@@ -6,6 +6,7 @@ import { useState, type SubmitEvent } from "react";
 import { Artwork } from "@/components/ui/artwork";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
+import { FormProblem } from "@/components/ui/form-problem";
 import { TextArea } from "@/components/ui/text-area";
 import { TextField } from "@/components/ui/text-field";
 import { withNext } from "@/lib/accounts/rules";
@@ -275,9 +276,11 @@ function SaveForm({ mode, board, onClose }: FormProps) {
         <ComesWith yourPlan={mode.yourPlan} specialists={mode.specialists} />
       )}
 
-      <p role="alert" className="mt-4 text-base text-red-300 empty:hidden">
-        {problem && !problem.field ? problem.error : undefined}
-      </p>
+      <FormProblem
+        problem={problem?.field ? undefined : problem?.error}
+        always
+        className="mt-4 empty:hidden"
+      />
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <span className="text-base text-text-dim">

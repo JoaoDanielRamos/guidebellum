@@ -47,7 +47,7 @@ function Form({ onDone, onCancel }: FormProps) {
         second={{ label: "Confirm Password", name: "confirm-password" }}
       />
 
-      <FormProblem problem={failed} keepsPlace />
+      <FormProblem problem={failed} always />
 
       <div className="flex justify-end gap-2">
         <Button kind="secondary" onClick={onCancel}>

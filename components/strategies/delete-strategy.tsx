@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
+import { FormProblem } from "@/components/ui/form-problem";
 import { track } from "@/lib/site/analytics";
 import { FAILED } from "@/lib/site/refused";
 import { deleteStrategy } from "@/lib/strategies/actions";
@@ -80,9 +81,7 @@ export function DeleteStrategy({
         It goes for good, with its votes. Copies that other players saved from
         it stay.
       </p>
-      <p role="alert" className="mt-4 text-base text-red-300 empty:hidden">
-        {problem}
-      </p>
+      <FormProblem problem={problem} always className="mt-4 empty:hidden" />
       <div className="mt-6 flex justify-end gap-2">
         <Button kind="secondary" onClick={close}>
           Cancel
