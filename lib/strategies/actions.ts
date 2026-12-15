@@ -1,6 +1,5 @@
 "use server";
 
-import { updateTag } from "next/cache";
 import { tables } from "@/lib/board/tables";
 import { gameUpdate } from "@/lib/game/game-update";
 import { db } from "@/lib/server/db";
@@ -19,7 +18,7 @@ import {
 } from "@/lib/server/strategies";
 import { castVote, votesOf, type OwnVote } from "@/lib/server/votes";
 import { FAILED, SIGNED_OUT, type Refused } from "@/lib/site/refused";
-import { strategyTag } from "@/lib/strategies/cache-tags";
+import { refreshStrategyPages } from "@/lib/strategies/cache-tags";
 import {
   canTakePart,
   checkTitleAndDescription,
@@ -109,7 +108,7 @@ export async function publishStrategy(
     };
   }
 
-  updateTag(strategyTag(id));
+  refreshStrategyPages([id]);
   return { id };
 }
 
@@ -134,7 +133,7 @@ export async function updateStrategyTitleAndDescription(
     return { error: FAILED };
   }
 
-  updateTag(strategyTag(id));
+  refreshStrategyPages([id]);
 }
 
 /**
@@ -162,7 +161,7 @@ export async function updateStrategyBoard(
     return NOT_SAVING;
   }
 
-  updateTag(strategyTag(id));
+  refreshStrategyPages([id]);
 }
 
 /**
@@ -189,7 +188,7 @@ export async function updateStrategy(
     return NOT_SAVING;
   }
 
-  updateTag(strategyTag(id));
+  refreshStrategyPages([id]);
 }
 
 /** Deletes a strategy of whoever is asking. Copies of it keep living. */
@@ -206,7 +205,7 @@ export async function deleteStrategy(id: string): Promise<Refused | void> {
     return { error: FAILED };
   }
 
-  updateTag(strategyTag(id));
+  refreshStrategyPages([id]);
 }
 
 /** What the planner is told of a strategy opened in it. */

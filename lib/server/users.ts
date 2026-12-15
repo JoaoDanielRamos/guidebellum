@@ -23,6 +23,14 @@ export type RemovedUser = {
   copyIds: string[];
 };
 
+/**
+ * The strategies whose kept pages showed an account that is gone: the account
+ * itself, a vote or a strategy of its.
+ */
+export function staleAfter(removed: RemovedUser): string[] {
+  return [...removed.strategyIds, ...removed.repairedIds, ...removed.copyIds];
+}
+
 const ids = (rows: Iterable<{ id: string }>) =>
   Array.from(rows, ({ id }) => id);
 

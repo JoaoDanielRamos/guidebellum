@@ -1,7 +1,6 @@
 "use server";
 
 import { eq } from "drizzle-orm";
-import { updateTag } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { after } from "next/server";
 import {
@@ -26,9 +25,14 @@ import { accountDeleted, sendEmail } from "@/lib/server/email";
 import { isOwnerAsking } from "@/lib/server/owner";
 import { passwordLeaked } from "@/lib/server/password-check";
 import { currentUser } from "@/lib/server/session";
-import { claimUsername, removeUser, renameUser } from "@/lib/server/users";
+import {
+  claimUsername,
+  removeUser,
+  renameUser,
+  staleAfter,
+} from "@/lib/server/users";
 import { FAILED, SIGNED_OUT, type Refused } from "@/lib/site/refused";
-import { strategyTag } from "@/lib/strategies/cache-tags";
+import { refreshStrategyPages } from "@/lib/strategies/cache-tags";
 
 /**
  * Deletes the account of whoever asks, with its strategies and its votes,
@@ -54,11 +58,7 @@ export async function deleteAccount(
 
   const removed = await removeUser(db, user.id);
 
-  // Every kept page that showed the account, a vote or a strategy of its.
-  const stale = removed
-    ? [...removed.strategyIds, ...removed.repairedIds, ...removed.copyIds]
-    : [];
-  for (const id of new Set(stale)) updateTag(strategyTag(id));
+  if (removed) refreshStrategyPages(staleAfter(removed));
 
   // The sessions went with the account. This takes their cookies away too.
   try {
@@ -123,7 +123,7 @@ export async function changeUsername(name: string): Promise<Refused | void> {
   }
 
   // Every kept page that names the player.
-  for (const id of outcome.renamed.strategyIds) updateTag(strategyTag(id));
+  refreshStrategyPages(outcome.renamed.strategyIds);
 
   // The copy of the session kept in a cookie has the old name. Asking the
   // database again writes a new one.
