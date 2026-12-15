@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { LABEL } from "@/components/board/board-look";
-import { at } from "@/components/board/stage-area";
+import { at } from "@/components/board/stage/stage-area";
 import type { Side } from "@/lib/board/layout";
 import type { Area } from "@/lib/board/types";
 

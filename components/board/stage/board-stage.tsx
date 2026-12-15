@@ -2,22 +2,22 @@
 
 import { useState, type CSSProperties } from "react";
 import { SIDE_LOOK } from "@/components/board/board-look";
-import { NameTag, type SquadNote } from "@/components/board/name-tag";
-import { RangeRings } from "@/components/board/range-rings";
+import { NameTag, type SquadNote } from "@/components/board/stage/name-tag";
+import { RangeRings } from "@/components/board/stage/range-rings";
 import {
   LevelBadge,
   nameOf,
   SquadFace,
   type StageUnit,
-} from "@/components/board/squad-face";
-import { at } from "@/components/board/stage-area";
-import { StageBuildings } from "@/components/board/stage-buildings";
-import { StageGround } from "@/components/board/stage-ground";
+} from "@/components/board/stage/squad-face";
+import { at } from "@/components/board/stage/stage-area";
+import { StageBuildings } from "@/components/board/stage/stage-buildings";
+import { StageGround } from "@/components/board/stage/stage-ground";
 import {
   useStagePointer,
   type Ghost,
   type PointerEdits,
-} from "@/components/board/use-stage-pointer";
+} from "@/components/board/stage/use-stage-pointer";
 import type { Side, Squad } from "@/lib/board/layout";
 import {
   contains,

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Opened } from "@/components/board/editing-strip";
+import type { Opened } from "@/components/board/planner/editing-strip";
 import type { SaveMode } from "@/components/strategies/save-dialog";
 import { useSignedInHint } from "@/lib/accounts/signed-in-hint";
 import { boardAddress } from "@/lib/board/code";

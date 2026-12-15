@@ -1,5 +1,5 @@
 import { useRef, useState, type PointerEvent } from "react";
-import type { StageUnit } from "@/components/board/squad-face";
+import type { StageUnit } from "@/components/board/stage/squad-face";
 import type { Squad } from "@/lib/board/layout";
 import {
   contains,

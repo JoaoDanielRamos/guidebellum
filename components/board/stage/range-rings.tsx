@@ -1,5 +1,5 @@
 import { LABEL } from "@/components/board/board-look";
-import { at } from "@/components/board/stage-area";
+import { at } from "@/components/board/stage/stage-area";
 import { RunningNumber } from "@/components/ui/running-number";
 import type { Side } from "@/lib/board/layout";
 import { AGAINST, ringsOf, type Reach } from "@/lib/board/reach";

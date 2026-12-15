@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BoardPlanner } from "@/components/board/board-planner";
+import { BoardPlanner } from "@/components/board/planner/board-planner";
 import { boardData } from "@/lib/board/boards";
 import { tables } from "@/lib/board/tables";
 import { gameUpdate } from "@/lib/game/game-update";
