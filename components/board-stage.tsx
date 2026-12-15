@@ -72,6 +72,7 @@ const TONES: Record<
   Side,
   {
     ground: string;
+    edge: string;
     label: string;
     glow: string;
     building: string;
@@ -84,9 +85,9 @@ const TONES: Record<
 > = {
   yours: {
     ground:
-      "bg-panel/70 [--line:rgb(77_92_128/0.45)]",
-    label:
-      "text-text-dim/80 [--ground:color-mix(in_srgb,var(--color-panel)_70%,var(--color-void))]",
+      "bg-(--ground) [--ground:color-mix(in_srgb,var(--color-panel)_70%,var(--color-void))] [--line:rgb(77_92_128/0.45)]",
+    edge: "border-edge-bright/55",
+    label: "text-text-dim/80",
     glow: "bg-[radial-gradient(closest-side,rgb(168_200_253/0.3),transparent)]",
     building: "border-white bg-ice",
     wall: "border-void bg-linear-to-b from-white to-edge-bright",
@@ -97,9 +98,9 @@ const TONES: Record<
   },
   enemy: {
     ground:
-      "bg-red-500/10 [--line:rgb(248_113_113/0.16)]",
-    label:
-      "text-red-300/75 [--ground:color-mix(in_srgb,var(--color-red-500)_10%,var(--color-void))]",
+      "bg-(--ground) [--ground:color-mix(in_srgb,var(--color-red-500)_10%,var(--color-void))] [--line:rgb(248_113_113/0.16)]",
+    edge: "border-[rgb(248_113_113/0.5)]",
+    label: "text-red-300/75",
     glow: "bg-[radial-gradient(closest-side,rgb(248_113_113/0.3),transparent)]",
     building:
       "border-red-100 bg-red-200 after:absolute after:inset-0 after:bg-red-500/25",
@@ -860,7 +861,8 @@ export function BoardStage(props: BoardStageProps) {
           "--rows": seat.rows,
         } as CSSProperties
       }
-      className={`relative h-[calc(var(--cell)*var(--rows))] w-[calc(var(--cell)*var(--columns))] overflow-hidden bg-void select-none [--cell:max(0.625rem,round(down,min(calc(100cqw/var(--columns)),1.125rem),1px))] ${
+      // Looked at, the two halves stand apart, with the page between them.
+      className={`relative ${plan ? "bg-void " : ""}h-[calc(var(--cell)*var(--rows))] w-[calc(var(--cell)*var(--columns))] overflow-hidden select-none [--cell:max(0.625rem,round(down,min(calc(100cqw/var(--columns)),1.125rem),1px))] ${
         ghosts.length > 0 && !allFree
           ? "cursor-not-allowed"
           : armed
@@ -877,6 +879,20 @@ export function BoardStage(props: BoardStageProps) {
       {seat.enemyFlanks.map((flank) => (
         <Ground key={flank.side} area={flank} side="enemy" label="Enemy flank" />
       ))}
+
+      {!plan &&
+        (["enemy", "yours"] as const).map((side) => {
+          const { row, rows } = side === "yours" ? seat.field : seat.enemy;
+
+          return (
+            <div
+              key={side}
+              aria-hidden
+              style={at({ column: 0, row, columns: seat.columns, rows })}
+              className={`pointer-events-none absolute border ${TONES[side].edge}`}
+            />
+          );
+        })}
 
       <Marks field={seat.enemy} towers={seat.enemyTowers} side="enemy" />
       <Marks field={seat.field} towers={seat.towers} side="yours" />
