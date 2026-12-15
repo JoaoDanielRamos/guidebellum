@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { HINT_COOKIE } from "@/lib/accounts/rules";
+import { HINT_COOKIE, isHinted } from "@/lib/accounts/rules";
 
 const listeners = new Set<() => void>();
 
@@ -12,7 +12,7 @@ function subscribe(listener: () => void): () => void {
 
 /** Whether the browser carries the mark that someone signed in here. */
 function hinted(): boolean {
-  return document.cookie.split("; ").includes(`${HINT_COOKIE}=1`);
+  return isHinted(document.cookie);
 }
 
 /**

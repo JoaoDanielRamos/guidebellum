@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/popover-menu";
 import { isOwnerNow } from "@/lib/accounts/actions";
 import { authClient } from "@/lib/accounts/auth-client";
-import { withNext } from "@/lib/accounts/rules";
+import { WELCOME, withNext } from "@/lib/accounts/rules";
 import { forgetHint, useSignedInHint } from "@/lib/accounts/signed-in-hint";
 import { useIsLive } from "@/lib/site/use-is-live";
 
@@ -34,7 +34,7 @@ const ACCOUNT_PAGES = [
   "/check-your-email",
   "/forgot-password",
   "/reset-password",
-  "/welcome",
+  WELCOME,
 ];
 
 /** What every visitor gets first, and keeps unless they prove to be signed in. */
@@ -172,7 +172,7 @@ function SignedIn() {
   // Someone who came in through another service and has yet to pick a name.
   if (!user.username) {
     return (
-      <Link href="/welcome" prefetch={false} className={PLATE}>
+      <Link href={WELCOME} prefetch={false} className={PLATE}>
         Pick a Username
       </Link>
     );

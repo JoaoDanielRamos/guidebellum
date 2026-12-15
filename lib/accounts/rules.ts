@@ -191,8 +191,19 @@ export function withNext(path: string, next: string): string {
 /** Where the link in a confirmation email lands, having worked or not. */
 export const CONFIRM_LANDING = "/check-your-email?confirmed=1";
 
+/** Where an account made through a service picks its username. */
+export const WELCOME = "/welcome";
+
 /** The cookie that says a browser is signed in, and nothing more. */
 export const HINT_COOKIE = "gb_signed_in";
+
+/** What it holds while the browser is. */
+export const HINT_SET = "1";
+
+/** Whether a browser's cookies say that someone signed in there. */
+export function isHinted(cookies: string): boolean {
+  return cookies.split("; ").includes(`${HINT_COOKIE}=${HINT_SET}`);
+}
 
 /** The services a player can sign in through, besides an email and a password. */
 export const SERVICES = ["discord", "google"] as const;

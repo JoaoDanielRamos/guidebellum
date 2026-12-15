@@ -8,6 +8,7 @@ import { authClient, TOO_MANY } from "@/lib/accounts/auth-client";
 import {
   SERVICE_NAMES,
   withNext,
+  WELCOME,
   withVia,
   type Service,
 } from "@/lib/accounts/rules";
@@ -66,7 +67,7 @@ export function ServiceButton({
       const { error } = await authClient.signIn.social({
         provider: service,
         callbackURL: here(withVia(next, service)),
-        newUserCallbackURL: here(withVia(withNext("/welcome", next), service)),
+        newUserCallbackURL: here(withVia(withNext(WELCOME, next), service)),
         errorCallbackURL: here(`/sign-in?${back}`),
       });
       // Without an error the browser is already on its way.

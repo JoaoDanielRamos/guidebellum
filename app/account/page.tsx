@@ -15,6 +15,7 @@ import {
   USERNAME_HOLD_DAYS,
   usernameHeld,
   usernameHeldUntil,
+  WELCOME,
   withNext,
 } from "@/lib/accounts/rules";
 import { db } from "@/lib/server/db";
@@ -66,7 +67,7 @@ async function Body({
 
   const name = user.displayUsername ?? user.username;
   // Someone who came in through another service and has yet to pick a name.
-  if (!name) redirect("/welcome");
+  if (!name) redirect(WELCOME);
 
   const takes = taken(await strategyCount(db, user.id));
   // A username stays for a while from when it was picked.

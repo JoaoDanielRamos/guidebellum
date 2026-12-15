@@ -17,6 +17,7 @@ import {
   CONFIRM_LINK,
   EMAILS_ASKED,
   HINT_COOKIE,
+  HINT_SET,
   NOT_RECENT,
   PASSWORD_MIN,
   RESET_LINK,
@@ -331,7 +332,7 @@ const make = () => {
         // Set wherever a session starts or is renewed, so the hint lasts as
         // long as the session does.
         if (ctx.context.newSession) {
-          hint("1", ctx.context.sessionConfig.expiresIn);
+          hint(HINT_SET, ctx.context.sessionConfig.expiresIn);
           return;
         }
 
