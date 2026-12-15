@@ -26,7 +26,7 @@ export type Reinforcement = {
   art: string;
   /** Set where that picture is a painting. The rest are drawings on a clear background. */
   painted?: boolean;
-  /** Slug of the one unit the upgrade changes. */
+  /** Slug of the one unit the reinforcement changes. */
   unit?: string;
   /** For an army upgrade that does not reach every unit: the slugs of the ones it does. */
   units?: string[];

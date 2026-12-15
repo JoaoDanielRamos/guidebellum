@@ -61,11 +61,11 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
   );
   const isLive = useIsLive();
 
-  const board = useBoardLayout(catalog, tables);
-  const hand = useHand(board, catalog.units);
-  const loadout = useLoadout(board, hand, catalog);
-  const saving = useSaving(board, data.specialists, gameUpdate);
-  const { layout, code } = board;
+  const boardLayout = useBoardLayout(catalog, tables);
+  const hand = useHand(boardLayout, catalog.units);
+  const loadout = useLoadout(boardLayout, hand, catalog);
+  const saving = useSaving(boardLayout, data.specialists, gameUpdate);
+  const { layout, code } = boardLayout;
   const { armed, armedUnit, picked, groupKeys, held } = hand;
 
   // The board, and the controls of the squad that is picked, for the keyboard
@@ -74,7 +74,7 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
   const tray = useRef<HTMLDivElement>(null);
   useShortcuts({
     hand,
-    canUndo: board.canUndo,
+    canUndo: boardLayout.canUndo,
     empty: saving.empty,
     stage,
     tray,
@@ -104,7 +104,7 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
         armed
           ? `placing ${armed.unit} ${armed.level} ${armed.item}`
           : groupKeys[0]
-      } ${board.current}`,
+      } ${boardLayout.current}`,
       name: unit.name,
       thumbnail: unit.thumbnail,
       cost: unit.stats.cost,
@@ -146,7 +146,7 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
     if (!next || next === layout.on) return;
 
     hand.select([]);
-    board.commit(onOtherBoard(layout, next, catalog));
+    boardLayout.commit(onOtherBoard(layout, next, catalog));
     track("board_changed", { board_id: next.id });
   }
 
@@ -155,11 +155,11 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
     if (!next || next === layout.at) return;
 
     hand.select([]);
-    board.commit(onOtherSeat(layout, next, catalog));
+    boardLayout.commit(onOtherSeat(layout, next, catalog));
   }
 
   function clear() {
-    if (board.isClear) return;
+    if (boardLayout.isClear) return;
 
     hand.clear();
     track("board_cleared", {
@@ -171,7 +171,7 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
   return (
     <div className="mt-6 flex flex-col gap-5">
       {isLive && (
-        <AddressKeeper text={board.text} code={code} tables={tables} />
+        <AddressKeeper text={boardLayout.text} code={code} tables={tables} />
       )}
       {isLive && (
         <SaveOnReturn
@@ -197,8 +197,8 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
         layout={layout}
         code={code}
         tally={tally}
-        canUndo={board.canUndo}
-        isClear={board.isClear}
+        canUndo={boardLayout.canUndo}
+        isClear={boardLayout.isClear}
         isLive={isLive}
         strategyGone={saving.opened === null}
         onBoard={chooseBoard}
@@ -222,7 +222,7 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
             <div className="p-3 pb-4 [scrollbar-color:var(--color-edge)_transparent] [scrollbar-width:thin] lg:min-h-0 lg:overflow-y-auto">
               <BoardRoster
                 units={data.units}
-                armed={armed?.unit}
+                armedSlug={armed?.unit}
                 onToggle={hand.toggleArmed}
                 onDrop={hand.drop}
               />
@@ -262,7 +262,7 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
                 metres={data.metres}
                 squads={layout.squads}
                 unitsBySlug={catalog.units}
-                buildings={board.stood}
+                buildings={boardLayout.stood}
                 armed={
                   armed && armedUnit ? { ...armed, unit: armedUnit } : undefined
                 }
@@ -282,7 +282,7 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
             lineups={data.lineups}
             order={unitNames}
             reinforcements={data.yourPlanReinforcements}
-            onChange={(next) => board.commit({ yourPlan: next })}
+            onChange={(next) => boardLayout.commit({ yourPlan: next })}
           />
 
           {/* Fixed to the top of the screen, and after the board in the

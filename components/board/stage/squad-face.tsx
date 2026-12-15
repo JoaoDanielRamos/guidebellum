@@ -22,13 +22,13 @@ export type StageUnit = Pick<
  */
 export function SquadFace({ unit, asIs }: { unit: StageUnit; asIs?: boolean }) {
   const { columns, rows } = unit.formation.footprint;
-  const side = Math.min(columns, rows);
+  const shortSide = Math.min(columns, rows);
   const portrait = {
     src: unit.thumbnail,
     width: 174,
     height: 174,
     unoptimized: asIs,
-    sizes: `${side * LARGEST_SQUARE}rem`,
+    sizes: `${shortSide * LARGEST_SQUARE}rem`,
     quality: 90,
     draggable: false,
   };
@@ -45,7 +45,7 @@ export function SquadFace({ unit, asIs }: { unit: StageUnit; asIs?: boolean }) {
       <Image
         {...portrait}
         alt=""
-        style={{ width: `calc(var(--cell) * ${side})` }}
+        style={{ width: `calc(var(--cell) * ${shortSide})` }}
         className={`absolute top-1/2 left-1/2 aspect-square max-w-none -translate-1/2 object-cover ${
           columns !== rows ? "shadow-[0_0_0_1px_rgb(0_0_0/0.55)]" : ""
         }`}

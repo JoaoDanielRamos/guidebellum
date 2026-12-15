@@ -55,9 +55,9 @@ type Events = {
   board_squads_moved: { board_id: string; squad_count: number };
   board_cleared: { board_id: string; squad_count: number };
   /**
-   * A level or an item set on a squad in the planner, a tech or a card on its
-   * unit, an upgrade on a whole army, or a building put up, taken down or
-   * stood the other way round.
+   * A level or an item set on a squad in the planner, a tech or a reinforcement
+   * on its unit, a purchase for a whole army, or a building put up, taken down
+   * or stood the other way round.
    */
   board_loadout_updated: { board_id: string; side: string } & (
     | { category: "level"; unit_slug: string; level: number }
