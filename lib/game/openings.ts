@@ -82,13 +82,13 @@ export type SquadUnit = Pick<
   stats: { key: Stat["key"]; label: string; value: string }[];
 };
 
-export type Squad = { unit: SquadUnit; count: number };
+export type LineupSquad = { unit: SquadUnit; count: number };
 
 /** A starting lineup with its squads spelled out. */
 export type OpeningLineup = Omit<Lineup, "squads"> & {
   /** Its squads in words, as in "3 Hound, 2 Mustang". */
   name: string;
-  squads: Squad[];
+  squads: LineupSquad[];
 };
 
 /** The specialist and the lineup one player opens with, by id. */

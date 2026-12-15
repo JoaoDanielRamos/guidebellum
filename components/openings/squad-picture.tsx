@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { Artwork } from "@/components/ui/artwork";
 import { Tooltip } from "@/components/ui/tooltip";
-import type { Squad } from "@/lib/game/openings";
+import type { LineupSquad } from "@/lib/game/openings";
 
 const SIZES = {
   large: { box: "size-26", sizes: "6.5rem", mark: "pr-2 pl-2.5 text-base" },
   small: { box: "size-16", sizes: "4rem", mark: "pr-1.5 pl-2 text-xs" },
 };
 
-type SquadPictureProps = Squad & {
+type SquadPictureProps = LineupSquad & {
   size?: keyof typeof SIZES;
   /** Makes the picture a link to the unit's page. */
   linked?: boolean;
