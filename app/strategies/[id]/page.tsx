@@ -21,8 +21,9 @@ import { LABEL, TAG } from "@/components/ui/labels";
 import { TimeAgo } from "@/components/ui/time-ago";
 import { buildings, catalog, yourPlanLineups } from "@/lib/board/boards";
 import { PICTURE } from "@/lib/board/picture-size";
-import { sideOf, squadKey, standing } from "@/lib/board/placement";
+import { sideOf, squadKey } from "@/lib/board/placement";
 import { pictureAddress } from "@/lib/board/preview";
+import { standingWhereTouched } from "@/lib/board/untouched";
 import { items } from "@/lib/game/items";
 import { db } from "@/lib/server/db";
 import { getStrategyPage, type Author } from "@/lib/server/strategies";
@@ -168,10 +169,6 @@ async function StrategyById({ params }: Pick<Props, "params">) {
 
     if (techs.length > 0 || item) notes[squadKey(squad)] = { techs, item };
   }
-  // An enemy's side that was left alone is drawn empty, its buildings too.
-  const stood = standing(layout.at, layout.built, buildings).filter(
-    ({ side }) => side === "yours" || parts.enemy !== null,
-  );
   const lineups = yourPlanLineups.filter((lineup) =>
     parts.lineups.includes(lineup.id),
   );
@@ -248,7 +245,7 @@ async function StrategyById({ params }: Pick<Props, "params">) {
                 seat={layout.at}
                 squads={layout.squads}
                 unitsBySlug={unitsBySlug}
-                buildings={stood}
+                buildings={standingWhereTouched(layout, buildings)}
                 notes={notes}
               />
             </div>

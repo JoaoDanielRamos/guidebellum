@@ -2,7 +2,7 @@
 // this file with nothing but Node.
 import {
   EMPTY_YOUR_PLAN,
-  isStarting,
+  isAsStarted,
   SIDES,
   STARTING,
   type Army,
@@ -180,10 +180,11 @@ function inOrder(names: string[], list: string[], atMost: number): number[] {
 
 function putSide(
   bits: Writer,
-  { ids, reversed }: Built,
+  built: Built,
   { purchases, kits }: Army,
   tables: CodeTables,
 ) {
+  const { ids, reversed } = built;
   const taken = Object.entries(purchases)
     .map(([id, times]) => ({ place: tables.upgrades.indexOf(id), times }))
     .filter(({ place, times }) => place >= 0 && times >= 1)
@@ -202,8 +203,7 @@ function putSide(
 
   // Most sides have the buildings a board starts with and nothing bought, and
   // one bit says so.
-  const beyond =
-    !isStarting(ids) || reversed || taken.length > 0 || kitted.length > 0;
+  const beyond = !isAsStarted(built) || taken.length > 0 || kitted.length > 0;
   bits.put(beyond ? 1 : 0, 1);
   if (!beyond) return;
 

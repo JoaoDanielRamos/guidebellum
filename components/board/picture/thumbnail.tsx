@@ -1,9 +1,10 @@
 import type { ReactElement } from "react";
 import { boardOf, PictureBoard } from "@/components/board/picture/board";
+import { buildings } from "@/lib/board/boards";
 import type { OpenLayout } from "@/lib/board/layout";
 import { THUMB } from "@/lib/board/picture-size";
+import { standingWhereTouched } from "@/lib/board/untouched";
 import { VOID } from "@/lib/site/site";
-import { isEnemyUntouched } from "@/lib/strategies/parts";
 
 /**
  * How many squares across the small picture is: as many as the widest board.
@@ -25,7 +26,7 @@ const ACROSS = 72;
  */
 export async function thumbnail(layout: OpenLayout): Promise<ReactElement> {
   const seat = layout.at;
-  const board = await boardOf(layout, isEnemyUntouched(layout));
+  const board = await boardOf(layout, standingWhereTouched(layout, buildings));
   const columns = Math.max(ACROSS, seat.columns);
   const cell = Math.min(
     Math.floor(THUMB.width / columns),

@@ -16,9 +16,10 @@ import {
   ROW,
   TILE_GAP,
 } from "@/lib/board/bar";
-import { boardUnits } from "@/lib/board/boards";
+import { boardUnits, buildings } from "@/lib/board/boards";
 import { SIDES, type OpenLayout, type Side } from "@/lib/board/layout";
 import { PICTURE } from "@/lib/board/picture-size";
+import { standing } from "@/lib/board/placement";
 import { VOID } from "@/lib/site/site";
 
 /** The site's mark and name, as the header has them. */
@@ -84,7 +85,10 @@ const FRAME: CSSProperties = {
  */
 export async function sharePicture(layout: OpenLayout): Promise<ReactElement> {
   const { on, at: seat } = layout;
-  const board = await boardOf(layout);
+  const board = await boardOf(
+    layout,
+    standing(layout.at, layout.built, buildings),
+  );
   const { placed } = board;
   const icon = await picture("app/icon.svg");
 

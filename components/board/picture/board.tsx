@@ -16,19 +16,14 @@ import {
   type Small,
 } from "@/components/board/picture/ground";
 import { BODY, DISPLAY } from "@/components/board/picture/typefaces";
-import { buildings, catalog } from "@/lib/board/boards";
+import { catalog } from "@/lib/board/boards";
 import {
   SIDES,
   type OpenLayout,
   type Side,
   type Squad,
 } from "@/lib/board/layout";
-import {
-  footprintOf,
-  sideOf,
-  standing,
-  type Standing,
-} from "@/lib/board/placement";
+import { footprintOf, sideOf, type Standing } from "@/lib/board/placement";
 import type { Area, BoardUnit, Seat } from "@/lib/board/types";
 import { VOID } from "@/lib/site/site";
 
@@ -457,15 +452,14 @@ export function PictureBoard({
 
 /**
  * What the board of a layout is drawn from: its squads, its buildings and
- * the towers, each with its picture. `emptyEnemy` leaves the enemy's
- * buildings out, for a board whose author set nothing on that side. The two
- * towers every board has stay.
+ * the towers, each with its picture. `buildings` are the ones that stand
+ * beyond the two towers, which every board has.
  */
 export async function boardOf(
   layout: OpenLayout,
-  emptyEnemy = false,
+  buildings: Standing[],
 ): Promise<Pick<BoardProps, "seat" | "placed" | "stood" | "towers">> {
-  const { at: seat, squads, built } = layout;
+  const { at: seat, squads } = layout;
   const withFaces = squads.length <= MOST_PORTRAITS;
 
   const placed: Placed[] = await Promise.all(
@@ -485,12 +479,10 @@ export async function boardOf(
     }),
   );
   const stood = await Promise.all(
-    standing(seat, built, buildings)
-      .filter(({ side }) => !(emptyEnemy && side === "enemy"))
-      .map(async (one) => ({
-        ...one,
-        face: await picture(one.building.icon),
-      })),
+    buildings.map(async (one) => ({
+      ...one,
+      face: await picture(one.building.icon),
+    })),
   );
   const towers = await Promise.all(
     SIDES.flatMap((side) =>
