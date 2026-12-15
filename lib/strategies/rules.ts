@@ -14,6 +14,7 @@ import {
   unpackLayout,
   type CodeTables,
 } from "../board/code.ts";
+import { ASKS } from "../board/planner-links.ts";
 import { isId } from "../site/ids.ts";
 import { cleanLine, cleanText, lengthOf, upTo } from "../site/text.ts";
 
@@ -173,7 +174,7 @@ export function strategyIdIn(text: unknown): string | undefined {
 
   const named =
     /\/strategies\/([A-Za-z0-9]+)\/?(?:[?#]|$)/.exec(typed) ??
-    /[?&]strategy=([A-Za-z0-9]+)(?:[&#]|$)/.exec(typed);
+    new RegExp(`[?&]${ASKS.strategy}=([A-Za-z0-9]+)(?:[&#]|$)`).exec(typed);
 
   return named && isStrategyId(named[1]) ? named[1] : undefined;
 }

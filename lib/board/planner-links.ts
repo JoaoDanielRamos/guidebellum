@@ -1,9 +1,10 @@
-import { boardAddress } from "@/lib/board/code";
+import { boardAddress } from "./code.ts";
 
 /**
  * What an address of the planner can ask for beside its board: to name the
  * strategy the board was opened from, to save the board, or to start on an
- * empty one. The planner reads them in `components/board/planner/address.tsx`.
+ * empty one. The planner reads them in `components/board/planner/address.tsx`,
+ * and a pasted address is read in `lib/strategies/rules.ts`.
  */
 export const ASKS = { strategy: "strategy", save: "save", fresh: "new" };
 
