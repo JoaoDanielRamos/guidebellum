@@ -1,8 +1,8 @@
 /**
  * The rules an account is held to, in one place for the forms and the server
  * alike: what a username and a password may be, where a sign-in may send the
- * player back to, and how an email is written for a player who has none or
- * who should see only a hint of their own.
+ * player back to, and how an email is written for a player who should see
+ * only a hint of their own.
  */
 
 /** Names no player may take, whatever the capitals. */
@@ -207,31 +207,6 @@ export function takeVia(search: string): {
     service: isService(value) ? value : undefined,
     search: search.replace(whole, tail ? lead : ""),
   };
-}
-
-const PLACEHOLDER_DOMAIN = "users.guidebellum.invalid";
-
-/** Steam gives no email, so its accounts get an address no mail can reach. */
-export function placeholderEmail(steamId: string): string {
-  return `steam-${steamId}@${PLACEHOLDER_DOMAIN}`;
-}
-
-export function isPlaceholderEmail(email: string): boolean {
-  const [name, domain, ...rest] = email.toLowerCase().split("@");
-  return (
-    rest.length === 0 &&
-    domain === PLACEHOLDER_DOMAIN &&
-    /^steam-\d+$/.test(name)
-  );
-}
-
-/**
- * Whether an address is in the domain kept for those placeholders. Nobody
- * signs up with one: it would take the place of the Steam account it names,
- * whose player could then never sign in.
- */
-export function atPlaceholderDomain(email: string): boolean {
-  return email.trim().toLowerCase().endsWith(`@${PLACEHOLDER_DOMAIN}`);
 }
 
 /** An email as its owner is shown it: `v•••@gmail.com`. */

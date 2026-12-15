@@ -6,14 +6,11 @@ import {
   PASSWORD_MIN,
   RESERVED,
   USERNAME,
-  atPlaceholderDomain,
-  isPlaceholderEmail,
   isRecentSignIn,
   maskEmail,
   mayAutoLink,
   passwordProblem,
   passwordsProblem,
-  placeholderEmail,
   safeNext,
   serviceProblem,
   takeVia,
@@ -116,25 +113,6 @@ test("a return path on the site is kept as it is", () => {
 
 test("the hint cookie has the name the design gives it", () => {
   assert.equal(HINT_COOKIE, "gb_signed_in");
-});
-
-test("a Steam account gets an address no mail can reach", () => {
-  const email = placeholderEmail("76561197960287930");
-  assert.equal(email, "steam-76561197960287930@users.guidebellum.invalid");
-  assert.equal(isPlaceholderEmail(email), true);
-  assert.equal(isPlaceholderEmail(email.toUpperCase()), true);
-});
-
-test("a real address is not taken for a placeholder", () => {
-  for (const email of [
-    "someone@gmail.com",
-    "steam-1@gmail.com",
-    "steam-1@users.guidebellum.invalid.evil.com",
-    "someone@users.guidebellum.invalid",
-    "",
-  ]) {
-    assert.equal(isPlaceholderEmail(email), false, email);
-  }
 });
 
 test("a masked email keeps its first letter and its domain", () => {
@@ -256,22 +234,6 @@ test("a sign-in counts as recent for a day", () => {
   assert.equal(isRecentSignIn(hours(24 * 6), now), false);
   // As the sign-in library hands it over in some places.
   assert.equal(isRecentSignIn(hours(25).toISOString(), now), false);
-});
-
-test("the addresses kept for Steam accounts are told apart from real ones", () => {
-  const kept = placeholderEmail("76561198000000001");
-
-  assert.equal(atPlaceholderDomain(kept), true);
-  assert.equal(atPlaceholderDomain(` ${kept.toUpperCase()} `), true);
-  // Whatever stands before the "@": the whole domain is kept.
-  assert.equal(atPlaceholderDomain("anyone@users.guidebellum.invalid"), true);
-
-  assert.equal(atPlaceholderDomain("player@example.com"), false);
-  assert.equal(
-    atPlaceholderDomain("users.guidebellum.invalid@example.com"),
-    false,
-  );
-  assert.equal(atPlaceholderDomain(""), false);
 });
 
 test("a username stays for 15 days from when it was picked", () => {

@@ -6,7 +6,6 @@ import { cookies, headers } from "next/headers";
 import { after } from "next/server";
 import {
   HINT_COOKIE,
-  isPlaceholderEmail,
   isRecentSignIn,
   isService,
   NOT_RECENT,
@@ -77,10 +76,7 @@ export async function deleteAccount(
   }
   (await cookies()).delete(HINT_COOKIE);
 
-  // An account from Steam has no address to write to.
-  if (!isPlaceholderEmail(user.email)) {
-    after(() => sendEmail({ to: user.email, ...accountDeleted() }));
-  }
+  after(() => sendEmail({ to: user.email, ...accountDeleted() }));
 }
 
 /**
@@ -156,8 +152,6 @@ export async function addPassword(
     return FAILED;
   }
 
-  // An account made with Steam has no email to sign in with.
-  if (isPlaceholderEmail(user.email)) return FAILED;
   if (user.ways.password) {
     return { error: "This account already has a password." };
   }

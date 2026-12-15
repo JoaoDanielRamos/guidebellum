@@ -1,6 +1,6 @@
 "use client";
 
-import { isPlaceholderEmail, maskEmail } from "@/lib/account-rules";
+import { maskEmail } from "@/lib/account-rules";
 import { authClient } from "@/lib/auth-client";
 import { useSignedInHint } from "@/lib/signed-in-hint";
 import { useSendConfirmation } from "@/lib/use-send-confirmation";
@@ -31,13 +31,9 @@ function Strip({ email }: { email: string }) {
 
 function ForWhoeverIsSignedIn() {
   const { data } = authClient.useSession();
-  if (!data) return null;
+  if (!data || data.user.emailVerified) return null;
 
-  const { email, emailVerified } = data.user;
-  // An account from Steam has no email to confirm.
-  if (emailVerified || isPlaceholderEmail(email)) return null;
-
-  return <Strip email={email} />;
+  return <Strip email={data.user.email} />;
 }
 
 /**

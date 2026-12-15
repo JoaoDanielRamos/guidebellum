@@ -6,7 +6,6 @@ import { Frame } from "@/components/frame";
 import { ServiceLogo } from "@/components/service-logo";
 import { VerifiedBadge } from "@/components/verified-badge";
 import {
-  isPlaceholderEmail,
   isService,
   SERVICE_NAMES,
   SERVICES,
@@ -80,7 +79,6 @@ async function Body({
   // A username stays for a while from when it was picked.
   const heldUntil = usernameHeldUntil(user.usernameChangedAt ?? user.joinedAt);
 
-  const hasEmail = !isPlaceholderEmail(user.email);
   const waysIn = Object.values(user.ways).filter(Boolean).length;
   const offered = servicesSetUp();
   // A service that is connected has its row whatever the settings say.
@@ -167,20 +165,15 @@ async function Body({
             <div className="min-w-0 flex-1 basis-40">
               <p className="text-lg text-white">Email and password</p>
               <p className="text-base break-words text-text-dim">
-                {hasEmail
-                  ? `${user.email} · ${
-                      user.ways.password
-                        ? user.emailVerified
-                          ? "confirmed"
-                          : "not confirmed"
-                        : "no password yet"
-                    }`
-                  : "An account made with Steam has no email."}
+                {user.email} ·{" "}
+                {user.ways.password
+                  ? user.emailVerified
+                    ? "confirmed"
+                    : "not confirmed"
+                  : "no password yet"}
               </p>
             </div>
-            {(user.ways.password || hasEmail) && (
-              <PasswordButton has={user.ways.password} />
-            )}
+            <PasswordButton has={user.ways.password} />
           </li>
 
           {services.map((service) => (
