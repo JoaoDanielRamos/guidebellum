@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 };
 
 /**
- * Where a first sign-in through Discord, Google or Steam lands: the account
+ * Where a first sign-in through Discord or Google lands: the account
  * exists, and has no username yet. Whoever has one is sent on.
  */
 async function Body({

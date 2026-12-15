@@ -194,7 +194,7 @@ function noteStoreLink(event: MouseEvent) {
 }
 
 /**
- * A sign-in through Discord, Google or Steam ends on a page loaded anew,
+ * A sign-in through Discord or Google ends on a page loaded anew,
  * whose address says which service it was. That is counted once, and the
  * mark is taken out of the address before anything reads it. Whoever is new
  * lands on the page where a username is picked.

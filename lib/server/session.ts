@@ -20,7 +20,6 @@ export type SessionUser = {
   emailVerified: boolean;
   /** Whether the account has the Verified badge. */
   verified: boolean;
-  hasSteam: boolean;
   /** Each way the account can be signed in to, and whether it has it. */
   ways: Record<Service | "password", boolean>;
   /** When the username was last changed, if it ever was. */
@@ -59,12 +58,10 @@ export async function currentUser(): Promise<SessionUser | null> {
     email: user.email,
     emailVerified: user.emailVerified,
     verified: user.verifiedAt != null,
-    hasSteam: has("steam"),
     ways: {
       password: has("credential"),
       discord: has("discord"),
       google: has("google"),
-      steam: has("steam"),
     },
     usernameChangedAt: user.usernameChangedAt ?? null,
     joinedAt: user.createdAt,

@@ -236,27 +236,16 @@ test("what a plan brings along is put in words", () => {
   assert.equal(comesWithBoard(plan(0, 0, 0)), undefined);
 });
 
-test("publishing and voting need a username and a confirmed email, or Steam", () => {
+test("publishing and voting need a username and a confirmed email", () => {
   assert.equal(
-    canTakePart({ username: null, emailVerified: true, hasSteam: false }),
+    canTakePart({ username: null, emailVerified: true }),
     "no-username",
   );
   assert.equal(
-    canTakePart({ username: null, emailVerified: false, hasSteam: true }),
-    "no-username",
-  );
-  assert.equal(
-    canTakePart({ username: "a", emailVerified: false, hasSteam: false }),
+    canTakePart({ username: "a", emailVerified: false }),
     "unconfirmed",
   );
-  assert.equal(
-    canTakePart({ username: "a", emailVerified: false, hasSteam: true }),
-    "ok",
-  );
-  assert.equal(
-    canTakePart({ username: "a", emailVerified: true, hasSteam: false }),
-    "ok",
-  );
+  assert.equal(canTakePart({ username: "a", emailVerified: true }), "ok");
 });
 
 test("a strategy's id is ten letters and digits", () => {

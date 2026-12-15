@@ -24,18 +24,13 @@ const pair = (clientId?: string, clientSecret?: string) =>
  * nothing while either is missing. A deployment without them leaves that
  * service out, and every other way in goes on working.
  */
-export function serviceKeys(service: "discord" | "google") {
+export function serviceKeys(service: Service) {
   return service === "discord"
     ? pair(process.env.DISCORD_CLIENT_ID, process.env.DISCORD_CLIENT_SECRET)
     : pair(process.env.GOOGLE_CLIENT_ID, process.env.GOOGLE_CLIENT_SECRET);
 }
 
-/**
- * The services this deployment can sign a player in through. Steam asks for
- * no settings, so it is always one of them.
- */
+/** The services this deployment can sign a player in through. */
 export function servicesSetUp(): Service[] {
-  return SERVICES.filter(
-    (service) => service === "steam" || serviceKeys(service) !== undefined,
-  );
+  return SERVICES.filter((service) => serviceKeys(service) !== undefined);
 }

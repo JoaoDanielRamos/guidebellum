@@ -2,13 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Button, buttonStyles } from "@/components/button";
-import {
-  NOT_RECENT,
-  SERVICE_NAMES,
-  STEAM_SIGN_IN,
-  type Service,
-} from "@/lib/account-rules";
+import { Button } from "@/components/button";
+import { NOT_RECENT, SERVICE_NAMES, type Service } from "@/lib/account-rules";
 import { track } from "@/lib/analytics";
 import { authClient, FAILED, TOO_MANY } from "@/lib/auth-client";
 import { disconnectService } from "./actions";
@@ -31,19 +26,6 @@ export function ConnectService({ service }: ServiceProps) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string>();
   const label = `Connect ${SERVICE_NAMES[service]}`;
-
-  // Steam is the site's own two addresses, so its button is a plain link.
-  if (service === "steam") {
-    return (
-      <a
-        href={`${STEAM_SIGN_IN}?link=1`}
-        aria-label={label}
-        className={buttonStyles("secondary")}
-      >
-        Connect
-      </a>
-    );
-  }
 
   async function leave() {
     const here = (query: string) =>
