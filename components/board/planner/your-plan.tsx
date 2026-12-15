@@ -25,7 +25,7 @@ import type {
 import { MOST_SPECIALISTS, type YourPlan } from "@/lib/board/layout";
 import { lineupTable } from "@/lib/board/lineup-table";
 import { artOf } from "@/lib/game/icon-art";
-import { toggled } from "@/lib/game/loadout";
+import { toggled } from "@/lib/site/toggled";
 
 /** The three lists of Your Plan, each with a list to pick from. */
 type YourPlanPart = keyof YourPlan;

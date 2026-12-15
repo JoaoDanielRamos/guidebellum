@@ -13,7 +13,6 @@ import { SectionTab } from "@/components/ui/section-tab";
 import { canStand, CENTER_NAMES } from "@/lib/game/centers";
 import { artOf } from "@/lib/game/icon-art";
 import type { Item } from "@/lib/game/items";
-import { toggled } from "@/lib/game/loadout";
 import {
   applyLoadout,
   getItemSlots,
@@ -26,6 +25,7 @@ import type { Reinforcement } from "@/lib/game/reinforcements";
 import type { TowerUpgrade } from "@/lib/game/tower-upgrades";
 import type { Level, Tech, Unit } from "@/lib/game/units";
 import { track } from "@/lib/site/analytics";
+import { toggled } from "@/lib/site/toggled";
 
 /** The two centers. How long a purchase lasts is in the game's own words. */
 const CENTERS = [

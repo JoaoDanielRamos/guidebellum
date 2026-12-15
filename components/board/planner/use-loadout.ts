@@ -3,8 +3,8 @@ import { withBuilding, withBuilt } from "@/lib/board/changes";
 import type { Built, Kit, Side } from "@/lib/board/layout";
 import type { Catalog } from "@/lib/board/layout-text";
 import type { ArmyPurchase, BoardUnit, Building } from "@/lib/board/types";
-import { toggled } from "@/lib/game/loadout";
 import { track } from "@/lib/site/analytics";
+import { toggled } from "@/lib/site/toggled";
 import type { BoardLayout } from "./use-board-layout";
 import type { Hand } from "./use-hand";
 
