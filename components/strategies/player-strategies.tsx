@@ -19,7 +19,6 @@ import { monthOf } from "@/lib/site/dates";
 import type { RowArt } from "@/lib/strategies/list";
 import { listQueryString } from "@/lib/strategies/rules";
 
-/** The month an account was made in, as its page says it. */
 /** The name in an address of this page: what follows `/players/`. */
 function namedIn(pathname: string): string {
   const part = pathname.split("/")[2] ?? "";
@@ -173,16 +172,18 @@ export function PlayerStrategies({
         )}
       </div>
 
-      <SortBy
-        sort={sort}
-        onChange={(next) =>
-          window.history.pushState(
-            null,
-            "",
-            next === "top" ? "?sort=top" : window.location.pathname,
-          )
-        }
-      />
+      <div className="mt-6 flex items-center gap-3">
+        <SortBy
+          sort={sort}
+          onChange={(next) =>
+            window.history.pushState(
+              null,
+              "",
+              next === "top" ? "?sort=top" : window.location.pathname,
+            )
+          }
+        />
+      </div>
 
       <StrategyRows
         rows={rows}
