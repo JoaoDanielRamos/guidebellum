@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { Artwork } from "@/components/artwork";
-import { Frame, frameStyles } from "@/components/frame";
-import { ChevronDownIcon } from "@/components/icons";
+import { Artwork } from "@/components/ui/artwork";
+import { Frame, frameStyles } from "@/components/ui/frame";
+import { ChevronDownIcon } from "@/components/ui/icons";
 import { units, type Unit } from "@/lib/game/units";
 
 function UnitLinks({ current }: { current?: Unit }) {

@@ -1,13 +1,13 @@
 "use client";
 
 import { useCallback, useState, useSyncExternalStore } from "react";
-import { CONTROL } from "@/components/control";
 import { hpTone } from "@/components/hp-change";
 import { HpGauge } from "@/components/hp-gauge";
 import { OpeningPanel, UndealtPanel } from "@/components/opening-panel";
 import { LineupTile, SpecialistTile } from "@/components/opening-tile";
-import { SectionTab } from "@/components/section-tab";
 import { SeatPanel, TeamTotal } from "@/components/team-opening";
+import { CONTROL } from "@/components/ui/control";
+import { SectionTab } from "@/components/ui/section-tab";
 import type {
   Mode,
   OpeningLineup,

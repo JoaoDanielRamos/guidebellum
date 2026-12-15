@@ -5,7 +5,7 @@ import { AdminMessages } from "@/components/admin-messages";
 import { AdminPlayers } from "@/components/admin-players";
 import { AdminStrategies } from "@/components/admin-strategies";
 import { AdminVerified } from "@/components/admin-verified";
-import { frameStyles } from "@/components/frame";
+import { frameStyles } from "@/components/ui/frame";
 import { isFresh, isOwner } from "@/lib/accounts/owner-rule";
 import { db } from "@/lib/server/db";
 import { listMessages } from "@/lib/server/messages";

@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { frameStyles } from "@/components/frame";
 import { ServiceLogo } from "@/components/service-logo";
+import { frameStyles } from "@/components/ui/frame";
 import { authClient, FAILED, TOO_MANY } from "@/lib/accounts/auth-client";
 import {
   SERVICE_NAMES,

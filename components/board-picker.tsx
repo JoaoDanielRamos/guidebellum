@@ -8,7 +8,7 @@ import {
   type Ref,
   type RefObject,
 } from "react";
-import { CostIcon, PlusIcon } from "@/components/icons";
+import { CostIcon, PlusIcon } from "@/components/ui/icons";
 
 type OpenerProps = {
   label: string;

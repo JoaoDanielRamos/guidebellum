@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import { FilterMenu } from "@/components/filter-menu";
-import { CloseIcon } from "@/components/icons";
-import { RunningNumber } from "@/components/running-number";
-import type { Filters } from "@/components/use-filters";
+import { FilterMenu } from "@/components/ui/filter-menu";
+import { CloseIcon } from "@/components/ui/icons";
+import { RunningNumber } from "@/components/ui/running-number";
+import type { Filters } from "@/components/ui/use-filters";
 
 type FilterBarProps<Item> = {
   filters: Filters<Item>;

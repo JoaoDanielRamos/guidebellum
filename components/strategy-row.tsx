@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { Artwork } from "@/components/artwork";
-import { Frame, frameStyles } from "@/components/frame";
 import { VoteProblem, Voting } from "@/components/my-votes";
-import { TimeAgo } from "@/components/time-ago";
+import { Artwork } from "@/components/ui/artwork";
+import { Frame, frameStyles } from "@/components/ui/frame";
+import { TimeAgo } from "@/components/ui/time-ago";
 import { UnitChips } from "@/components/unit-chips";
 import { UnitStrip, UnitStrips } from "@/components/unit-strips";
 import { VerifiedBadge } from "@/components/verified-badge";

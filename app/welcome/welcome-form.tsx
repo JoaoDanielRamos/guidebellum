@@ -2,8 +2,8 @@
 
 import { useEffect, useState, type SubmitEvent } from "react";
 import { setUsername } from "@/app/account/actions";
-import { Button } from "@/components/button";
-import { TextField } from "@/components/text-field";
+import { Button } from "@/components/ui/button";
+import { TextField } from "@/components/ui/text-field";
 import { authClient, FAILED } from "@/lib/accounts/auth-client";
 import {
   USERNAME,

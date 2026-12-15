@@ -17,14 +17,14 @@ import { BoardPlan } from "@/components/board-plan";
 import { BoardRoster } from "@/components/board-roster";
 import { BoardStage } from "@/components/board-stage";
 import { EditingStrip, type Opened } from "@/components/editing-strip";
-import { Frame, frameStyles } from "@/components/frame";
-import { CostIcon } from "@/components/icons";
-import { RunningNumber } from "@/components/running-number";
 import {
   SaveDialog,
   SignInToSave,
   type SaveMode,
 } from "@/components/save-dialog";
+import { Frame, frameStyles } from "@/components/ui/frame";
+import { CostIcon } from "@/components/ui/icons";
+import { RunningNumber } from "@/components/ui/running-number";
 import { useSignedInHint } from "@/lib/accounts/signed-in-hint";
 import { withoutOrphans } from "@/lib/board/army-picks";
 import type {

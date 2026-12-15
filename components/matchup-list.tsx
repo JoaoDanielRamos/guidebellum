@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { Artwork } from "@/components/artwork";
-import { Fold } from "@/components/fold";
-import { Frame } from "@/components/frame";
-import { CostIcon } from "@/components/icons";
-import { Tooltip } from "@/components/tooltip";
+import { Artwork } from "@/components/ui/artwork";
+import { Fold } from "@/components/ui/fold";
+import { Frame } from "@/components/ui/frame";
+import { CostIcon } from "@/components/ui/icons";
+import { Tooltip } from "@/components/ui/tooltip";
 import type { TechMatchup, Unit } from "@/lib/game/units";
 
 // A box shows this many of its tech matchups, two rows of two on a wide

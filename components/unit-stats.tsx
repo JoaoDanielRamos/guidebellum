@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { BurstIcon, LevelUpIcon, StatIcon } from "@/components/icons";
-import { LevelStepper } from "@/components/level-stepper";
-import { RunningNumber } from "@/components/running-number";
+import { BurstIcon, LevelUpIcon, StatIcon } from "@/components/ui/icons";
+import { LevelStepper } from "@/components/ui/level-stepper";
+import { RunningNumber } from "@/components/ui/running-number";
 import { STATS } from "@/lib/game/stats";
 import { expAt } from "@/lib/game/unit-exp";
 import type { Level, UnitStats as Stats } from "@/lib/game/units";

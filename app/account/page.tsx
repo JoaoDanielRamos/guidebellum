@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
-import { Frame } from "@/components/frame";
 import { ServiceLogo } from "@/components/service-logo";
+import { Frame } from "@/components/ui/frame";
 import { VerifiedBadge } from "@/components/verified-badge";
 import {
   isService,

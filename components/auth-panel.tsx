@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Frame } from "@/components/frame";
+import { Frame } from "@/components/ui/frame";
 
 /**
  * The frame of the sign-in pages: the game's own sign-in screen on the left,

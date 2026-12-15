@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Button } from "@/components/button";
+import { Button } from "@/components/ui/button";
 import { authClient, FAILED, TOO_MANY } from "@/lib/accounts/auth-client";
 import { NOT_RECENT, SERVICE_NAMES, type Service } from "@/lib/accounts/rules";
 import { track } from "@/lib/site/analytics";

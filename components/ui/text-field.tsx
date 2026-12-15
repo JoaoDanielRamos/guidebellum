@@ -1,5 +1,5 @@
 import { useId, type ComponentProps, type ReactNode } from "react";
-import { CheckIcon } from "@/components/icons";
+import { CheckIcon } from "@/components/ui/icons";
 
 export type FieldProps = {
   label: string;

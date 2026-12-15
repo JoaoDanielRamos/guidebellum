@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, type ReactNode } from "react";
-import { Frame } from "@/components/frame";
+import { Frame } from "@/components/ui/frame";
 
 type DialogProps = {
   title: string;

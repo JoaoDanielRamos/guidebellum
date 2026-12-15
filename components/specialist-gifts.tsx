@@ -1,6 +1,6 @@
-import { Artwork } from "@/components/artwork";
 import { SquadPicture } from "@/components/squad-picture";
-import { Tooltip } from "@/components/tooltip";
+import { Artwork } from "@/components/ui/artwork";
+import { Tooltip } from "@/components/ui/tooltip";
 import type { Gift } from "@/lib/game/openings";
 
 const NAME = "font-display text-sm leading-tight text-ice";

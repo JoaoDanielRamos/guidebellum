@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState, type SubmitEvent } from "react";
-import { Button, buttonStyles } from "@/components/button";
-import { TextField } from "@/components/text-field";
+import { Button, buttonStyles } from "@/components/ui/button";
+import { TextField } from "@/components/ui/text-field";
 import { authClient, FAILED, TOO_MANY } from "@/lib/accounts/auth-client";
 import {
   LEAKED_CODE,

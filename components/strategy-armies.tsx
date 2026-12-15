@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { Artwork } from "@/components/artwork";
-import { CostIcon } from "@/components/icons";
 import { PickSquare } from "@/components/recommended-cards";
+import { Artwork } from "@/components/ui/artwork";
+import { CostIcon } from "@/components/ui/icons";
 import { buildings, catalog } from "@/lib/board/boards";
 import type { Built } from "@/lib/board/placement";
 import { centerUpgrades } from "@/lib/game/centers";

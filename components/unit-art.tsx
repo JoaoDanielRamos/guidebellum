@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { Artwork } from "@/components/artwork";
-import { frameStyles } from "@/components/frame";
+import { Artwork } from "@/components/ui/artwork";
+import { frameStyles } from "@/components/ui/frame";
 import type { Unit } from "@/lib/game/units";
 
 /**

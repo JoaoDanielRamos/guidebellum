@@ -6,13 +6,13 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
-import { Artwork } from "@/components/artwork";
 import { OptionSquare } from "@/components/board-option";
 import { BoardPicker, Opener, Price } from "@/components/board-picker";
-import { Frame } from "@/components/frame";
 import { hpTone, signed } from "@/components/hp-change";
-import { CheckIcon } from "@/components/icons";
-import { Tooltip } from "@/components/tooltip";
+import { Artwork } from "@/components/ui/artwork";
+import { Frame } from "@/components/ui/frame";
+import { CheckIcon } from "@/components/ui/icons";
+import { Tooltip } from "@/components/ui/tooltip";
 import type { PlanCard, PlanLineup, PlanSpecialist } from "@/lib/board/boards";
 import { lineupTable } from "@/lib/board/lineup-table";
 import { MOST_SPECIALISTS, type Plan } from "@/lib/board/placement";

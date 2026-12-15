@@ -1,16 +1,16 @@
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
-import { CONTROL } from "@/components/control";
-import { FilterBar } from "@/components/filter-bar";
+import { CONTROL } from "@/components/ui/control";
+import { FilterBar } from "@/components/ui/filter-bar";
 import {
   ChevronDownIcon,
   CostIcon,
   GameIcon,
   SortIcon,
   StatIcon,
-} from "@/components/icons";
-import { useFilters, type Filter } from "@/components/use-filters";
+} from "@/components/ui/icons";
+import { useFilters, type Filter } from "@/components/ui/use-filters";
 import { STATS } from "@/lib/game/stats";
 import type { Tag, UnitStats } from "@/lib/game/units";
 import { track } from "@/lib/site/analytics";

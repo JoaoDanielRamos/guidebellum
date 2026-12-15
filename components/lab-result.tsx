@@ -1,5 +1,5 @@
-import { CostIcon, StatIcon } from "@/components/icons";
-import { RunningNumber } from "@/components/running-number";
+import { CostIcon, StatIcon } from "@/components/ui/icons";
+import { RunningNumber } from "@/components/ui/running-number";
 import { getDps, type Build } from "@/lib/game/loadout";
 import { STATS, type Stat } from "@/lib/game/stats";
 import type { Unit, UnitStats } from "@/lib/game/units";

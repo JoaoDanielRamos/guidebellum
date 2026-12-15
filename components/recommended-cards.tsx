@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import { Artwork } from "@/components/artwork";
-import { Frame } from "@/components/frame";
-import { CostIcon } from "@/components/icons";
-import { Tooltip } from "@/components/tooltip";
+import { Artwork } from "@/components/ui/artwork";
+import { Frame } from "@/components/ui/frame";
+import { CostIcon } from "@/components/ui/icons";
+import { Tooltip } from "@/components/ui/tooltip";
 import { catalog } from "@/lib/board/boards";
 import { centerUpgrades } from "@/lib/game/centers";
 import { items } from "@/lib/game/items";

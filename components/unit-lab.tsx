@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Frame, frameStyles } from "@/components/frame";
-import { CostIcon, GameIcon } from "@/components/icons";
 import { LabItems } from "@/components/lab-items";
 import { LabOption } from "@/components/lab-option";
 import { LabResult } from "@/components/lab-result";
-import { LevelStepper } from "@/components/level-stepper";
-import { RunningNumber } from "@/components/running-number";
-import { SectionTab } from "@/components/section-tab";
+import { Frame, frameStyles } from "@/components/ui/frame";
+import { CostIcon, GameIcon } from "@/components/ui/icons";
+import { LevelStepper } from "@/components/ui/level-stepper";
+import { RunningNumber } from "@/components/ui/running-number";
+import { SectionTab } from "@/components/ui/section-tab";
 import type { CenterUpgrade } from "@/lib/game/centers";
 import type { Item } from "@/lib/game/items";
 import {

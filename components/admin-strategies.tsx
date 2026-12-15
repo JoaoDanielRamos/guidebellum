@@ -11,10 +11,10 @@ import {
 } from "@/app/admin/actions";
 import { SaidLine, useOwnerAction } from "@/components/admin-action";
 import { NOT_FRESH, scored } from "@/components/admin-players";
-import { Button, buttonStyles } from "@/components/button";
-import { Dialog } from "@/components/dialog";
-import { Frame } from "@/components/frame";
-import { TextField } from "@/components/text-field";
+import { Button, buttonStyles } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
+import { Frame } from "@/components/ui/frame";
+import { TextField } from "@/components/ui/text-field";
 import { VerifiedBadge } from "@/components/verified-badge";
 import type { FoundStrategy } from "@/lib/server/strategies";
 

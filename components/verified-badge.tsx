@@ -1,5 +1,5 @@
-import { frameStyles } from "@/components/frame";
-import { CheckIcon } from "@/components/icons";
+import { frameStyles } from "@/components/ui/frame";
+import { CheckIcon } from "@/components/ui/icons";
 
 const TIP = "Verified by Guidebellum";
 

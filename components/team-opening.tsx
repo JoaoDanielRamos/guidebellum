@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
-import { CONTROL } from "@/components/control";
-import { frameStyles } from "@/components/frame";
 import { HpChange, signed } from "@/components/hp-change";
 import { HpTotal } from "@/components/hp-total";
-import { RunningNumber } from "@/components/running-number";
 import { SpecialistGifts } from "@/components/specialist-gifts";
 import { SpecialistPlate } from "@/components/specialist-plate";
 import { SquadPicture } from "@/components/squad-picture";
+import { CONTROL } from "@/components/ui/control";
+import { frameStyles } from "@/components/ui/frame";
+import { RunningNumber } from "@/components/ui/running-number";
 import type { OpeningLineup, OpeningSpecialist } from "@/lib/game/openings";
 
 type SeatPanelProps = {

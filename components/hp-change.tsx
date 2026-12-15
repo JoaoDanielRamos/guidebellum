@@ -1,5 +1,5 @@
-import { GameIcon } from "@/components/icons";
-import { RunningNumber } from "@/components/running-number";
+import { GameIcon } from "@/components/ui/icons";
+import { RunningNumber } from "@/components/ui/running-number";
 
 /** The colour of a change to the HP: one for more, one for less, one for none. */
 export function hpTone(value: number): string {

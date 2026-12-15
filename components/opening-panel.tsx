@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
-import { Artwork } from "@/components/artwork";
-import { frameStyles } from "@/components/frame";
 import { HpChange, hpTone } from "@/components/hp-change";
 import { HpTotal } from "@/components/hp-total";
-import { RunningNumber } from "@/components/running-number";
 import { SpecialistGifts } from "@/components/specialist-gifts";
 import { SquadPicture } from "@/components/squad-picture";
+import { Artwork } from "@/components/ui/artwork";
+import { frameStyles } from "@/components/ui/frame";
+import { RunningNumber } from "@/components/ui/running-number";
 import type {
   Mode,
   OpeningLineup,

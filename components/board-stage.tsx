@@ -7,8 +7,8 @@ import {
   type CSSProperties,
   type PointerEvent,
 } from "react";
-import { ChevronDownIcon } from "@/components/icons";
-import { RunningNumber } from "@/components/running-number";
+import { ChevronDownIcon } from "@/components/ui/icons";
+import { RunningNumber } from "@/components/ui/running-number";
 import type { Area, BoardUnit, Seat, Square, Tower } from "@/lib/board/boards";
 import {
   contains,

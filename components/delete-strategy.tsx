@@ -3,8 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { deleteStrategy } from "@/app/strategies/actions";
-import { Button } from "@/components/button";
-import { Dialog } from "@/components/dialog";
+import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
 import { FAILED } from "@/lib/accounts/auth-client";
 import { track } from "@/lib/site/analytics";
 

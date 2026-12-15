@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useId, useState, type ReactNode, type SubmitEvent } from "react";
-import { Button, buttonStyles } from "@/components/button";
-import { Frame, frameStyles } from "@/components/frame";
-import { TextArea } from "@/components/text-area";
-import { TextField } from "@/components/text-field";
+import { Button, buttonStyles } from "@/components/ui/button";
+import { Frame, frameStyles } from "@/components/ui/frame";
+import { TextArea } from "@/components/ui/text-area";
+import { TextField } from "@/components/ui/text-field";
 import { authClient, FAILED } from "@/lib/accounts/auth-client";
 import { maskEmail, withNext } from "@/lib/accounts/rules";
 import { useSignedInHint } from "@/lib/accounts/signed-in-hint";

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSelectedLayoutSegment } from "next/navigation";
-import { frameStyles } from "@/components/frame";
+import { frameStyles } from "@/components/ui/frame";
 
 type NavLink = {
   href: string;

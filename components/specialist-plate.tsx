@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Artwork } from "@/components/artwork";
+import { Artwork } from "@/components/ui/artwork";
 import type { OpeningSpecialist } from "@/lib/game/openings";
 
 type SpecialistPlateProps = {

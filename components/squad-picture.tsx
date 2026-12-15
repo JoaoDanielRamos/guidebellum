@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Artwork } from "@/components/artwork";
-import { Tooltip } from "@/components/tooltip";
+import { Artwork } from "@/components/ui/artwork";
+import { Tooltip } from "@/components/ui/tooltip";
 import type { Squad } from "@/lib/game/openings";
 
 const SIZES = {

@@ -1,5 +1,5 @@
-import { GameIcon } from "@/components/icons";
-import { Tooltip } from "@/components/tooltip";
+import { GameIcon } from "@/components/ui/icons";
+import { Tooltip } from "@/components/ui/tooltip";
 import type { UnitTag } from "@/lib/game/units";
 
 export function UnitTags({ tags }: { tags: UnitTag[] }) {

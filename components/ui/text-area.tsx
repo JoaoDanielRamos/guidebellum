@@ -5,7 +5,7 @@ import {
   fieldBorder,
   FieldFrame,
   type FieldProps,
-} from "@/components/text-field";
+} from "@/components/ui/text-field";
 
 type TextAreaProps = FieldProps & Omit<ComponentProps<"textarea">, "name">;
 

@@ -8,11 +8,11 @@ import {
   updateStrategy,
   updateStrategyWords,
 } from "@/app/strategies/actions";
-import { Artwork } from "@/components/artwork";
-import { Button, buttonStyles } from "@/components/button";
-import { Dialog } from "@/components/dialog";
-import { TextArea } from "@/components/text-area";
-import { TextField } from "@/components/text-field";
+import { Artwork } from "@/components/ui/artwork";
+import { Button, buttonStyles } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
+import { TextArea } from "@/components/ui/text-area";
+import { TextField } from "@/components/ui/text-field";
 import { FAILED } from "@/lib/accounts/auth-client";
 import { withNext } from "@/lib/accounts/rules";
 import type { PlanSpecialist } from "@/lib/board/boards";

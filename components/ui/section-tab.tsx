@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { frameStyles } from "@/components/frame";
+import { frameStyles } from "@/components/ui/frame";
 
 /** Section heading styled as the game's active tab sitting on a rule. */
 export function SectionTab({ children }: { children: ReactNode }) {

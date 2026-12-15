@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { Artwork } from "@/components/artwork";
+import { Artwork } from "@/components/ui/artwork";
 import type { BoardUnit } from "@/lib/board/boards";
 
 type BoardRosterProps = {

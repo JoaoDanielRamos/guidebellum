@@ -2,17 +2,17 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Button, buttonStyles } from "@/components/button";
 import { DeleteStrategy } from "@/components/delete-strategy";
-import { Frame } from "@/components/frame";
-import { ChevronDownIcon } from "@/components/icons";
 import { useStand, Voting } from "@/components/my-votes";
+import { SaveDialog, type SavedBoard } from "@/components/save-dialog";
+import { Button, buttonStyles } from "@/components/ui/button";
+import { Frame } from "@/components/ui/frame";
+import { ChevronDownIcon } from "@/components/ui/icons";
 import {
   MENU_ITEM,
   MENU_PANEL,
   usePopoverMenu,
-} from "@/components/popover-menu";
-import { SaveDialog, type SavedBoard } from "@/components/save-dialog";
+} from "@/components/ui/popover-menu";
 import { withNext } from "@/lib/accounts/rules";
 import { boardAddress } from "@/lib/board/code";
 import type { Plan } from "@/lib/board/placement";

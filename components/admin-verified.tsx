@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { setVerified } from "@/app/admin/actions";
 import { SaidLine, useOwnerAction } from "@/components/admin-action";
-import { Button } from "@/components/button";
-import { Frame } from "@/components/frame";
+import { Button } from "@/components/ui/button";
+import { Frame } from "@/components/ui/frame";
 import { VerifiedBadge } from "@/components/verified-badge";
 import type { VerifiedPlayer } from "@/lib/server/users";
 

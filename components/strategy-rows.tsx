@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { Button } from "@/components/button";
-import { Frame } from "@/components/frame";
 import { MyVotes } from "@/components/my-votes";
 import { StrategyRow } from "@/components/strategy-row";
+import { Button } from "@/components/ui/button";
+import { Frame } from "@/components/ui/frame";
 import type { ListAnswer, RowArt } from "@/lib/strategies/list";
 
 /** How many rows have their pictures fetched at once: the ones seen first. */

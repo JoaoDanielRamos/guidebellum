@@ -4,13 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { isOwnerNow } from "@/app/account/actions";
-import { Frame, frameStyles } from "@/components/frame";
-import { ChevronDownIcon } from "@/components/icons";
+import { Frame, frameStyles } from "@/components/ui/frame";
+import { ChevronDownIcon } from "@/components/ui/icons";
 import {
   MENU_ITEM as ITEM,
   MENU_PANEL,
   usePopoverMenu,
-} from "@/components/popover-menu";
+} from "@/components/ui/popover-menu";
 import { VerifiedBadge } from "@/components/verified-badge";
 import { authClient } from "@/lib/accounts/auth-client";
 import { withNext } from "@/lib/accounts/rules";

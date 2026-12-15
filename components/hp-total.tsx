@@ -1,5 +1,5 @@
-import { GameIcon } from "@/components/icons";
-import { RunningNumber } from "@/components/running-number";
+import { GameIcon } from "@/components/ui/icons";
+import { RunningNumber } from "@/components/ui/running-number";
 
 type HpTotalProps = {
   /** What the number is, in the game's words: "Initial HP". */

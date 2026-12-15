@@ -1,8 +1,8 @@
 import { memo, type PointerEvent } from "react";
-import { frameStyles } from "@/components/frame";
 import { HpChange } from "@/components/hp-change";
 import { SpecialistPlate } from "@/components/specialist-plate";
 import { SquadPicture } from "@/components/squad-picture";
+import { frameStyles } from "@/components/ui/frame";
 import type { OpeningLineup, OpeningSpecialist } from "@/lib/game/openings";
 
 type TileProps = {

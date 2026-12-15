@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { CONTROL } from "@/components/control";
-import { CheckIcon, ChevronDownIcon } from "@/components/icons";
+import { CONTROL } from "@/components/ui/control";
+import { CheckIcon, ChevronDownIcon } from "@/components/ui/icons";
 
 export type FilterOption = {
   id: string;

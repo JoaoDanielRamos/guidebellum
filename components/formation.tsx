@@ -1,4 +1,4 @@
-import { Artwork } from "@/components/artwork";
+import { Artwork } from "@/components/ui/artwork";
 import type { Unit } from "@/lib/game/units";
 
 type FormationProps = {

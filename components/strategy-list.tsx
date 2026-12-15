@@ -3,15 +3,15 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useId } from "react";
-import { CONTROL } from "@/components/control";
-import { frameStyles } from "@/components/frame";
-import { CheckIcon, ChevronDownIcon } from "@/components/icons";
 import {
   Notice,
   StrategyRows,
   useStrategyRows,
   WaitingRows,
 } from "@/components/strategy-rows";
+import { CONTROL } from "@/components/ui/control";
+import { frameStyles } from "@/components/ui/frame";
+import { CheckIcon, ChevronDownIcon } from "@/components/ui/icons";
 import { track } from "@/lib/site/analytics";
 import type { RowArt } from "@/lib/strategies/list";
 import {

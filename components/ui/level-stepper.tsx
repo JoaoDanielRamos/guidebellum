@@ -1,6 +1,6 @@
 import Image from "next/image";
-import { MinusIcon, PlusIcon } from "@/components/icons";
-import { StepButton } from "@/components/step-button";
+import { MinusIcon, PlusIcon } from "@/components/ui/icons";
+import { StepButton } from "@/components/ui/step-button";
 
 type LevelStepperProps = {
   level: number;

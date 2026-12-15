@@ -3,9 +3,6 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useId, type ReactNode } from "react";
-import { buttonStyles } from "@/components/button";
-import { CONTROL } from "@/components/control";
-import { ChevronDownIcon } from "@/components/icons";
 import { NewStrategy } from "@/components/strategy-list";
 import {
   Notice,
@@ -13,6 +10,9 @@ import {
   useStrategyRows,
   WaitingRows,
 } from "@/components/strategy-rows";
+import { buttonStyles } from "@/components/ui/button";
+import { CONTROL } from "@/components/ui/control";
+import { ChevronDownIcon } from "@/components/ui/icons";
 import { VerifiedBadge } from "@/components/verified-badge";
 import { authClient } from "@/lib/accounts/auth-client";
 import { useSignedInHint } from "@/lib/accounts/signed-in-hint";

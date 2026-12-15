@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import { frameStyles } from "@/components/frame";
-import { SoundOffIcon, SoundOnIcon } from "@/components/icons";
+import { frameStyles } from "@/components/ui/frame";
+import { SoundOffIcon, SoundOnIcon } from "@/components/ui/icons";
 import { track } from "@/lib/site/analytics";
 import {
   listenForControls,

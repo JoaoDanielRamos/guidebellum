@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Frame } from "@/components/frame";
+import { Frame } from "@/components/ui/frame";
 import { GAME } from "@/lib/site/links";
 
 const MANUAL = [

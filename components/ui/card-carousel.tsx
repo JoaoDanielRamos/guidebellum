@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Swiper from "swiper";
 import { A11y, FreeMode, Mousewheel } from "swiper/modules";
-import { ChevronDownIcon } from "@/components/icons";
-import { StepButton } from "@/components/step-button";
 import "swiper/css";
 import "swiper/css/free-mode";
+import { ChevronDownIcon } from "@/components/ui/icons";
+import { StepButton } from "@/components/ui/step-button";
 
 type Slide = {
   id: string;

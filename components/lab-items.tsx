@@ -1,6 +1,6 @@
-import { Artwork } from "@/components/artwork";
-import { CostIcon } from "@/components/icons";
-import { Tooltip } from "@/components/tooltip";
+import { Artwork } from "@/components/ui/artwork";
+import { CostIcon } from "@/components/ui/icons";
+import { Tooltip } from "@/components/ui/tooltip";
 import type { Item } from "@/lib/game/items";
 
 type LabItemsProps = {

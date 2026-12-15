@@ -1,5 +1,5 @@
-import { VoteIcon } from "@/components/icons";
-import { RunningNumber } from "@/components/running-number";
+import { VoteIcon } from "@/components/ui/icons";
+import { RunningNumber } from "@/components/ui/running-number";
 import type { Vote } from "@/lib/strategies/rules";
 
 type VoteControlProps = {

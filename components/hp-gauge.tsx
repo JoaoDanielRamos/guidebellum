@@ -1,4 +1,4 @@
-import { RunningNumber } from "@/components/running-number";
+import { RunningNumber } from "@/components/ui/running-number";
 
 type HpGaugeProps = {
   /** The lowest and the highest HP a start can come to. */

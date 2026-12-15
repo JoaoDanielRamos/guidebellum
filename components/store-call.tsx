@@ -1,7 +1,7 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { frameStyles } from "@/components/frame";
 import { EpicGamesLogo, SteamLogo } from "@/components/store-logos";
+import { frameStyles } from "@/components/ui/frame";
 import { GAME } from "@/lib/site/links";
 
 type StorePlateProps = {

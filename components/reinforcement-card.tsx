@@ -1,6 +1,6 @@
 import Image from "next/image";
-import { Artwork } from "@/components/artwork";
-import { CostIcon } from "@/components/icons";
+import { Artwork } from "@/components/ui/artwork";
+import { CostIcon } from "@/components/ui/icons";
 import type { Upgrade, UpgradeCategory } from "@/lib/game/upgrades";
 
 /*

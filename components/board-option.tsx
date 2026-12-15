@@ -1,7 +1,7 @@
 import { useId } from "react";
-import { Artwork } from "@/components/artwork";
-import { CheckIcon, GameIcon } from "@/components/icons";
-import { Tooltip } from "@/components/tooltip";
+import { Artwork } from "@/components/ui/artwork";
+import { CheckIcon, GameIcon } from "@/components/ui/icons";
+import { Tooltip } from "@/components/ui/tooltip";
 import type { Side } from "@/lib/board/placement";
 
 const ART = {

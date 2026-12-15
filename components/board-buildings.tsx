@@ -1,6 +1,6 @@
 import { BoardOption } from "@/components/board-option";
-import { SwapIcon } from "@/components/icons";
-import { StepButton } from "@/components/step-button";
+import { SwapIcon } from "@/components/ui/icons";
+import { StepButton } from "@/components/ui/step-button";
 import type { Building } from "@/lib/board/boards";
 import type { Built, Side } from "@/lib/board/placement";
 

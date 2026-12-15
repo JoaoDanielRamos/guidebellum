@@ -1,7 +1,7 @@
-import { Artwork } from "@/components/artwork";
-import { CheckIcon, CostIcon, MinusIcon, PlusIcon } from "@/components/icons";
-import { RunningNumber } from "@/components/running-number";
-import { StepButton } from "@/components/step-button";
+import { Artwork } from "@/components/ui/artwork";
+import { CheckIcon, CostIcon, MinusIcon, PlusIcon } from "@/components/ui/icons";
+import { RunningNumber } from "@/components/ui/running-number";
+import { StepButton } from "@/components/ui/step-button";
 
 const ART = {
   /** A tech icon on the game's steel square. */

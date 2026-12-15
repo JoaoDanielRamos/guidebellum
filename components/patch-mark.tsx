@@ -1,7 +1,11 @@
 import type { ReactNode } from "react";
-import { frameStyles } from "@/components/frame";
-import { ChevronDownIcon, ChevronsIcon, UpDownIcon } from "@/components/icons";
-import { Tooltip } from "@/components/tooltip";
+import { frameStyles } from "@/components/ui/frame";
+import {
+  ChevronDownIcon,
+  ChevronsIcon,
+  UpDownIcon,
+} from "@/components/ui/icons";
+import { Tooltip } from "@/components/ui/tooltip";
 import {
   patch,
   type PatchChange,

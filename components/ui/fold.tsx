@@ -1,7 +1,7 @@
 "use client";
 
 import { Children, useId, useState, type ReactNode } from "react";
-import { ChevronDownIcon } from "@/components/icons";
+import { ChevronDownIcon } from "@/components/ui/icons";
 
 // A list this little over its limit is shown whole: folding it would hide one
 // or two items to save a line at most.

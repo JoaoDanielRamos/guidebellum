@@ -10,10 +10,10 @@ import {
   setVerified,
 } from "@/app/admin/actions";
 import { SaidLine, useOwnerAction } from "@/components/admin-action";
-import { Button, buttonStyles } from "@/components/button";
-import { Dialog } from "@/components/dialog";
-import { Frame } from "@/components/frame";
-import { TextField } from "@/components/text-field";
+import { Button, buttonStyles } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
+import { Frame } from "@/components/ui/frame";
+import { TextField } from "@/components/ui/text-field";
 import { VerifiedBadge } from "@/components/verified-badge";
 import type { FoundPlayer } from "@/lib/server/users";
 
