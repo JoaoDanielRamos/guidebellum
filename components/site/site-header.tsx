@@ -6,8 +6,8 @@ import {
   SignInLink,
 } from "@/components/accounts/account-corner";
 import { ConfirmStrip } from "@/components/accounts/confirm-strip";
-import { SiteNav, SiteNavFallback } from "@/components/site-nav";
-import { SoundToggle } from "@/components/sound-toggle";
+import { SiteNav, SiteNavFallback } from "@/components/site/site-nav";
+import { SoundToggle } from "@/components/site/sound-toggle";
 import { UnitStrip, UnitStrips } from "@/components/units/unit-strips";
 import { units } from "@/lib/game/units";
 

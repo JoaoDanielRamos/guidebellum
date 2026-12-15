@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { JsonLd } from "@/components/json-ld";
 import { LabUnitPicker } from "@/components/lab/lab-unit-picker";
 import { UnitLab } from "@/components/lab/unit-lab";
+import { JsonLd } from "@/components/site/json-ld";
 import { getCenterUpgrades } from "@/lib/game/centers";
 import { getUnitItems } from "@/lib/game/items";
 import { getUnitSpecialists } from "@/lib/game/openings";

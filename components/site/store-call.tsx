@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { EpicGamesLogo, SteamLogo } from "@/components/store-logos";
+import { EpicGamesLogo, SteamLogo } from "@/components/site/store-logos";
 import { frameStyles } from "@/components/ui/frame";
 import { GAME } from "@/lib/site/links";
 

@@ -1,4 +1,4 @@
-import { JsonLd } from "@/components/json-ld";
+import { JsonLd } from "@/components/site/json-ld";
 import { UnitCard } from "@/components/units/unit-card";
 import { UnitGrid } from "@/components/units/unit-grid";
 import { tags, units } from "@/lib/game/units";

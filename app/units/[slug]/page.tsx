@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { JsonLd } from "@/components/json-ld";
+import { JsonLd } from "@/components/site/json-ld";
 import { UnitProfile } from "@/components/units/unit-profile";
 import { getUnit, units } from "@/lib/game/units";
 import { breadcrumbs } from "@/lib/site/site";
