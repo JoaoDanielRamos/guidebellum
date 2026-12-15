@@ -10,7 +10,7 @@ import {
   partsOf,
   type PartsData,
   type StrategyParts,
-} from "@/lib/strategy-parts";
+} from "@/lib/strategies/parts";
 
 /** What the game has, as a strategy's parts are read against it. */
 const data: PartsData = {

@@ -2,14 +2,14 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import type { Board, BoardUnit, Seat } from "./board/boards.ts";
+import type { Board, BoardUnit, Seat } from "../board/boards.ts";
 import {
   NO_ARMIES,
   NO_PLAN,
   STARTING,
   type Layout,
   type Squad,
-} from "./board/placement.ts";
+} from "../board/placement.ts";
 import {
   isEnemyUntouched,
   missingParts,
@@ -17,11 +17,11 @@ import {
   supplyOf,
   type PartsData,
   rowPartsOf,
-} from "./strategy-parts.ts";
+} from "./parts.ts";
 
 // A real seat, for its grounds. Everything set down on it here is made up.
 const boards: Board[] = JSON.parse(
-  readFileSync(new URL("../data/boards.json", import.meta.url), "utf8"),
+  readFileSync(new URL("../../data/boards.json", import.meta.url), "utf8"),
 ).boards;
 const board = boards[0];
 const seat = board.seats[0];

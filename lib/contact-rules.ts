@@ -1,4 +1,4 @@
-import { cleanDescription, lengthOf } from "./strategy-rules.ts";
+import { cleanDescription, lengthOf } from "./strategies/rules.ts";
 
 /** What a message to the site is about: the Verified badge, or anything else. */
 export const TOPICS = ["verified", "other"] as const;

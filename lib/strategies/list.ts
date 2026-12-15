@@ -1,5 +1,5 @@
-import type { Player, StrategySummary } from "./server/strategies.ts";
-import type { RowParts } from "./strategy-parts.ts";
+import type { Player, StrategySummary } from "../server/strategies.ts";
+import type { RowParts } from "./parts.ts";
 
 /**
  * A strategy as a list is handed it: a row's words, what the row draws of

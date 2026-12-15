@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 
 import { sql } from "drizzle-orm";
 
-import type { Limit } from "../strategy-rules.ts";
+import type { Limit } from "../strategies/rules.ts";
 import type { Database } from "./db/index.ts";
 import { rateLimits } from "./db/schema.ts";
 

@@ -5,10 +5,10 @@ import { db } from "@/lib/server/db";
 import { KEPT, NOT_KEPT } from "@/lib/server/kept";
 import { failed } from "@/lib/server/log";
 import { getPlayer, listStrategies } from "@/lib/server/strategies";
-import { strategyPartsOf } from "@/lib/strategy-data";
-import type { ListAnswer } from "@/lib/strategy-list";
-import { rowPartsOf } from "@/lib/strategy-parts";
-import { readListQuery } from "@/lib/strategy-rules";
+import { strategyPartsOf } from "@/lib/strategies/data";
+import type { ListAnswer } from "@/lib/strategies/list";
+import { rowPartsOf } from "@/lib/strategies/parts";
+import { readListQuery } from "@/lib/strategies/rules";
 
 /** A board that cannot be read shows nothing of itself in its row. */
 const NO_PARTS = { units: [], specialists: [] };

@@ -7,7 +7,7 @@ import type { Built } from "@/lib/board/placement";
 import { centerUpgrades } from "@/lib/game/centers";
 import { items } from "@/lib/game/items";
 import { upgrades } from "@/lib/game/upgrades";
-import type { StrategyParts, UnitLine } from "@/lib/strategy-parts";
+import type { StrategyParts, UnitLine } from "@/lib/strategies/parts";
 
 const LABEL = "font-display text-xs tracking-[0.12em] uppercase";
 

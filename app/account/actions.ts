@@ -19,15 +19,15 @@ import {
   usernameProblem,
   type Service,
 } from "@/lib/account-rules";
-import { strategyTag } from "@/lib/cache-tags";
+import { isOwner } from "@/lib/owner-rule";
 import { auth } from "@/lib/server/auth";
 import { db } from "@/lib/server/db";
 import { accounts } from "@/lib/server/db/schema";
 import { accountDeleted, sendEmail } from "@/lib/server/email";
-import { isOwner } from "@/lib/owner-rule";
 import { passwordLeaked } from "@/lib/server/password-check";
 import { currentUser } from "@/lib/server/session";
 import { claimUsername, removeUser, renameUser } from "@/lib/server/users";
+import { strategyTag } from "@/lib/strategies/cache-tags";
 
 type Refused = { error: string };
 

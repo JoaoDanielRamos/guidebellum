@@ -24,7 +24,7 @@ import {
   DESCRIPTION_MAX,
   lengthOf,
   TITLE,
-} from "@/lib/strategy-rules";
+} from "@/lib/strategies/rules";
 
 /** A strategy's title and description, as they stand in the form. */
 type Typed = { title: string; description: string };

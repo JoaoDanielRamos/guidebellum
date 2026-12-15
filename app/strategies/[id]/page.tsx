@@ -17,13 +17,13 @@ import { VerifiedBadge } from "@/components/verified-badge";
 import { buildings, catalog, planLineups } from "@/lib/board/boards";
 import { sideOf, squadKey, standing } from "@/lib/board/placement";
 import { pictureAddress } from "@/lib/board/preview";
-import { strategyTag } from "@/lib/cache-tags";
 import { items } from "@/lib/game/items";
 import { db } from "@/lib/server/db";
 import { getStrategyPage, type Author } from "@/lib/server/strategies";
 import { SHARED } from "@/lib/site";
-import { strategyPartsOf } from "@/lib/strategy-data";
-import { isStrategyId } from "@/lib/strategy-rules";
+import { strategyTag } from "@/lib/strategies/cache-tags";
+import { strategyPartsOf } from "@/lib/strategies/data";
+import { isStrategyId } from "@/lib/strategies/rules";
 
 type Props = PageProps<"/strategies/[id]">;
 

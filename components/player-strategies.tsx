@@ -16,8 +16,8 @@ import {
 import { VerifiedBadge } from "@/components/verified-badge";
 import { authClient } from "@/lib/auth-client";
 import { useSignedInHint } from "@/lib/signed-in-hint";
-import type { RowArt } from "@/lib/strategy-list";
-import { listQueryString } from "@/lib/strategy-rules";
+import type { RowArt } from "@/lib/strategies/list";
+import { listQueryString } from "@/lib/strategies/rules";
 
 /** The month an account was made in, as its page says it. */
 const MONTH = new Intl.DateTimeFormat("en-US", {

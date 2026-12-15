@@ -2,7 +2,7 @@ import { boards } from "@/lib/board/boards";
 import { THUMB } from "@/lib/board/preview";
 import { specialists } from "@/lib/game/openings";
 import { units } from "@/lib/game/units";
-import type { RowArt } from "@/lib/strategy-list";
+import type { RowArt } from "@/lib/strategies/list";
 
 /**
  * The names and pictures the rows of a list draw. A page hands this to its

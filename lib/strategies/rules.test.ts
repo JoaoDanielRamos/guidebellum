@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { packLayout, unpackLayout, type CodeTables } from "./board/code.ts";
-import { EVERY_PART } from "./board/every-part.ts";
+import { packLayout, unpackLayout, type CodeTables } from "../board/code.ts";
+import { EVERY_PART } from "../board/every-part.ts";
 import {
   canTakePart,
   checkWords,
@@ -24,10 +24,10 @@ import {
   readListQuery,
   strategyIdIn,
   TITLE,
-} from "./strategy-rules.ts";
+} from "./rules.ts";
 
 const tables: CodeTables = JSON.parse(
-  readFileSync(new URL("../data/board-codes.json", import.meta.url), "utf8"),
+  readFileSync(new URL("../../data/board-codes.json", import.meta.url), "utf8"),
 );
 
 test("the limits are the ones the design names", () => {

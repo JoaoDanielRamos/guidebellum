@@ -18,8 +18,8 @@ import { track } from "@/lib/analytics";
 import { FAILED } from "@/lib/auth-client";
 import type { Stand } from "@/lib/server/votes";
 import { useSignedInHint } from "@/lib/signed-in-hint";
-import { MY_VOTES_MAX, type Vote } from "@/lib/strategy-rules";
-import { keepScore, keptScores } from "@/lib/voted-scores";
+import { MY_VOTES_MAX, type Vote } from "@/lib/strategies/rules";
+import { keepScore, keptScores } from "@/lib/strategies/voted-scores";
 
 const OWN = "You cannot vote on your own strategy";
 

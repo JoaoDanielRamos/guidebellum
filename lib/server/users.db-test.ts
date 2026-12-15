@@ -3,7 +3,7 @@ import { after, beforeEach, describe, it } from "node:test";
 
 import { eq, sql } from "drizzle-orm";
 
-import { EDIT_LIMIT, VOTE_LIMIT } from "../strategy-rules.ts";
+import { EDIT_LIMIT, VOTE_LIMIT } from "../strategies/rules.ts";
 import {
   accounts,
   rateLimits,

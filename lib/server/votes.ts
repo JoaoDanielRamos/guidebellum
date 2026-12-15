@@ -2,7 +2,7 @@ import "server-only";
 
 import { sql } from "drizzle-orm";
 
-import type { Vote } from "../strategy-rules.ts";
+import type { Vote } from "../strategies/rules.ts";
 import type { Database } from "./db/index.ts";
 
 /** How a player stands to a strategy they voted on, or that is their own. */

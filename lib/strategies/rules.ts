@@ -13,7 +13,7 @@ import {
   packLayout,
   unpackLayout,
   type CodeTables,
-} from "./board/code.ts";
+} from "../board/code.ts";
 
 export const TITLE = { min: 3, max: 80 };
 

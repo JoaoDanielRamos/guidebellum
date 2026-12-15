@@ -1,6 +1,6 @@
 import { VoteIcon } from "@/components/icons";
 import { RunningNumber } from "@/components/running-number";
-import type { Vote } from "@/lib/strategy-rules";
+import type { Vote } from "@/lib/strategies/rules";
 
 type VoteControlProps = {
   /** The strategy's score, or nothing while it is not known yet. */

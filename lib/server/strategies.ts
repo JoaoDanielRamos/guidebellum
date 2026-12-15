@@ -14,7 +14,7 @@ import {
   newId,
   readBoard,
   type ListQuery,
-} from "../strategy-rules.ts";
+} from "../strategies/rules.ts";
 import type { Database } from "./db/index.ts";
 
 /** A player as a page shows them beside a strategy. */

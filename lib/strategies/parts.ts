@@ -1,5 +1,5 @@
 import type { BoardUnit, Seat } from "@/lib/board/boards";
-import type { Part } from "./board/every-part.ts";
+import type { Part } from "../board/every-part.ts";
 import {
   isStarting,
   sideOf,
@@ -7,7 +7,7 @@ import {
   type Layout,
   type Side,
   type Squad,
-} from "./board/placement.ts";
+} from "../board/placement.ts";
 
 /** One unit of an army: its squads counted, and what all of them share. */
 export type UnitLine = {

@@ -16,7 +16,7 @@ import { TimeAgo } from "@/components/time-ago";
 import { VerifiedBadge } from "@/components/verified-badge";
 import { MESSAGE_MAX, type Topic } from "@/lib/contact-rules";
 import type { ListedMessage } from "@/lib/server/messages";
-import { lengthOf } from "@/lib/strategy-rules";
+import { lengthOf } from "@/lib/strategies/rules";
 
 const TOPICS: Record<Topic, string> = {
   verified: "Verified badge",

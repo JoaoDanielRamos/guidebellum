@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { StrategyList, StrategyListWaiting } from "@/components/strategy-list";
 import { patch } from "@/lib/game/patch";
-import { boardNames, rowArt } from "@/lib/row-art";
+import { boardNames, rowArt } from "@/lib/strategies/row-art";
 
 export const metadata: Metadata = {
   title: "Mechabellum Strategies",

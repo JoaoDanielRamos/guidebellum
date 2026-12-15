@@ -13,12 +13,12 @@ import {
   WaitingRows,
 } from "@/components/strategy-rows";
 import { track } from "@/lib/analytics";
-import type { RowArt } from "@/lib/strategy-list";
+import type { RowArt } from "@/lib/strategies/list";
 import {
   listQueryString,
   readListQuery,
   type ListQuery,
-} from "@/lib/strategy-rules";
+} from "@/lib/strategies/rules";
 
 const PILL =
   "px-4 py-1.5 font-display text-sm uppercase transition duration-150 hover:brightness-125";

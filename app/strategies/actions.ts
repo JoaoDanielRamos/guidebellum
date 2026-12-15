@@ -2,7 +2,6 @@
 
 import { updateTag } from "next/cache";
 import { tables } from "@/lib/board/tables";
-import { strategyTag } from "@/lib/cache-tags";
 import { patch } from "@/lib/game/patch";
 import { db } from "@/lib/server/db";
 import { limitKey, withinLimit } from "@/lib/server/limits";
@@ -19,6 +18,7 @@ import {
   type Author,
 } from "@/lib/server/strategies";
 import { castVote, votesOf, type Stand } from "@/lib/server/votes";
+import { strategyTag } from "@/lib/strategies/cache-tags";
 import {
   canTakePart,
   checkWords,
@@ -31,7 +31,7 @@ import {
   TOO_FAST,
   VOTE_LIMIT,
   type Vote,
-} from "@/lib/strategy-rules";
+} from "@/lib/strategies/rules";
 
 /** Why an action did nothing, and which of the form's fields it is about. */
 type Refused = { error: string; field?: "title" | "description" };

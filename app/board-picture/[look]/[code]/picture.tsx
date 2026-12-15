@@ -23,7 +23,7 @@ import {
   type Standing,
 } from "@/lib/board/placement";
 import { THUMB, type Preview } from "@/lib/board/preview";
-import { isEnemyUntouched } from "@/lib/strategy-parts";
+import { isEnemyUntouched } from "@/lib/strategies/parts";
 import { picture } from "./files";
 
 // The drawing is made by a library that reads inline styles and no classes,

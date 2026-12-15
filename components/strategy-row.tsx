@@ -6,7 +6,7 @@ import { TimeAgo } from "@/components/time-ago";
 import { UnitChips } from "@/components/unit-chips";
 import { UnitStrip, UnitStrips } from "@/components/unit-strips";
 import { VerifiedBadge } from "@/components/verified-badge";
-import type { ListedStrategy, RowArt } from "@/lib/strategy-list";
+import type { ListedStrategy, RowArt } from "@/lib/strategies/list";
 
 /** How many of a strategy's units stand behind its row as slices of their art. */
 const STRIPS = 3;

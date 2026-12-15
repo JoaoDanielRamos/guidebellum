@@ -7,7 +7,7 @@ import { catalog } from "@/lib/board/boards";
 import { centerUpgrades } from "@/lib/game/centers";
 import { items } from "@/lib/game/items";
 import { upgrades } from "@/lib/game/upgrades";
-import type { StrategyParts } from "@/lib/strategy-parts";
+import type { StrategyParts } from "@/lib/strategies/parts";
 
 /** How a small picture sits in its square: the ground under it, and how it fills it. */
 const ART = {

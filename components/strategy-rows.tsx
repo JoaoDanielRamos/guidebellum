@@ -5,7 +5,7 @@ import { Button } from "@/components/button";
 import { Frame } from "@/components/frame";
 import { MyVotes } from "@/components/my-votes";
 import { StrategyRow } from "@/components/strategy-row";
-import type { ListAnswer, RowArt } from "@/lib/strategy-list";
+import type { ListAnswer, RowArt } from "@/lib/strategies/list";
 
 /** How many rows have their pictures fetched at once: the ones seen first. */
 const FIRST_ROWS = 4;

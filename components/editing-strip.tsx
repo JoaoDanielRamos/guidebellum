@@ -9,7 +9,7 @@ import { DeleteStrategy } from "@/components/delete-strategy";
 import { Frame } from "@/components/frame";
 import { VerifiedBadge } from "@/components/verified-badge";
 import { track } from "@/lib/analytics";
-import { isStrategyId, NO_SQUADS } from "@/lib/strategy-rules";
+import { isStrategyId, NO_SQUADS } from "@/lib/strategies/rules";
 
 /**
  * The strategy a board was opened from, as the server last said of it: its

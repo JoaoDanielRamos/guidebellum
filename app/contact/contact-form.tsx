@@ -12,7 +12,7 @@ import { track } from "@/lib/analytics";
 import { authClient, FAILED } from "@/lib/auth-client";
 import { MESSAGE_MAX, type Topic } from "@/lib/contact-rules";
 import { useSignedInHint } from "@/lib/signed-in-hint";
-import { lengthOf } from "@/lib/strategy-rules";
+import { lengthOf } from "@/lib/strategies/rules";
 import { sendContactMessage } from "./actions";
 
 const CHOICES: [Topic, string][] = [

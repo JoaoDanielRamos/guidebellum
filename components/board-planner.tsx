@@ -74,8 +74,8 @@ import {
 } from "@/lib/board/saved-layout";
 import type { Level } from "@/lib/game/units";
 import { useSignedInHint } from "@/lib/signed-in-hint";
-import { supplyOf } from "@/lib/strategy-parts";
-import { isStrategyId, NO_SQUADS } from "@/lib/strategy-rules";
+import { supplyOf } from "@/lib/strategies/parts";
+import { isStrategyId, NO_SQUADS } from "@/lib/strategies/rules";
 
 /** How many changes can be taken back. */
 const UNDO_STEPS = 50;

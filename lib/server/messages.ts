@@ -9,7 +9,7 @@ import {
   SIGNED_OUT_HOURLY,
   type Topic,
 } from "../contact-rules.ts";
-import { newId } from "../strategy-rules.ts";
+import { newId } from "../strategies/rules.ts";
 import type { Database } from "./db/index.ts";
 
 /** A database, or a transaction on one. */
