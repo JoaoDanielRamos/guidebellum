@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { FormProblem } from "@/components/ui/form-problem";
 import { TextField } from "@/components/ui/text-field";
 import { authClient } from "@/lib/accounts/auth-client";
+import { EMAILS_ASKED_OUT, RESET_LINK } from "@/lib/accounts/rules";
 import { FAILED } from "@/lib/site/refused";
 
 export function ForgotPasswordForm() {
@@ -29,7 +30,7 @@ export function ForgotPasswordForm() {
       // The same answer whether or not the email has an account. Only a
       // limit on asking, or no answer at all, says something else.
       if (error?.status === 429) {
-        setProblem("That's enough for now. Try again in an hour.");
+        setProblem(EMAILS_ASKED_OUT);
       } else if (error && error.status >= 500) {
         setProblem(FAILED);
       } else {
@@ -49,7 +50,7 @@ export function ForgotPasswordForm() {
           If that email has an account, a link is on its way.
         </p>
         <p className="mt-3 text-lg text-text-dim">
-          It works for an hour, and only once.
+          It works for {RESET_LINK.words}, and only once.
         </p>
         <p className="mt-6">
           <Link

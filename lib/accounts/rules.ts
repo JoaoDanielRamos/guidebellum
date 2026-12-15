@@ -47,12 +47,33 @@ export const USERNAME = { min: 3, max: 20, pattern: /^[A-Za-z0-9_-]+$/ };
 
 export const PASSWORD_MIN = 8;
 
+/** What a password has to be, for the form to say before anything is wrong. */
+export const PASSWORD_RULE = `At least ${PASSWORD_MIN} characters.`;
+
 /** Said of a password found on the public list of leaked ones. */
 export const PASSWORD_LEAKED =
   "That password is on a list of leaked passwords. Choose another one.";
 
 /** The sign-in library's code for refusing such a password. */
 export const LEAKED_CODE = "PASSWORD_COMPROMISED";
+
+/** How long the link that confirms an email works. */
+export const CONFIRM_LINK = { seconds: 24 * 60 * 60, words: "24 hours" };
+
+/**
+ * How long the link to a new password works, as a page and as an email says it.
+ */
+export const RESET_LINK = {
+  seconds: 60 * 60,
+  words: "an hour",
+  inEmail: "1 hour",
+};
+
+/** How many of each such email one visitor may ask for, in how many seconds. */
+export const EMAILS_ASKED = { window: 60 * 60, max: 3 };
+
+/** Said to whoever asks for more. */
+export const EMAILS_ASKED_OUT = "That's enough for now. Try again in an hour.";
 
 /** What is wrong with a username, in words for the form, or nothing. */
 export function usernameProblem(name: string): string | undefined {
@@ -117,9 +138,7 @@ export const USERNAME_VERIFIED =
 
 /** What is wrong with a password, or nothing. */
 export function passwordProblem(password: string): string | undefined {
-  if (password.length < PASSWORD_MIN) {
-    return `At least ${PASSWORD_MIN} characters.`;
-  }
+  if (password.length < PASSWORD_MIN) return PASSWORD_RULE;
 }
 
 /** What is wrong with a password typed twice, or nothing. */

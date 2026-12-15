@@ -14,9 +14,12 @@ import { username } from "better-auth/plugins/username";
 import { after } from "next/server";
 
 import {
+  CONFIRM_LINK,
+  EMAILS_ASKED,
   HINT_COOKIE,
   NOT_RECENT,
   PASSWORD_MIN,
+  RESET_LINK,
   USERNAME,
   isRecentSignIn,
   mayAutoLink,
@@ -31,7 +34,6 @@ import { passwordCheck } from "./password-check.ts";
 
 const MINUTE = 60;
 const HOUR = 60 * MINUTE;
-const DAY = 24 * HOUR;
 
 /**
  * The address this deployment is reached at. A preview has one stable
@@ -144,6 +146,7 @@ const make = () => {
     emailAndPassword: {
       enabled: true,
       minPasswordLength: PASSWORD_MIN,
+      resetPasswordTokenExpiresIn: RESET_LINK.seconds,
       // A player may sign in before confirming. What needs a confirmed
       // email checks for it itself.
       requireEmailVerification: false,
@@ -158,7 +161,7 @@ const make = () => {
 
     emailVerification: {
       sendOnSignUp: true,
-      expiresIn: DAY,
+      expiresIn: CONFIRM_LINK.seconds,
       sendVerificationEmail: async ({ user, url }) => {
         later(
           sendEmail({ to: user.email, userId: user.id, ...confirmEmail(url) }),
@@ -263,8 +266,8 @@ const make = () => {
         "/sign-in/email": { window: MINUTE, max: 5 },
         "/sign-in/username": { window: MINUTE, max: 5 },
         "/sign-up/email": { window: HOUR, max: 5 },
-        "/request-password-reset": { window: HOUR, max: 3 },
-        "/send-verification-email": { window: HOUR, max: 3 },
+        "/request-password-reset": EMAILS_ASKED,
+        "/send-verification-email": EMAILS_ASKED,
         // Asked on every page a signed-in player opens. Counting it would
         // cost the write to the database that the cookie above saves.
         "/get-session": false,

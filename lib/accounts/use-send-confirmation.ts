@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { authClient } from "@/lib/accounts/auth-client";
-import { CONFIRM_LANDING } from "@/lib/accounts/rules";
+import { CONFIRM_LANDING, EMAILS_ASKED_OUT } from "@/lib/accounts/rules";
 
 const SAID = {
   sent: "Sent. It can take a minute to arrive.",
-  limit: "That's enough for now. Try again in an hour.",
+  limit: EMAILS_ASKED_OUT,
   failed: "It could not be sent. Try again in a moment.",
 };
 

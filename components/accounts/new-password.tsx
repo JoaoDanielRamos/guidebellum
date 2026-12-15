@@ -2,7 +2,7 @@ import { useState } from "react";
 import { TextField } from "@/components/ui/text-field";
 import {
   PASSWORD_LEAKED,
-  PASSWORD_MIN,
+  PASSWORD_RULE,
   passwordProblem,
   passwordsProblem,
 } from "@/lib/accounts/rules";
@@ -79,9 +79,7 @@ export function NewPasswordFields({
         onChange={(event) => fields.onPassword(event.target.value)}
         error={passwordError}
         // The error says the same words.
-        hint={
-          passwordError ? undefined : `At least ${PASSWORD_MIN} characters.`
-        }
+        hint={passwordError ? undefined : PASSWORD_RULE}
       />
       <TextField
         {...second}
