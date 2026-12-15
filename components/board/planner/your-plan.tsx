@@ -6,16 +6,19 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
-import { OptionSquare } from "@/components/board/planner/board-option";
+import {
+  OptionSquare,
+  PICKED,
+  Tick,
+} from "@/components/board/planner/board-option";
 import {
   BoardPicker,
   Opener,
   Price,
 } from "@/components/board/planner/board-picker";
-import { hpTone, signed } from "@/components/openings/hp-change";
+import { hpText, hpTone } from "@/components/openings/hp-change";
 import { Artwork } from "@/components/ui/artwork";
 import { Frame } from "@/components/ui/frame";
-import { CheckIcon } from "@/components/ui/icons";
 import { Tooltip } from "@/components/ui/tooltip";
 import type {
   YourPlanReinforcement,
@@ -33,23 +36,9 @@ type YourPlanPart = keyof YourPlan;
 /** Where a list opens: over the panel, which lies under the board. */
 const OVER = "bottom-[calc(100%+0.375rem)]";
 
-/** What a specialist or a lineup does to the starting HP, in words. */
-function hpText(value: number): string {
-  return value === 0 ? "No change to HP" : `${signed(value)} HP`;
-}
-
 /** A specialist goes by its first name where every name ends the same. */
 function shortName(name: string): string {
   return name.replace(/ Specialist$/, "");
-}
-
-/** The mark on what is picked in a list. */
-function Tick() {
-  return (
-    <span className="absolute right-0 bottom-0 grid size-4 place-items-center bg-edge-bright text-void">
-      <CheckIcon className="size-3" />
-    </span>
-  );
 }
 
 type SquadsProps = Pick<YourPlanLineup, "squads"> & {
@@ -266,7 +255,7 @@ export function YourPlanPanel({
         className="relative flex w-full justify-center border border-edge/70 bg-void p-1.5 hover:border-edge-bright aria-pressed:border-edge-bright aria-pressed:bg-signal-deep/50"
       >
         <Squads squads={squads} fit />
-        {yourPlan.lineups.includes(id) && <Tick />}
+        {yourPlan.lineups.includes(id) && <Tick side="yours" large />}
       </button>
     </li>
   );
@@ -462,7 +451,7 @@ export function YourPlanPanel({
                   <span
                     className={`relative block aspect-square w-full border ${
                       picked
-                        ? "border-edge-bright shadow-[0_0_0.5rem_rgb(136_176_236/0.7)]"
+                        ? PICKED.yours.lit
                         : "border-edge group-hover/option:border-edge-bright"
                     } ${unavailable ? "opacity-40" : ""}`}
                   >
@@ -475,7 +464,7 @@ export function YourPlanPanel({
                       boxed
                       className="size-full object-cover"
                     />
-                    {picked && <Tick />}
+                    {picked && <Tick side="yours" large />}
                   </span>
                   <span className="text-[0.8rem] leading-tight text-text-dim group-aria-pressed/option:text-white">
                     {shortName(name)}

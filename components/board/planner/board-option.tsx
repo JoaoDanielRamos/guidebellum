@@ -14,7 +14,7 @@ const ROOM: Record<IconKind, string> = {
 };
 
 /** What is picked is lit and ticked in its side's colour. */
-const PICKED: Record<Side, { lit: string; tick: string }> = {
+export const PICKED: Record<Side, { lit: string; tick: string }> = {
   yours: {
     lit: "border-edge-bright shadow-[0_0_0.5rem_rgb(136_176_236/0.7)]",
     tick: "bg-edge-bright text-void",
@@ -24,6 +24,25 @@ const PICKED: Record<Side, { lit: string; tick: string }> = {
     tick: "bg-red-400 text-void",
   },
 };
+
+type TickProps = {
+  side: Side;
+  /** Set on a picture that is larger than an option's square. */
+  large?: boolean;
+};
+
+/** The mark in the corner of what is picked. */
+export function Tick({ side, large = false }: TickProps) {
+  return (
+    <span
+      className={`absolute right-0 bottom-0 grid place-items-center ${
+        large ? "size-4" : "size-3.5"
+      } ${PICKED[side].tick}`}
+    >
+      <CheckIcon className={large ? "size-3" : "size-2.5"} />
+    </span>
+  );
+}
 
 type OptionSquareProps = {
   icon: string;
@@ -57,13 +76,12 @@ export function OptionSquare({
   className = "size-9",
 }: OptionSquareProps) {
   const { ground, image } = ICON_GROUND[art];
-  const { lit, tick } = PICKED[side];
 
   return (
     <span
       className={`relative block shrink-0 border transition-[border-color,box-shadow] ${
         picked
-          ? lit
+          ? PICKED[side].lit
           : unavailable
             ? "border-transparent"
             : "border-transparent group-hover/option:border-edge"
@@ -90,13 +108,7 @@ export function OptionSquare({
           <GameIcon src="/ui/range.png" className="size-3" />
         </span>
       )}
-      {picked && (
-        <span
-          className={`absolute right-0 bottom-0 grid size-3.5 place-items-center ${tick}`}
-        >
-          <CheckIcon className="size-2.5" />
-        </span>
-      )}
+      {picked && <Tick side={side} />}
     </span>
   );
 }
