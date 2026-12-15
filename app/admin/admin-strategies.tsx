@@ -18,7 +18,7 @@ import { Frame } from "@/components/ui/frame";
 import type { FoundStrategy } from "@/lib/server/strategies";
 
 /** A strategy as the page shows it to the owner, with its board by name. */
-export type ShownStrategy = FoundStrategy & { boardName: string };
+type ShownStrategy = FoundStrategy & { boardName: string };
 
 type DeleteStrategyFormProps = {
   strategy: ShownStrategy;

@@ -174,5 +174,3 @@ export function useLoadout(
     reverseBuildings,
   };
 }
-
-export type BoardOutfitting = ReturnType<typeof useLoadout>;

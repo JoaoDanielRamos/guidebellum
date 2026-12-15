@@ -1,6 +1,6 @@
 import { Artwork } from "@/components/ui/artwork";
 
-export type UnitChip = {
+type UnitChip = {
   slug: string;
   name: string;
   /** The unit's square portrait, at the size it is drawn here. */

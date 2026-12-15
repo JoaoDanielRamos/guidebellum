@@ -44,7 +44,7 @@ export type Ghost = {
 };
 
 /** A unit in hand, with what its next squad is set down with. */
-export type Armed = {
+type Armed = {
   unit: StageUnit;
   turned: boolean;
   level?: number;

@@ -11,7 +11,7 @@ const TAG_ROOM = 5;
 /**
  * A tech or an item under a squad's name: what it is called, and its picture.
  */
-export type NotePick = { name: string; icon: string };
+type NotePick = { name: string; icon: string };
 
 /** What a board that is only looked at says of a squad, under its name. */
 export type SquadNote = { techs: NotePick[]; item?: NotePick };

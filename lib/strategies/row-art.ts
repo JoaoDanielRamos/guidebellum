@@ -1,4 +1,3 @@
-import { boards } from "@/lib/board/boards";
 import { THUMB } from "@/lib/board/picture-size";
 import { specialists } from "@/lib/game/openings";
 import { units } from "@/lib/game/units";
@@ -17,6 +16,3 @@ export const rowArt: RowArt = {
   ),
   thumb: THUMB,
 };
-
-/** The boards a strategy can be on, in the order they are offered. */
-export const boardNames = boards.map(({ id, name }) => ({ id, name }));

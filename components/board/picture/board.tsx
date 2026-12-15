@@ -78,7 +78,7 @@ type Placed = {
   face?: string;
 };
 
-export type BoardProps = {
+type BoardProps = {
   seat: Seat;
   placed: Placed[];
   stood: (Standing & { face: string })[];

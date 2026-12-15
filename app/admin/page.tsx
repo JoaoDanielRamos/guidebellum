@@ -7,13 +7,13 @@ import { AdminStrategies } from "@/app/admin/admin-strategies";
 import { AdminVerified } from "@/app/admin/admin-verified";
 import { frameStyles } from "@/components/ui/frame";
 import { isRecentSignIn } from "@/lib/accounts/rules";
+import { boardNames } from "@/lib/board/boards";
 import { db } from "@/lib/server/db";
 import { listMessages } from "@/lib/server/messages";
 import { isOwnerAsking, requireOwner } from "@/lib/server/owner";
 import { findStrategy } from "@/lib/server/strategies";
 import { findPlayer, verifiedPlayers } from "@/lib/server/users";
 import { wayInWords } from "@/lib/server/ways-in";
-import { boardNames } from "@/lib/strategies/row-art";
 import { strategyIdIn } from "@/lib/strategies/rules";
 
 /**

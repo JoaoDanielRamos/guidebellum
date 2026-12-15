@@ -108,20 +108,16 @@ function authorOf(row: AuthorRow): Author {
   };
 }
 
-async function recent(handle: Handle, authorId: string): Promise<number> {
+/** How many strategies a player has published in the last 24 hours. */
+export async function countRecent(
+  handle: Handle,
+  authorId: string,
+): Promise<number> {
   const [found] = await handle.execute<{ count: number }>(sql`
     select count(*)::int as count from strategies
     where author_id = ${authorId} and created_at > now() - interval '24 hours'
   `);
   return found?.count ?? 0;
-}
-
-/** How many strategies a player has published in the last 24 hours. */
-export function countRecent(
-  database: Database,
-  authorId: string,
-): Promise<number> {
-  return recent(database, authorId);
 }
 
 /**
@@ -142,7 +138,7 @@ export function insertStrategy(
     await tx.execute(sql`
       select 1 from users where id = ${strategy.authorId} for update
     `);
-    if ((await recent(tx, strategy.authorId)) >= cap) return undefined;
+    if ((await countRecent(tx, strategy.authorId)) >= cap) return undefined;
 
     return withNewId(makeId, (id) =>
       tx.execute(sql`

@@ -28,7 +28,7 @@ function taken(strategies: number): string {
 }
 
 /** A player as the page shows them to the owner. No email, no account id. */
-export type ShownPlayer = Omit<FoundPlayer, "id" | "ways"> & {
+type ShownPlayer = Omit<FoundPlayer, "id" | "ways"> & {
   /** How they sign in, in words. */
   ways: string[];
   /** Whether it is the owner's own account. */

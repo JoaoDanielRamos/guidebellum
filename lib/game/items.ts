@@ -49,7 +49,7 @@ export function meets(unit: Unit, requirement: ItemRequirement): boolean {
   }
 }
 
-export function canEquip(unit: Unit, item: Item): boolean {
+function canEquip(unit: Unit, item: Item): boolean {
   return (
     unit.canEquipItems &&
     item.requires.every((requirement) => meets(unit, requirement))

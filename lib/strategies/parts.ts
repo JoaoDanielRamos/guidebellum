@@ -182,7 +182,7 @@ export type RowParts = {
 };
 
 /** How many of a strategy's units a row shows. The first three are its strips. */
-export const ROW_UNITS = 4;
+const ROW_UNITS = 4;
 
 /** The little of a strategy's parts that a row of a list shows. */
 export function rowPartsOf(parts: StrategyParts): RowParts {

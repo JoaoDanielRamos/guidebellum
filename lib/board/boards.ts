@@ -31,6 +31,9 @@ import { levels, units, type Level } from "@/lib/game/units";
 
 export const boards = boardsData.boards as Board[];
 
+/** The boards a strategy can be on, in the order they are offered. */
+export const boardNames = boards.map(({ id, name }) => ({ id, name }));
+
 /** How many squares across the widest board is. */
 export const WIDEST = Math.max(
   ...boards.flatMap(({ seats }) => seats.map(({ columns }) => columns)),
@@ -39,7 +42,7 @@ export const WIDEST = Math.max(
 /** The wall, then the cannons. */
 export const buildings = boardsData.buildings as Building[];
 
-export const armyPurchases: ArmyPurchase[] = [
+const armyPurchases: ArmyPurchase[] = [
   ...reinforcements.filter(({ category }) => category === "army"),
   ...towerUpgrades,
 ];
@@ -92,7 +95,7 @@ export type YourPlanReinforcement = Pick<
 >;
 
 /** The specialists Your Plan can name, the ones that leave the most HP first. */
-export const yourPlanSpecialists: YourPlanSpecialist[] = specialists.map(
+const yourPlanSpecialists: YourPlanSpecialist[] = specialists.map(
   ({ id, name, description, icon, hp }) => ({
     id,
     name,

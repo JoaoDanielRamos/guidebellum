@@ -4,8 +4,9 @@ import {
   StrategyList,
   StrategyListWaiting,
 } from "@/components/strategies/strategy-list";
+import { boardNames } from "@/lib/board/boards";
 import { gameUpdate } from "@/lib/game/game-update";
-import { boardNames, rowArt } from "@/lib/strategies/row-art";
+import { rowArt } from "@/lib/strategies/row-art";
 
 export const metadata: Metadata = {
   title: "Mechabellum Strategies",

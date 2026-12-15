@@ -20,7 +20,7 @@ export type Filter<Item> = {
 };
 
 /** A chosen option, with the filter it belongs to. */
-export type ActiveFilter = {
+type ActiveFilter = {
   filterId: string;
   filterLabel: string;
   option: Option;
