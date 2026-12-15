@@ -2,8 +2,8 @@ import "server-only";
 
 import { Resend } from "resend";
 
-import type { Topic } from "../contact-rules.ts";
-import { SITE_URL } from "../site.ts";
+import type { Topic } from "../site/contact-rules.ts";
+import { SITE_URL } from "../site/site.ts";
 import { env } from "./env.ts";
 
 export type Email = { subject: string; text: string; html: string };

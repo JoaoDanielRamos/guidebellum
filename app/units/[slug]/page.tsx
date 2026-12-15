@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { JsonLd } from "@/components/json-ld";
 import { UnitProfile } from "@/components/unit-profile";
 import { getUnit, units } from "@/lib/game/units";
-import { breadcrumbs } from "@/lib/site";
+import { breadcrumbs } from "@/lib/site/site";
 
 type Props = PageProps<"/units/[slug]">;
 

@@ -21,8 +21,8 @@ import {
   withNext,
   type Service,
 } from "@/lib/accounts/rules";
-import { track } from "@/lib/analytics";
-import { useQuery } from "@/lib/use-query";
+import { track } from "@/lib/site/analytics";
+import { useQuery } from "@/lib/site/use-query";
 
 /** How long typing has to rest before a name is asked about. */
 const REST = 400;

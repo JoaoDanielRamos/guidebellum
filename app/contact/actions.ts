@@ -1,18 +1,18 @@
 "use server";
 
 import { maskEmail } from "@/lib/accounts/rules";
-import {
-  checkMessage,
-  isTopic,
-  TOO_MANY_MESSAGES,
-  type Topic,
-} from "@/lib/contact-rules";
 import { siteAddress } from "@/lib/server/auth";
 import { db } from "@/lib/server/db";
 import { contactNotice, sendEmail } from "@/lib/server/email";
 import { failed } from "@/lib/server/log";
 import { insertMessage, type Stored } from "@/lib/server/messages";
 import { currentUser, type SessionUser } from "@/lib/server/session";
+import {
+  checkMessage,
+  isTopic,
+  TOO_MANY_MESSAGES,
+  type Topic,
+} from "@/lib/site/contact-rules";
 
 /** Why a message was not taken, and which of the form's fields it is about. */
 type Refused = { error: string; field?: "email" | "body" };

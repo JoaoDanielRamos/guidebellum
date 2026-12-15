@@ -26,7 +26,6 @@ import {
   type SaveMode,
 } from "@/components/save-dialog";
 import { useSignedInHint } from "@/lib/accounts/signed-in-hint";
-import { track } from "@/lib/analytics";
 import { withoutOrphans } from "@/lib/board/army-picks";
 import type {
   ArmyUpgrade,
@@ -74,6 +73,7 @@ import {
   useLayoutText,
 } from "@/lib/board/saved-layout";
 import type { Level } from "@/lib/game/units";
+import { track } from "@/lib/site/analytics";
 import { supplyOf } from "@/lib/strategies/parts";
 import { isStrategyId, NO_SQUADS } from "@/lib/strategies/rules";
 

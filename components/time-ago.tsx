@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { dayOf, timeAgo } from "@/lib/time-ago";
+import { dayOf, timeAgo } from "@/lib/site/time-ago";
 
 /** The words are worked out again each minute, for a page left open. */
 function everyMinute(tick: () => void): () => void {

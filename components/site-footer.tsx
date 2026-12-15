@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Frame } from "@/components/frame";
-import { GAME } from "@/lib/site-links";
+import { GAME } from "@/lib/site/links";
 
 const MANUAL = [
   { href: "/", label: "Units" },

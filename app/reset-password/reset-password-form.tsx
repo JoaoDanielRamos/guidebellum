@@ -12,7 +12,7 @@ import {
   passwordProblem,
   passwordsProblem,
 } from "@/lib/accounts/rules";
-import { useQuery } from "@/lib/use-query";
+import { useQuery } from "@/lib/site/use-query";
 
 /** The token the emailed link carries. Only the browser has the address. */
 function tokenInAddress(): string | null {

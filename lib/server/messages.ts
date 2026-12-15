@@ -8,7 +8,7 @@ import {
   NOTICES_DAILY,
   SIGNED_OUT_HOURLY,
   type Topic,
-} from "../contact-rules.ts";
+} from "../site/contact-rules.ts";
 import { newId } from "../strategies/rules.ts";
 import type { Database } from "./db/index.ts";
 

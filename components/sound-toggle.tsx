@@ -3,8 +3,12 @@
 import { useEffect } from "react";
 import { frameStyles } from "@/components/frame";
 import { SoundOffIcon, SoundOnIcon } from "@/components/icons";
-import { track } from "@/lib/analytics";
-import { listenForControls, setMuted, useMuted } from "@/lib/button-sounds";
+import { track } from "@/lib/site/analytics";
+import {
+  listenForControls,
+  setMuted,
+  useMuted,
+} from "@/lib/site/button-sounds";
 
 /**
  * Turns the game's button sounds on and off, and is what plays them: while it

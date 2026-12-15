@@ -1,9 +1,9 @@
 import type { PostHog } from "posthog-js";
 import { HINT_COOKIE, takeVia, type Service } from "@/lib/accounts/rules";
-import { analyticsHost } from "@/lib/analytics-hosts";
 import { asOneBoardPage } from "@/lib/board/visits";
-import { GAME } from "@/lib/site-links";
-import { isTestCopy } from "@/lib/test-copy";
+import { analyticsHost } from "@/lib/site/analytics-hosts";
+import { GAME } from "@/lib/site/links";
+import { isTestCopy } from "@/lib/site/test-copy";
 
 /**
  * The project's key at PostHog. It is public by design, since all it can do is
@@ -19,7 +19,7 @@ const KEY = isTestCopy(process.env.NEXT_PUBLIC_VERCEL_ENV)
 /**
  * Events go to PostHog through the site's own address, without the
  * visitor's cookies: a signed-in player's would otherwise travel with every
- * event. See `lib/analytics-hosts.ts`.
+ * event. See `lib/site/analytics-hosts.ts`.
  */
 const RELAY = analyticsHost({
   development: process.env.NODE_ENV === "development",

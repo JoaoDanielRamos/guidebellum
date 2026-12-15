@@ -12,8 +12,8 @@ import {
   withNext,
   type Service,
 } from "@/lib/accounts/rules";
-import { track } from "@/lib/analytics";
-import { useQuery } from "@/lib/use-query";
+import { track } from "@/lib/site/analytics";
+import { useQuery } from "@/lib/site/use-query";
 
 type SignInFormProps = {
   /** The services this deployment can sign a player in through. */

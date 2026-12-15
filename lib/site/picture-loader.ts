@@ -1,6 +1,6 @@
 "use client";
 
-import made from "../data/pictures.json";
+import made from "../../data/pictures.json";
 import { copyAddress } from "./picture-copies.ts";
 
 /**

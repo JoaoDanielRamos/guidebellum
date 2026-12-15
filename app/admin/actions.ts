@@ -1,7 +1,6 @@
 "use server";
 
 import { refresh, updateTag } from "next/cache";
-import { MESSAGE_MAX } from "@/lib/contact-rules";
 import { db } from "@/lib/server/db";
 import { reply, sendEmail } from "@/lib/server/email";
 import { failed } from "@/lib/server/log";
@@ -22,6 +21,7 @@ import {
   setBadge,
   strategiesOf,
 } from "@/lib/server/users";
+import { MESSAGE_MAX } from "@/lib/site/contact-rules";
 import { strategyTag } from "@/lib/strategies/cache-tags";
 import {
   cleanDescription,

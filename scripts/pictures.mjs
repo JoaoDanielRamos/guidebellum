@@ -1,6 +1,6 @@
 // Makes the copies of the site's pictures that pages are sent: each picture
 // in `public/` as WebP, at its own size and at every smaller step. It also
-// writes down which steps each picture has, for `lib/picture-loader.ts`, and
+// writes down which steps each picture has, for `lib/site/picture-loader.ts`, and
 // a version that changes when any picture does. The version goes in every
 // copy's address, so a browser can keep a copy for good and still be sent a
 // changed picture.

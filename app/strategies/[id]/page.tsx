@@ -20,7 +20,7 @@ import { pictureAddress } from "@/lib/board/preview";
 import { items } from "@/lib/game/items";
 import { db } from "@/lib/server/db";
 import { getStrategyPage, type Author } from "@/lib/server/strategies";
-import { SHARED } from "@/lib/site";
+import { SHARED } from "@/lib/site/site";
 import { strategyTag } from "@/lib/strategies/cache-tags";
 import { strategyPartsOf } from "@/lib/strategies/data";
 import { isStrategyId } from "@/lib/strategies/rules";

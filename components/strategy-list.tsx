@@ -12,7 +12,7 @@ import {
   useStrategyRows,
   WaitingRows,
 } from "@/components/strategy-rows";
-import { track } from "@/lib/analytics";
+import { track } from "@/lib/site/analytics";
 import type { RowArt } from "@/lib/strategies/list";
 import {
   listQueryString,

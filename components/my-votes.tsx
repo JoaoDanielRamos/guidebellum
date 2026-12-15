@@ -16,8 +16,8 @@ import { VoteControl } from "@/components/vote-control";
 import { FAILED } from "@/lib/accounts/auth-client";
 import { withNext } from "@/lib/accounts/rules";
 import { useSignedInHint } from "@/lib/accounts/signed-in-hint";
-import { track } from "@/lib/analytics";
 import type { Stand } from "@/lib/server/votes";
+import { track } from "@/lib/site/analytics";
 import { MY_VOTES_MAX, type Vote } from "@/lib/strategies/rules";
 import { keepScore, keptScores } from "@/lib/strategies/voted-scores";
 

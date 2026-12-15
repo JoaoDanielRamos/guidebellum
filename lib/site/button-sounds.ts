@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { sounds, type Sound } from "@/lib/sounds";
+import { sounds, type Sound } from "@/lib/site/sounds";
 
 const KEY = "guidebellum.sound";
 

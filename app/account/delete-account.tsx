@@ -5,7 +5,7 @@ import { Button } from "@/components/button";
 import { Dialog } from "@/components/dialog";
 import { TextField } from "@/components/text-field";
 import { FAILED } from "@/lib/accounts/auth-client";
-import { track } from "@/lib/analytics";
+import { track } from "@/lib/site/analytics";
 import { deleteAccount } from "./actions";
 
 type DeleteAccountProps = {

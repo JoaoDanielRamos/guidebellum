@@ -15,9 +15,9 @@ import { TextArea } from "@/components/text-area";
 import { TextField } from "@/components/text-field";
 import { FAILED } from "@/lib/accounts/auth-client";
 import { withNext } from "@/lib/accounts/rules";
-import { track } from "@/lib/analytics";
 import type { PlanSpecialist } from "@/lib/board/boards";
 import type { Plan } from "@/lib/board/placement";
+import { track } from "@/lib/site/analytics";
 import {
   checkWords,
   comesWithBoard,

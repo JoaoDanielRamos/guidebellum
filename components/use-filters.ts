@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import type { FilterGroup } from "@/components/filter-menu";
-import { track } from "@/lib/analytics";
+import { track } from "@/lib/site/analytics";
 
 type Option = {
   id: string;

@@ -8,7 +8,7 @@ import { Button, buttonStyles } from "@/components/button";
 import { DeleteStrategy } from "@/components/delete-strategy";
 import { Frame } from "@/components/frame";
 import { VerifiedBadge } from "@/components/verified-badge";
-import { track } from "@/lib/analytics";
+import { track } from "@/lib/site/analytics";
 import { isStrategyId, NO_SQUADS } from "@/lib/strategies/rules";
 
 /**

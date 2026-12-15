@@ -1,4 +1,4 @@
-import { SITE_URL } from "@/lib/site";
+import { SITE_URL } from "@/lib/site/site";
 
 /**
  * A thin strip above the header of a test copy of the site, so that nobody

@@ -10,8 +10,8 @@ import { TextField } from "@/components/text-field";
 import { authClient, FAILED } from "@/lib/accounts/auth-client";
 import { maskEmail, withNext } from "@/lib/accounts/rules";
 import { useSignedInHint } from "@/lib/accounts/signed-in-hint";
-import { track } from "@/lib/analytics";
-import { MESSAGE_MAX, type Topic } from "@/lib/contact-rules";
+import { track } from "@/lib/site/analytics";
+import { MESSAGE_MAX, type Topic } from "@/lib/site/contact-rules";
 import { lengthOf } from "@/lib/strategies/rules";
 import { sendContactMessage } from "./actions";
 

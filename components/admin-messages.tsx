@@ -14,8 +14,8 @@ import { Frame, frameStyles } from "@/components/frame";
 import { TextArea } from "@/components/text-area";
 import { TimeAgo } from "@/components/time-ago";
 import { VerifiedBadge } from "@/components/verified-badge";
-import { MESSAGE_MAX, type Topic } from "@/lib/contact-rules";
 import type { ListedMessage } from "@/lib/server/messages";
+import { MESSAGE_MAX, type Topic } from "@/lib/site/contact-rules";
 import { lengthOf } from "@/lib/strategies/rules";
 
 const TOPICS: Record<Topic, string> = {

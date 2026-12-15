@@ -130,7 +130,7 @@ export async function ${name}(id: string): Promise<void> {
 
 test("every action of the Admin page asks for the owner first", () => {
   const source = readFileSync(
-    new URL("../app/admin/actions.ts", import.meta.url),
+    new URL("../../app/admin/actions.ts", import.meta.url),
     "utf8",
   );
 

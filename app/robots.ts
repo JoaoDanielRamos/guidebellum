@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
-import { SITE_URL } from "@/lib/site";
-import { isTestCopy } from "@/lib/test-copy";
+import { SITE_URL } from "@/lib/site/site";
+import { isTestCopy } from "@/lib/site/test-copy";
 
 /**
  * Every page may be crawled, and the sitemap lists them. A test copy of the

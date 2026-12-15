@@ -22,7 +22,7 @@ import {
   mayAutoLink,
   usernameProblem,
 } from "../accounts/rules.ts";
-import { SITE_URL } from "../site.ts";
+import { SITE_URL } from "../site/site.ts";
 import { db } from "./db/index.ts";
 import * as schema from "./db/schema.ts";
 import { confirmEmail, resetPassword, sendEmail } from "./email.ts";

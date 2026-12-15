@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
-import { BROWSER, DISGUISED } from "./lib/link-previewers";
-import { securityHeaders } from "./lib/security-headers";
-import { isTestCopy } from "./lib/test-copy";
+import { BROWSER, DISGUISED } from "./lib/site/link-previewers";
+import { securityHeaders } from "./lib/site/security-headers";
+import { isTestCopy } from "./lib/site/test-copy";
 
 /**
  * What the pictures of a board read from disk as they are drawn. The build
@@ -26,7 +26,7 @@ const nextConfig: NextConfig = {
     // pictures a month, and once those are used up a picture it has not
     // resized before does not load at all.
     loader: "custom",
-    loaderFile: "./lib/picture-loader.ts",
+    loaderFile: "./lib/site/picture-loader.ts",
     // Every copy is made at one quality. This only lets the pictures that
     // ask for 90 go on asking.
     qualities: [75, 90],
@@ -49,7 +49,7 @@ const nextConfig: NextConfig = {
       ],
     },
     // A test copy of the site is not for search engines: every answer says so,
-    // pictures and data included. See `lib/test-copy.ts`.
+    // pictures and data included. See `lib/site/test-copy.ts`.
     ...(isTestCopy(process.env.VERCEL_ENV)
       ? [
           {
@@ -62,7 +62,7 @@ const nextConfig: NextConfig = {
   rewrites: async () => [
     // A board's address is `/board/` and its layout's code. An app that
     // fetches it to preview the link is sent the board's card, and a browser
-    // the one board page. See `lib/link-previewers.ts`.
+    // the one board page. See `lib/site/link-previewers.ts`.
     {
       source: "/board/:code",
       missing: [{ type: "header", key: "user-agent", value: BROWSER }],

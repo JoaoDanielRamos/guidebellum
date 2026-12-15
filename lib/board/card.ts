@@ -15,7 +15,7 @@ export type Card = {
   /** The board's picture, and what it shows, in words. */
   picture: string;
   alt: string;
-  /** What every page says of the site. See `SHARED` in `lib/site.ts`. */
+  /** What every page says of the site. See `SHARED` in `lib/site/site.ts`. */
   site: { siteName: string; locale: string; type: string };
 };
 
@@ -33,7 +33,7 @@ function escaped(text: string): string {
 /**
  * The page an app is sent when it fetches a board's link to preview it:
  * the tags a preview is made of and next to nothing else. A browser never
- * gets it. See `lib/link-previewers.ts`.
+ * gets it. See `lib/site/link-previewers.ts`.
  *
  * The tags are the ones the site's pages have, so that a board's link
  * looks like any other of the site's where it is pasted.

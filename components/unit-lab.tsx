@@ -10,7 +10,6 @@ import { LabResult } from "@/components/lab-result";
 import { LevelStepper } from "@/components/level-stepper";
 import { RunningNumber } from "@/components/running-number";
 import { SectionTab } from "@/components/section-tab";
-import { track } from "@/lib/analytics";
 import type { CenterUpgrade } from "@/lib/game/centers";
 import type { Item } from "@/lib/game/items";
 import {
@@ -23,6 +22,7 @@ import {
 import type { Specialist } from "@/lib/game/openings";
 import type { Level, Tech, Unit } from "@/lib/game/units";
 import type { Upgrade } from "@/lib/game/upgrades";
+import { track } from "@/lib/site/analytics";
 
 /** The two centers. How long a purchase lasts is in the game's own words. */
 const CENTERS = [

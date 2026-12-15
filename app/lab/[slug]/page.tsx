@@ -9,7 +9,7 @@ import { getUnitItems } from "@/lib/game/items";
 import { getUnitSpecialists } from "@/lib/game/openings";
 import { getUnit, levels, units } from "@/lib/game/units";
 import { getArmyUpgrades, getUnitUpgrades } from "@/lib/game/upgrades";
-import { breadcrumbs } from "@/lib/site";
+import { breadcrumbs } from "@/lib/site/site";
 
 type Props = PageProps<"/lab/[slug]">;
 
