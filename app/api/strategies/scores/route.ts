@@ -1,8 +1,8 @@
 import type { NextRequest } from "next/server";
 import { db } from "@/lib/server/db";
-import { KEPT, NOT_KEPT } from "@/lib/server/kept";
 import { failed } from "@/lib/server/log";
 import { scoresOf } from "@/lib/server/strategies";
+import { KEPT, NOT_KEPT } from "@/lib/site/kept";
 import { FAILED } from "@/lib/site/refused";
 import { readIds } from "@/lib/strategies/rules";
 
