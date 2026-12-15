@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import { HpChange, hpTone } from "@/components/hp-change";
-import { HpTotal } from "@/components/hp-total";
-import { SpecialistGifts } from "@/components/specialist-gifts";
-import { SquadPicture } from "@/components/squad-picture";
+import { HpChange, hpTone } from "@/components/openings/hp-change";
+import { HpTotal } from "@/components/openings/hp-total";
+import { SpecialistGifts } from "@/components/openings/specialist-gifts";
+import { SquadPicture } from "@/components/openings/squad-picture";
 import { Artwork } from "@/components/ui/artwork";
 import { frameStyles } from "@/components/ui/frame";
 import { RunningNumber } from "@/components/ui/running-number";

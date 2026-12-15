@@ -1,4 +1,4 @@
-import { SquadPicture } from "@/components/squad-picture";
+import { SquadPicture } from "@/components/openings/squad-picture";
 import { Artwork } from "@/components/ui/artwork";
 import { Tooltip } from "@/components/ui/tooltip";
 import type { Gift } from "@/lib/game/openings";

@@ -1,7 +1,7 @@
 import { memo, type PointerEvent } from "react";
-import { HpChange } from "@/components/hp-change";
-import { SpecialistPlate } from "@/components/specialist-plate";
-import { SquadPicture } from "@/components/squad-picture";
+import { HpChange } from "@/components/openings/hp-change";
+import { SpecialistPlate } from "@/components/openings/specialist-plate";
+import { SquadPicture } from "@/components/openings/squad-picture";
 import { frameStyles } from "@/components/ui/frame";
 import type { OpeningLineup, OpeningSpecialist } from "@/lib/game/openings";
 

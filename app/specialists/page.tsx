@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { OpeningBuilder } from "@/components/opening-builder";
+import { OpeningBuilder } from "@/components/openings/opening-builder";
 import { items } from "@/lib/game/items";
 import {
   baseHp,

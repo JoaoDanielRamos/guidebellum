@@ -8,7 +8,7 @@ import {
 } from "react";
 import { OptionSquare } from "@/components/board/board-option";
 import { BoardPicker, Opener, Price } from "@/components/board/board-picker";
-import { hpTone, signed } from "@/components/hp-change";
+import { hpTone, signed } from "@/components/openings/hp-change";
 import { Artwork } from "@/components/ui/artwork";
 import { Frame } from "@/components/ui/frame";
 import { CheckIcon } from "@/components/ui/icons";

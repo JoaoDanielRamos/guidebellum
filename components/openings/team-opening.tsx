@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import { HpChange, signed } from "@/components/hp-change";
-import { HpTotal } from "@/components/hp-total";
-import { SpecialistGifts } from "@/components/specialist-gifts";
-import { SpecialistPlate } from "@/components/specialist-plate";
-import { SquadPicture } from "@/components/squad-picture";
+import { HpChange, signed } from "@/components/openings/hp-change";
+import { HpTotal } from "@/components/openings/hp-total";
+import { SpecialistGifts } from "@/components/openings/specialist-gifts";
+import { SpecialistPlate } from "@/components/openings/specialist-plate";
+import { SquadPicture } from "@/components/openings/squad-picture";
 import { CONTROL } from "@/components/ui/control";
 import { frameStyles } from "@/components/ui/frame";
 import { RunningNumber } from "@/components/ui/running-number";

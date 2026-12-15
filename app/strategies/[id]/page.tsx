@@ -5,8 +5,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { VerifiedBadge } from "@/components/accounts/verified-badge";
 import { BoardStage, type SquadNote } from "@/components/board/board-stage";
-import { HpChange } from "@/components/hp-change";
-import { SpecialistCards } from "@/components/specialist-card";
+import { HpChange } from "@/components/openings/hp-change";
+import { SpecialistCards } from "@/components/openings/specialist-card";
 import { MyVotes } from "@/components/strategies/my-votes";
 import { RecommendedCards } from "@/components/strategies/recommended-cards";
 import {

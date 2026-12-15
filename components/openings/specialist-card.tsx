@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { signed } from "@/components/hp-change";
+import { signed } from "@/components/openings/hp-change";
 import { Artwork } from "@/components/ui/artwork";
 import { specialists } from "@/lib/game/openings";
 
