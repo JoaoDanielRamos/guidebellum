@@ -28,8 +28,8 @@ export const DAILY_CAP = 20;
 /** How many strategies the list loads at a time. */
 export const PAGE_SIZE = 24;
 
-/** The most strategies a player's own votes are asked about at once. */
-export const MY_VOTES_MAX = 2 * PAGE_SIZE;
+/** The most strategies a page asks about at once, for votes or for scores. */
+export const IDS_AT_ONCE = 2 * PAGE_SIZE;
 
 /** A vote as it is cast: up, down, or taken back. */
 export type Vote = 1 | -1 | 0;
@@ -188,7 +188,7 @@ export function readIds(text: string | null): string[] | undefined {
   if (!text) return undefined;
 
   const ids = [...new Set(text.split(","))];
-  if (ids.length > MY_VOTES_MAX || !ids.every(isStrategyId)) return undefined;
+  if (ids.length > IDS_AT_ONCE || !ids.every(isStrategyId)) return undefined;
 
   return ids;
 }

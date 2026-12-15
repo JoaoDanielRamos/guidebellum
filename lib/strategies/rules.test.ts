@@ -17,7 +17,7 @@ import {
   isStrategyId,
   isVote,
   listQueryString,
-  MY_VOTES_MAX,
+  IDS_AT_ONCE,
   PAGE_SIZE,
   readBoard,
   readIds,
@@ -35,7 +35,7 @@ test("the limits are the ones the design names", () => {
   assert.equal(DESCRIPTION_MAX, 2000);
   assert.equal(DAILY_CAP, 20);
   assert.equal(PAGE_SIZE, 24);
-  assert.equal(MY_VOTES_MAX, 2 * PAGE_SIZE);
+  assert.equal(IDS_AT_ONCE, 2 * PAGE_SIZE);
 });
 
 test("a title and a description are trimmed, and an empty description is none", () => {
@@ -459,13 +459,13 @@ test("the ids of an address are read each once, and all of them or none", () => 
 });
 
 test("no more ids are read at once than a page ever holds", () => {
-  const ids = Array.from({ length: MY_VOTES_MAX + 1 }, (_, at) =>
+  const ids = Array.from({ length: IDS_AT_ONCE + 1 }, (_, at) =>
     String(at).padStart(10, "0"),
   );
 
   assert.equal(
-    readIds(ids.slice(0, MY_VOTES_MAX).join(","))?.length,
-    MY_VOTES_MAX,
+    readIds(ids.slice(0, IDS_AT_ONCE).join(","))?.length,
+    IDS_AT_ONCE,
   );
   assert.equal(readIds(ids.join(",")), undefined);
 });

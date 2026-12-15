@@ -18,7 +18,7 @@ import type { OwnVote } from "@/lib/server/votes";
 import { track } from "@/lib/site/analytics";
 import { FAILED } from "@/lib/site/refused";
 import { myVotes, vote } from "@/lib/strategies/actions";
-import { MY_VOTES_MAX, type Vote } from "@/lib/strategies/rules";
+import { IDS_AT_ONCE, type Vote } from "@/lib/strategies/rules";
 import { keepScore, keptScores } from "@/lib/strategies/voted-scores";
 
 const OWN = "You cannot vote on your own strategy";
@@ -78,8 +78,8 @@ export function MyVotes({ ids, children }: MyVotesProps) {
 
     const missing = key.split(",").filter((id) => id && !asked.current.has(id));
 
-    for (let at = 0; at < missing.length; at += MY_VOTES_MAX) {
-      const some = missing.slice(at, at + MY_VOTES_MAX);
+    for (let at = 0; at < missing.length; at += IDS_AT_ONCE) {
+      const some = missing.slice(at, at + IDS_AT_ONCE);
       for (const id of some) asked.current.add(id);
 
       // An answer is about strategies, whatever the page shows by then, and

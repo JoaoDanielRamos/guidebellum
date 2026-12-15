@@ -64,9 +64,9 @@ export const boardUnits: BoardUnit[] = units.map((unit) => {
     reinforcements: getUnitReinforcements(unit),
     army: armyPurchases
       .filter(
-        (reinforcement) =>
-          changesReach(reinforcement.effects) &&
-          reaching.some(({ id }) => id === reinforcement.id),
+        (purchase) =>
+          changesReach(purchase.effects) &&
+          reaching.some(({ id }) => id === purchase.id),
       )
       .map(({ id }) => id),
   };
@@ -180,7 +180,9 @@ for (const { name, techs, reinforcements } of boardUnits) {
     techs.some(({ id }) => id === reinforcement.id),
   );
   if (shared) {
-    throw new Error(`${name} has a tech and a card called "${shared.id}"`);
+    throw new Error(
+      `${name} has a tech and a reinforcement called "${shared.id}"`,
+    );
   }
 }
 
