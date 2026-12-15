@@ -12,6 +12,7 @@ import { RunningNumber } from "@/components/ui/running-number";
 import { SectionTab } from "@/components/ui/section-tab";
 import { artOf } from "@/lib/game/icon-art";
 import type { Item } from "@/lib/game/items";
+import { toggled } from "@/lib/game/loadout";
 import {
   applyLoadout,
   getItemSlots,
@@ -59,11 +60,6 @@ const NO_PICKS: Picks = {
   reinforcements: [],
   towerUpgrades: [],
 };
-
-/** The list with the id taken out if it is in it, and added if it is not. */
-function toggled(ids: string[], id: string): string[] {
-  return ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id];
-}
 
 /** The entries with these ids, in the order of the ids. */
 function withIds<Entry extends { id: string }>(

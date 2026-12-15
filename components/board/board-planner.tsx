@@ -75,6 +75,7 @@ import type {
   Seat,
   Square,
 } from "@/lib/board/types";
+import { toggled } from "@/lib/game/loadout";
 import type { Level } from "@/lib/game/units";
 import { track } from "@/lib/site/analytics";
 import { supplyOf } from "@/lib/strategies/parts";
@@ -101,11 +102,6 @@ function choice(current: boolean): string {
   })} px-4 py-1.5 font-display text-sm uppercase transition-colors ${
     current ? "text-white" : "text-text-dim hover:text-white"
   }`;
-}
-
-/** The list with the id taken out if it is in it, and added if it is not. */
-function toggled(ids: string[], id: string): string[] {
-  return ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id];
 }
 
 /**

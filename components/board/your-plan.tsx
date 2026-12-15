@@ -21,6 +21,7 @@ import type {
 import { MOST_SPECIALISTS, type YourPlan } from "@/lib/board/layout";
 import { lineupTable } from "@/lib/board/lineup-table";
 import { artOf } from "@/lib/game/icon-art";
+import { toggled } from "@/lib/game/loadout";
 
 /** The three lists of Your Plan, each with a list to pick from. */
 type Part = keyof YourPlan;
@@ -231,14 +232,7 @@ export function YourPlanPanel({
 
   /** Puts one thing in a list of Your Plan, or takes it out. */
   function pick(part: Part, id: string) {
-    const list = yourPlan[part];
-
-    onChange({
-      ...yourPlan,
-      [part]: list.includes(id)
-        ? list.filter((other) => other !== id)
-        : [...list, id],
-    });
+    onChange({ ...yourPlan, [part]: toggled(yourPlan[part], id) });
   }
 
   /** What every thing in a list answers the pointer and the keyboard with. */
