@@ -96,18 +96,6 @@ export function useLayoutText(tables: CodeTables): string {
   );
 }
 
-/**
- * Whether the layout is the browser's own yet. It is not while the page is
- * prerendered, nor on the first pass in the browser, which repeats that one.
- */
-export function useIsLive(): boolean {
-  return useSyncExternalStore(
-    subscribe,
-    () => true,
-    () => false,
-  );
-}
-
 /** Keeps a layout: in the browser's storage and, by its code, in the address. */
 export function saveLayoutText(text: string, code: string): void {
   try {

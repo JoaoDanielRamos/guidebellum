@@ -3,13 +3,14 @@
 import { useState, type ReactNode } from "react";
 import { ServiceLogo } from "@/components/accounts/service-logo";
 import { frameStyles } from "@/components/ui/frame";
-import { authClient, FAILED, TOO_MANY } from "@/lib/accounts/auth-client";
+import { authClient, TOO_MANY } from "@/lib/accounts/auth-client";
 import {
   SERVICE_NAMES,
   withNext,
   withVia,
   type Service,
 } from "@/lib/accounts/rules";
+import { FAILED } from "@/lib/site/refused";
 
 type ServiceButtonProps = {
   service: Service;

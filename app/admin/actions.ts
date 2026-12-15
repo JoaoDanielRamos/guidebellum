@@ -22,6 +22,7 @@ import {
   strategiesOf,
 } from "@/lib/server/users";
 import { MESSAGE_MAX } from "@/lib/site/contact-rules";
+import { FAILED, type Refused } from "@/lib/site/refused";
 import { cleanText, lengthOf } from "@/lib/site/text";
 import { strategyTag } from "@/lib/strategies/cache-tags";
 import { isStrategyId } from "@/lib/strategies/rules";
@@ -32,11 +33,6 @@ import { isStrategyId } from "@/lib/strategies/rules";
  * that is not there does. A test reads this file and holds each one to it.
  */
 
-type Refused = { error: string };
-
-const FAILED: Refused = {
-  error: "Something went wrong. Try again in a moment.",
-};
 const NO_PLAYER: Refused = { error: "No player by that name." };
 const NO_STRATEGY: Refused = { error: "That strategy is gone." };
 const NO_MESSAGE: Refused = { error: "That message is gone." };
@@ -70,14 +66,15 @@ export async function setVerified(
   on: boolean,
 ): Promise<Refused | void> {
   await requireOwner();
-  if (typeof username !== "string" || typeof on !== "boolean") return FAILED;
+  if (typeof username !== "string" || typeof on !== "boolean")
+    return { error: FAILED };
 
   let changed;
   try {
     changed = await setBadge(db, username, on);
   } catch (error) {
     failed("Changing the Verified badge", error);
-    return FAILED;
+    return { error: FAILED };
   }
   if (!changed) return NO_PLAYER;
 
@@ -102,7 +99,7 @@ export async function setHidden(
     if (!(await hideStrategy(db, strategyId, hidden))) return NO_STRATEGY;
   } catch (error) {
     failed("Hiding a strategy", error);
-    return FAILED;
+    return { error: FAILED };
   }
 
   await done(hidden ? "hide" : "show", strategyId, [strategyId]);
@@ -130,7 +127,7 @@ export async function deleteStrategyAsOwner(
     if (!(await deleteStrategyRow(db, strategyId))) return NO_STRATEGY;
   } catch (error) {
     failed("Deleting a strategy as the owner", error);
-    return FAILED;
+    return { error: FAILED };
   }
 
   await done("delete_strategy", strategyId, [strategyId]);
@@ -166,7 +163,7 @@ export async function deleteUserAsOwner(
     removed = await removeUser(db, found.id);
   } catch (error) {
     failed("Deleting an account as the owner", error);
-    return FAILED;
+    return { error: FAILED };
   }
   if (!removed) return NO_PLAYER;
 
@@ -189,7 +186,8 @@ export async function replyToMessage(
   body: string,
 ): Promise<Refused | void> {
   await requireOwner();
-  if (typeof messageId !== "string" || typeof body !== "string") return FAILED;
+  if (typeof messageId !== "string" || typeof body !== "string")
+    return { error: FAILED };
 
   const answer = cleanText(body);
   if (!answer) return { error: "Write your reply first." };
@@ -212,7 +210,7 @@ export async function replyToMessage(
     await markAnswered(db, messageId);
   } catch (error) {
     failed("Answering a message", error);
-    return FAILED;
+    return { error: FAILED };
   }
 
   await done("reply", messageId);
@@ -229,7 +227,7 @@ export async function deleteMessage(
     if (!(await deleteMessageRow(db, messageId))) return NO_MESSAGE;
   } catch (error) {
     failed("Deleting a message", error);
-    return FAILED;
+    return { error: FAILED };
   }
 
   await done("delete_message", messageId);
@@ -252,7 +250,7 @@ export async function refreshPages(
     return;
   }
   if (typeof of !== "object" || of === null || typeof of.player !== "string") {
-    return FAILED;
+    return { error: FAILED };
   }
 
   let pages;
@@ -260,7 +258,7 @@ export async function refreshPages(
     pages = await strategiesOf(db, of.player);
   } catch (error) {
     failed("Reading a player's strategies", error);
-    return FAILED;
+    return { error: FAILED };
   }
   if (!pages) return NO_PLAYER;
 

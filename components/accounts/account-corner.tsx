@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import { VerifiedBadge } from "@/components/accounts/verified-badge";
 import { Frame, frameStyles } from "@/components/ui/frame";
 import { ChevronDownIcon } from "@/components/ui/icons";
@@ -15,6 +15,7 @@ import { isOwnerNow } from "@/lib/accounts/actions";
 import { authClient } from "@/lib/accounts/auth-client";
 import { withNext } from "@/lib/accounts/rules";
 import { forgetHint, useSignedInHint } from "@/lib/accounts/signed-in-hint";
+import { useIsLive } from "@/lib/site/use-is-live";
 
 const HEIGHT = "h-9 sm:h-10";
 const PLATE = `${frameStyles({ shape: "button", tone: "raised" })} flex ${HEIGHT} items-center px-3 font-display text-sm whitespace-nowrap text-sky transition-colors hover:text-white hover:before:bg-edge-bright sm:px-4`;
@@ -46,22 +47,16 @@ export function SignInLink({ next = "/" }: { next?: string }) {
   );
 }
 
-const never = () => () => {};
-
 function SignedOut() {
   const pathname = usePathname();
   // The path is the browser's. A page built ahead of time can be served at
   // another address than it was built for, as the board is, so the way back
   // joins the link only once the page is on screen.
-  const onScreen = useSyncExternalStore(
-    never,
-    () => true,
-    () => false,
-  );
+  const isLive = useIsLive();
 
   return (
     <SignInLink
-      next={onScreen && !ACCOUNT_PAGES.includes(pathname) ? pathname : "/"}
+      next={isLive && !ACCOUNT_PAGES.includes(pathname) ? pathname : "/"}
     />
   );
 }

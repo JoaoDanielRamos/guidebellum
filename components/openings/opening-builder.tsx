@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState, useSyncExternalStore } from "react";
+import { useCallback, useState } from "react";
 import { hpTone } from "@/components/openings/hp-change";
 import { HpGauge } from "@/components/openings/hp-gauge";
 import {
@@ -17,6 +17,7 @@ import type {
   OpeningPick,
   OpeningSpecialist,
 } from "@/lib/game/openings";
+import { useIsLive } from "@/lib/site/use-is-live";
 
 const MODES: Mode[] = ["1v1", "2v2"];
 
@@ -54,21 +55,6 @@ function deal(
     specialist: draw(left.specialists).id,
     lineup: draw(left.lineups).id,
   }));
-}
-
-const never = () => () => {};
-
-/**
- * Whether the page is the browser's own by now. It is not while the page is
- * prerendered, nor while the browser takes the prerendered page over, which
- * has to come out the same as it was sent.
- */
-function useInBrowser(): boolean {
-  return useSyncExternalStore(
-    never,
-    () => true,
-    () => false,
-  );
 }
 
 /** The picks with one player's changed. */
@@ -281,7 +267,7 @@ export function OpeningBuilder({
   const [dealt, setPicks] = useState(() =>
     typeof window === "undefined" ? null : deal(specialists, lineups),
   );
-  const picks = useInBrowser() ? dealt : null;
+  const picks = useIsLive() ? dealt : null;
   const [preview, setPreview] = useState<Preview | null>(null);
 
   const isTeam = mode === "2v2";

@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { FormProblem } from "@/components/ui/form-problem";
 import { addPassword } from "@/lib/accounts/actions";
-import { FAILED } from "@/lib/accounts/auth-client";
+import { FAILED } from "@/lib/site/refused";
 import { ChangePassword } from "./change-password";
 
 type FormProps = { onDone: () => void; onCancel: () => void };

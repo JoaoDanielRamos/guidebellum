@@ -9,8 +9,9 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { FormProblem } from "@/components/ui/form-problem";
 import { TextField } from "@/components/ui/text-field";
-import { authClient, FAILED, TOO_MANY } from "@/lib/accounts/auth-client";
+import { authClient, TOO_MANY } from "@/lib/accounts/auth-client";
 import { LEAKED_CODE } from "@/lib/accounts/rules";
+import { FAILED } from "@/lib/site/refused";
 
 type FormProps = { onDone: () => void; onCancel: () => void };
 

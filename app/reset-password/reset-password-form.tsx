@@ -8,8 +8,9 @@ import {
 } from "@/components/accounts/new-password";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { FormProblem } from "@/components/ui/form-problem";
-import { authClient, FAILED, TOO_MANY } from "@/lib/accounts/auth-client";
+import { authClient, TOO_MANY } from "@/lib/accounts/auth-client";
 import { LEAKED_CODE } from "@/lib/accounts/rules";
+import { FAILED } from "@/lib/site/refused";
 import { useQuery } from "@/lib/site/use-query";
 
 /** The token the emailed link carries. Only the browser has the address. */

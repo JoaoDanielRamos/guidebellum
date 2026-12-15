@@ -8,11 +8,12 @@ import { FormProblem } from "@/components/ui/form-problem";
 import { Frame, frameStyles } from "@/components/ui/frame";
 import { TextArea } from "@/components/ui/text-area";
 import { TextField } from "@/components/ui/text-field";
-import { authClient, FAILED } from "@/lib/accounts/auth-client";
+import { authClient } from "@/lib/accounts/auth-client";
 import { maskEmail, withNext } from "@/lib/accounts/rules";
 import { useSignedInHint } from "@/lib/accounts/signed-in-hint";
 import { track } from "@/lib/site/analytics";
 import { MESSAGE_MAX, type Topic } from "@/lib/site/contact-rules";
+import { FAILED, type Refused } from "@/lib/site/refused";
 import { lengthOf } from "@/lib/site/text";
 import { sendContactMessage } from "./actions";
 
@@ -67,10 +68,7 @@ export function ContactForm({ asked }: ContactFormProps) {
   const [picked, setPicked] = useState<Topic>();
   const [body, setBody] = useState("");
   const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState<{
-    error: string;
-    field?: "email" | "body";
-  }>();
+  const [problem, setProblem] = useState<Refused<"email" | "body">>();
   /** Where the answer will come, once the message is in. */
   const [sentTo, setSentTo] = useState<string>();
   const topic = picked ?? asked;

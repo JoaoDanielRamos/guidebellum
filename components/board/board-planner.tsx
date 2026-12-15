@@ -31,8 +31,8 @@ import type { Side, Squad } from "@/lib/board/layout";
 import { catalogOf } from "@/lib/board/layout-text";
 import { sideOf } from "@/lib/board/placement";
 import { squadReach, type Reach } from "@/lib/board/reach";
-import { useIsLive } from "@/lib/board/saved-layout";
 import { track } from "@/lib/site/analytics";
+import { useIsLive } from "@/lib/site/use-is-live";
 import { supplyOf } from "@/lib/strategies/parts";
 
 type BoardPlannerProps = {

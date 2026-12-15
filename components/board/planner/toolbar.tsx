@@ -1,10 +1,10 @@
-import { useState } from "react";
 import { CostIcon } from "@/components/ui/icons";
 import { RunningNumber } from "@/components/ui/running-number";
 import { boardAddress } from "@/lib/board/code";
 import type { OpenLayout, Side } from "@/lib/board/layout";
 import type { Board } from "@/lib/board/types";
 import { track } from "@/lib/site/analytics";
+import { useCopyLink } from "@/lib/site/use-copy-link";
 import { NO_SQUADS } from "@/lib/strategies/rules";
 import { useStrategyInAddress } from "./address";
 import { BUTTON, choice, SAVE } from "./buttons";
@@ -45,40 +45,6 @@ function ToolbarSave({
       className={SAVE}
     >
       Save Strategy
-    </button>
-  );
-}
-
-type CopyLinkProps = { code: string; layout: OpenLayout };
-
-/**
- * Copies the link of the layout: the board's address with the layout's code.
- */
-function CopyLink({ code, layout }: CopyLinkProps) {
-  const [label, setLabel] = useState<
-    "Copy Link" | "Link Copied" | "Copy Failed"
-  >("Copy Link");
-
-  function copy() {
-    navigator.clipboard
-      .writeText(window.location.origin + boardAddress(code))
-      .then(
-        () => {
-          setLabel("Link Copied");
-          track("board_layout_shared", {
-            board_id: layout.board,
-            squad_count: layout.squads.length,
-          });
-        },
-        // A browser can refuse. The address bar still holds the link.
-        () => setLabel("Copy Failed"),
-      )
-      .then(() => window.setTimeout(() => setLabel("Copy Link"), 2000));
-  }
-
-  return (
-    <button type="button" onClick={copy} className={BUTTON}>
-      <span aria-live="polite">{label}</span>
     </button>
   );
 }
@@ -127,6 +93,13 @@ export function Toolbar({
   onSave,
 }: ToolbarProps) {
   const { on: board, at: seat, squads } = layout;
+  // A layout's link is the board's address with the layout's code.
+  const link = useCopyLink(boardAddress(code), () =>
+    track("board_layout_shared", {
+      board_id: board.id,
+      squad_count: squads.length,
+    }),
+  );
 
   return (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -207,7 +180,9 @@ export function Toolbar({
           >
             Clear Board
           </button>
-          <CopyLink code={code} layout={layout} />
+          <button type="button" onClick={link.copy} className={BUTTON}>
+            <span aria-live="polite">{link.label}</span>
+          </button>
           {isLive ? (
             <ToolbarSave
               gone={strategyGone}

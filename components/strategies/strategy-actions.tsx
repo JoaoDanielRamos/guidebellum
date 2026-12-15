@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import { DeleteStrategy } from "@/components/strategies/delete-strategy";
 import { useOwnVote, Voting } from "@/components/strategies/my-votes";
 import {
@@ -19,6 +19,8 @@ import {
 import { withNext } from "@/lib/accounts/rules";
 import { boardAddress } from "@/lib/board/code";
 import type { YourPlan } from "@/lib/board/layout";
+import { useCopyLink } from "@/lib/site/use-copy-link";
+import { useIsLive } from "@/lib/site/use-is-live";
 
 /**
  * A strategy's score with the arrows to vote on it, beside its title. The
@@ -56,8 +58,6 @@ export function StrategyVote({ id }: { id: string }) {
   );
 }
 
-const never = () => () => {};
-
 type StrategyActionsProps = {
   id: string;
   /** The code of the strategy's board, as the planner's address has it. */
@@ -93,16 +93,9 @@ export function StrategyActions({
   } = useOwnVote(id);
   // The page is built as for a visitor who is not signed in, and stays so
   // until it is live.
-  const live = useSyncExternalStore(
-    never,
-    () => true,
-    () => false,
-  );
+  const live = useIsLive();
   const menu = usePopoverMenu();
   const edit = menu.button.ref;
-  const [copy, setCopy] = useState<"Copy Link" | "Link Copied" | "Copy Failed">(
-    "Copy Link",
-  );
   const [open, setOpen] = useState<"title-and-description" | "delete">();
 
   // The window for the title and description gives the keyboard back to Edit as
@@ -120,6 +113,7 @@ export function StrategyActions({
   }, [open, edit]);
 
   const address = `/strategies/${id}`;
+  const link = useCopyLink(address);
   const planner = `${boardAddress(code)}?strategy=${id}`;
   const voted =
     mine === 1
@@ -127,17 +121,6 @@ export function StrategyActions({
       : mine === -1
         ? "You voted this down. "
         : "";
-
-  function copyLink() {
-    navigator.clipboard
-      .writeText(window.location.origin + address)
-      .then(
-        () => setCopy("Link Copied"),
-        // A browser can refuse. The address bar still holds the link.
-        () => setCopy("Copy Failed"),
-      )
-      .then(() => window.setTimeout(() => setCopy("Copy Link"), 2000));
-  }
 
   return (
     <div className="flex flex-col items-end gap-2">
@@ -147,8 +130,8 @@ export function StrategyActions({
             Delete
           </Button>
         )}
-        <Button kind="secondary" onClick={copyLink}>
-          <span aria-live="polite">{copy}</span>
+        <Button kind="secondary" onClick={link.copy}>
+          <span aria-live="polite">{link.label}</span>
         </Button>
         {own ? (
           <>

@@ -5,7 +5,8 @@ import { useState, type SubmitEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { FormProblem } from "@/components/ui/form-problem";
 import { TextField } from "@/components/ui/text-field";
-import { authClient, FAILED } from "@/lib/accounts/auth-client";
+import { authClient } from "@/lib/accounts/auth-client";
+import { FAILED } from "@/lib/site/refused";
 
 export function ForgotPasswordForm() {
   const [sent, setSent] = useState(false);

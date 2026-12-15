@@ -9,8 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { FormProblem } from "@/components/ui/form-problem";
 import { changeUsername } from "@/lib/accounts/actions";
-import { FAILED } from "@/lib/accounts/auth-client";
 import { USERNAME_HOLD_DAYS, USERNAME_TAKEN } from "@/lib/accounts/rules";
+import { FAILED } from "@/lib/site/refused";
 
 type FormProps = {
   /** The username the player has, as they typed it. */

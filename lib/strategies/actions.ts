@@ -18,6 +18,7 @@ import {
   type Author,
 } from "@/lib/server/strategies";
 import { castVote, votesOf, type OwnVote } from "@/lib/server/votes";
+import { FAILED, SIGNED_OUT, type Refused } from "@/lib/site/refused";
 import { strategyTag } from "@/lib/strategies/cache-tags";
 import {
   canTakePart,
@@ -34,15 +35,6 @@ import {
   type Vote,
 } from "@/lib/strategies/rules";
 
-/** Why an action did nothing, and which of the form's fields it is about. */
-type Refused = { error: string; field?: "title" | "description" };
-
-const SIGNED_OUT: Refused = {
-  error: "You are signed out. Sign in and try again.",
-};
-const FAILED: Refused = {
-  error: "Something went wrong. Try again in a moment.",
-};
 const NOT_SAVING: Refused = {
   error: "Saving is not working right now. Your board is still here.",
 };
@@ -63,7 +55,7 @@ const mayEdit = (userId: string) =>
 
 /** Why whoever is asking may not publish or vote, or nothing when they may. */
 function barred(user: SessionUser | null): Refused | undefined {
-  if (!user) return SIGNED_OUT;
+  if (!user) return { error: SIGNED_OUT };
 
   switch (canTakePart(user)) {
     case "no-username":
@@ -82,10 +74,10 @@ function barred(user: SessionUser | null): Refused | undefined {
  */
 export async function publishStrategy(
   input: TitleAndDescription & { code: string; basedOnId?: string },
-): Promise<{ id: string } | Refused> {
+): Promise<{ id: string } | Refused<keyof TitleAndDescription>> {
   const user = await currentUser();
   const refused = barred(user);
-  if (!user || refused) return refused ?? SIGNED_OUT;
+  if (!user || refused) return refused ?? { error: SIGNED_OUT };
 
   const checked = checkTitleAndDescription(input);
   if (!checked.ok) return { error: checked.message, field: checked.field };
@@ -125,9 +117,9 @@ export async function publishStrategy(
 export async function updateStrategyTitleAndDescription(
   id: string,
   input: TitleAndDescription,
-): Promise<Refused | void> {
+): Promise<Refused<keyof TitleAndDescription> | void> {
   const user = await currentUser();
-  if (!user) return SIGNED_OUT;
+  if (!user) return { error: SIGNED_OUT };
   if (!isStrategyId(id)) return NOT_YOURS;
 
   const checked = checkTitleAndDescription(input);
@@ -139,7 +131,7 @@ export async function updateStrategyTitleAndDescription(
       return NOT_YOURS;
   } catch (error) {
     failed("Changing a strategy's title and description", error);
-    return FAILED;
+    return { error: FAILED };
   }
 
   updateTag(strategyTag(id));
@@ -154,7 +146,7 @@ export async function updateStrategyBoard(
   input: { code: string },
 ): Promise<Refused | void> {
   const user = await currentUser();
-  if (!user) return SIGNED_OUT;
+  if (!user) return { error: SIGNED_OUT };
   if (!isStrategyId(id)) return NOT_YOURS;
 
   const board = readBoard(input?.code, tables);
@@ -181,9 +173,9 @@ export async function updateStrategyBoard(
 export async function updateStrategy(
   id: string,
   input: TitleAndDescription & { code: string },
-): Promise<Refused | void> {
+): Promise<Refused<keyof TitleAndDescription> | void> {
   const user = await currentUser();
-  if (!user) return SIGNED_OUT;
+  if (!user) return { error: SIGNED_OUT };
   if (!isStrategyId(id)) return NOT_YOURS;
 
   try {
@@ -203,7 +195,7 @@ export async function updateStrategy(
 /** Deletes a strategy of whoever is asking. Copies of it keep living. */
 export async function deleteStrategy(id: string): Promise<Refused | void> {
   const user = await currentUser();
-  if (!user) return SIGNED_OUT;
+  if (!user) return { error: SIGNED_OUT };
   if (!isStrategyId(id)) return NOT_YOURS;
 
   try {
@@ -211,7 +203,7 @@ export async function deleteStrategy(id: string): Promise<Refused | void> {
     if (!(await deleteOwnStrategy(db, id, user.id))) return NOT_YOURS;
   } catch (error) {
     failed("Deleting a strategy", error);
-    return FAILED;
+    return { error: FAILED };
   }
 
   updateTag(strategyTag(id));
@@ -290,7 +282,7 @@ export async function vote(
     return score === null ? NO_VOTE : { score };
   } catch (error) {
     failed("Voting", error);
-    return FAILED;
+    return { error: FAILED };
   }
 }
 

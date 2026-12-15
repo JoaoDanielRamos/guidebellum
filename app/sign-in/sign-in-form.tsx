@@ -6,7 +6,7 @@ import { ServiceButtons } from "@/components/accounts/service-button";
 import { Button } from "@/components/ui/button";
 import { FormProblem } from "@/components/ui/form-problem";
 import { TextField } from "@/components/ui/text-field";
-import { authClient, FAILED, TOO_MANY } from "@/lib/accounts/auth-client";
+import { authClient, TOO_MANY } from "@/lib/accounts/auth-client";
 import {
   safeNext,
   serviceProblem,
@@ -14,6 +14,7 @@ import {
   type Service,
 } from "@/lib/accounts/rules";
 import { track } from "@/lib/site/analytics";
+import { FAILED } from "@/lib/site/refused";
 import { useQuery } from "@/lib/site/use-query";
 
 type SignInFormProps = {

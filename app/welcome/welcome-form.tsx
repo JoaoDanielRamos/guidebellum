@@ -8,8 +8,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { FormProblem } from "@/components/ui/form-problem";
 import { setUsername } from "@/lib/accounts/actions";
-import { authClient, FAILED } from "@/lib/accounts/auth-client";
+import { authClient } from "@/lib/accounts/auth-client";
 import { USERNAME_TAKEN } from "@/lib/accounts/rules";
+import { FAILED } from "@/lib/site/refused";
 
 type WelcomeFormProps = {
   /** Where the player was going when they signed in. */

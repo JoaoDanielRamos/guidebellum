@@ -4,9 +4,10 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { disconnectService } from "@/lib/accounts/actions";
-import { authClient, FAILED, TOO_MANY } from "@/lib/accounts/auth-client";
+import { authClient, TOO_MANY } from "@/lib/accounts/auth-client";
 import { NOT_RECENT, SERVICE_NAMES, type Service } from "@/lib/accounts/rules";
 import { track } from "@/lib/site/analytics";
+import { FAILED } from "@/lib/site/refused";
 
 type ServiceProps = { service: Service };
 

@@ -5,8 +5,8 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDelete } from "@/components/ui/confirm-delete";
 import { Dialog } from "@/components/ui/dialog";
 import { deleteAccount } from "@/lib/accounts/actions";
-import { FAILED } from "@/lib/accounts/auth-client";
 import { track } from "@/lib/site/analytics";
+import { FAILED } from "@/lib/site/refused";
 
 type DeleteAccountProps = {
   /** The username as its owner typed it: the word that confirms. */
