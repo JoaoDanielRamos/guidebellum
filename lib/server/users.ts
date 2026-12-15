@@ -3,12 +3,14 @@ import "server-only";
 import { sql } from "drizzle-orm";
 
 import {
-  USERNAME,
   USERNAME_HOLD_DAYS,
+  usernameAsKept,
   usernameProblem,
 } from "../accounts/rules.ts";
 import type { Database } from "./db/index.ts";
+import { told } from "./db/told.ts";
 import { LIMITED, limitKey } from "./limits.ts";
+import { countScore } from "./votes.ts";
 
 export type RemovedUser = {
   /** The name the account had, as its owner typed it. */
@@ -76,13 +78,7 @@ export function removeUser(
       await tx.execute(sql`
         select 1 from strategies where id = ${id} for update
       `);
-      await tx.execute(sql`
-        update strategies
-        set score = coalesce(
-          (select sum(value) from votes where strategy_id = ${id}), 0
-        )
-        where id = ${id}
-      `);
+      await countScore(tx, id);
     }
 
     return {
@@ -170,25 +166,6 @@ export async function claimUsername(
   }
 }
 
-/** A username as the database keeps it, or nothing for what cannot be one. */
-function asKept(username: string): string | undefined {
-  if (
-    typeof username !== "string" ||
-    username.length < USERNAME.min ||
-    username.length > USERNAME.max ||
-    !USERNAME.pattern.test(username)
-  ) {
-    return undefined;
-  }
-
-  return username.toLowerCase();
-}
-
-const told = (column: string) =>
-  sql.raw(
-    `to_char(${column} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`,
-  );
-
 /** A player as the site's owner finds them on the Admin page. No email. */
 export type FoundPlayer = {
   /** For the server, to tell the owner's own account by. It goes to no page. */
@@ -217,7 +194,7 @@ export async function findPlayer(
   database: Database,
   username: string,
 ): Promise<FoundPlayer | null> {
-  const kept = asKept(username);
+  const kept = usernameAsKept(username);
   if (!kept) return null;
 
   const [found] = await database.execute<{
@@ -233,7 +210,7 @@ export async function findPlayer(
   }>(sql`
     select u.id, u.username, u.display_username,
            u.verified_at is not null as verified,
-           ${told("u.created_at")} as joined_at,
+           ${told(sql`u.created_at`)} as joined_at,
            (select count(*)::int from strategies s where s.author_id = u.id)
              as strategies,
            (select count(*)::int from strategies s
@@ -281,7 +258,7 @@ export async function verifiedPlayers(
     strategies: number;
   }>(sql`
     select u.username, u.display_username,
-           ${told("u.verified_at")} as verified_at,
+           ${told(sql`u.verified_at`)} as verified_at,
            (select count(*)::int from strategies s
             where s.author_id = u.id and s.hidden_at is null) as strategies
     from users u
@@ -309,7 +286,7 @@ export async function strategiesOf(
   database: Pick<Database, "execute">,
   username: string,
 ): Promise<PlayerPages | undefined> {
-  const kept = asKept(username);
+  const kept = usernameAsKept(username);
   if (!kept) return undefined;
 
   const [player] = await database.execute<{ id: string; name: string }>(sql`
@@ -335,7 +312,9 @@ export type Renamed =
  * The moment a username may be changed: so many days after it was picked,
  * which is when the account was made or the name was last changed.
  */
-const HELD_UNTIL = `(coalesce(username_changed_at, created_at) + interval '${USERNAME_HOLD_DAYS} days')`;
+const HELD_UNTIL = sql.raw(
+  `(coalesce(username_changed_at, created_at) + interval '${USERNAME_HOLD_DAYS} days')`,
+);
 
 /**
  * Gives a player another username in place of the one they have, and names
@@ -361,7 +340,7 @@ export async function renameUser(
       }>(sql`
         select username, coalesce(display_username, username) as shown,
                verified_at is not null as verified,
-               ${sql.raw(HELD_UNTIL)} > now() as held,
+               ${HELD_UNTIL} > now() as held,
                ${told(HELD_UNTIL)} as until
         from users where id = ${userId}
         for update
@@ -401,7 +380,7 @@ export function setBadge(
   on: boolean,
 ): Promise<PlayerPages | undefined> {
   return database.transaction(async (tx) => {
-    const kept = asKept(username);
+    const kept = usernameAsKept(username);
     if (!kept) return undefined;
 
     await tx.execute(

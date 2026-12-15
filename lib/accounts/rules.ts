@@ -63,6 +63,20 @@ export function usernameProblem(name: string): string | undefined {
   if (RESERVED.includes(name.toLowerCase())) return "That name is reserved.";
 }
 
+/**
+ * A username as it is kept and looked up, or nothing for what cannot be one.
+ * What a browser sends is not known to be text.
+ */
+export function usernameAsKept(name: unknown): string | undefined {
+  const fits =
+    typeof name === "string" &&
+    name.length >= USERNAME.min &&
+    name.length <= USERNAME.max &&
+    USERNAME.pattern.test(name);
+
+  return fits ? name.toLowerCase() : undefined;
+}
+
 /** Said of a username someone else has. */
 export const USERNAME_TAKEN =
   "That username is taken. Names count as the same whatever the capitals.";

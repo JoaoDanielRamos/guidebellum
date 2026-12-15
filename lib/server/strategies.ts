@@ -1,8 +1,8 @@
 import "server-only";
 
-import { sql, type SQL } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 
-import { USERNAME } from "../accounts/rules.ts";
+import { usernameAsKept } from "../accounts/rules.ts";
 import type { CodeTables } from "../board/code.ts";
 import {
   DAILY_CAP,
@@ -17,6 +17,8 @@ import {
   type TitleAndDescription,
 } from "../strategies/rules.ts";
 import type { Database } from "./db/index.ts";
+import { withNewId, type Handle } from "./db/new-row.ts";
+import { told, toldExactly } from "./db/told.ts";
 
 /** A player as a page shows them beside a strategy. */
 export type Author = {
@@ -89,12 +91,6 @@ export type NewStrategy = {
   basedOnId: string | null;
 };
 
-/** The database, or one transaction on it. */
-type Handle = Pick<Database, "execute">;
-
-/** How often an id is drawn again before the source of ids is given up on. */
-const ID_TRIES = 5;
-
 type AuthorRow = {
   username: string | null;
   display_username: string | null;
@@ -148,9 +144,8 @@ export function insertStrategy(
     `);
     if ((await recent(tx, strategy.authorId)) >= cap) return undefined;
 
-    for (let tries = 0; tries < ID_TRIES; tries += 1) {
-      const id = makeId();
-      const made = await tx.execute(sql`
+    return withNewId(makeId, (id) =>
+      tx.execute(sql`
         insert into strategies
           (id, author_id, title, description, code, board, patch, based_on_id)
         values (
@@ -160,11 +155,8 @@ export function insertStrategy(
         )
         on conflict (id) do nothing
         returning id
-      `);
-      if (made.length > 0) return id;
-    }
-
-    throw new Error("No free id for a new strategy.");
+      `),
+    );
   });
 }
 
@@ -211,11 +203,6 @@ export async function updateBoard(
   return changed.length > 0;
 }
 
-/**
- * Deletes a strategy, for its author, hidden or not: it is theirs to take
- * away. Its votes go with it, and a copy of it stands on its own from then
- * on.
- */
 /** What is wrong with a save that was sent, and which field it is about. */
 export type Unsaved = { message: string; field?: "title" | "description" };
 
@@ -253,6 +240,11 @@ export async function saveWhole(
   return changed.length > 0;
 }
 
+/**
+ * Deletes a strategy, for its author, hidden or not: it is theirs to take
+ * away. Its votes go with it, and a copy of it stands on its own from then
+ * on.
+ */
 export async function deleteOwnStrategy(
   database: Database,
   id: string,
@@ -404,10 +396,6 @@ export async function strategyForEditingRow(
   };
 }
 
-/** A moment as a page is handed it: in UTC, to the millisecond. */
-const told = (column: SQL) =>
-  sql`to_char(${column} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`;
-
 /**
  * A strategy as its own page shows it, or nothing for one that is hidden or
  * not there. A copy names the strategy it came from while that one can be
@@ -505,13 +493,8 @@ export async function getPlayer(
   username: string,
 ): Promise<Player | null> {
   // What cannot be a username is nobody's, and the database is not asked.
-  if (
-    username.length < USERNAME.min ||
-    username.length > USERNAME.max ||
-    !USERNAME.pattern.test(username)
-  ) {
-    return null;
-  }
+  const kept = usernameAsKept(username);
+  if (!kept) return null;
 
   const [found] = await database.execute<{
     display_username: string | null;
@@ -528,7 +511,7 @@ export async function getPlayer(
            coalesce(sum(s.score), 0)::int as total
     from users u
     left join strategies s on s.author_id = u.id and s.hidden_at is null
-    where u.username = ${username.toLowerCase()}
+    where u.username = ${kept}
     group by u.id
   `);
   if (!found) return null;
@@ -541,10 +524,6 @@ export async function getPlayer(
     total: found.total,
   };
 }
-
-/** A moment as exactly as the database keeps it, for a place in a list. */
-const exact = (column: SQL) =>
-  sql`to_char(${column} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`;
 
 /**
  * A stretch of the list: the strategies that can be seen, the best first or
@@ -604,7 +583,7 @@ export async function listStrategies(
     select s.id, s.title, s.code, s.board, s.patch, s.score,
            ${told(sql`s.created_at`)} as created_at,
            ${told(sql`s.updated_at`)} as updated_at,
-           ${exact(sql`s.created_at`)} as place_at,
+           ${toldExactly(sql`s.created_at`)} as place_at,
            u.username, u.display_username,
            u.verified_at is not null as verified
     from strategies s
