@@ -17,7 +17,7 @@ import {
   updateTitleAndDescription,
   type Author,
 } from "@/lib/server/strategies";
-import { castVote, votesOf, type Stand } from "@/lib/server/votes";
+import { castVote, votesOf, type OwnVote } from "@/lib/server/votes";
 import { strategyTag } from "@/lib/strategies/cache-tags";
 import {
   canTakePart,
@@ -300,7 +300,7 @@ export async function vote(
  * that someone signed in on, and gets nothing for anyone else, so the page
  * itself stays the same for everyone.
  */
-export async function myVotes(ids: string[]): Promise<Record<string, Stand>> {
+export async function myVotes(ids: string[]): Promise<Record<string, OwnVote>> {
   if (
     !Array.isArray(ids) ||
     ids.length > MY_VOTES_MAX ||

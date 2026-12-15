@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { DeleteStrategy } from "@/components/strategies/delete-strategy";
-import { useStand, Voting } from "@/components/strategies/my-votes";
+import { useOwnVote, Voting } from "@/components/strategies/my-votes";
 import {
   SaveDialog,
   type SavedBoard,
@@ -83,7 +83,14 @@ export function StrategyActions({
   board,
   yourPlan,
 }: StrategyActionsProps) {
-  const { signedIn, known, waiting, own, mine, problem: noVote } = useStand(id);
+  const {
+    signedIn,
+    known,
+    waiting,
+    own,
+    mine,
+    problem: noVote,
+  } = useOwnVote(id);
   // The page is built as for a visitor who is not signed in, and stays so
   // until it is live.
   const live = useSyncExternalStore(
