@@ -210,14 +210,10 @@ async function StrategyById({ params }: Pick<Props, "params">) {
             code={strategy.code}
             title={strategy.title}
             description={strategy.description}
-            yourPlan={layout.yourPlan}
             board={{
               id: board.id,
               name: board.name,
               squads: layout.squads.length,
-              enemySquads:
-                parts.enemy?.units.reduce((sum, { count }) => sum + count, 0) ??
-                0,
               gameUpdate: strategy.gameUpdate,
             }}
           />

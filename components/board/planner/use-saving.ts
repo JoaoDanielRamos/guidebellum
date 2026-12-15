@@ -2,7 +2,9 @@ import { useState } from "react";
 import type { Opened } from "@/components/board/planner/editing-strip";
 import type { SaveMode } from "@/components/strategies/save-dialog";
 import { useSignedInHint } from "@/lib/accounts/signed-in-hint";
+import type { YourPlanSpecialist } from "@/lib/board/boards";
 import { boardAddress } from "@/lib/board/code";
+import { sideOf } from "@/lib/board/placement";
 import { track } from "@/lib/site/analytics";
 import type { TitleAndDescription } from "@/lib/strategies/rules";
 import type { BoardLayout } from "./use-board-layout";
@@ -13,6 +15,8 @@ import type { BoardLayout } from "./use-board-layout";
  */
 export function useSaving(
   { layout, code }: BoardLayout,
+  /** Every specialist Your Plan can name. */
+  specialists: YourPlanSpecialist[],
   /** The game update a new strategy is saved under. */
   gameUpdate: string,
 ) {
@@ -89,6 +93,7 @@ export function useSaving(
         now && {
           kind: "changes",
           id: mine.id,
+          code,
           title: now.title,
           description: now.description,
           changed: {
@@ -99,11 +104,25 @@ export function useSaving(
         }
       );
     }
+
+    const made = {
+      code,
+      yourPlan: layout.yourPlan,
+      specialists,
+      hasEnemy: layout.squads.some(
+        (squad) => sideOf(layout.at, squad) === "enemy",
+      ),
+    };
     if (opened && !opened.isAuthor) {
-      return { kind: "copy", basedOnId: opened.id };
+      return { kind: "copy", basedOnId: opened.id, ...made };
     }
 
-    return { kind: "new", title: now?.title, description: now?.description };
+    return {
+      kind: "new",
+      title: now?.title,
+      description: now?.description,
+      ...made,
+    };
   }
 
   return {

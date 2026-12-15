@@ -27,6 +27,17 @@ import {
   type TitleAndDescription,
 } from "@/lib/strategies/rules";
 
+/** What a new strategy is made of, beyond what is typed. */
+type NewStrategy = {
+  /** The board's code, as its address has it. */
+  code: string;
+  yourPlan: YourPlan;
+  /** Every specialist Your Plan can name, for the portraits. */
+  specialists: YourPlanSpecialist[];
+  /** Whether a squad stands on the enemy's side. */
+  hasEnemy: boolean;
+};
+
 /**
  * What saving makes: a new strategy, a copy of someone's, another title and
  * description for one, or the changes to one, which are its board and its
@@ -34,8 +45,8 @@ import {
  */
 export type SaveMode =
   /** With what the form starts with, for a strategy made of one's own. */
-  | { kind: "new"; title?: string; description?: string }
-  | { kind: "copy"; basedOnId: string }
+  | ({ kind: "new"; title?: string; description?: string } & NewStrategy)
+  | ({ kind: "copy"; basedOnId: string } & NewStrategy)
   | {
       kind: "title-and-description";
       id: string;
@@ -45,6 +56,8 @@ export type SaveMode =
   | ({
       kind: "changes";
       id: string;
+      /** The board's code, as its address has it. */
+      code: string;
       /** What differs from what is saved, for the count of it. */
       changed: Changed;
       /**
@@ -71,19 +84,13 @@ export type SavedBoard = {
   name: string;
   /** The squads on it, the enemy's with them. */
   squads: number;
-  enemySquads: number;
   /** The game update the strategy is saved under. */
   gameUpdate: string;
 };
 
 type FormProps = {
-  /** The board's code, as its address has it. */
-  code: string;
-  yourPlan: YourPlan;
   mode: SaveMode;
   board: SavedBoard;
-  /** Every specialist Your Plan can name, for the portraits. */
-  specialists: YourPlanSpecialist[];
   onClose: () => void;
 };
 
@@ -91,7 +98,7 @@ type FormProps = {
 function ComesWith({
   yourPlan,
   specialists,
-}: Pick<FormProps, "yourPlan" | "specialists">) {
+}: Pick<NewStrategy, "yourPlan" | "specialists">) {
   const comes = comesWithBoard(yourPlan);
   const portraits = specialists.filter(({ id }) =>
     yourPlan.specialists.includes(id),
@@ -133,14 +140,7 @@ function ComesWith({
   );
 }
 
-function SaveForm({
-  code,
-  yourPlan,
-  mode,
-  board,
-  specialists,
-  onClose,
-}: FormProps) {
+function SaveForm({ mode, board, onClose }: FormProps) {
   const router = useRouter();
   const [own, setOwn] = useState<TitleAndDescription>({
     title: mode.kind === "copy" ? "" : (mode.title ?? ""),
@@ -187,7 +187,7 @@ function SaveForm({
         const refused = await updateStrategy(mode.id, {
           title,
           description,
-          code,
+          code: mode.code,
         });
         if (!refused) {
           track("strategy_updated", {
@@ -203,7 +203,7 @@ function SaveForm({
         const answer = await publishStrategy({
           title,
           description,
-          code,
+          code: mode.code,
           basedOnId: mode.kind === "copy" ? mode.basedOnId : undefined,
         });
         if ("id" in answer) {
@@ -211,10 +211,10 @@ function SaveForm({
             board_id: board.id,
             squad_count: board.squads,
             copy: mode.kind === "copy",
-            specialist_count: yourPlan.specialists.length,
-            lineup_count: yourPlan.lineups.length,
-            card_count: yourPlan.reinforcements.length,
-            enemy_side: board.enemySquads > 0,
+            specialist_count: mode.yourPlan.specialists.length,
+            lineup_count: mode.yourPlan.lineups.length,
+            card_count: mode.yourPlan.reinforcements.length,
+            enemy_side: mode.hasEnemy,
           });
           // The dialog stays as it is until the strategy's page takes over.
           router.push(`/strategies/${answer.id}`);
@@ -271,7 +271,9 @@ function SaveForm({
         />
       </div>
 
-      {!changes && <ComesWith yourPlan={yourPlan} specialists={specialists} />}
+      {!changes && (
+        <ComesWith yourPlan={mode.yourPlan} specialists={mode.specialists} />
+      )}
 
       <p role="alert" className="mt-4 text-base text-red-300 empty:hidden">
         {problem && !problem.field ? problem.error : undefined}

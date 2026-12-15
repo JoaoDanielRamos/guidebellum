@@ -64,7 +64,7 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
   const board = useBoardLayout(catalog, tables);
   const hand = useHand(board, catalog.units);
   const loadout = useLoadout(board, hand, catalog);
-  const saving = useSaving(board, gameUpdate);
+  const saving = useSaving(board, data.specialists, gameUpdate);
   const { layout, code } = board;
   const { armed, armedUnit, picked, groupKeys, held } = hand;
 
@@ -294,17 +294,13 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
       </div>
 
       <SaveDialog
-        code={code}
-        yourPlan={layout.yourPlan}
         mode={saving.mode}
         board={{
           id: layout.board,
           name: layout.on.name,
           squads: layout.squads.length,
-          enemySquads: tally.enemy.squads,
           gameUpdate: saving.gameUpdate,
         }}
-        specialists={data.specialists}
         onClose={saving.close}
       />
       <SignInToSave
