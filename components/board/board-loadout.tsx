@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
-import { BoardOption, OptionSquare } from "@/components/board-option";
-import { BoardPicker, Opener, Price } from "@/components/board-picker";
+import { BoardOption, OptionSquare } from "@/components/board/board-option";
+import { BoardPicker, Opener, Price } from "@/components/board/board-picker";
 import { MinusIcon, PlusIcon } from "@/components/ui/icons";
 import { StepButton } from "@/components/ui/step-button";
 import { Tooltip } from "@/components/ui/tooltip";

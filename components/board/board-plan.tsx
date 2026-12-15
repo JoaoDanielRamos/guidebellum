@@ -6,8 +6,8 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
-import { OptionSquare } from "@/components/board-option";
-import { BoardPicker, Opener, Price } from "@/components/board-picker";
+import { OptionSquare } from "@/components/board/board-option";
+import { BoardPicker, Opener, Price } from "@/components/board/board-picker";
 import { hpTone, signed } from "@/components/hp-change";
 import { Artwork } from "@/components/ui/artwork";
 import { Frame } from "@/components/ui/frame";

@@ -3,7 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { BoardStage, type SquadNote } from "@/components/board-stage";
+import { BoardStage, type SquadNote } from "@/components/board/board-stage";
 import { HpChange } from "@/components/hp-change";
 import { MyVotes } from "@/components/my-votes";
 import { RecommendedCards } from "@/components/recommended-cards";

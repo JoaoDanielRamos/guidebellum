@@ -9,14 +9,14 @@ import {
   useRef,
   useState,
 } from "react";
-import { BoardArmies } from "@/components/board-armies";
-import { BoardBuildings } from "@/components/board-buildings";
-import { BoardLoadout } from "@/components/board-loadout";
-import { BoardPill, type PillSubject } from "@/components/board-pill";
-import { BoardPlan } from "@/components/board-plan";
-import { BoardRoster } from "@/components/board-roster";
-import { BoardStage } from "@/components/board-stage";
-import { EditingStrip, type Opened } from "@/components/editing-strip";
+import { BoardArmies } from "@/components/board/board-armies";
+import { BoardBuildings } from "@/components/board/board-buildings";
+import { BoardLoadout } from "@/components/board/board-loadout";
+import { BoardPill, type PillSubject } from "@/components/board/board-pill";
+import { BoardPlan } from "@/components/board/board-plan";
+import { BoardRoster } from "@/components/board/board-roster";
+import { BoardStage } from "@/components/board/board-stage";
+import { EditingStrip, type Opened } from "@/components/board/editing-strip";
 import {
   SaveDialog,
   SignInToSave,

@@ -1,4 +1,4 @@
-import { BoardOption } from "@/components/board-option";
+import { BoardOption } from "@/components/board/board-option";
 import { SwapIcon } from "@/components/ui/icons";
 import { StepButton } from "@/components/ui/step-button";
 import type { Building } from "@/lib/board/boards";

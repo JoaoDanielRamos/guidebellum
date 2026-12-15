@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
-import { BoardOption, OptionSquare } from "@/components/board-option";
-import { BoardPicker, Opener, Price } from "@/components/board-picker";
+import { BoardOption, OptionSquare } from "@/components/board/board-option";
+import { BoardPicker, Opener, Price } from "@/components/board/board-picker";
 import { MinusIcon, PlusIcon } from "@/components/ui/icons";
 import { RunningNumber } from "@/components/ui/running-number";
 import { StepButton } from "@/components/ui/step-button";
