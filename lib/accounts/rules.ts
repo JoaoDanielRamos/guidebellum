@@ -205,7 +205,12 @@ export function isHinted(cookies: string): boolean {
   return cookies.split("; ").includes(`${HINT_COOKIE}=${HINT_SET}`);
 }
 
-/** The services a player can sign in through, besides an email and a password. */
+/**
+ * The services a player can sign in through, besides an email and a password.
+ * The type check asks for a new one's name, mark and keys. It does not ask for
+ * its place in `socialProviders` in `lib/server/auth.ts`, its settings in
+ * `lib/server/env-check.ts`, or what the privacy page and README.md say of it.
+ */
 export const SERVICES = ["discord", "google"] as const;
 
 export type Service = (typeof SERVICES)[number];
