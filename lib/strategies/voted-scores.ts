@@ -16,16 +16,11 @@ type Kept = Record<string, { score: number; at: number }>;
 
 function read(now: number): Kept {
   try {
-    const stored: unknown = JSON.parse(sessionStorage.getItem(KEY) ?? "{}");
-    if (typeof stored !== "object" || stored === null) return {};
+    const kept: Kept = JSON.parse(sessionStorage.getItem(KEY) ?? "{}");
 
-    const kept: Kept = {};
-    for (const [id, entry] of Object.entries(stored)) {
-      const { score, at } = (entry ?? {}) as { score?: unknown; at?: unknown };
-      if (typeof score !== "number" || typeof at !== "number") continue;
-      if (now - at < LIFE) kept[id] = { score, at };
-    }
-    return kept;
+    return Object.fromEntries(
+      Object.entries(kept).filter(([, { at }]) => now - at < LIFE),
+    );
   } catch {
     // A browser can refuse to keep anything. The site's scores stand then.
     return {};
