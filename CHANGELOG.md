@@ -6,7 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
-The site is deployed whenever a change is merged, so what is merged after a release is live before it is written up here. Until the next release, it is in [the comparison with 1.5.1][unreleased].
+The site is deployed whenever a change is merged, so what is merged after a release is live before it is written up here. Until the next release, it is in [the comparison with 1.5.2][unreleased].
+
+## [1.5.2] - 2026-12-15
+
+The code behind the site was put in order, so that the next changes are quicker to make and easier to get right. Nothing on the pages is different: every address, every shared link and every layout saved in a browser works as before.
+
+### Changed
+
+- **Code.** Files are sorted by what they are about, each thing has the one name the site shows for it, and the rules that were written in several places are written once. The [README](README.md#project-layout) says where things are.
 
 ## [1.5.1] - 2026-12-15
 
@@ -116,7 +124,8 @@ The first release. The data is from version 2.1.0.3 of the game.
 - **Sounds.** The game's own two button sounds, with a switch that is remembered.
 - **Accessibility.** Every page is built to level AA of WCAG 2.2 and can be used from the keyboard.
 
-[unreleased]: https://github.com/JoaoDanielRamos/guidebellum/compare/v1.5.1...HEAD
+[unreleased]: https://github.com/JoaoDanielRamos/guidebellum/compare/v1.5.2...HEAD
+[1.5.2]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.5.2
 [1.5.1]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.5.1
 [1.5.0]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.5.0
 [1.4.0]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.4.0
