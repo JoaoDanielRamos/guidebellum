@@ -10,10 +10,8 @@ import {
   deleteOwnStrategy,
   insertStrategy,
   isLive,
-  saveWhole,
   strategyForEditingRow,
-  updateBoard,
-  updateTitleAndDescription,
+  updateOwnStrategy,
   type Author,
 } from "@/lib/server/strategies";
 import { castVote, votesOf, type OwnVote } from "@/lib/server/votes";
@@ -104,66 +102,13 @@ export async function publishStrategy(
   return { id };
 }
 
-/** Changes the title and the description of a strategy of whoever is asking. */
-export async function updateStrategyTitleAndDescription(
-  id: string,
-  input: TitleAndDescription,
-): Promise<Refused<keyof TitleAndDescription> | void> {
-  const user = await currentUser();
-  if (!user) return { error: SIGNED_OUT };
-  if (!isStrategyId(id)) return NOT_YOURS;
-
-  const checked = checkTitleAndDescription(input);
-  if (!checked.ok) return { error: checked.message, field: checked.field };
-
-  try {
-    if (!(await mayAct(db, "edit", user.id))) return SLOW_DOWN;
-    if (!(await updateTitleAndDescription(db, id, user.id, checked)))
-      return NOT_YOURS;
-  } catch (error) {
-    failed("Changing a strategy's title and description", error);
-    return { error: FAILED };
-  }
-
-  refreshStrategyPages([id]);
-}
-
 /**
- * Changes the board of a strategy of whoever is asking. The update it was
- * first saved in stays.
- */
-export async function updateStrategyBoard(
-  id: string,
-  input: { code: string },
-): Promise<Refused | void> {
-  const user = await currentUser();
-  if (!user) return { error: SIGNED_OUT };
-  if (!isStrategyId(id)) return NOT_YOURS;
-
-  const board = readBoard(input?.code, tables);
-  if (!board.ok) return { error: board.message };
-
-  try {
-    if (!(await mayAct(db, "edit", user.id))) return SLOW_DOWN;
-
-    const changed = await updateBoard(db, id, user.id, board.code, board.board);
-    if (!changed) return NOT_YOURS;
-  } catch (error) {
-    failed("Changing a strategy's board", error);
-    return NOT_SAVING;
-  }
-
-  refreshStrategyPages([id]);
-}
-
-/**
- * Changes the board, the title and the description of a strategy of whoever is
- * asking, as one: all are saved, or neither is. Each is checked as its own
- * action checks it, and refused in the same words.
+ * Changes the title and the description of a strategy of whoever is asking,
+ * and its board where one is sent, as one: all are saved, or none is.
  */
 export async function updateStrategy(
   id: string,
-  input: TitleAndDescription & { code: string },
+  input: TitleAndDescription & { code?: string },
 ): Promise<Refused<keyof TitleAndDescription> | void> {
   const user = await currentUser();
   if (!user) return { error: SIGNED_OUT };
@@ -172,12 +117,12 @@ export async function updateStrategy(
   try {
     if (!(await mayAct(db, "edit", user.id))) return SLOW_DOWN;
 
-    const saved = await saveWhole(db, id, user.id, input, tables);
+    const saved = await updateOwnStrategy(db, id, user.id, input, tables);
     if (saved === false) return NOT_YOURS;
-    if (saved !== true) return { error: saved.message, field: saved.field };
+    if (saved !== true) return saved;
   } catch (error) {
-    failed("Changing a strategy's board, title and description", error);
-    return NOT_SAVING;
+    failed("Changing a strategy", error);
+    return input?.code === undefined ? { error: FAILED } : NOT_SAVING;
   }
 
   refreshStrategyPages([id]);

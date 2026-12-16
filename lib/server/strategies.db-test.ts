@@ -20,11 +20,9 @@ import {
   insertStrategy,
   isLive,
   listStrategies,
-  saveWhole,
   scoresOf,
   strategyForEditingRow,
-  updateBoard,
-  updateTitleAndDescription,
+  updateOwnStrategy,
 } from "./strategies.ts";
 import { getPlayer } from "./users.ts";
 import { castVote, votesOf } from "./votes.ts";
@@ -197,33 +195,33 @@ describe(
       await db
         .insert(strategies)
         .values(row("s1", "a", { createdAt: LONG_AGO, updatedAt: LONG_AGO }));
-      const checked = { title: "Hold the line", description: "Two walls." };
+      const sent = { title: "Hold the line", description: "Two walls." };
 
-      assert.equal(
-        await updateTitleAndDescription(db, "s1", "b", checked),
-        false,
-      );
+      assert.equal(await updateOwnStrategy(db, "s1", "b", sent, tables), false);
       assert.equal((await stored("s1")).title, "Strategy s1");
       assert.equal(
-        await updateTitleAndDescription(db, "nobody", "a", checked),
+        await updateOwnStrategy(db, "nobody", "a", sent, tables),
         false,
       );
 
-      assert.equal(
-        await updateTitleAndDescription(db, "s1", "a", checked),
-        true,
-      );
+      assert.equal(await updateOwnStrategy(db, "s1", "a", sent, tables), true);
       const changed = await stored("s1");
       assert.equal(changed.title, "Hold the line");
       assert.equal(changed.description, "Two walls.");
       assert.ok(changed.updatedAt > LONG_AGO);
       assert.deepEqual(changed.createdAt, LONG_AGO);
+      // The board stays, with none sent.
+      assert.equal(changed.code, "1AACKhUg");
+      assert.equal(changed.board, "1v1");
 
       // An emptied description is none.
-      await updateTitleAndDescription(db, "s1", "a", {
-        title: "Hold",
-        description: null,
-      });
+      await updateOwnStrategy(
+        db,
+        "s1",
+        "a",
+        { title: "Hold", description: "" },
+        tables,
+      );
       assert.equal((await stored("s1")).description, null);
     });
 
@@ -232,7 +230,7 @@ describe(
         .insert(strategies)
         .values(row("s1", "a", { createdAt: LONG_AGO, updatedAt: LONG_AGO }));
 
-      const saved = await saveWhole(
+      const saved = await updateOwnStrategy(
         db,
         "s1",
         "a",
@@ -276,32 +274,38 @@ describe(
 
       // A title or a description that will not do, with a board that would.
       assert.deepEqual(
-        await saveWhole(db, "s1", "a", { ...good, title: "ab" }, tables),
-        { message: "3 to 80 characters.", field: "title" },
+        await updateOwnStrategy(
+          db,
+          "s1",
+          "a",
+          { ...good, title: "ab" },
+          tables,
+        ),
+        { error: "3 to 80 characters.", field: "title" },
       );
       await untouched();
       assert.deepEqual(
-        await saveWhole(
+        await updateOwnStrategy(
           db,
           "s1",
           "a",
           { ...good, description: "x".repeat(2001) },
           tables,
         ),
-        { message: "Up to 2,000 characters.", field: "description" },
+        { error: "Up to 2,000 characters.", field: "description" },
       );
       await untouched();
 
       // A board that will not do, with a title and a description that would.
       assert.deepEqual(
-        await saveWhole(
+        await updateOwnStrategy(
           db,
           "s1",
           "a",
           { ...good, code: "not a board" },
           tables,
         ),
-        { message: "That board could not be read." },
+        { error: "That board could not be read." },
       );
       await untouched();
     });
@@ -319,9 +323,15 @@ describe(
         code: EVERY_PART,
       };
 
-      assert.equal(await saveWhole(db, "s1", "b", sent, tables), false);
-      assert.equal(await saveWhole(db, "hidden", "a", sent, tables), false);
-      assert.equal(await saveWhole(db, "nobody", "a", sent, tables), false);
+      assert.equal(await updateOwnStrategy(db, "s1", "b", sent, tables), false);
+      assert.equal(
+        await updateOwnStrategy(db, "hidden", "a", sent, tables),
+        false,
+      );
+      assert.equal(
+        await updateOwnStrategy(db, "nobody", "a", sent, tables),
+        false,
+      );
 
       for (const id of ["s1", "hidden"]) {
         const kept = await stored(id);
@@ -329,24 +339,6 @@ describe(
         assert.equal(kept.code, "1AACKhUg");
         assert.deepEqual(kept.updatedAt, LONG_AGO);
       }
-    });
-
-    it("lets the author change the board, which keeps its update", async () => {
-      await db
-        .insert(strategies)
-        .values(row("s1", "a", { createdAt: LONG_AGO, updatedAt: LONG_AGO }));
-
-      assert.equal(await updateBoard(db, "s1", "b", "1AACKhUh", "2v2"), false);
-      assert.equal((await stored("s1")).code, "1AACKhUg");
-
-      assert.equal(await updateBoard(db, "s1", "a", "1AACKhUh", "2v2"), true);
-      const changed = await stored("s1");
-      assert.equal(changed.code, "1AACKhUh");
-      assert.equal(changed.board, "2v2");
-      assert.equal(changed.patch, "Update 2.1");
-      assert.equal(changed.title, "Strategy s1");
-      assert.ok(changed.updatedAt > LONG_AGO);
-      assert.deepEqual(changed.createdAt, LONG_AGO);
     });
 
     it("deletes a strategy for its author only", async () => {
@@ -780,14 +772,8 @@ describe(
       assert.equal(await castVote(db, ID, "b", -1), null);
       assert.equal(await castVote(db, ID, "b", 0), null);
       // Its author changes nothing in it either. It is gone for them too.
-      assert.equal(
-        await updateTitleAndDescription(db, ID, "a", {
-          title: "Other",
-          description: "x",
-        }),
-        false,
-      );
-      assert.equal(await updateBoard(db, ID, "a", "1AACAKQA", "2v2"), false);
+      const sent = { title: "Other", description: "x", code: "1AACAKQA" };
+      assert.equal(await updateOwnStrategy(db, ID, "a", sent, tables), false);
 
       await hide(null);
       assert.deepEqual(await seen(), shown);

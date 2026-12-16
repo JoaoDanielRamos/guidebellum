@@ -15,6 +15,7 @@ import {
   type TitleAndDescription,
 } from "../strategies/rules.ts";
 import { newId } from "../site/ids.ts";
+import type { Refused } from "../site/refused.ts";
 import type { Database } from "./db/index.ts";
 import { withNewId, type Handle } from "./db/new-row.ts";
 import { told, toldExactly } from "./db/told.ts";
@@ -140,78 +141,33 @@ export function insertStrategy(
 }
 
 /**
- * Changes a strategy's title and description, for its author. It says
- * whether there was such a strategy of theirs to change. A hidden one is
- * gone for its author too, so what was hidden is what is shown again.
- */
-export async function updateTitleAndDescription(
-  database: Database,
-  id: string,
-  authorId: string,
-  checked: Pick<NewStrategy, "title" | "description">,
-): Promise<boolean> {
-  const changed = await database.execute(sql`
-    update strategies
-    set title = ${checked.title},
-        description = ${checked.description},
-        updated_at = now()
-    where id = ${id} and author_id = ${authorId} and hidden_at is null
-    returning id
-  `);
-  return changed.length > 0;
-}
-
-/**
- * Changes a strategy's board, for its author, unless it is hidden. The
- * update it was first saved in stays: the page says when it was made and
- * when it was last changed.
- */
-export async function updateBoard(
-  database: Database,
-  id: string,
-  authorId: string,
-  code: string,
-  board: string,
-): Promise<boolean> {
-  const changed = await database.execute(sql`
-    update strategies
-    set code = ${code}, board = ${board}, updated_at = now()
-    where id = ${id} and author_id = ${authorId} and hidden_at is null
-    returning id
-  `);
-  return changed.length > 0;
-}
-
-/** What is wrong with a save that was sent, and which field it is about. */
-export type Unsaved = { message: string; field?: "title" | "description" };
-
-/**
- * Saves the board, the title and the description of a strategy of its author,
- * as one. All are checked before anything is written, and they are written in
- * one statement, so a strategy is never half saved. The update it was first
- * saved in stays.
+ * Changes the title and the description of a strategy of its author, and its
+ * board where one is sent. All are checked before anything is written, and
+ * they are written in one statement, so a strategy is never half saved. The
+ * update it was first saved in stays.
  *
  * Answers with what is wrong with what was sent, or else with whether the
- * strategy was there to change and theirs.
+ * strategy was there to change and theirs. A hidden one is gone for its author
+ * too, so what was hidden is what is shown again.
  */
-export async function saveWhole(
+export async function updateOwnStrategy(
   database: Database,
   id: string,
   authorId: string,
-  sent: TitleAndDescription & { code: string },
+  sent: TitleAndDescription & { code?: string },
   tables: CodeTables,
-): Promise<boolean | Unsaved> {
+): Promise<boolean | Refused<keyof TitleAndDescription>> {
   const checked = checkTitleAndDescription(sent);
-  if (!checked.ok) return { message: checked.message, field: checked.field };
-  const board = readBoard(sent?.code, tables);
-  if (!board.ok) return { message: board.message };
+  if (!checked.ok) return { error: checked.message, field: checked.field };
+  const board =
+    sent.code === undefined ? undefined : readBoard(sent.code, tables);
+  if (board && !board.ok) return { error: board.message };
 
   const changed = await database.execute(sql`
     update strategies
     set title = ${checked.title},
         description = ${checked.description},
-        code = ${board.code},
-        board = ${board.board},
+        ${board ? sql`code = ${board.code}, board = ${board.board},` : sql``}
         updated_at = now()
     where id = ${id} and author_id = ${authorId} and hidden_at is null
     returning id
