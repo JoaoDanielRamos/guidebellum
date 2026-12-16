@@ -10,6 +10,7 @@ import {
 import type { Database, Handle } from "./db/index.ts";
 import { told } from "./db/told.ts";
 import { LIMITS, limitKey, type Limited } from "./limits.ts";
+import { errorCode } from "./log.ts";
 import { countScore } from "./votes.ts";
 
 export type RemovedUser = {
@@ -129,22 +130,11 @@ export async function suggestedUsername(
   return taken.length === 0 ? name : undefined;
 }
 
-/** What the database says when a value has to be the only one of its kind. */
-const NOT_THE_ONLY_ONE = "23505";
-
-function errorCode(error: unknown): unknown {
-  return typeof error === "object" && error !== null && "code" in error
-    ? error.code
-    : undefined;
-}
-
-/** Whether the database refused a name because another player has it. */
-function isTaken(error: unknown): boolean {
-  return (
-    errorCode(error) === NOT_THE_ONLY_ONE ||
-    (error instanceof Error && errorCode(error.cause) === NOT_THE_ONLY_ONE)
-  );
-}
+/**
+ * Whether the database refused a name because another player has it: its code
+ * for a value that has to be the only one of its kind.
+ */
+const isTaken = (error: unknown) => errorCode(error) === "23505";
 
 /**
  * Gives a player without a username the one they picked: in lowercase to be
