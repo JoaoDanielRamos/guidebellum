@@ -75,7 +75,7 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
   useShortcuts({
     hand,
     canUndo: boardLayout.canUndo,
-    empty: saving.empty,
+    empty: boardLayout.isEmpty,
     stage,
     tray,
   });
@@ -95,9 +95,8 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
   // are there from the moment a unit is taken from the list, so nobody has to
   // set a squad down and pick it again to find them.
   let inHand: PillSubject | undefined;
-  const outfit = armedUnit ? armed : picked;
-  if (held && outfit) {
-    const { unit, side } = held;
+  if (held) {
+    const { unit, side, squad } = held;
     inHand = {
       // Everything the pill shows is in the layout or in what is set down.
       key: `${
@@ -110,7 +109,7 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
       cost: unit.stats.cost,
       note: armed ? "Placing" : side === "enemy" ? "Enemy" : undefined,
       side,
-      reach: reachOf(outfit, side) ?? "melee",
+      reach: reachOf(squad, side) ?? "melee",
       tray: (
         <BoardLoadout
           // A list left open is not carried over to the next squad in hand.
@@ -118,9 +117,9 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
           ref={tray}
           unit={unit}
           side={side}
-          level={outfit.level ?? 1}
+          level={squad.level ?? 1}
           highest={data.levels.length}
-          item={outfit.item}
+          item={squad.item}
           kit={loadout.kitOf(side, unit)}
           onLevel={loadout.setLevel}
           onItem={loadout.toggleItem}
@@ -143,8 +142,7 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
     const next = data.boards.find((other) => other.id === id);
     if (!next || next === layout.on) return;
 
-    hand.select([]);
-    boardLayout.commit(onOtherBoard(layout, next, catalog));
+    hand.carryOver(onOtherBoard(layout, next, catalog));
     track("board_changed", { board_id: next.id });
   }
 
@@ -152,8 +150,7 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
     const next = layout.on.seats.find((other) => other.id === id);
     if (!next || next === layout.at) return;
 
-    hand.select([]);
-    boardLayout.commit(onOtherSeat(layout, next, catalog));
+    hand.carryOver(onOtherSeat(layout, next, catalog));
   }
 
   function clear() {
@@ -181,7 +178,7 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
       {isLive && (
         <EditingStrip
           boardId={layout.board}
-          empty={saving.empty}
+          empty={boardLayout.isEmpty}
           titleOrDescriptionChanged={saving.titleOrDescriptionChanged}
           opened={saving.opened}
           onOpened={saving.strategyOpened}
@@ -196,6 +193,7 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
         code={code}
         tally={tally}
         canUndo={boardLayout.canUndo}
+        isEmpty={boardLayout.isEmpty}
         isClear={boardLayout.isClear}
         isLive={isLive}
         strategyGone={saving.opened === null}
@@ -252,7 +250,7 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
             reach={
               picked && hand.pickedSide && reachOf(picked, hand.pickedSide)
             }
-            empty={saving.empty}
+            empty={boardLayout.isEmpty}
           />
 
           <div className="@container overflow-x-auto">

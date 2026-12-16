@@ -59,6 +59,8 @@ type ToolbarProps = {
    */
   tally: Record<Side, Tally>;
   canUndo: boolean;
+  /** Whether no squad stands on the board. */
+  isEmpty: boolean;
   /** Whether there is nothing on the board to clear. */
   isClear: boolean;
   /**
@@ -84,6 +86,7 @@ export function Toolbar({
   code,
   tally,
   canUndo,
+  isEmpty,
   isClear,
   isLive,
   strategyGone,
@@ -187,11 +190,7 @@ export function Toolbar({
             <span aria-live="polite">{link.label}</span>
           </button>
           {isLive ? (
-            <ToolbarSave
-              gone={strategyGone}
-              empty={squads.length === 0}
-              onSave={onSave}
-            />
+            <ToolbarSave gone={strategyGone} empty={isEmpty} onSave={onSave} />
           ) : (
             // The address is not known yet, and it says whether this one
             // shows. Its place is kept, so nothing moves when it does.

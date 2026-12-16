@@ -14,7 +14,7 @@ import type { BoardLayout } from "./use-board-layout";
  * opened from.
  */
 export function useSaving(
-  { layout, code }: BoardLayout,
+  { layout, code, isEmpty }: BoardLayout,
   /** Every specialist Your Plan can name. */
   specialists: YourPlanSpecialist[],
   /** The game update a new strategy is saved under. */
@@ -29,8 +29,6 @@ export function useSaving(
   // They outlive the window, and name their strategy so they never show on
   // another.
   const [typed, setTyped] = useState<TitleAndDescription & { id: string }>();
-
-  const empty = layout.squads.length === 0;
 
   // The author's own strategy, as it is saved, and its title and description
   // as they stand: the ones typed for it, or else the saved ones.
@@ -51,7 +49,7 @@ export function useSaving(
 
   /** Opens the save dialog, or the ask to sign in that comes before it. */
   function saveNew() {
-    if (empty) return;
+    if (isEmpty) return;
 
     setSaving("new");
     track("strategy_save_opened", {
@@ -65,7 +63,7 @@ export function useSaving(
    * strategy.
    */
   function saveChanges() {
-    if (empty || !mine) return;
+    if (isEmpty || !mine) return;
 
     setSaving("changes");
   }
@@ -124,7 +122,6 @@ export function useSaving(
   }
 
   return {
-    empty,
     opened,
     titleOrDescriptionChanged,
     strategyOpened,

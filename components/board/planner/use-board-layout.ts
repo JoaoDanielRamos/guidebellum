@@ -85,6 +85,8 @@ export function useBoardLayout(catalog: Catalog, tables: CodeTables) {
     commit,
     canUndo: past.length > 0,
     undo,
+    /** Whether no squad stands on it. There may be purchases and picks. */
+    isEmpty: layout.squads.length === 0,
     isClear: current === writeLayout({ ...layout, ...CLEARED }),
     clear: () => commit(CLEARED),
     /**
