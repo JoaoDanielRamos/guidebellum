@@ -1,3 +1,14 @@
+/** The site's name. */
+export const NAME = "Guidebellum";
+
+/** What the site is, under its name and in search results. */
+export const TAGLINE = "The unofficial field manual for Mechabellum.";
+
+/** A page's title, as a browser's tab and a search result show it. */
+export function titled(page: string): string {
+  return `${page} | ${NAME}`;
+}
+
 /** The address the site is served at, with no slash at the end. */
 export const SITE_URL = "https://www.guidebellum.com";
 
@@ -13,7 +24,7 @@ export const VOID = "#0b0d13";
  */
 export const SHARED = {
   type: "website",
-  siteName: "Guidebellum",
+  siteName: NAME,
   locale: "en_US",
 } as const;
 

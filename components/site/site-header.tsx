@@ -10,6 +10,7 @@ import { SiteNav, SiteNavFallback } from "@/components/site/site-nav";
 import { SoundToggle } from "@/components/site/sound-toggle";
 import { UnitStrip, UnitStrips } from "@/components/units/unit-strips";
 import { units } from "@/lib/game/units";
+import { TAGLINE } from "@/lib/site/site";
 
 // The units lined up in the header, from cool colours to warm. The first ones
 // only come in where the screen is wide enough to leave the wordmark clear.
@@ -85,7 +86,7 @@ export function SiteHeader() {
               Guidebellum
             </Link>
             <p className="col-start-1 row-start-2 pb-5 text-base text-sky sm:mt-1 sm:pb-0 sm:text-xl lg:mt-2 lg:text-2xl">
-              The unofficial field manual for Mechabellum.
+              {TAGLINE}
             </p>
 
             {/*

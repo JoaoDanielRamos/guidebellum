@@ -26,7 +26,7 @@ import {
   mayAutoLink,
   usernameProblem,
 } from "../accounts/rules.ts";
-import { SITE_URL } from "../site/site.ts";
+import { NAME, SITE_URL } from "../site/site.ts";
 import { db } from "./db/index.ts";
 import * as schema from "./db/schema.ts";
 import { confirmEmail, resetPassword, sendEmail } from "./email.ts";
@@ -130,7 +130,7 @@ const make = () => {
   const google = serviceKeys("google");
 
   return betterAuth({
-    appName: "Guidebellum",
+    appName: NAME,
     baseURL: address,
     secret: signingSecret(),
     trustedOrigins: trustedOrigins(address),

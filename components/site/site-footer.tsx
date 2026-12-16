@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Frame } from "@/components/ui/frame";
 import { GAME } from "@/lib/site/links";
 import { SECTIONS } from "@/lib/site/sections";
+import { TAGLINE } from "@/lib/site/site";
 
 const OFFICIAL = [
   { href: GAME.site, label: "Official Site" },
@@ -51,9 +52,7 @@ export function SiteFooter() {
             >
               Guidebellum
             </Link>
-            <p className="mt-1 text-xl text-sky">
-              The unofficial field manual for Mechabellum.
-            </p>
+            <p className="mt-1 text-xl text-sky">{TAGLINE}</p>
             <p className="mt-4 max-w-sm text-text-dim">
               Every unit, tech, item, reinforcement card and specialist in the
               game, on pages you can read outside a match.

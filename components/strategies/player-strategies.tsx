@@ -16,6 +16,7 @@ import { buttonStyles } from "@/components/ui/button";
 import { authClient } from "@/lib/accounts/auth-client";
 import { useSignedInHint } from "@/lib/accounts/signed-in-hint";
 import { monthOf } from "@/lib/site/dates";
+import { titled } from "@/lib/site/site";
 import type { RowArt } from "@/lib/strategies/list";
 import { listQueryString, readListQuery } from "@/lib/strategies/rules";
 
@@ -110,7 +111,7 @@ export function PlayerStrategies({
   useEffect(() => {
     if (!name) return;
 
-    document.title = `${name}'s Mechabellum Strategies | Guidebellum`;
+    document.title = titled(`${name}'s Mechabellum Strategies`);
     if (named !== name) {
       window.history.replaceState(
         null,
