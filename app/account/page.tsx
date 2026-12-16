@@ -23,9 +23,9 @@ import { servicesSetUp } from "@/lib/server/env";
 import { currentUser } from "@/lib/server/session";
 import { strategyCount } from "@/lib/server/users";
 import { monthOf } from "@/lib/site/dates";
-import { PasswordButton } from "./add-password";
 import { ChangeUsername } from "./change-username";
 import { DeleteAccount } from "./delete-account";
+import { PasswordButton } from "./password-button";
 import { ConnectService, DisconnectService, TripNoted } from "./sign-in-ways";
 
 export const metadata: Metadata = {

@@ -90,7 +90,7 @@ export function ChangeUsername({ current }: { current: string }) {
         open={open}
         onClose={() => setOpen(false)}
       >
-        {open && <Form current={current} onCancel={() => setOpen(false)} />}
+        <Form current={current} onCancel={() => setOpen(false)} />
       </Dialog>
     </>
   );
