@@ -46,7 +46,7 @@ function withoutCode(address: unknown): unknown {
  * replaces the address after Back and Forward too.
  */
 export function asOneBoardPage<E extends Sent>(event: E): E | null {
-  const { properties } = event;
+  const properties = { ...event.properties };
 
   if (
     event.event === "$pageview" &&
@@ -56,19 +56,12 @@ export function asOneBoardPage<E extends Sent>(event: E): E | null {
     return null;
   }
 
-  const counted: Record<string, unknown> = {};
-
   for (const name of PATHS) {
-    if (isBoard(properties[name]) && properties[name] !== BOARD) {
-      counted[name] = BOARD;
-    }
+    if (isBoard(properties[name])) properties[name] = BOARD;
   }
   for (const name of ADDRESSES) {
-    const address = withoutCode(properties[name]);
-    if (address !== properties[name]) counted[name] = address;
+    if (name in properties) properties[name] = withoutCode(properties[name]);
   }
 
-  return Object.keys(counted).length > 0
-    ? { ...event, properties: { ...properties, ...counted } }
-    : event;
+  return { ...event, properties };
 }

@@ -93,7 +93,7 @@ test("a page view that replaced the address anywhere else is kept as it is", () 
     navigation_type: "replaceState",
   });
 
-  assert.equal(asOneBoardPage(event), event);
+  assert.deepEqual(asOneBoardPage(event), event);
 });
 
 test("what a visitor does on a shared board counts for the board page", () => {
@@ -140,7 +140,7 @@ test("an event anywhere else is handed back untouched", () => {
   const event = at("/units/crawler", "filter_toggled", { filter: "role" });
   const before = structuredClone(event);
 
-  assert.equal(asOneBoardPage(event), event);
+  assert.deepEqual(asOneBoardPage(event), event);
   assert.deepEqual(event, before);
 });
 
@@ -159,7 +159,7 @@ test("the address keeps where the site is and what follows the path", () => {
 test("a page whose name only starts like the board's is left alone", () => {
   const event = at("/board-picture/1/1AACAKQA", "$pageview");
 
-  assert.equal(asOneBoardPage(event), event);
+  assert.deepEqual(asOneBoardPage(event), event);
 });
 
 test("the event it was given is not changed", () => {
