@@ -9,8 +9,8 @@
     "pictures": "node scripts/pictures.mjs",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"lib/**/*.test.ts\"",
-    "test:db": "node --env-file-if-exists=.env.local --conditions=react-server --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test --test-concurrency=1 \"lib/server/**/*.db-test.ts\"",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"tests/**/*.test.ts\"",
+    "test:db": "node --env-file-if-exists=.env.local --conditions=react-server --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test --test-concurrency=1 \"tests/**/*.db-test.ts\"",
     "db:generate": "NODE_OPTIONS=--conditions=react-server drizzle-kit generate"
   },
   "dependencies": {
