@@ -6,7 +6,6 @@ import { ConfirmDelete } from "@/components/ui/confirm-delete";
 import { Dialog } from "@/components/ui/dialog";
 import { deleteAccount } from "@/lib/accounts/actions";
 import { track } from "@/lib/site/analytics";
-import { FAILED } from "@/lib/site/refused";
 
 type DeleteAccountProps = {
   /** The username as its owner typed it: the word that confirms. */
@@ -15,58 +14,8 @@ type DeleteAccountProps = {
   takes: string;
 };
 
-function Form({
-  name,
-  takes,
-  onCancel,
-}: DeleteAccountProps & { onCancel: () => void }) {
-  const [busy, setBusy] = useState(false);
-  const [refused, setRefused] = useState<string>();
-
-  async function remove(typed: string) {
-    setBusy(true);
-    setRefused(undefined);
-    try {
-      const answer = await deleteAccount(typed);
-      if (answer) {
-        setRefused(answer.error);
-        setBusy(false);
-        return;
-      }
-    } catch {
-      setRefused(FAILED);
-      setBusy(false);
-      return;
-    }
-
-    track("account_deleted", {});
-    // The site loaded anew, so that nothing on it still shows the account,
-    // and with no way back to this page.
-    window.location.replace("/");
-  }
-
-  return (
-    <ConfirmDelete
-      name={name}
-      field={{
-        label: "Username",
-        name: "confirm-username",
-        autoCapitalize: "none",
-      }}
-      mismatch="That is not your username."
-      refused={refused}
-      busy={busy}
-      onType={() => setRefused(undefined)}
-      onConfirm={remove}
-      onCancel={onCancel}
-    >
-      {takes[0].toUpperCase() + takes.slice(1)} go with it.
-    </ConfirmDelete>
-  );
-}
-
 /** Delete Account on the account page, behind a dialog that asks for the username. */
-export function DeleteAccount(props: DeleteAccountProps) {
+export function DeleteAccount({ name, takes }: DeleteAccountProps) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -81,7 +30,25 @@ export function DeleteAccount(props: DeleteAccountProps) {
         open={open}
         onClose={() => setOpen(false)}
       >
-        <Form {...props} onCancel={() => setOpen(false)} />
+        <ConfirmDelete
+          name={name}
+          field={{
+            label: "Username",
+            name: "confirm-username",
+            autoCapitalize: "none",
+          }}
+          mismatch="That is not your username."
+          action={deleteAccount}
+          onGone={() => {
+            track("account_deleted", {});
+            // The site loaded anew, so that nothing on it still shows the
+            // account, and with no way back to this page.
+            window.location.replace("/");
+          }}
+          onCancel={() => setOpen(false)}
+        >
+          {takes[0].toUpperCase() + takes.slice(1)} go with it.
+        </ConfirmDelete>
       </Dialog>
     </>
   );

@@ -1,6 +1,7 @@
 import { useState, type ReactNode, type SubmitEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
+import { FAILED, type Refused } from "@/lib/site/refused";
 
 type ConfirmDeleteProps = {
   /** What goes with it. How to confirm is said after it. */
@@ -11,12 +12,10 @@ type ConfirmDeleteProps = {
   field: { label: string; name: string; autoCapitalize?: string };
   /** Said when something else was typed. */
   mismatch: string;
-  /** Why the last try was refused, if it was. */
-  refused?: string;
-  busy: boolean;
-  /** Told that what was typed changed, which takes `refused` back. */
-  onType: () => void;
-  onConfirm: (typed: string) => void;
+  /** Deletes it, or says why not. */
+  action: (typed: string) => Promise<Refused | void>;
+  /** Called once it is gone. */
+  onGone: () => void;
   onCancel: () => void;
 };
 
@@ -29,24 +28,37 @@ export function ConfirmDelete({
   name,
   field,
   mismatch,
-  refused,
-  busy,
-  onType,
-  onConfirm,
+  action,
+  onGone,
   onCancel,
 }: ConfirmDeleteProps) {
   const [typed, setTyped] = useState("");
-  const [wrong, setWrong] = useState(false);
+  const [problem, setProblem] = useState<string>();
+  const [busy, setBusy] = useState(false);
 
-  function submit(event: SubmitEvent<HTMLFormElement>) {
+  async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
     if (typed.trim() !== name) {
-      setWrong(true);
+      setProblem(mismatch);
       return;
     }
 
-    onConfirm(typed);
+    setProblem(undefined);
+    setBusy(true);
+    let refused: Refused | void;
+    try {
+      refused = await action(typed);
+    } catch {
+      refused = { error: FAILED };
+    }
+    if (!refused) {
+      onGone();
+      return;
+    }
+
+    setProblem(refused.error);
+    setBusy(false);
   }
 
   return (
@@ -62,10 +74,9 @@ export function ConfirmDelete({
           value={typed}
           onChange={(event) => {
             setTyped(event.target.value);
-            setWrong(false);
-            onType();
+            setProblem(undefined);
           }}
-          error={wrong ? mismatch : refused}
+          error={problem}
         />
       </div>
       <div className="mt-6 flex justify-end gap-2">

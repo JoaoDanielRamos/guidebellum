@@ -35,45 +35,6 @@ type ShownPlayer = Omit<FoundPlayer, "id" | "ways"> & {
   own: boolean;
 };
 
-type DeletePlayerFormProps = {
-  player: ShownPlayer;
-  onCancel: () => void;
-  onGone: () => void;
-};
-
-function DeletePlayerForm({ player, onCancel, onGone }: DeletePlayerFormProps) {
-  const { busy, said, run, forget } = useOwnerAction();
-
-  async function remove(typed: string) {
-    const gone = await run(
-      "dialog",
-      () => deleteUserAsOwner(player.username, typed),
-      "",
-    );
-    if (gone) onGone();
-  }
-
-  return (
-    <ConfirmDelete
-      name={player.displayUsername}
-      field={{
-        label: "Username",
-        name: "confirm-username",
-        autoCapitalize: "none",
-      }}
-      mismatch="That is not their username."
-      refused={said?.wrong ? said.words : undefined}
-      busy={busy}
-      onType={forget}
-      onConfirm={remove}
-      onCancel={onCancel}
-    >
-      {taken(player.strategies)} with it, and the scores they voted on are
-      repaired. This cannot be undone.
-    </ConfirmDelete>
-  );
-}
-
 type AdminPlayersProps = {
   /** The name that was looked for, if one was. */
   asked?: string;
@@ -213,15 +174,25 @@ export function AdminPlayers({ asked, player, recent }: AdminPlayersProps) {
             open={deleting}
             onClose={() => setDeleting(false)}
           >
-            <DeletePlayerForm
-              player={player}
-              onCancel={() => setDeleting(false)}
+            <ConfirmDelete
+              name={name}
+              field={{
+                label: "Username",
+                name: "confirm-username",
+                autoCapitalize: "none",
+              }}
+              mismatch="That is not their username."
+              action={(typed) => deleteUserAsOwner(player.username, typed)}
               onGone={() => {
                 setDeleting(false);
                 setGone(name);
                 router.replace("/admin?tab=players");
               }}
-            />
+              onCancel={() => setDeleting(false)}
+            >
+              {taken(player.strategies)} with it, and the scores they voted on
+              are repaired. This cannot be undone.
+            </ConfirmDelete>
           </Dialog>
         </div>
       )}
