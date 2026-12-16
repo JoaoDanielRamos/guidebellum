@@ -30,3 +30,6 @@ export const db = drizzle(client, { schema });
 
 /** The database as the site's code holds it, or a test's own. */
 export type Database = typeof db;
+
+/** The database, or one transaction on it. */
+export type Handle = Pick<Database, "execute">;

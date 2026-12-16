@@ -1,38 +1,40 @@
 import "server-only";
 
 import { SERVICES, type Service } from "../accounts/rules.ts";
-import { missingEnv, type EnvName } from "./env-check.ts";
+
+/** The settings the site cannot do without. */
+type EnvName =
+  | "POSTGRES_URL"
+  | "BETTER_AUTH_SECRET"
+  | "BETTER_AUTH_URL"
+  | "RESEND_API_KEY"
+  | "EMAIL_FROM";
 
 /** A setting's value. A missing one stops the request and says which. */
 export function env(name: EnvName): string {
-  if (missingEnv([name], process.env).length > 0) {
+  const value = process.env[name];
+  if (!value?.trim()) {
     throw new Error(
       `Missing ${name}. Set it in .env.local, or in Vercel for this environment.`,
     );
   }
 
-  return process.env[name]!;
+  return value;
 }
 
-const pair = (clientId?: string, clientSecret?: string) =>
-  clientId?.trim() && clientSecret?.trim()
-    ? { clientId: clientId.trim(), clientSecret: clientSecret.trim() }
-    : undefined;
-
 /**
- * The two settings a service gave this site for signing its players in, or
- * nothing while either is missing. A deployment without them leaves that
- * service out, and every other way in goes on working.
+ * The two settings a service gave this site for signing its players in, as
+ * `DISCORD_CLIENT_ID` and `DISCORD_CLIENT_SECRET` are Discord's, or nothing
+ * while either is missing. A deployment without them leaves that service out,
+ * and every other way in goes on working.
  */
 export function serviceKeys(service: Service) {
-  const { DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET } = process.env;
-  const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } = process.env;
-  const keys: Record<Service, ReturnType<typeof pair>> = {
-    discord: pair(DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET),
-    google: pair(GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET),
-  };
+  const setting = (key: "ID" | "SECRET") =>
+    process.env[`${service.toUpperCase()}_CLIENT_${key}`]?.trim();
+  const clientId = setting("ID");
+  const clientSecret = setting("SECRET");
 
-  return keys[service];
+  return clientId && clientSecret ? { clientId, clientSecret } : undefined;
 }
 
 /** The services this deployment can sign a player in through. */

@@ -29,7 +29,6 @@ export async function GET(
     open: `/board#${writeLayout(preview.layout)}`,
     picture: SITE_URL + pictureAddress(code),
     alt: `A Mechabellum board on ${SHARED.siteName}. ${preview.words}.`,
-    site: SHARED,
   });
 
   return new Response(card, {

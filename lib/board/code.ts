@@ -177,13 +177,30 @@ function placesOf(names: string[], list: string[], atMost: number): number[] {
 }
 
 /**
- * The places of the names in Your Plan, each once and the lowest first, so it
- * has one code however it was put together.
+ * The places of what Your Plan names in each of its lists, each once and the
+ * lowest first, so it has one code however it was put together. `count` and
+ * `each` are the bits that how many there are takes, and each of them.
  */
-function inOrder(names: string[], list: string[], atMost: number): number[] {
-  return [...new Set(placesOf(names, list, Infinity))]
-    .sort((a, b) => a - b)
-    .slice(0, atMost);
+function yourPlanPlaces(yourPlan: YourPlan, tables: CodeTables) {
+  const inOrder = (
+    names: string[],
+    list: string[],
+    count: number,
+    each: number,
+  ) => ({
+    places: list
+      .flatMap((name, place) => (names.includes(name) ? place : []))
+      .slice(0, most(count)),
+    count,
+    each,
+  });
+  const { specialists, lineups, reinforcements } = yourPlan;
+
+  return [
+    inOrder(specialists, tables.specialists, BITS.specialists, BITS.specialist),
+    inOrder(lineups, tables.lineups, BITS.listed, BITS.lineup),
+    inOrder(reinforcements, tables.upgrades, BITS.listed, BITS.name),
+  ];
 }
 
 function putSide(
@@ -277,24 +294,6 @@ function takeSide(
   return { built, army };
 }
 
-type Places = {
-  specialists: number[];
-  lineups: number[];
-  reinforcements: number[];
-};
-
-function putYourPlan(
-  bits: Writer,
-  { specialists, lineups, reinforcements }: Places,
-) {
-  bits.put(specialists.length, BITS.specialists);
-  for (const place of specialists) bits.put(place, BITS.specialist);
-  bits.put(lineups.length, BITS.listed);
-  for (const place of lineups) bits.put(place, BITS.lineup);
-  bits.put(reinforcements.length, BITS.listed);
-  for (const place of reinforcements) bits.put(place, BITS.name);
-}
-
 function takeYourPlan(bits: Reader, tables: CodeTables): YourPlan {
   // A place said twice counts once, and what comes back is in the list's order.
   const named = (list: string[], count: number, each: number) => {
@@ -361,28 +360,15 @@ export function packLayout(layout: Layout, tables: CodeTables): string {
     if (carried >= 0) bits.put(carried, BITS.item);
   }
 
-  const { yourPlan } = layout;
-  const places: Places = {
-    specialists: inOrder(
-      yourPlan.specialists,
-      tables.specialists,
-      most(BITS.specialists),
-    ),
-    lineups: inOrder(yourPlan.lineups, tables.lineups, most(BITS.listed)),
-    reinforcements: inOrder(
-      yourPlan.reinforcements,
-      tables.upgrades,
-      most(BITS.listed),
-    ),
-  };
-  const listed =
-    places.specialists.length +
-      places.lineups.length +
-      places.reinforcements.length >
-    0;
-  if (!listed) return PLAIN + bits.text();
+  const planned = yourPlanPlaces(layout.yourPlan, tables);
+  if (planned.every(({ places }) => places.length === 0)) {
+    return PLAIN + bits.text();
+  }
 
-  putYourPlan(bits, places);
+  for (const { places, count, each } of planned) {
+    bits.put(places.length, count);
+    for (const place of places) bits.put(place, each);
+  }
 
   return WITH_YOUR_PLAN + bits.text();
 }

@@ -68,11 +68,8 @@ export function checkTitleAndDescription(
 
   // Nothing sent for a description is the same as an empty one.
   const sent: unknown = input?.description ?? "";
-  if (typeof sent !== "string") {
-    return { ok: false, field: "description", message: upTo(DESCRIPTION_MAX) };
-  }
-  const description = cleanText(sent);
-  if (lengthOf(description) > DESCRIPTION_MAX) {
+  const description = typeof sent === "string" ? cleanText(sent) : undefined;
+  if (description === undefined || lengthOf(description) > DESCRIPTION_MAX) {
     return { ok: false, field: "description", message: upTo(DESCRIPTION_MAX) };
   }
 
@@ -121,30 +118,26 @@ export function comesWithBoard(yourPlan: {
   lineups: readonly unknown[];
   reinforcements: readonly unknown[];
 }): { what: string; one: boolean } | undefined {
-  const counted = (count: number, one: string, many: string) =>
-    count === 0 ? [] : [`${count} ${count === 1 ? one : many}`];
+  const { specialists, lineups, reinforcements } = yourPlan;
+  const total = specialists.length + lineups.length + reinforcements.length;
+  if (total === 0) return undefined;
 
+  const counted = (
+    { length }: readonly unknown[],
+    one: string,
+    many: string,
+  ) => (length === 0 ? [] : [`${length} ${length === 1 ? one : many}`]);
   const parts = [
-    ...counted(yourPlan.specialists.length, "specialist", "specialists"),
-    ...counted(yourPlan.lineups.length, "starting lineup", "starting lineups"),
+    ...counted(specialists, "specialist", "specialists"),
+    ...counted(lineups, "starting lineup", "starting lineups"),
     ...counted(
-      yourPlan.reinforcements.length,
+      reinforcements,
       "power or support card",
       "powers and support cards",
     ),
   ];
-  if (parts.length === 0) return undefined;
 
-  const last = parts.pop()!;
-  const total =
-    yourPlan.specialists.length +
-    yourPlan.lineups.length +
-    yourPlan.reinforcements.length;
-
-  return {
-    what: parts.length > 0 ? `${parts.join(", ")} and ${last}` : last,
-    one: total === 1,
-  };
+  return { what: new Intl.ListFormat("en-GB").format(parts), one: total === 1 };
 }
 
 /**

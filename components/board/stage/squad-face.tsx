@@ -29,7 +29,6 @@ export function SquadFace({ unit, asIs }: { unit: StageUnit; asIs?: boolean }) {
     height: 174,
     unoptimized: asIs,
     sizes: `${shortSide * LARGEST_SQUARE}rem`,
-    quality: 90,
     draggable: false,
   };
 

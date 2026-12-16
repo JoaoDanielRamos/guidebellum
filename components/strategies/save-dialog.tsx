@@ -15,11 +15,7 @@ import type { YourPlan } from "@/lib/board/layout";
 import { track } from "@/lib/site/analytics";
 import { FAILED, type Refused } from "@/lib/site/refused";
 import { lengthOf } from "@/lib/site/text";
-import {
-  publishStrategy,
-  updateStrategy,
-  updateStrategyTitleAndDescription,
-} from "@/lib/strategies/actions";
+import { publishStrategy, updateStrategy } from "@/lib/strategies/actions";
 import {
   checkTitleAndDescription,
   comesWithBoard,
@@ -170,33 +166,20 @@ function SaveForm({ mode, board, onClose }: FormProps) {
     setProblem(undefined);
     setBusy(true);
     try {
-      if (mode.kind === "title-and-description") {
-        const refused = await updateStrategyTitleAndDescription(mode.id, {
-          title,
-          description,
-        });
-        if (!refused) {
-          track("strategy_updated", {
-            board_id: board.id,
-            part: changedPart({ board: false, titleAndDescription: true }),
-          });
-          onClose();
-          return;
-        }
-        setProblem(refused);
-      } else if (mode.kind === "changes") {
+      if (changes) {
         const refused = await updateStrategy(mode.id, {
           title,
           description,
-          code: mode.code,
+          code: mode.kind === "changes" ? mode.code : undefined,
         });
         if (!refused) {
           track("strategy_updated", {
             board_id: board.id,
-            part: changedPart(mode.changed),
+            part: mode.kind === "changes" ? changedPart(mode.changed) : "words",
           });
           // The dialog stays as it is until the strategy's page takes over.
-          router.push(`/strategies/${mode.id}`);
+          if (mode.kind === "changes") router.push(`/strategies/${mode.id}`);
+          else onClose();
           return;
         }
         setProblem(refused);

@@ -50,7 +50,7 @@ type OptionSquareProps = {
   /** Whose it is, which colours it once it is picked. */
   side: Side;
   picked: boolean;
-  /** Set where the option cannot be added. */
+  /** Set where the option cannot be added: no slot is free. */
   unavailable?: boolean;
   /** Set on an option that changes how far the unit reaches. */
   reaches?: boolean;
@@ -113,20 +113,10 @@ export function OptionSquare({
   );
 }
 
-type BoardOptionProps = {
+type BoardOptionProps = Omit<OptionSquareProps, "picked" | "className"> & {
   name: string;
   description: string;
-  icon: string;
-  art: IconKind;
-  /** Whose it is, which colours it once it is picked. */
-  side: Side;
   pressed: boolean;
-  /** Set where the option cannot be added: no slot is free. */
-  unavailable?: boolean;
-  /** Set on an option that changes how far the unit reaches. */
-  reaches?: boolean;
-  /** Set to send the picture's own file, with no resized copy made of it. */
-  asIs?: boolean;
   /** Where its tooltip opens: above the block it is in, or below it. */
   tip: "over" | "under";
   onToggle: () => void;
@@ -140,17 +130,13 @@ type BoardOptionProps = {
 export function BoardOption({
   name,
   description,
-  icon,
-  art,
-  side,
   pressed,
-  unavailable = false,
-  reaches = false,
-  asIs = false,
   tip,
   onToggle,
+  ...square
 }: BoardOptionProps) {
   const told = useId();
+  const { unavailable = false } = square;
 
   return (
     <Tooltip
@@ -168,15 +154,7 @@ export function BoardOption({
         onClick={unavailable ? undefined : onToggle}
         className="group/option block aria-disabled:cursor-not-allowed"
       >
-        <OptionSquare
-          icon={icon}
-          art={art}
-          side={side}
-          picked={pressed}
-          unavailable={unavailable}
-          reaches={reaches}
-          asIs={asIs}
-        />
+        <OptionSquare {...square} picked={pressed} />
       </button>
       {/* The tooltip is for the eye. This tells a screen reader the same. */}
       <span id={told} hidden>

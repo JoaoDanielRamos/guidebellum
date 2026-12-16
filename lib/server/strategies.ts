@@ -15,9 +15,9 @@ import {
   type TitleAndDescription,
 } from "../strategies/rules.ts";
 import { newId } from "../site/ids.ts";
-import type { Database } from "./db/index.ts";
-import { withNewId, type Handle } from "./db/new-row.ts";
-import { told, toldExactly } from "./db/told.ts";
+import type { Refused } from "../site/refused.ts";
+import type { Database, Handle } from "./db/index.ts";
+import { told, toldAuthor, toldExactly } from "./db/told.ts";
 
 /** A player as a page shows them beside a strategy. */
 export type Author = {
@@ -74,22 +74,13 @@ export type NewStrategy = {
   basedOnId: string | null;
 };
 
-type AuthorRow = {
-  username: string | null;
-  display_username: string | null;
-  verified: boolean;
-};
-
-/** The author out of a row that was read with the three columns of one. */
-function authorOf(row: AuthorRow): Author {
-  const username = row.username ?? "";
-
-  return {
-    username,
-    displayUsername: row.display_username ?? username,
-    verified: row.verified,
-  };
-}
+/** The columns of a `StrategySummary`, of the strategy `s` by the user `u`. */
+const SUMMARY = sql`
+  s.id, s.title, ${toldAuthor(sql`u`)} as author, s.board,
+  s.patch as "gameUpdate", s.score,
+  ${told(sql`s.created_at`)} as "createdAt",
+  ${told(sql`s.updated_at`)} as "updatedAt", s.code
+`;
 
 /** How many strategies a player has published in the last 24 hours. */
 export async function countRecent(
@@ -107,15 +98,12 @@ export async function countRecent(
  * Stores a new strategy and answers with its id, or with nothing when its
  * author has reached the cap for a day. The author's publishes go one at a
  * time, so that two sent in the same moment cannot both slip in under the
- * cap. An id that is taken, once in a very long while, is drawn again.
+ * cap.
  */
 export function insertStrategy(
   database: Database,
   strategy: NewStrategy,
-  {
-    cap = DAILY_CAP,
-    makeId = newId,
-  }: { cap?: number; makeId?: () => string } = {},
+  cap = DAILY_CAP,
 ): Promise<string | undefined> {
   return database.transaction(async (tx) => {
     await tx.execute(sql`
@@ -123,95 +111,48 @@ export function insertStrategy(
     `);
     if ((await countRecent(tx, strategy.authorId)) >= cap) return undefined;
 
-    return withNewId(makeId, (id) =>
-      tx.execute(sql`
-        insert into strategies
-          (id, author_id, title, description, code, board, patch, based_on_id)
-        values (
-          ${id}, ${strategy.authorId}, ${strategy.title},
-          ${strategy.description}, ${strategy.code}, ${strategy.board},
-          ${strategy.gameUpdate}, ${strategy.basedOnId}
-        )
-        on conflict (id) do nothing
-        returning id
-      `),
-    );
+    const id = newId();
+    await tx.execute(sql`
+      insert into strategies
+        (id, author_id, title, description, code, board, patch, based_on_id)
+      values (
+        ${id}, ${strategy.authorId}, ${strategy.title},
+        ${strategy.description}, ${strategy.code}, ${strategy.board},
+        ${strategy.gameUpdate}, ${strategy.basedOnId}
+      )
+    `);
+    return id;
   });
 }
 
 /**
- * Changes a strategy's title and description, for its author. It says
- * whether there was such a strategy of theirs to change. A hidden one is
- * gone for its author too, so what was hidden is what is shown again.
- */
-export async function updateTitleAndDescription(
-  database: Database,
-  id: string,
-  authorId: string,
-  checked: Pick<NewStrategy, "title" | "description">,
-): Promise<boolean> {
-  const changed = await database.execute(sql`
-    update strategies
-    set title = ${checked.title},
-        description = ${checked.description},
-        updated_at = now()
-    where id = ${id} and author_id = ${authorId} and hidden_at is null
-    returning id
-  `);
-  return changed.length > 0;
-}
-
-/**
- * Changes a strategy's board, for its author, unless it is hidden. The
- * update it was first saved in stays: the page says when it was made and
- * when it was last changed.
- */
-export async function updateBoard(
-  database: Database,
-  id: string,
-  authorId: string,
-  code: string,
-  board: string,
-): Promise<boolean> {
-  const changed = await database.execute(sql`
-    update strategies
-    set code = ${code}, board = ${board}, updated_at = now()
-    where id = ${id} and author_id = ${authorId} and hidden_at is null
-    returning id
-  `);
-  return changed.length > 0;
-}
-
-/** What is wrong with a save that was sent, and which field it is about. */
-export type Unsaved = { message: string; field?: "title" | "description" };
-
-/**
- * Saves the board, the title and the description of a strategy of its author,
- * as one. All are checked before anything is written, and they are written in
- * one statement, so a strategy is never half saved. The update it was first
- * saved in stays.
+ * Changes the title and the description of a strategy of its author, and its
+ * board where one is sent. All are checked before anything is written, and
+ * they are written in one statement, so a strategy is never half saved. The
+ * update it was first saved in stays.
  *
  * Answers with what is wrong with what was sent, or else with whether the
- * strategy was there to change and theirs.
+ * strategy was there to change and theirs. A hidden one is gone for its author
+ * too, so what was hidden is what is shown again.
  */
-export async function saveWhole(
+export async function updateOwnStrategy(
   database: Database,
   id: string,
   authorId: string,
-  sent: TitleAndDescription & { code: string },
+  sent: TitleAndDescription & { code?: string },
   tables: CodeTables,
-): Promise<boolean | Unsaved> {
+): Promise<boolean | Refused<keyof TitleAndDescription>> {
   const checked = checkTitleAndDescription(sent);
-  if (!checked.ok) return { message: checked.message, field: checked.field };
-  const board = readBoard(sent?.code, tables);
-  if (!board.ok) return { message: board.message };
+  if (!checked.ok) return { error: checked.message, field: checked.field };
+  const board =
+    sent.code === undefined ? undefined : readBoard(sent.code, tables);
+  if (board && !board.ok) return { error: board.message };
 
   const changed = await database.execute(sql`
     update strategies
     set title = ${checked.title},
         description = ${checked.description},
-        code = ${board.code},
-        board = ${board.board},
+        ${board ? sql`code = ${board.code}, board = ${board.board},` : sql``}
         updated_at = now()
     where id = ${id} and author_id = ${authorId} and hidden_at is null
     returning id
@@ -238,15 +179,7 @@ export async function deleteOwnStrategy(
 }
 
 /** A strategy as the site's owner finds it on the Admin page, hidden or not. */
-export type FoundStrategy = {
-  id: string;
-  title: string;
-  author: Author;
-  board: string;
-  gameUpdate: string;
-  score: number;
-  hidden: boolean;
-};
+export type FoundStrategy = StrategySummary & { hidden: boolean };
 
 /** A strategy by its id, for the site's owner: a hidden one is found too. */
 export async function findStrategy(
@@ -255,35 +188,13 @@ export async function findStrategy(
 ): Promise<FoundStrategy | null> {
   if (!isStrategyId(id)) return null;
 
-  const [found] = await database.execute<
-    AuthorRow & {
-      id: string;
-      title: string;
-      board: string;
-      patch: string;
-      score: number;
-      hidden: boolean;
-    }
-  >(sql`
-    select s.id, s.title, s.board, s.patch, s.score,
-           s.hidden_at is not null as hidden,
-           u.username, u.display_username,
-           u.verified_at is not null as verified
+  const [found] = await database.execute<FoundStrategy>(sql`
+    select ${SUMMARY}, s.hidden_at is not null as hidden
     from strategies s
     join users u on u.id = s.author_id
     where s.id = ${id}
   `);
-  if (!found) return null;
-
-  return {
-    id: found.id,
-    title: found.title,
-    author: authorOf(found),
-    board: found.board,
-    gameUpdate: found.patch,
-    score: found.score,
-    hidden: found.hidden,
-  };
+  return found ?? null;
 }
 
 /**
@@ -331,48 +242,28 @@ export async function isLive(database: Database, id: string): Promise<boolean> {
   return found.length > 0;
 }
 
-/**
- * What the planner says of a strategy opened in it: its title and whose it
- * is. The author's id is for the server to compare with whoever is asking,
- * and goes no further. Nothing comes back for a hidden strategy.
- */
+/** What the planner needs of a strategy that is opened in it. */
+export type StrategyForEditing = Pick<
+  StrategyPage,
+  "title" | "description" | "code" | "gameUpdate" | "author"
+> & {
+  /** For the server to compare with whoever is asking. It goes no further. */
+  authorId: string;
+};
+
+/** A strategy for the planner. Nothing comes back for a hidden one. */
 export async function strategyForEditingRow(
   database: Database,
   id: string,
-): Promise<{
-  title: string;
-  description: string | null;
-  code: string;
-  gameUpdate: string;
-  author: Author;
-  authorId: string;
-} | null> {
-  const [found] = await database.execute<
-    AuthorRow & {
-      title: string;
-      description: string | null;
-      code: string;
-      patch: string;
-      author_id: string;
-    }
-  >(sql`
-    select s.title, s.description, s.code, s.patch, s.author_id,
-           u.username, u.display_username,
-           u.verified_at is not null as verified
+): Promise<StrategyForEditing | null> {
+  const [found] = await database.execute<StrategyForEditing>(sql`
+    select s.title, s.description, s.code, s.patch as "gameUpdate",
+           s.author_id as "authorId", ${toldAuthor(sql`u`)} as author
     from strategies s
     join users u on u.id = s.author_id
     where s.id = ${id} and s.hidden_at is null
   `);
-  if (!found) return null;
-
-  return {
-    title: found.title,
-    description: found.description,
-    code: found.code,
-    gameUpdate: found.patch,
-    authorId: found.author_id,
-    author: authorOf(found),
-  };
+  return found ?? null;
 }
 
 /**
@@ -384,65 +275,18 @@ export async function getStrategyPage(
   database: Database,
   id: string,
 ): Promise<StrategyPage | null> {
-  const [found] = await database.execute<
-    AuthorRow & {
-      id: string;
-      title: string;
-      description: string | null;
-      code: string;
-      board: string;
-      patch: string;
-      score: number;
-      created_at: string;
-      updated_at: string;
-      based_id: string | null;
-      based_title: string | null;
-      based_username: string | null;
-      based_display_username: string | null;
-      based_verified: boolean;
-    }
-  >(sql`
-    select s.id, s.title, s.description, s.code, s.board, s.patch, s.score,
-           ${told(sql`s.created_at`)} as created_at,
-           ${told(sql`s.updated_at`)} as updated_at,
-           u.username, u.display_username,
-           u.verified_at is not null as verified,
-           o.id as based_id, o.title as based_title,
-           ou.username as based_username,
-           ou.display_username as based_display_username,
-           ou.verified_at is not null as based_verified
+  const [found] = await database.execute<StrategyPage>(sql`
+    select ${SUMMARY}, s.description,
+           case when o.id is not null then json_build_object(
+             'id', o.id, 'title', o.title, 'author', ${toldAuthor(sql`ou`)}
+           ) end as "basedOn"
     from strategies s
     join users u on u.id = s.author_id
     left join strategies o on o.id = s.based_on_id and o.hidden_at is null
     left join users ou on ou.id = o.author_id
     where s.id = ${id} and s.hidden_at is null
   `);
-  if (!found) return null;
-
-  return {
-    id: found.id,
-    title: found.title,
-    description: found.description,
-    author: authorOf(found),
-    board: found.board,
-    gameUpdate: found.patch,
-    score: found.score,
-    createdAt: found.created_at,
-    updatedAt: found.updated_at,
-    code: found.code,
-    basedOn:
-      found.based_id === null || found.based_title === null
-        ? null
-        : {
-            id: found.based_id,
-            title: found.based_title,
-            author: authorOf({
-              username: found.based_username,
-              display_username: found.based_display_username,
-              verified: found.based_verified,
-            }),
-          },
-  };
+  return found ?? null;
 }
 
 /**
@@ -504,55 +348,26 @@ export async function listStrategies(
   }
 
   // One more than a stretch holds, to know whether another follows.
-  const found = await database.execute<
-    AuthorRow & {
-      id: string;
-      title: string;
-      code: string;
-      board: string;
-      patch: string;
-      score: number;
-      created_at: string;
-      updated_at: string;
-      place_at: string;
-    }
-  >(sql`
-    select s.id, s.title, s.code, s.board, s.patch, s.score,
-           ${told(sql`s.created_at`)} as created_at,
-           ${told(sql`s.updated_at`)} as updated_at,
-           ${toldExactly(sql`s.created_at`)} as place_at,
-           u.username, u.display_username,
-           u.verified_at is not null as verified
+  const found = await database.execute<StrategySummary & { place: string }>(sql`
+    select ${SUMMARY}, ${toldExactly(sql`s.created_at`)} as place
     from strategies s
     join users u on u.id = s.author_id
     where ${sql.join(asked, sql` and `)}
     order by ${top ? sql`s.score desc, ` : sql``}s.created_at desc, s.id desc
     limit ${PAGE_SIZE + 1}
   `);
-
   const shown = found.slice(0, PAGE_SIZE);
-  const last = shown.at(-1);
+  const last = found.length > PAGE_SIZE ? shown.at(-1) : undefined;
 
   return {
-    items: shown.map((row) => ({
-      id: row.id,
-      title: row.title,
-      author: authorOf(row),
-      board: row.board,
-      gameUpdate: row.patch,
-      score: row.score,
-      createdAt: row.created_at,
-      updatedAt: row.updated_at,
-      code: row.code,
-    })),
-    ...(last && found.length > PAGE_SIZE
-      ? {
-          next: encodeCursor({
-            score: last.score,
-            createdAt: last.place_at,
-            id: last.id,
-          }),
-        }
-      : {}),
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    items: shown.map(({ place, ...summary }) => summary),
+    ...(last && {
+      next: encodeCursor({
+        score: last.score,
+        createdAt: last.place,
+        id: last.id,
+      }),
+    }),
   };
 }

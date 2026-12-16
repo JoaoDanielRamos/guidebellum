@@ -1,6 +1,6 @@
 import openingsData from "@/data/openings.json";
 import type { Effects } from "@/lib/game/effects";
-import { meets, type Item, type ItemRequirement } from "@/lib/game/items";
+import { reaches, type Item, type ItemRequirement } from "@/lib/game/items";
 import type { Stat } from "@/lib/game/stats";
 import type { Unit } from "@/lib/game/units";
 
@@ -112,14 +112,9 @@ export const specialists = [...(openingsData.specialists as Specialist[])].sort(
 
 /** The specialists that change this unit's stats or prices. */
 export function getUnitSpecialists(unit: Unit): Specialist[] {
-  return specialists.filter((specialist) => {
-    if (!specialist.effects) return false;
-    if (specialist.units) return specialist.units.includes(unit.slug);
-
-    return (specialist.requires ?? []).every((requirement) =>
-      meets(unit, requirement),
-    );
-  });
+  return specialists.filter(
+    (specialist) => specialist.effects && reaches(unit, specialist),
+  );
 }
 
 /** The starting lineups, the ones that leave the most HP first. */

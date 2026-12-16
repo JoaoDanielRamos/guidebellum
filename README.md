@@ -260,6 +260,7 @@ drizzle/      the database's migrations
 lib/          everything that is not drawn: typed access to the data, the rules, and the server's work
 public/       artwork, icons and button sounds from the game
 scripts/      makes the copies of the pictures that pages are sent
+tests/        the tests, in folders named like those in lib/ that hold the code they check
 ```
 
 `components/` and `lib/` are split the same way, by what a thing is about:

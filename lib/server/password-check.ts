@@ -1,9 +1,6 @@
 import "server-only";
 
-import {
-  haveIBeenPwned,
-  isPasswordCompromised,
-} from "better-auth/plugins/haveibeenpwned";
+import { haveIBeenPwned } from "better-auth/plugins/haveibeenpwned";
 
 import { PASSWORD_LEAKED } from "../accounts/rules.ts";
 
@@ -22,14 +19,4 @@ export function passwordCheck() {
     paths: CHECKED_PATHS,
     customPasswordCompromisedMessage: PASSWORD_LEAKED,
   });
-}
-
-/**
- * Whether a password is on that list, asked in the same way. For the one way
- * of setting a password the check above cannot see: giving one to an account
- * made through a service, which the library only does from the server. It
- * throws when the list cannot be asked.
- */
-export function passwordLeaked(password: string): Promise<boolean> {
-  return isPasswordCompromised(password);
 }

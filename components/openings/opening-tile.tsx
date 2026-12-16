@@ -3,17 +3,21 @@ import { HpChange } from "@/components/openings/hp-change";
 import { SpecialistPlate } from "@/components/openings/specialist-plate";
 import { SquadPicture } from "@/components/openings/squad-picture";
 import { frameStyles } from "@/components/ui/frame";
-import type { OpeningLineup, OpeningSpecialist } from "@/lib/game/openings";
+import type {
+  OpeningLineup,
+  OpeningPick,
+  OpeningSpecialist,
+} from "@/lib/game/openings";
 import { shortSpecialistName } from "@/lib/game/specialist-name";
 
 type TileProps = {
   picked: boolean;
-  onPick: (id: string) => void;
+  onPick: (pick: Partial<OpeningPick>) => void;
   /**
-   * Called with the id when the pointer or the focus comes onto the tile, and
+   * Called with the pick when the pointer or the focus comes onto the tile, and
    * with null when the focus leaves it. The list says when the pointer has left.
    */
-  onPreview: (id: string | null) => void;
+  onPreview: (pick: Partial<OpeningPick> | null) => void;
 };
 
 /**
@@ -55,14 +59,14 @@ export const SpecialistTile = memo(function SpecialistTile({
   onPick,
   onPreview,
 }: SpecialistTileProps) {
-  const show = () => onPreview(specialist.id);
+  const show = () => onPreview({ specialist: specialist.id });
   const hide = () => onPreview(null);
 
   return (
     <button
       type="button"
       aria-pressed={picked}
-      onClick={() => onPick(specialist.id)}
+      onClick={() => onPick({ specialist: specialist.id })}
       onPointerEnter={entering(show)}
       onFocus={show}
       onBlur={hide}
@@ -102,9 +106,9 @@ export const LineupTile = memo(function LineupTile({
   onPick,
   onPreview,
 }: LineupTileProps) {
-  const show = () => onPreview(lineup.id);
+  const show = () => onPreview({ lineup: lineup.id });
   const hide = () => onPreview(null);
-  const pick = () => onPick(lineup.id);
+  const pick = () => onPick({ lineup: lineup.id });
 
   return (
     // Raised over the tiles beside it while a tooltip of its own is showing.

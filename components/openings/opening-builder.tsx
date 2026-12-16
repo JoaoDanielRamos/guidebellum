@@ -57,23 +57,9 @@ function deal(
   }));
 }
 
-/** The picks with one player's changed. */
-function repick(
-  picks: OpeningPick[],
-  player: number,
-  change: Partial<OpeningPick>,
-): OpeningPick[] {
-  return picks.map((made, index) =>
-    index === player ? { ...made, ...change } : made,
-  );
-}
-
 /** What the line under the number says while no tile is previewed. */
 const HINT =
   "Hover over a specialist or a lineup below to see how far it would move the total.";
-
-/** The tile under the pointer or the focus. */
-type Preview = { of: "specialist" | "lineup"; id: string };
 
 /** A player's opening, with the HP it starts that player on. */
 type Opening = {
@@ -93,7 +79,8 @@ type OpeningsSoFarProps = {
   /** The player the tiles pick for. */
   player: number;
   onPlayer: (player: number) => void;
-  preview: Preview | null;
+  /** The tile under the pointer or the focus. */
+  preview: Partial<OpeningPick> | null;
 };
 
 /**
@@ -116,46 +103,27 @@ function OpeningsSoFar({
   const current = openings[player];
   const team = openings.reduce((sum, { total }) => sum + total, 0);
 
-  // What the tile under the pointer would start the player on, unless it is the pick.
-  let other: { name: string; total: number } | undefined;
-  if (preview?.of === "specialist" && preview.id !== current.specialist.id) {
-    const specialist = specialists.find(({ id }) => id === preview.id);
-    if (specialist) {
-      other = {
-        name: specialist.name,
-        total: base + specialist.hp + current.lineup.hp,
-      };
-    }
-  }
-  if (preview?.of === "lineup" && preview.id !== current.lineup.id) {
-    const lineup = lineups.find(({ id }) => id === preview.id);
-    if (lineup) {
-      other = {
-        name: lineup.name,
-        total: base + current.specialist.hp + lineup.hp,
-      };
-    }
-  }
-  const shift = other ? other.total - current.total : 0;
+  // The specialist or the lineup under the pointer, unless it is the pick, and
+  // how much more HP it is worth than the pick.
+  const specialist = specialists.find(({ id }) => id === preview?.specialist);
+  const under = specialist ?? lineups.find(({ id }) => id === preview?.lineup);
+  const pick = specialist ? current.specialist : current.lineup;
+  const other = under?.id === pick.id ? undefined : under;
+  const shift = other ? other.hp - pick.hp : 0;
 
-  /** What the line under the number says of a pick that would start the player on that much. */
-  const say = (name: string, total: number) => {
-    const gap = total - current.total;
+  /** What the line under the number says of one that is worth that much more than the pick. */
+  const say = (name: string, gap: number) => {
     const far = gap > 0 ? `${gap} more` : gap < 0 ? `${-gap} less` : "the same";
 
-    return `${name} would start ${who} on ${total}, ${far}${
+    return `${name} would start ${who} on ${current.total + gap}, ${far}${
       isTeam ? `, and your team on ${team + gap}` : ""
     }.`;
   };
   // Everything the line can come to say with these picks.
   const sayable = [
     HINT,
-    ...specialists.map(({ name, hp }) =>
-      say(name, base + hp + current.lineup.hp),
-    ),
-    ...lineups.map(({ name, hp }) =>
-      say(name, base + current.specialist.hp + hp),
-    ),
+    ...specialists.map(({ name, hp }) => say(name, hp - current.specialist.hp)),
+    ...lineups.map(({ name, hp }) => say(name, hp - current.lineup.hp)),
   ];
 
   // The gauge runs from the worst start to the best one, for as many players as it counts.
@@ -188,7 +156,7 @@ function OpeningsSoFar({
         <span
           className={`[grid-area:1/1] ${other ? hpTone(shift) : "text-text-dim"}`}
         >
-          {other ? say(other.name, other.total) : HINT}
+          {other ? say(other.name, shift) : HINT}
         </span>
       </p>
       <HpGauge
@@ -268,7 +236,7 @@ export function OpeningBuilder({
     typeof window === "undefined" ? null : deal(specialists, lineups),
   );
   const picks = useIsLive() ? dealt : null;
-  const [preview, setPreview] = useState<Preview | null>(null);
+  const [preview, setPreview] = useState<Partial<OpeningPick> | null>(null);
 
   const isTeam = mode === "2v2";
   const base = baseHp[mode];
@@ -286,28 +254,19 @@ export function OpeningBuilder({
   const current = openings?.[picking];
 
   // The tiles are kept from rendering again while only the preview changes,
-  // which takes callbacks that stay the same.
-  const pickSpecialist = useCallback(
-    (id: string) => {
-      setPicks((was) => was && repick(was, picking, { specialist: id }));
+  // which takes a callback that stays the same.
+  const pick = useCallback(
+    (change: Partial<OpeningPick>) => {
+      setPicks(
+        (was) =>
+          was &&
+          was.map((made, index) =>
+            index === picking ? { ...made, ...change } : made,
+          ),
+      );
       setPreview(null);
     },
     [picking],
-  );
-  const pickLineup = useCallback(
-    (id: string) => {
-      setPicks((was) => was && repick(was, picking, { lineup: id }));
-      setPreview(null);
-    },
-    [picking],
-  );
-  const previewSpecialist = useCallback(
-    (id: string | null) => setPreview(id ? { of: "specialist", id } : null),
-    [],
-  );
-  const previewLineup = useCallback(
-    (id: string | null) => setPreview(id ? { of: "lineup", id } : null),
-    [],
   );
 
   // The preview lasts until the pointer is off the list, and not only off a
@@ -388,8 +347,8 @@ export function OpeningBuilder({
               <SpecialistTile
                 specialist={specialist}
                 picked={specialist.id === current?.specialist.id}
-                onPick={pickSpecialist}
-                onPreview={previewSpecialist}
+                onPick={pick}
+                onPreview={setPreview}
               />
             </li>
           ))}
@@ -411,8 +370,8 @@ export function OpeningBuilder({
               <LineupTile
                 lineup={lineup}
                 picked={lineup.id === current?.lineup.id}
-                onPick={pickLineup}
-                onPreview={previewLineup}
+                onPick={pick}
+                onPreview={setPreview}
               />
             </li>
           ))}

@@ -1,9 +1,9 @@
 import { withoutOrphans } from "@/lib/board/army-purchases";
 import { withBuilding, withBuilt } from "@/lib/board/changes";
-import type { Built, Kit, Side } from "@/lib/board/layout";
+import type { Army, Built, Kit, Side } from "@/lib/board/layout";
 import type { Catalog } from "@/lib/board/layout-text";
 import type { ArmyPurchase, BoardUnit, Building } from "@/lib/board/types";
-import { track } from "@/lib/site/analytics";
+import { track, type LoadoutChange } from "@/lib/site/analytics";
 import { toggled } from "@/lib/site/toggled";
 import type { BoardLayout } from "./use-board-layout";
 import type { Hand } from "./use-hand";
@@ -19,7 +19,12 @@ export function useLoadout(
   catalog: Catalog,
 ) {
   const { armies, built } = layout;
-  const board_id = layout.board;
+
+  const trackChange = (side: Side, change: LoadoutChange) =>
+    track("board_loadout_updated", { board_id: layout.board, side, ...change });
+
+  const setArmy = (side: Side, change: Partial<Army>) =>
+    commit({ armies: { ...armies, [side]: { ...armies[side], ...change } } });
 
   /** The tech and the reinforcements every squad of a unit has on one side. */
   function kitOf(side: Side, unit: BoardUnit): Kit {
@@ -30,9 +35,7 @@ export function useLoadout(
     const changed = outfit({ level });
     if (!changed) return;
 
-    track("board_loadout_updated", {
-      board_id,
-      side: changed.side,
+    trackChange(changed.side, {
       category: "level",
       unit_slug: changed.squad.unit,
       level,
@@ -45,9 +48,7 @@ export function useLoadout(
     const changed = outfit({ item: on ? id : undefined });
     if (!changed) return;
 
-    track("board_loadout_updated", {
-      board_id,
-      side: changed.side,
+    trackChange(changed.side, {
       category: "item",
       unit_slug: changed.squad.unit,
       option: id,
@@ -60,14 +61,8 @@ export function useLoadout(
     if (!held) return;
 
     const { side, unit } = held;
-    const army = armies[side];
     const kit = { ...kitOf(side, unit), ...change };
-    commit({
-      armies: {
-        ...armies,
-        [side]: { ...army, kits: { ...army.kits, [unit.slug]: kit } },
-      },
-    });
+    setArmy(side, { kits: { ...armies[side].kits, [unit.slug]: kit } });
   }
 
   function toggleTech(id: string) {
@@ -78,9 +73,7 @@ export function useLoadout(
     if (on && techs.length >= held.unit.techSlots) return;
 
     setKit({ techs: toggled(techs, id) });
-    track("board_loadout_updated", {
-      board_id,
-      side: held.side,
+    trackChange(held.side, {
       category: "tech",
       unit_slug: held.unit.slug,
       option: id,
@@ -93,9 +86,7 @@ export function useLoadout(
 
     const { reinforcements } = kitOf(held.side, held.unit);
     setKit({ reinforcements: toggled(reinforcements, id) });
-    track("board_loadout_updated", {
-      board_id,
-      side: held.side,
+    trackChange(held.side, {
       category: "reinforcement",
       unit_slug: held.unit.slug,
       option: id,
@@ -104,27 +95,11 @@ export function useLoadout(
   }
 
   function setPurchase(side: Side, purchase: ArmyPurchase, times: number) {
-    const army = armies[side];
-    commit({
-      armies: {
-        ...armies,
-        [side]: {
-          ...army,
-          // A II that was bought after the one taken off goes with it.
-          purchases: withoutOrphans({
-            ...army.purchases,
-            [purchase.id]: times,
-          }),
-        },
-      },
-    });
-    track("board_loadout_updated", {
-      board_id,
-      side,
-      category: "army_upgrade",
-      option: purchase.id,
-      times,
-    });
+    const purchases = { ...armies[side].purchases, [purchase.id]: times };
+
+    // A II that was bought after the one taken off goes with it.
+    setArmy(side, { purchases: withoutOrphans(purchases) });
+    trackChange(side, { category: "army_upgrade", option: purchase.id, times });
   }
 
   /**
@@ -141,9 +116,7 @@ export function useLoadout(
     const { ids } = built[side];
 
     setBuilt(side, { ids: withBuilding(ids, building, catalog) });
-    track("board_loadout_updated", {
-      board_id,
-      side,
+    trackChange(side, {
       category: "building",
       option: building.id,
       on: !ids.includes(building.id),
@@ -154,9 +127,7 @@ export function useLoadout(
     const reversed = !built[side].reversed;
 
     setBuilt(side, { reversed });
-    track("board_loadout_updated", {
-      board_id,
-      side,
+    trackChange(side, {
       category: "building",
       option: "reversed",
       on: reversed,

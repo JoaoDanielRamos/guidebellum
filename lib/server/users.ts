@@ -7,9 +7,10 @@ import {
   usernameAsKept,
   usernameProblem,
 } from "../accounts/rules.ts";
-import type { Database } from "./db/index.ts";
+import type { Database, Handle } from "./db/index.ts";
 import { told } from "./db/told.ts";
 import { LIMITS, limitKey, type Limited } from "./limits.ts";
+import { errorCode } from "./log.ts";
 import { countScore } from "./votes.ts";
 
 export type RemovedUser = {
@@ -129,22 +130,11 @@ export async function suggestedUsername(
   return taken.length === 0 ? name : undefined;
 }
 
-/** What the database says when a value has to be the only one of its kind. */
-const NOT_THE_ONLY_ONE = "23505";
-
-function errorCode(error: unknown): unknown {
-  return typeof error === "object" && error !== null && "code" in error
-    ? error.code
-    : undefined;
-}
-
-/** Whether the database refused a name because another player has it. */
-function isTaken(error: unknown): boolean {
-  return (
-    errorCode(error) === NOT_THE_ONLY_ONE ||
-    (error instanceof Error && errorCode(error.cause) === NOT_THE_ONLY_ONE)
-  );
-}
+/**
+ * Whether the database refused a name because another player has it: its code
+ * for a value that has to be the only one of its kind.
+ */
+const isTaken = (error: unknown) => errorCode(error) === "23505";
 
 /**
  * Gives a player without a username the one they picked: in lowercase to be
@@ -202,17 +192,10 @@ export async function getPlayer(
   const kept = usernameAsKept(username);
   if (!kept) return null;
 
-  const [found] = await database.execute<{
-    display_username: string | null;
-    username: string;
-    verified: boolean;
-    joined_at: string;
-    count: number;
-    total: number;
-  }>(sql`
-    select u.username, u.display_username,
+  const [found] = await database.execute<Player>(sql`
+    select coalesce(u.display_username, u.username) as "displayUsername",
            u.verified_at is not null as verified,
-           ${told(sql`u.created_at`)} as joined_at,
+           ${told(sql`u.created_at`)} as "joinedAt",
            count(s.id)::int as count,
            coalesce(sum(s.score), 0)::int as total
     from users u
@@ -220,15 +203,7 @@ export async function getPlayer(
     where u.username = ${kept}
     group by u.id
   `);
-  if (!found) return null;
-
-  return {
-    displayUsername: found.display_username ?? found.username,
-    verified: found.verified,
-    joinedAt: found.joined_at,
-    count: found.count,
-    total: found.total,
-  };
+  return found ?? null;
 }
 
 /** A player as the site's owner finds them on the Admin page. No email. */
@@ -262,20 +237,11 @@ export async function findPlayer(
   const kept = usernameAsKept(username);
   if (!kept) return null;
 
-  const [found] = await database.execute<{
-    id: string;
-    username: string;
-    display_username: string | null;
-    verified: boolean;
-    joined_at: string;
-    strategies: number;
-    hidden: number;
-    score: number;
-    ways: string[];
-  }>(sql`
-    select u.id, u.username, u.display_username,
+  const [found] = await database.execute<FoundPlayer>(sql`
+    select u.id, u.username,
+           coalesce(u.display_username, u.username) as "displayUsername",
            u.verified_at is not null as verified,
-           ${told(sql`u.created_at`)} as joined_at,
+           ${told(sql`u.created_at`)} as "joinedAt",
            (select count(*)::int from strategies s where s.author_id = u.id)
              as strategies,
            (select count(*)::int from strategies s
@@ -287,19 +253,7 @@ export async function findPlayer(
     from users u
     where u.username = ${kept}
   `);
-  if (!found) return null;
-
-  return {
-    id: found.id,
-    username: found.username,
-    displayUsername: found.display_username ?? found.username,
-    verified: found.verified,
-    joinedAt: found.joined_at,
-    strategies: found.strategies,
-    hidden: found.hidden,
-    score: found.score,
-    ways: found.ways,
-  };
+  return found ?? null;
 }
 
 /** A player who has the Verified badge, as the Admin page lists them. */
@@ -316,14 +270,10 @@ export type VerifiedPlayer = {
 export async function verifiedPlayers(
   database: Database,
 ): Promise<VerifiedPlayer[]> {
-  const found = await database.execute<{
-    username: string;
-    display_username: string | null;
-    verified_at: string;
-    strategies: number;
-  }>(sql`
-    select u.username, u.display_username,
-           ${told(sql`u.verified_at`)} as verified_at,
+  const found = await database.execute<VerifiedPlayer>(sql`
+    select u.username,
+           coalesce(u.display_username, u.username) as "displayUsername",
+           ${told(sql`u.verified_at`)} as "verifiedAt",
            (select count(*)::int from strategies s
             where s.author_id = u.id and s.hidden_at is null) as strategies
     from users u
@@ -331,12 +281,7 @@ export async function verifiedPlayers(
     order by u.verified_at desc, u.username
   `);
 
-  return found.map((row) => ({
-    username: row.username,
-    displayUsername: row.display_username ?? row.username,
-    verifiedAt: row.verified_at,
-    strategies: row.strategies,
-  }));
+  return [...found];
 }
 
 /** A player by the name they typed, and every strategy of theirs. */
@@ -348,7 +293,7 @@ export type PlayerPages = { name: string; strategyIds: string[] };
  * Nothing where nobody has that name.
  */
 export async function strategiesOf(
-  database: Pick<Database, "execute">,
+  database: Handle,
   username: string,
 ): Promise<PlayerPages | undefined> {
   const kept = usernameAsKept(username);

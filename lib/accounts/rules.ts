@@ -207,9 +207,9 @@ export function isHinted(cookies: string): boolean {
 
 /**
  * The services a player can sign in through, besides an email and a password.
- * The type check asks for a new one's name, mark and keys. It does not ask for
- * its place in `socialProviders` in `lib/server/auth.ts`, its settings in
- * `lib/server/env-check.ts`, or what the privacy page and README.md say of it.
+ * The type check asks for a new one's name and mark. It does not ask for its
+ * place in `socialProviders` in `lib/server/auth.ts`, its two settings (see
+ * `serviceKeys`), or what the privacy page and README.md say of it.
  */
 export const SERVICES = ["discord", "google"] as const;
 
@@ -262,17 +262,6 @@ export function takeVia(search: string): {
 export function maskEmail(email: string): string {
   const at = email.lastIndexOf("@");
   return at < 1 ? "•••" : `${email[0]}•••${email.slice(at)}`;
-}
-
-/**
- * Whether an account may take another way in: a Discord or Google sign-in
- * linking itself to the account that already has its email, or its player
- * connecting a service. Never an unconfirmed one: whoever made that account
- * has not shown the address is theirs, and a way in they add would outlast
- * the owner of the address taking the account back with a new password.
- */
-export function mayAutoLink(existing: { emailVerified: boolean }): boolean {
-  return existing.emailVerified;
 }
 
 /** How old a sign-in may be when the ways in to its account are changed. */

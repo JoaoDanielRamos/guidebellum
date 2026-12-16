@@ -5,6 +5,7 @@ import { Resend } from "resend";
 import { CONFIRM_LINK, RESET_LINK } from "../accounts/rules.ts";
 import type { Topic } from "../site/contact-rules.ts";
 import { SITE_URL } from "../site/site.ts";
+import { escaped } from "../site/text.ts";
 import { env } from "./env.ts";
 
 export type Email = { subject: string; text: string; html: string };
@@ -60,13 +61,6 @@ export async function sendEmail({
 
   return false;
 }
-
-const escaped = (text: string) =>
-  text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
 
 /** Words with the lines they were written in. */
 const inLines = (text: string) => escaped(text).replace(/\n/g, "<br>");

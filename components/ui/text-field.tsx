@@ -14,43 +14,34 @@ export type FieldProps = {
   counter?: { value: number; max: number };
 };
 
-type Lines = Pick<FieldProps, "hint" | "error" | "ok">;
-
-/** The box a value is typed in. */
-export const FIELD_BOX =
-  "w-full border bg-void px-3 text-lg text-white outline-none placeholder:text-text-dim/50 focus:ring-2 focus:ring-sky/40";
-
-export function fieldBorder(error?: string) {
-  return error ? "border-red-400" : "border-edge focus:border-edge-bright";
-}
-
-/** The lines under a field that describe it, for `aria-describedby`. */
-export function describedBy(id: string, { hint, error, ok }: Lines) {
-  const ids = [
-    error && `${id}-error`,
-    ok && `${id}-ok`,
-    hint && `${id}-hint`,
-  ].filter(Boolean);
-
-  return ids.length > 0 ? ids.join(" ") : undefined;
-}
-
-type FieldFrameProps = Omit<FieldProps, "name"> & {
-  /** The id of the input inside. The lines below take their ids from it. */
-  id: string;
-  children: ReactNode;
+type FieldFrameProps = FieldProps & {
+  /** Draws the input, out of what every input in a frame is given. */
+  children: (field: {
+    id: string;
+    name: string;
+    "aria-invalid"?: true;
+    "aria-describedby"?: string;
+    className: string;
+  }) => ReactNode;
 };
 
 /** What stands around an input: its label and counter above, its lines below. */
 export function FieldFrame({
-  id,
   label,
+  name,
   hint,
   error,
   ok,
   counter,
   children,
 }: FieldFrameProps) {
+  const id = useId();
+  const lines = [
+    error && `${id}-error`,
+    ok && `${id}-ok`,
+    hint && `${id}-hint`,
+  ].filter(Boolean);
+
   return (
     <div>
       <div className="flex items-baseline justify-between gap-4">
@@ -66,7 +57,15 @@ export function FieldFrame({
         )}
       </div>
 
-      <div className="mt-1">{children}</div>
+      <div className="mt-1">
+        {children({
+          id,
+          name,
+          "aria-invalid": error ? true : undefined,
+          "aria-describedby": lines.join(" ") || undefined,
+          className: `w-full border bg-void px-3 text-lg text-white outline-none placeholder:text-text-dim/50 focus:ring-2 focus:ring-sky/40 ${error ? "border-red-400" : "border-edge focus:border-edge-bright"}`,
+        })}
+      </div>
 
       {error && (
         <p
@@ -96,7 +95,8 @@ export function FieldFrame({
   );
 }
 
-type TextFieldProps = FieldProps & Omit<ComponentProps<"input">, "name">;
+type TextFieldProps = FieldProps &
+  Omit<ComponentProps<"input">, "name" | "className">;
 
 /** One line of text with its label, and what is said about it underneath. */
 export function TextField({
@@ -107,29 +107,18 @@ export function TextField({
   error,
   ok,
   counter,
-  className = "",
   ...input
 }: TextFieldProps) {
-  const id = useId();
-
   return (
-    <FieldFrame
-      id={id}
-      label={label}
-      hint={hint}
-      error={error}
-      ok={ok}
-      counter={counter}
-    >
-      <input
-        {...input}
-        id={id}
-        name={name}
-        type={type}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy(id, { hint, error, ok })}
-        className={`h-11 ${FIELD_BOX} ${fieldBorder(error)} ${className}`}
-      />
+    <FieldFrame {...{ label, name, hint, error, ok, counter }}>
+      {(field) => (
+        <input
+          {...input}
+          {...field}
+          type={type}
+          className={`h-11 ${field.className}`}
+        />
+      )}
     </FieldFrame>
   );
 }

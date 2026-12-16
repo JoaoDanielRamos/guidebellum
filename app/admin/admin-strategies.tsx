@@ -20,45 +20,6 @@ import type { FoundStrategy } from "@/lib/server/strategies";
 /** A strategy as the page shows it to the owner, with its board by name. */
 type ShownStrategy = FoundStrategy & { boardName: string };
 
-type DeleteStrategyFormProps = {
-  strategy: ShownStrategy;
-  onCancel: () => void;
-  onGone: () => void;
-};
-
-function DeleteStrategyForm({
-  strategy,
-  onCancel,
-  onGone,
-}: DeleteStrategyFormProps) {
-  const { busy, said, run, forget } = useOwnerAction();
-
-  async function remove(typed: string) {
-    const gone = await run(
-      "dialog",
-      () => deleteStrategyAsOwner(strategy.id, typed),
-      "",
-    );
-    if (gone) onGone();
-  }
-
-  return (
-    <ConfirmDelete
-      name={strategy.title}
-      field={{ label: "Title", name: "confirm-title" }}
-      mismatch="That is not its title."
-      refused={said?.wrong ? said.words : undefined}
-      busy={busy}
-      onType={forget}
-      onConfirm={remove}
-      onCancel={onCancel}
-    >
-      It goes for good, with its votes. Copies that other players saved from it
-      stay. This cannot be undone.
-    </ConfirmDelete>
-  );
-}
-
 type AdminStrategiesProps = {
   /** The address or id that was looked for, if one was. */
   asked?: string;
@@ -189,15 +150,21 @@ export function AdminStrategies({
             open={deleting}
             onClose={() => setDeleting(false)}
           >
-            <DeleteStrategyForm
-              strategy={strategy}
-              onCancel={() => setDeleting(false)}
+            <ConfirmDelete
+              name={strategy.title}
+              field={{ label: "Title", name: "confirm-title" }}
+              mismatch="That is not its title."
+              action={(typed) => deleteStrategyAsOwner(strategy.id, typed)}
               onGone={() => {
                 setDeleting(false);
                 setGone(strategy.title);
                 router.replace("/admin?tab=strategies");
               }}
-            />
+              onCancel={() => setDeleting(false)}
+            >
+              It goes for good, with its votes. Copies that other players saved
+              from it stay. This cannot be undone.
+            </ConfirmDelete>
           </Dialog>
         </div>
       )}

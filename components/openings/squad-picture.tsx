@@ -36,7 +36,6 @@ export function SquadPicture({
         width={174}
         height={174}
         sizes={sizes}
-        quality={90}
         className={`${box} border border-edge bg-void object-cover transition-colors group-hover/tip:border-edge-bright group-has-focus-visible/tip:border-edge-bright`}
       />
       {/* A plate with its corner cut, as the marks on the unit cards are. */}

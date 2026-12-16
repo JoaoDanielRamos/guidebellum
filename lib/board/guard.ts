@@ -163,29 +163,27 @@ export function faultIn(
   return undefined;
 }
 
+/** What the game could outgrow a code with: the room a code has, and its words. */
+const GROWING = {
+  level: [ROOM.level, (most) => `a squad of level ${most}`],
+  /** The squares the largest board is across, or down. */
+  squares: [ROOM.squares, (most) => `a board of ${most} squares`],
+  techs: [ROOM.kit, (most) => `a unit with ${most} techs`],
+  reinforcements: [ROOM.kit, (most) => `a unit with ${most} reinforcements`],
+  times: [ROOM.times, (most) => `an army purchase taken ${most} times`],
+  units: [ROOM.bought, (most) => `${most} units that can each have a kit`],
+  purchases: [ROOM.bought, (most) => `${most} purchases for an army`],
+  specialists: [ROOM.specialists, (most) => `${most} specialists`],
+  lineups: [ROOM.lineups, (most) => `${most} starting lineups`],
+  planned: [ROOM.planned, (most) => `${most} specialists for Your Plan`],
+  listed: [
+    ROOM.listed,
+    (most) => `${most} lineups or reinforcements for Your Plan`,
+  ],
+} satisfies Record<string, [room: number, said: (most: number) => string]>;
+
 /** The most of each the game has today, which a code must have room for. */
-export type Sizes = {
-  /** The highest level a squad can be. */
-  level: number;
-  /** How many squares the largest board is across, or down. */
-  squares: number;
-  /** The most techs one unit has, and the most reinforcements. */
-  techs: number;
-  reinforcements: number;
-  /** The most times one army purchase can be taken. */
-  times: number;
-  /** How many units can have a kit, and how much an army can buy. */
-  units: number;
-  purchases: number;
-  /** How many specialists there are, and how many starting lineups. */
-  specialists: number;
-  lineups: number;
-  /**
-   * The most specialists Your Plan can name, and the most of its other lists.
-   */
-  planned: number;
-  listed: number;
-};
+export type Sizes = Record<keyof typeof GROWING, number>;
 
 /**
  * What is wrong when the game has more of something than a code can say, or
@@ -193,30 +191,11 @@ export type Sizes = {
  * and one too large would be written as another.
  */
 export function outgrown(sizes: Sizes): string | undefined {
-  const parts: [has: number, room: number, what: string][] = [
-    [sizes.level, ROOM.level, `a squad of level ${sizes.level}`],
-    [sizes.squares, ROOM.squares, `a board of ${sizes.squares} squares`],
-    [sizes.techs, ROOM.kit, `a unit with ${sizes.techs} techs`],
-    [
-      sizes.reinforcements,
-      ROOM.kit,
-      `a unit with ${sizes.reinforcements} reinforcements`,
-    ],
-    [sizes.times, ROOM.times, `an army purchase taken ${sizes.times} times`],
-    [sizes.units, ROOM.bought, `${sizes.units} units that can each have a kit`],
-    [sizes.purchases, ROOM.bought, `${sizes.purchases} purchases for an army`],
-    [sizes.specialists, ROOM.specialists, `${sizes.specialists} specialists`],
-    [sizes.lineups, ROOM.lineups, `${sizes.lineups} starting lineups`],
-    [sizes.planned, ROOM.planned, `${sizes.planned} specialists for Your Plan`],
-    [
-      sizes.listed,
-      ROOM.listed,
-      `${sizes.listed} lineups or reinforcements for Your Plan`,
-    ],
-  ];
-  const over = parts.find(([has, room]) => has > room);
+  for (const size of Object.keys(sizes) as (keyof Sizes)[]) {
+    const [room, said] = GROWING[size];
 
-  return over
-    ? `The game now has ${over[2]} and a board code has room for ${over[1]}. It needs a new format beside this one in lib/board/code.ts.`
-    : undefined;
+    if (sizes[size] > room) {
+      return `The game now has ${said(sizes[size])} and a board code has room for ${room}. It needs a new format beside this one in lib/board/code.ts.`;
+    }
+  }
 }

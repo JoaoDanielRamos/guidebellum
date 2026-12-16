@@ -138,15 +138,11 @@ export function getUnit(slug: string): Unit | undefined {
   return unitsBySlug.get(slug);
 }
 
-/** One of the game's tech names ends in a space, so names are compared without it. */
-function getTech(unit: Unit, name: string): Tech | undefined {
-  return unit.techs.find((tech) => tech.name.trim() === name);
-}
-
 /** The techs a key of `data/tech-matchups.json` names. */
 function getTechs(unit: Unit, key: string): Tech[] {
   return key.split(" + ").map((name) => {
-    const tech = getTech(unit, name);
+    // One of the game's tech names ends in a space.
+    const tech = unit.techs.find((own) => own.name.trim() === name);
     if (!tech) {
       throw new Error(
         `data/tech-matchups.json: ${unit.name} has no tech "${name}"`,

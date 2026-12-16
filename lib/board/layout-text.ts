@@ -1,3 +1,4 @@
+import type { BoardData } from "@/lib/board/boards";
 import type {
   ArmyPurchase,
   Board,
@@ -37,36 +38,18 @@ export type Catalog = {
 };
 
 /** The catalog of all the game has for the board. */
-export function catalogOf({
-  boards,
-  units,
-  purchases,
-  buildings,
-  levels,
-  specialists,
-  lineups,
-  yourPlanReinforcements,
-}: {
-  boards: Board[];
-  units: BoardUnit[];
-  purchases: ArmyPurchase[];
-  buildings: Building[];
-  levels: unknown[];
-  specialists: { id: string }[];
-  lineups: { id: string }[];
-  yourPlanReinforcements: { id: string }[];
-}): Catalog {
+export function catalogOf(data: BoardData): Catalog {
   const idsOf = (list: { id: string }[]) => list.map(({ id }) => id);
 
   return {
-    boards,
-    units: new Map(units.map((unit) => [unit.slug, unit])),
-    purchases,
-    buildings,
-    highest: levels.length,
-    specialists: idsOf(specialists),
-    lineups: idsOf(lineups),
-    yourPlanReinforcements: idsOf(yourPlanReinforcements),
+    boards: data.boards,
+    units: new Map(data.units.map((unit) => [unit.slug, unit])),
+    purchases: data.purchases,
+    buildings: data.buildings,
+    highest: data.levels.length,
+    specialists: idsOf(data.specialists),
+    lineups: idsOf(data.lineups),
+    yourPlanReinforcements: idsOf(data.yourPlanReinforcements),
   };
 }
 

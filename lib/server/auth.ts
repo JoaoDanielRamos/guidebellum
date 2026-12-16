@@ -23,7 +23,6 @@ import {
   RESET_LINK,
   USERNAME,
   isRecentSignIn,
-  mayAutoLink,
   usernameProblem,
 } from "../accounts/rules.ts";
 import { NAME, SITE_URL } from "../site/site.ts";
@@ -123,6 +122,10 @@ const NOT_KEPT = {
   scope: null,
 };
 
+const withoutTokens = async (account: object) => ({
+  data: { ...account, ...NOT_KEPT },
+});
+
 const make = () => {
   const address = siteAddress();
   const secure = address.startsWith("https://");
@@ -211,12 +214,8 @@ const make = () => {
 
     databaseHooks: {
       account: {
-        create: {
-          before: async (account) => ({ data: { ...account, ...NOT_KEPT } }),
-        },
-        update: {
-          before: async (account) => ({ data: { ...account, ...NOT_KEPT } }),
-        },
+        create: { before: withoutTokens },
+        update: { before: withoutTokens },
       },
     },
 
@@ -246,9 +245,7 @@ const make = () => {
           const local = user.id
             ? await ctx.context.internalAdapter.findUserById(user.id)
             : null;
-          if (!local || !mayAutoLink(local)) {
-            return { error: "email_not_confirmed" };
-          }
+          if (!local?.emailVerified) return { error: "email_not_confirmed" };
         }
       },
     },

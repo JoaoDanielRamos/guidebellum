@@ -32,7 +32,6 @@ export function SpecialistPlate({
           width={324}
           height={338}
           sizes={sizes}
-          quality={90}
           className="h-auto w-full"
         />
         {/* The art's frame stops short of its right edge, where its ticks are. The fade keeps inside the frame. */}

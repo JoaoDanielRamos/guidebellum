@@ -1,7 +1,7 @@
 import towerUpgradesData from "@/data/centers.json";
 import type { Center } from "@/lib/game/centers";
 import type { Effects } from "@/lib/game/effects";
-import { meets, type ItemRequirement } from "@/lib/game/items";
+import { reaches, type ItemRequirement } from "@/lib/game/items";
 import type { Unit } from "@/lib/game/units";
 
 /**
@@ -27,7 +27,5 @@ export const towerUpgrades = towerUpgradesData as TowerUpgrade[];
 
 /** The tower upgrades that reach this unit. */
 export function getTowerUpgrades(unit: Unit): TowerUpgrade[] {
-  return towerUpgrades.filter((upgrade) =>
-    (upgrade.requires ?? []).every((requirement) => meets(unit, requirement)),
-  );
+  return towerUpgrades.filter((upgrade) => reaches(unit, upgrade));
 }

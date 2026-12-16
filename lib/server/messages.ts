@@ -10,9 +10,9 @@ import {
   type Topic,
 } from "../site/contact-rules.ts";
 import { newId } from "../site/ids.ts";
-import type { Database } from "./db/index.ts";
-import { withNewId, type Handle } from "./db/new-row.ts";
-import { told } from "./db/told.ts";
+import type { Database, Handle } from "./db/index.ts";
+import { told, toldAuthor } from "./db/told.ts";
+import type { Author } from "./strategies.ts";
 
 /** What the contact box hands over, once its words were checked. */
 export type NewMessage = {
@@ -55,7 +55,6 @@ type Limits = {
   signedOutCap?: number;
   /** The most messages in a day that a notice goes out for. */
   noticeCap?: number;
-  makeId?: () => string;
 };
 
 /** A message that was stored, or whose cap kept it out. */
@@ -79,7 +78,6 @@ export function insertMessage(
     cap = HOURLY_CAP,
     signedOutCap = SIGNED_OUT_HOURLY,
     noticeCap = NOTICES_DAILY,
-    makeId = newId,
   }: Limits = {},
 ): Promise<Stored> {
   return database.transaction(async (tx) => {
@@ -114,17 +112,14 @@ export function insertMessage(
       where created_at > now() - interval '24 hours'
     `);
 
-    const id = await withNewId(makeId, (drawn) =>
-      tx.execute(sql`
-        insert into messages (id, user_id, email, topic, body)
-        values (
-          ${drawn}, ${message.userId}, ${message.email}, ${message.topic},
-          ${message.body}
-        )
-        on conflict (id) do nothing
-        returning id
-      `),
-    );
+    const id = newId();
+    await tx.execute(sql`
+      insert into messages (id, user_id, email, topic, body)
+      values (
+        ${id}, ${message.userId}, ${message.email}, ${message.topic},
+        ${message.body}
+      )
+    `);
 
     return { id, notify: (day?.count ?? 0) < noticeCap };
   });
@@ -143,11 +138,7 @@ export type ListedMessage = {
   /** Whether that address is the sender's own. See `PROVEN`. */
   proven: boolean;
   /** The player who sent it, when it was sent signed in. */
-  sender: {
-    username: string;
-    displayUsername: string;
-    verified: boolean;
-  } | null;
+  sender: Author | null;
 };
 
 /**
@@ -168,45 +159,19 @@ const PROVEN = sql`(
 export async function listMessages(
   database: Database,
 ): Promise<ListedMessage[]> {
-  const found = await database.execute<{
-    id: string;
-    topic: Topic;
-    body: string;
-    created_at: string;
-    answered_at: string | null;
-    email: string;
-    proven: boolean;
-    username: string | null;
-    display_username: string | null;
-    verified: boolean;
-  }>(sql`
+  const found = await database.execute<ListedMessage>(sql`
     select m.id, m.topic, m.body, m.email, ${PROVEN} as proven,
-           ${told(sql`m.created_at`)} as created_at,
-           ${told(sql`m.answered_at`)} as answered_at,
-           u.username, u.display_username,
-           u.verified_at is not null as verified
+           ${told(sql`m.created_at`)} as "createdAt",
+           ${told(sql`m.answered_at`)} as "answeredAt",
+           case when u.username is not null
+             then ${toldAuthor(sql`u`)}
+           end as sender
     from messages m
     left join users u on u.id = m.user_id
     order by (m.topic = 'verified') desc, m.created_at desc, m.id
   `);
 
-  return found.map((row) => ({
-    id: row.id,
-    topic: row.topic,
-    body: row.body,
-    createdAt: row.created_at,
-    answeredAt: row.answered_at,
-    email: maskEmail(row.email),
-    proven: row.proven,
-    sender:
-      row.username === null
-        ? null
-        : {
-            username: row.username,
-            displayUsername: row.display_username ?? row.username,
-            verified: row.verified,
-          },
-  }));
+  return found.map((row) => ({ ...row, email: maskEmail(row.email) }));
 }
 
 /** A message as the reply to it needs it. */
@@ -237,15 +202,7 @@ export async function messageToAnswer(
     where m.id = ${id}
   `);
 
-  return found
-    ? {
-        email: found.email,
-        topic: found.topic,
-        body: found.body,
-        username: found.username,
-        proven: found.proven,
-      }
-    : undefined;
+  return found;
 }
 
 /** Notes that a message was answered. It says whether there was such a message. */

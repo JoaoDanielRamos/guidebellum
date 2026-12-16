@@ -1,5 +1,6 @@
 "use server";
 
+import { isPasswordCompromised } from "better-auth/plugins/haveibeenpwned";
 import { cookies, headers } from "next/headers";
 import { after } from "next/server";
 import {
@@ -21,7 +22,6 @@ import { auth } from "@/lib/server/auth";
 import { db } from "@/lib/server/db";
 import { accountDeleted, sendEmail } from "@/lib/server/email";
 import { isOwnerAsking } from "@/lib/server/owner";
-import { passwordLeaked } from "@/lib/server/password-check";
 import { currentUser } from "@/lib/server/session";
 import {
   claimUsername,
@@ -152,8 +152,11 @@ export async function addPassword(
   if (problem) return { error: problem };
 
   try {
-    // The library checks every other way of setting a password itself.
-    if (await passwordLeaked(password)) return { error: PASSWORD_LEAKED };
+    // `passwordCheck` sees every other way of setting one. This throws when the
+    // list of leaked passwords cannot be asked.
+    if (await isPasswordCompromised(password)) {
+      return { error: PASSWORD_LEAKED };
+    }
 
     await auth().api.setPassword({
       body: { newPassword: password },

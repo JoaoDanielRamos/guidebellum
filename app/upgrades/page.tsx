@@ -33,7 +33,6 @@ function UnitHeading({ unit }: { unit: Unit }) {
           width={174}
           height={174}
           sizes="2.5rem"
-          quality={90}
           className="size-10 border border-edge bg-void object-cover transition-colors group-hover:border-edge-bright"
         />
         {unit.name}

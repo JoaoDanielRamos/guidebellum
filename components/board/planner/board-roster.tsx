@@ -58,7 +58,6 @@ export function BoardRoster({
               width={174}
               height={174}
               sizes="5rem"
-              quality={90}
               // The first rows are on screen as the page opens.
               loading={index < 9 ? "eager" : "lazy"}
               draggable={false}

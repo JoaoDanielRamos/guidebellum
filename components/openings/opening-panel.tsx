@@ -145,7 +145,6 @@ export function OpeningPanel({
               width={324}
               height={338}
               sizes="324px"
-              quality={90}
               preload
               className="absolute -top-[38px] -left-[5px] h-[338px] w-[324px] max-w-none"
             />

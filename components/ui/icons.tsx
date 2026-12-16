@@ -43,33 +43,26 @@ export function StatIcon({ stat, className }: IconProps & { stat: Stat }) {
   );
 }
 
-export function ChevronsIcon({ className }: IconProps) {
+/** An icon of plain lines, in the current text colour. */
+function LineIcon({
+  className,
+  strokeWidth = 2.5,
+  d,
+}: IconProps & { strokeWidth?: number; d: string }) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
-      <path
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        strokeLinejoin="miter"
-        d="m11 4-7 8 7 8m9-16-7 8 7 8"
-      />
+      <path fill="none" stroke="currentColor" strokeWidth={strokeWidth} d={d} />
     </svg>
   );
 }
 
+export function ChevronsIcon(props: IconProps) {
+  return <LineIcon {...props} d="m11 4-7 8 7 8m9-16-7 8 7 8" />;
+}
+
 /** Two chevrons pointing up: a level gained. */
-export function LevelUpIcon({ className }: IconProps) {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
-      <path
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        strokeLinejoin="miter"
-        d="m4 13 8-7 8 7M4 20l8-7 8 7"
-      />
-    </svg>
-  );
+export function LevelUpIcon(props: IconProps) {
+  return <LineIcon {...props} d="m4 13 8-7 8 7M4 20l8-7 8 7" />;
 }
 
 /** A burst: a unit destroyed. */
@@ -84,78 +77,29 @@ export function BurstIcon({ className }: IconProps) {
   );
 }
 
-export function MinusIcon({ className }: IconProps) {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
-      <path fill="none" stroke="currentColor" strokeWidth="3" d="M4 12h16" />
-    </svg>
-  );
+export function MinusIcon(props: IconProps) {
+  return <LineIcon {...props} strokeWidth={3} d="M4 12h16" />;
 }
 
-export function PlusIcon({ className }: IconProps) {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
-      <path
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="3"
-        d="M4 12h16M12 4v16"
-      />
-    </svg>
-  );
+export function PlusIcon(props: IconProps) {
+  return <LineIcon {...props} strokeWidth={3} d="M4 12h16M12 4v16" />;
 }
 
 /** Two arrows that pass each other: one thing takes the place of another. */
-export function SwapIcon({ className }: IconProps) {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
-      <path
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        d="M3 8h17m-5-5 5 5-5 5M21 16H4m5-5-5 5 5 5"
-      />
-    </svg>
-  );
+export function SwapIcon(props: IconProps) {
+  return <LineIcon {...props} d="M3 8h17m-5-5 5 5-5 5M21 16H4m5-5-5 5 5 5" />;
 }
 
-export function ChevronDownIcon({ className }: IconProps) {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
-      <path
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="3"
-        d="m5 9 7 7 7-7"
-      />
-    </svg>
-  );
+export function ChevronDownIcon(props: IconProps) {
+  return <LineIcon {...props} strokeWidth={3} d="m5 9 7 7 7-7" />;
 }
 
-export function CheckIcon({ className }: IconProps) {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
-      <path
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="4"
-        d="m4 12.5 5.5 5.5L20 6.5"
-      />
-    </svg>
-  );
+export function CheckIcon(props: IconProps) {
+  return <LineIcon {...props} strokeWidth={4} d="m4 12.5 5.5 5.5L20 6.5" />;
 }
 
-export function CloseIcon({ className }: IconProps) {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
-      <path
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="3"
-        d="m5 5 14 14m0-14L5 19"
-      />
-    </svg>
-  );
+export function CloseIcon(props: IconProps) {
+  return <LineIcon {...props} strokeWidth={3} d="m5 5 14 14m0-14L5 19" />;
 }
 
 /** A full arrowhead pointing up, or down: a vote for, or against. */
@@ -193,17 +137,12 @@ export function UpDownIcon({
  * Bars running from long to short beside a downward arrow: highest first.
  * Flipped top to bottom it reads as lowest first.
  */
-export function SortIcon({ className }: IconProps) {
+export function SortIcon(props: IconProps) {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
-      <path
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        strokeLinejoin="miter"
-        d="M6 3.5V20m-4-4.5L6 20l4-4.5M13 6h9m-9 6h6.5M13 18h4"
-      />
-    </svg>
+    <LineIcon
+      {...props}
+      d="M6 3.5V20m-4-4.5L6 20l4-4.5M13 6h9m-9 6h6.5M13 18h4"
+    />
   );
 }
 
