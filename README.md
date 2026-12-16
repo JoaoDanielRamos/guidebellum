@@ -162,7 +162,7 @@ The footer below it lists the site's sections and the game's own places: its sit
 
 The site counts its visits with [PostHog](https://posthog.com): which pages are opened, which country and which site a visitor came from, and what is done with the filters, the lab and the planner. It sets no cookie and keeps nothing in the browser to do it, so there is no consent banner to click away, and a visitor who comes back the next day is counted as a new one. The screen is never recorded.
 
-The site is built to level AA of WCAG 2.2. Everything can be reached and used from the keyboard, and a link at the top of every page skips to its content. A tooltip stays while the pointer is on it, and Escape puts it away. On a touch screen a tap opens it and the next tap closes it. Text and the outlines of controls keep the contrast the guideline asks for. Lighthouse and axe find nothing on any page, but no tool checks every rule, so a report of something that is hard to use is welcome.
+The site is built to level AA of WCAG 2.2. Everything can be reached and used from the keyboard, and a link at the top of every page skips to its content. A tooltip stays while the pointer is on it, and Escape puts it away. On a touch screen a tap opens it and the next tap closes it, except on links and buttons, which keep their taps. Text and the outlines of controls keep the contrast the guideline asks for. Lighthouse and axe find nothing on any page, but no tool checks every rule, so a report of something that is hard to use is welcome.
 
 ## Where the data comes from
 
