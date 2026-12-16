@@ -226,7 +226,7 @@ That is enough for the guide, the lab and the planner. Accounts and Strategies n
 | `npm run lint` | Runs ESLint |
 | `npm test` | Runs the tests, which needs Node.js 22.18 or newer |
 | `npm run test:db` | Runs the tests that need a database, against the one `TEST_DATABASE_URL` names. They empty its tables, so give them a database of their own |
-| `npm run db:generate` | Writes a migration after a change to `lib/server/db/schema.ts` |
+| `npm run db:generate` | Writes a migration after a change to `lib/server/db/schema.ts`, or to a rule its checks are built from, such as the length of a title |
 
 The settings go in `.env.local`, which git ignores:
 

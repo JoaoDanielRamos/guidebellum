@@ -18,8 +18,11 @@ import { ASKS } from "../board/planner-links.ts";
 import { isId } from "../site/ids.ts";
 import { cleanLine, cleanText, lengthOf, upTo } from "../site/text.ts";
 
+/**
+ * How long a title and a description can be. The database checks both too, so
+ * a change here needs a migration: run `npm run db:generate`.
+ */
 export const TITLE = { min: 3, max: 80 };
-
 export const DESCRIPTION_MAX = 2000;
 
 /** How many new strategies one player may publish in 24 hours. */
@@ -196,7 +199,7 @@ export function readIds(text: string | null): string[] | undefined {
 /**
  * The boards the list can be narrowed to, or all of them. They are named here
  * so that a browser needs none of the game's data to read an address, and
- * `data.ts` holds them to the boards there are.
+ * `parts-from-code.ts` holds them to the boards there are.
  */
 export const LIST_BOARDS = ["all", "1v1", "2v2", "2v2-compact"] as const;
 
