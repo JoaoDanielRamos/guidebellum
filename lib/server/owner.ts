@@ -38,16 +38,16 @@ export async function isOwnerAsking(): Promise<boolean> {
  * The site's owner, when it is the owner asking. For anyone else it ends
  * the request as a page that is not there does, so nothing tells a visitor
  * that there is something here. The Admin page and every one of its actions
- * start with it. `fresh` also wants a sign-in from the last day, for what
+ * start with it. `recent` also wants a sign-in from the last day, for what
  * is deleted for good.
  */
 export async function requireOwner({
-  fresh = false,
-}: { fresh?: boolean } = {}): Promise<SessionUser> {
+  recent = false,
+}: { recent?: boolean } = {}): Promise<SessionUser> {
   const user = await currentUser();
 
   if (!user || !isOwner(user, ownerEmail())) notFound();
-  if (fresh && !isRecentSignIn(user.sessionCreatedAt)) notFound();
+  if (recent && !isRecentSignIn(user.sessionCreatedAt)) notFound();
 
   return user;
 }

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 /**
- * Deleting an account or a strategy asks for a fresh sign-in. A message from
+ * Deleting an account or a strategy asks for a recent sign-in. A message from
  * the contact box is neither, and is deleted once it has been answered.
  */
 const DELETES_LIGHTLY = ["deleteMessage"];
@@ -11,7 +11,7 @@ const DELETES_LIGHTLY = ["deleteMessage"];
 /**
  * Each action a file of server actions hands out that does not begin by
  * asking whether it is the owner asking, with what is wrong with it. An
- * action that deletes for good must also ask for a fresh sign-in.
+ * action that deletes for good must also ask for a recent sign-in.
  */
 function unguarded(source: string): string[] {
   const problems: string[] = [];
@@ -28,9 +28,9 @@ function unguarded(source: string): string[] {
     } else if (
       name.startsWith("delete") &&
       !DELETES_LIGHTLY.includes(name) &&
-      !/await requireOwner\(\{\s*fresh: true\s*\}\)$/.test(first)
+      !/await requireOwner\(\{\s*recent: true\s*\}\)$/.test(first)
     ) {
-      problems.push(`${name} deletes without a fresh sign-in`);
+      problems.push(`${name} deletes without a recent sign-in`);
     }
   }
 
@@ -79,7 +79,7 @@ export async function deleteUserAsOwner(
   input: { confirmation: string },
 ): Promise<{ gone: boolean } | Refused> {
   // Deleted for good, so the sign-in must be a recent one.
-  const owner = await requireOwner({ fresh: true });
+  const owner = await requireOwner({ recent: true });
   return remove(owner, username, input);
 }
 `;
@@ -103,17 +103,17 @@ test("an action that does anything before asking is named", () => {
   }
 });
 
-test("an action that deletes without a fresh sign-in is named", () => {
-  assert.deepEqual(unguarded(GUARDED.replace("{ fresh: true }", "")), [
-    "deleteUserAsOwner deletes without a fresh sign-in",
+test("an action that deletes without a recent sign-in is named", () => {
+  assert.deepEqual(unguarded(GUARDED.replace("{ recent: true }", "")), [
+    "deleteUserAsOwner deletes without a recent sign-in",
   ]);
   assert.deepEqual(
-    unguarded(GUARDED.replace("{ fresh: true }", "{ fresh: false }")),
-    ["deleteUserAsOwner deletes without a fresh sign-in"],
+    unguarded(GUARDED.replace("{ recent: true }", "{ recent: false }")),
+    ["deleteUserAsOwner deletes without a recent sign-in"],
   );
 });
 
-test("a message is deleted without a fresh sign-in, and nothing else is", () => {
+test("a message is deleted without a recent sign-in, and nothing else is", () => {
   const light = (name: string) =>
     unguarded(`
 export async function ${name}(id: string): Promise<void> {
@@ -124,7 +124,7 @@ export async function ${name}(id: string): Promise<void> {
 
   assert.deepEqual(light("deleteMessage"), []);
   assert.deepEqual(light("deleteMessages"), [
-    "deleteMessages deletes without a fresh sign-in",
+    "deleteMessages deletes without a recent sign-in",
   ]);
 });
 

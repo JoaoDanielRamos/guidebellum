@@ -114,7 +114,7 @@ export async function deleteStrategyAsOwner(
   strategyId: string,
   confirmation: string,
 ): Promise<Refused | void> {
-  await requireOwner({ fresh: true });
+  await requireOwner({ recent: true });
   if (!isStrategyId(strategyId) || typeof confirmation !== "string") {
     return NO_STRATEGY;
   }
@@ -143,7 +143,7 @@ export async function deleteUserAsOwner(
   username: string,
   confirmation: string,
 ): Promise<Refused | void> {
-  const owner = await requireOwner({ fresh: true });
+  const owner = await requireOwner({ recent: true });
   if (typeof username !== "string" || typeof confirmation !== "string") {
     return NO_PLAYER;
   }

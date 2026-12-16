@@ -56,7 +56,7 @@ async function Body({
     verifiedPlayers(db),
   ]);
   // Deleting an account or a strategy asks for a sign-in from the last day.
-  const fresh = isRecentSignIn(owner.sessionCreatedAt);
+  const recent = isRecentSignIn(owner.sessionCreatedAt);
 
   const name = tab === "players" ? one(query.name) : undefined;
   const found = name ? await findPlayer(db, name) : null;
@@ -118,7 +118,7 @@ async function Body({
         )}
         {tab === "verified" && <AdminVerified players={verified} />}
         {tab === "players" && (
-          <AdminPlayers asked={name} player={player} fresh={fresh} />
+          <AdminPlayers asked={name} player={player} recent={recent} />
         )}
         {tab === "strategies" && (
           <AdminStrategies
@@ -131,7 +131,7 @@ async function Body({
                     ?.name ?? strategy.board,
               }
             }
-            fresh={fresh}
+            recent={recent}
           />
         )}
       </div>
