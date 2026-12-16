@@ -20,13 +20,6 @@ export type Filter<Item> = {
   has: (item: Item, optionId: string) => boolean;
 };
 
-/** A chosen option, with the filter it belongs to. */
-type ActiveFilter = {
-  filterId: string;
-  filterLabel: string;
-  option: Option;
-};
-
 /** The ids of the chosen options, by filter id. */
 type Chosen = Record<string, string[]>;
 
@@ -44,8 +37,6 @@ function passes<Item>(item: Item, filters: Filter<Item>[], chosen: Chosen) {
 export type Filters<Item> = {
   /** The items that pass every filter. */
   shown: Set<Item>;
-  /** The chosen options, in the order of the menu. */
-  active: ActiveFilter[];
   /** The filters as the menu shows them, with a count beside each option. */
   groups: FilterGroup[];
   toggle: (filterId: string, optionId: string) => void;
@@ -60,17 +51,6 @@ export function useFilters<Item>(
   const [chosen, setChosen] = useState<Chosen>({});
 
   const shown = new Set(items.filter((item) => passes(item, filters, chosen)));
-  // In the order of the menu, whatever order they were picked in.
-  const active = filters.flatMap((filter) =>
-    filter.options
-      .filter((option) => chosen[filter.id]?.includes(option.id))
-      .map((option) => ({
-        filterId: filter.id,
-        filterLabel: filter.label,
-        option,
-      })),
-  );
-
   const groups = filters.map((filter) => {
     const ids = chosen[filter.id] ?? [];
 
@@ -110,5 +90,5 @@ export function useFilters<Item>(
     }));
   }
 
-  return { shown, active, groups, toggle, clear: () => setChosen({}) };
+  return { shown, groups, toggle, clear: () => setChosen({}) };
 }

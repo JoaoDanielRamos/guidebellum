@@ -26,7 +26,13 @@ export function FilterBar<Item>({
   children,
   className = "",
 }: FilterBarProps<Item>) {
-  const { shown, active, groups, toggle, clear } = filters;
+  const { shown, groups, toggle, clear } = filters;
+  // In the order of the menu, whatever order they were picked in.
+  const active = groups.flatMap((group) =>
+    group.options
+      .filter(({ checked }) => checked)
+      .map((option) => ({ group, option })),
+  );
 
   return (
     <div
@@ -44,15 +50,15 @@ export function FilterBar<Item>({
         {active.length > 0 && (
           <>
             <ul className="flex flex-wrap items-center gap-1.5">
-              {active.map(({ filterId, filterLabel, option }) => (
-                <li key={`${filterId}:${option.id}`}>
+              {active.map(({ group, option }) => (
+                <li key={`${group.id}:${option.id}`}>
                   <button
                     type="button"
-                    onClick={() => toggle(filterId, option.id)}
+                    onClick={() => toggle(group.id, option.id)}
                     className="flex h-7 items-center gap-1.5 border border-edge-bright bg-signal pr-1.5 pl-2 text-white transition-colors hover:bg-steel"
                   >
                     <span className="sr-only">
-                      Remove filter: {filterLabel}{" "}
+                      Remove filter: {group.label}{" "}
                     </span>
                     {option.icon}
                     {option.label}
