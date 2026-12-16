@@ -1,13 +1,14 @@
-import type { BoardUnit, Seat } from "@/lib/board/boards";
-import type { Part } from "../board/every-part.ts";
+import type { BoardUnit } from "@/lib/board/types";
+import type { LayoutPart } from "../board/every-part.ts";
 import {
   isStarting,
-  sideOf,
   type Built,
   type Layout,
+  type OpenLayout,
   type Side,
   type Squad,
-} from "../board/placement.ts";
+} from "../board/layout.ts";
+import { sideOf } from "../board/placement.ts";
 
 /** One unit of an army: its squads counted, and what all of them share. */
 export type UnitLine = {
@@ -71,7 +72,7 @@ export type PartsData = {
 };
 
 /** A layout with the seat it is seen from, which says whose each squad is. */
-type Seated = Layout & { at: Seat };
+type Seated = Layout & Pick<OpenLayout, "at">;
 
 /** What squads cost together. A level and an item are not counted. */
 export function supplyOf(squads: Squad[], units: PartsData["units"]): number {
@@ -215,13 +216,13 @@ export function rowPartsOf(parts: StrategyParts): RowParts {
  * The parts a strategy has nothing in, by the names `lib/board/every-part.ts`
  * gives them. The board with one of everything has to come out with none.
  */
-export function missingParts(parts: StrategyParts): Part[] {
+export function missingParts(parts: StrategyParts): LayoutPart[] {
   const { yours, enemy, recommended } = parts;
   const lines = [...yours.units, ...(enemy?.units ?? [])];
   const changed = ({ ids, reversed }: Built) => !isStarting(ids) || reversed;
 
   // One for every part, so a new part cannot be left out of the count.
-  const has: Record<Part, boolean> = {
+  const has: Record<LayoutPart, boolean> = {
     squads: lines.length > 0,
     levels: lines.some(({ levels }) => levels.some((level) => level > 1)),
     items: recommended.units.some(({ items }) => items.length > 0),
@@ -245,5 +246,5 @@ export function missingParts(parts: StrategyParts): Part[] {
       recommended.powers.length + recommended.support.length > 0,
   };
 
-  return (Object.keys(has) as Part[]).filter((name) => !has[name]);
+  return (Object.keys(has) as LayoutPart[]).filter((name) => !has[name]);
 }

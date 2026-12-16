@@ -5,9 +5,10 @@ import { BoardPicker, Opener, Price } from "@/components/board/board-picker";
 import { MinusIcon, PlusIcon } from "@/components/ui/icons";
 import { StepButton } from "@/components/ui/step-button";
 import { Tooltip } from "@/components/ui/tooltip";
-import type { BoardUnit } from "@/lib/board/boards";
-import type { Kit, Side } from "@/lib/board/placement";
+import type { Kit, Side } from "@/lib/board/layout";
 import { changesReach } from "@/lib/board/reach";
+import type { BoardUnit } from "@/lib/board/types";
+import { artOf } from "@/lib/game/icon-art";
 
 type GroupProps = {
   label: string;
@@ -234,7 +235,7 @@ export function BoardLoadout({
               name={reinforcement.name}
               description={reinforcement.description}
               icon={reinforcement.icon}
-              art={reinforcement.glyph ? "glyph" : "picture"}
+              art={artOf(reinforcement)}
               side={side}
               pressed
               reaches={changesReach(reinforcement.effects)}
@@ -347,7 +348,7 @@ export function BoardLoadout({
               >
                 <OptionSquare
                   icon={reinforcement.icon}
-                  art={reinforcement.glyph ? "glyph" : "picture"}
+                  art={artOf(reinforcement)}
                   side={side}
                   picked={pressed}
                   reaches={changesReach(reinforcement.effects)}

@@ -70,27 +70,30 @@ const escaped = (text: string) =>
 /** Words with the lines they were written in. */
 const inLines = (text: string) => escaped(text).replace(/\n/g, "<br>");
 
-type Part = string | { link: string } | { quote: string };
+type Paragraph = string | { link: string } | { quote: string };
 
 /**
  * An email of a few plain paragraphs, any of which may be a link, or words
  * of someone else's set apart as a quote.
  */
-function written(subject: string, parts: Part[]): Email {
+function written(subject: string, paragraphs: Paragraph[]): Email {
   return {
     subject,
-    text: parts
-      .map((part) => {
-        if (typeof part === "string") return part;
-        return "link" in part ? part.link : part.quote.replace(/^/gm, "> ");
+    text: paragraphs
+      .map((paragraph) => {
+        if (typeof paragraph === "string") return paragraph;
+        return "link" in paragraph
+          ? paragraph.link
+          : paragraph.quote.replace(/^/gm, "> ");
       })
       .join("\n\n"),
-    html: parts
-      .map((part) => {
-        if (typeof part === "string") return `<p>${inLines(part)}</p>`;
-        return "link" in part
-          ? `<p><a href="${escaped(part.link)}">${escaped(part.link)}</a></p>`
-          : `<blockquote>${inLines(part.quote)}</blockquote>`;
+    html: paragraphs
+      .map((paragraph) => {
+        if (typeof paragraph === "string")
+          return `<p>${inLines(paragraph)}</p>`;
+        return "link" in paragraph
+          ? `<p><a href="${escaped(paragraph.link)}">${escaped(paragraph.link)}</a></p>`
+          : `<blockquote>${inLines(paragraph.quote)}</blockquote>`;
       })
       .join("\n"),
   };

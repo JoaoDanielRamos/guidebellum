@@ -1,14 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import type { BoardUnit } from "@/lib/board/boards";
-import {
-  EMPTY_YOUR_PLAN,
-  readLayout,
-  writeLayout,
-  type Catalog,
-  type YourPlan,
-} from "./placement.ts";
+import type { BoardUnit } from "@/lib/board/types";
+import { readLayout, writeLayout, type Catalog } from "./layout-text.ts";
+import { EMPTY_YOUR_PLAN, type YourPlan } from "./layout.ts";
 
 const { boards, buildings }: Pick<Catalog, "boards" | "buildings"> = JSON.parse(
   readFileSync(new URL("../../data/boards.json", import.meta.url), "utf8"),

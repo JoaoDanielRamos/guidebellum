@@ -1,7 +1,7 @@
-import { cardPage } from "@/lib/board/card";
+import { boardCardPage } from "@/lib/board/board-card";
 import { boardAddress } from "@/lib/board/code";
 import { INVITATION } from "@/lib/board/headline";
-import { writeLayout } from "@/lib/board/placement";
+import { writeLayout } from "@/lib/board/layout-text";
 import { pictureAddress, previewOf } from "@/lib/board/preview";
 import { SHARED, SITE_URL } from "@/lib/site/site";
 
@@ -21,7 +21,7 @@ export async function GET(
   const preview = previewOf(code);
   if (!preview) return Response.redirect(new URL("/board", request.url), 307);
 
-  const card = cardPage({
+  const card = boardCardPage({
     title: `${preview.title} | ${SHARED.siteName}`,
     description: INVITATION,
     address: SITE_URL + boardAddress(code),

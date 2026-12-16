@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { dayOf, timeAgo } from "./time-ago.ts";
+import { dayOf, timeAgo } from "./dates.ts";
 
 const NOW = new Date("2026-12-10T12:00:00Z");
 const before = (seconds: number) => new Date(NOW.getTime() - seconds * 1000);

@@ -10,15 +10,15 @@ import {
   type CodeTables,
 } from "./code.ts";
 import { KNOWN } from "./guard.ts";
+import { writeLayout } from "./layout-text.ts";
 import {
   NO_ARMIES,
   EMPTY_YOUR_PLAN,
   STARTING,
-  writeLayout,
   type Army,
   type Layout,
   type Squad,
-} from "./placement.ts";
+} from "./layout.ts";
 
 const tables: CodeTables = JSON.parse(
   readFileSync(new URL("../../data/board-codes.json", import.meta.url), "utf8"),

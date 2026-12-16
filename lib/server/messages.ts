@@ -9,14 +9,10 @@ import {
   SIGNED_OUT_HOURLY,
   type Topic,
 } from "../site/contact-rules.ts";
-import { newId } from "../strategies/rules.ts";
+import { newId } from "../site/ids.ts";
 import type { Database } from "./db/index.ts";
-
-/** A database, or a transaction on one. */
-type Handle = Pick<Database, "execute">;
-
-/** How many times a new id is drawn before giving up. */
-const ID_TRIES = 5;
+import { withNewId, type Handle } from "./db/new-row.ts";
+import { told } from "./db/told.ts";
 
 /** What the contact box hands over, once its words were checked. */
 export type NewMessage = {
@@ -118,21 +114,19 @@ export function insertMessage(
       where created_at > now() - interval '24 hours'
     `);
 
-    for (let tries = 0; tries < ID_TRIES; tries += 1) {
-      const id = makeId();
-      const made = await tx.execute(sql`
+    const id = await withNewId(makeId, (drawn) =>
+      tx.execute(sql`
         insert into messages (id, user_id, email, topic, body)
         values (
-          ${id}, ${message.userId}, ${message.email}, ${message.topic},
+          ${drawn}, ${message.userId}, ${message.email}, ${message.topic},
           ${message.body}
         )
         on conflict (id) do nothing
         returning id
-      `);
-      if (made.length > 0) return { id, notify: (day?.count ?? 0) < noticeCap };
-    }
+      `),
+    );
 
-    throw new Error("No free id for a new message.");
+    return { id, notify: (day?.count ?? 0) < noticeCap };
   });
 }
 
@@ -167,11 +161,6 @@ const PROVEN = sql`(
   u.id is not null and u.email_verified and lower(u.email) = lower(m.email)
 )`;
 
-const told = (column: string) =>
-  sql.raw(
-    `to_char(${column} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`,
-  );
-
 /**
  * Every message there is, for the site's owner: the requests for the badge
  * first, and the newest first among each kind.
@@ -192,8 +181,8 @@ export async function listMessages(
     verified: boolean;
   }>(sql`
     select m.id, m.topic, m.body, m.email, ${PROVEN} as proven,
-           ${told("m.created_at")} as created_at,
-           ${told("m.answered_at")} as answered_at,
+           ${told(sql`m.created_at`)} as created_at,
+           ${told(sql`m.answered_at`)} as answered_at,
            u.username, u.display_username,
            u.verified_at is not null as verified
     from messages m

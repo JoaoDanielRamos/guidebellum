@@ -1,16 +1,16 @@
 // The paths here are written out in full, with no `@/`, so the tests can load
 // this file with nothing but Node.
 import {
-  isStarting,
   EMPTY_YOUR_PLAN,
+  isStarting,
+  SIDES,
   STARTING,
   type Army,
   type Built,
   type Layout,
-  type YourPlan,
-  type Side,
   type Squad,
-} from "./placement.ts";
+  type YourPlan,
+} from "./layout.ts";
 
 /**
  * The names a code stands for. A code holds a name's place in its list, not
@@ -99,8 +99,6 @@ export const ROOM = {
   specialists: 2 ** BITS.specialist,
   lineups: 2 ** BITS.lineup,
 };
-
-const SIDES: Side[] = ["yours", "enemy"];
 
 type Writer = {
   put: (value: number, bits: number) => void;

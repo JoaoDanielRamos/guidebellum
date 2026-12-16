@@ -5,7 +5,7 @@ import {
   unpackLayout,
   type CodeTables,
 } from "@/lib/board/code";
-import { writeLayout } from "@/lib/board/placement";
+import { writeLayout } from "@/lib/board/layout-text";
 import { shownOf, stepFor } from "@/lib/board/shown";
 
 const KEY = "guidebellum.board";
@@ -93,18 +93,6 @@ export function useLayoutText(tables: CodeTables): string {
     subscribe,
     () => read(tables),
     () => "",
-  );
-}
-
-/**
- * Whether the layout is the browser's own yet. It is not while the page is
- * prerendered, nor on the first pass in the browser, which repeats that one.
- */
-export function useIsLive(): boolean {
-  return useSyncExternalStore(
-    subscribe,
-    () => true,
-    () => false,
   );
 }
 

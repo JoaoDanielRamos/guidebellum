@@ -2,16 +2,15 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useId } from "react";
+import { SortBy } from "@/components/strategies/sort-by";
 import {
   Notice,
   StrategyRows,
   useStrategyRows,
   WaitingRows,
 } from "@/components/strategies/strategy-rows";
-import { CONTROL } from "@/components/ui/control";
 import { frameStyles } from "@/components/ui/frame";
-import { CheckIcon, ChevronDownIcon } from "@/components/ui/icons";
+import { CheckIcon } from "@/components/ui/icons";
 import { track } from "@/lib/site/analytics";
 import type { RowArt } from "@/lib/strategies/list";
 import {
@@ -55,8 +54,6 @@ type ToolbarProps = {
 
 /** The controls over the list: which board, which update, which order. */
 function Toolbar({ query, current, boards, show }: ToolbarProps) {
-  const sortId = useId();
-
   return (
     <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3">
       <div role="group" aria-label="Board" className="flex flex-wrap gap-1.5">
@@ -93,21 +90,7 @@ function Toolbar({ query, current, boards, show }: ToolbarProps) {
       </label>
 
       <div className="ml-auto flex flex-wrap items-center gap-3">
-        <label htmlFor={sortId} className="text-base text-text-dim">
-          Sort by
-        </label>
-        <span className="relative">
-          <select
-            id={sortId}
-            value={query.sort}
-            onChange={(event) => show({ sort: event.target.value })}
-            className={`${CONTROL} min-w-36 appearance-none pr-8 pl-3 text-base text-white`}
-          >
-            <option value="new">New</option>
-            <option value="top">Top Rated</option>
-          </select>
-          <ChevronDownIcon className="pointer-events-none absolute top-1/2 right-2.5 size-3.5 -translate-y-1/2 text-sky" />
-        </span>
+        <SortBy sort={query.sort} onChange={(sort) => show({ sort })} />
         <NewStrategy />
       </div>
     </div>

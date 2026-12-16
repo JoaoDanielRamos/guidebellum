@@ -3,6 +3,7 @@ import { db } from "@/lib/server/db";
 import { KEPT, NOT_KEPT } from "@/lib/server/kept";
 import { failed } from "@/lib/server/log";
 import { scoresOf } from "@/lib/server/strategies";
+import { FAILED } from "@/lib/site/refused";
 import { readIds } from "@/lib/strategies/rules";
 
 /**
@@ -28,7 +29,7 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     failed("Reading scores", error);
     return Response.json(
-      { error: "Something went wrong. Try again in a moment." },
+      { error: FAILED },
       { status: 500, headers: { "Cache-Control": NOT_KEPT } },
     );
   }

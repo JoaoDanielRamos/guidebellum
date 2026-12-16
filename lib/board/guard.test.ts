@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { packLayout, unpackLayout, type CodeTables } from "./code.ts";
 import { faultIn, KNOWN, outgrown, SEALED } from "./guard.ts";
-import { writeLayout } from "./placement.ts";
+import { writeLayout } from "./layout-text.ts";
 
 const tables: CodeTables = JSON.parse(
   readFileSync(new URL("../../data/board-codes.json", import.meta.url), "utf8"),

@@ -4,6 +4,8 @@ import { test } from "node:test";
 
 import { packLayout, unpackLayout, type CodeTables } from "../board/code.ts";
 import { EVERY_PART } from "../board/every-part.ts";
+import { newId } from "../site/ids.ts";
+import { lengthOf } from "../site/text.ts";
 import {
   canTakePart,
   checkTitleAndDescription,
@@ -14,10 +16,8 @@ import {
   encodeCursor,
   isStrategyId,
   isVote,
-  lengthOf,
   listQueryString,
   MY_VOTES_MAX,
-  newId,
   PAGE_SIZE,
   readBoard,
   readIds,

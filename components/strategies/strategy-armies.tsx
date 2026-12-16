@@ -2,14 +2,14 @@ import type { ReactNode } from "react";
 import { PickSquare } from "@/components/strategies/recommended-cards";
 import { Artwork } from "@/components/ui/artwork";
 import { CostIcon } from "@/components/ui/icons";
+import { LABEL } from "@/components/ui/labels";
 import { buildings, catalog } from "@/lib/board/boards";
-import type { Built } from "@/lib/board/placement";
+import type { Built } from "@/lib/board/layout";
+import { artOf } from "@/lib/game/icon-art";
 import { items } from "@/lib/game/items";
 import { reinforcements } from "@/lib/game/reinforcements";
 import { towerUpgrades } from "@/lib/game/tower-upgrades";
 import type { StrategyParts, UnitLine } from "@/lib/strategies/parts";
-
-const LABEL = "font-display text-xs tracking-[0.12em] uppercase";
 
 /** The levels above the first, the highest first, as in "L3, L2 ×2". */
 function levelsOf(levels: number[]): string {
@@ -181,7 +181,7 @@ function takenBy(enemy: NonNullable<StrategyParts["enemy"]>) {
         key={`card ${id}`}
         small
         icon={reinforcement.icon}
-        art={reinforcement.glyph ? "glyph" : "picture"}
+        art={artOf(reinforcement)}
         label={
           unit ? `${unit.name}: ${reinforcement.name}` : reinforcement.name
         }
@@ -214,7 +214,7 @@ function takenBy(enemy: NonNullable<StrategyParts["enemy"]>) {
         key={`army ${id}`}
         small
         icon={purchase.icon}
-        art={"glyph" in purchase && !purchase.glyph ? "picture" : "glyph"}
+        art={artOf(purchase)}
         label={`${purchase.name}${times > 1 ? ` ×${times}` : ""}`}
       />
     );

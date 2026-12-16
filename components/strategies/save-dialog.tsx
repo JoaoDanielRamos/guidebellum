@@ -8,11 +8,12 @@ import { Button, buttonStyles } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { TextArea } from "@/components/ui/text-area";
 import { TextField } from "@/components/ui/text-field";
-import { FAILED } from "@/lib/accounts/auth-client";
 import { withNext } from "@/lib/accounts/rules";
 import type { YourPlanSpecialist } from "@/lib/board/boards";
-import type { YourPlan } from "@/lib/board/placement";
+import type { YourPlan } from "@/lib/board/layout";
 import { track } from "@/lib/site/analytics";
+import { FAILED, type Refused } from "@/lib/site/refused";
+import { lengthOf } from "@/lib/site/text";
 import {
   publishStrategy,
   updateStrategy,
@@ -22,7 +23,6 @@ import {
   checkTitleAndDescription,
   comesWithBoard,
   DESCRIPTION_MAX,
-  lengthOf,
   TITLE,
   type TitleAndDescription,
 } from "@/lib/strategies/rules";
@@ -75,8 +75,6 @@ export type SavedBoard = {
   /** The game update the strategy is saved under. */
   gameUpdate: string;
 };
-
-type Problem = { error: string; field?: "title" | "description" };
 
 type FormProps = {
   /** The board's code, as its address has it. */
@@ -151,7 +149,7 @@ function SaveForm({
   // The changes to a strategy keep what is typed outside the form.
   const { title, description } = mode.kind === "changes" ? mode : own;
   const type = mode.kind === "changes" ? mode.onType : setOwn;
-  const [problem, setProblem] = useState<Problem>();
+  const [problem, setProblem] = useState<Refused<keyof TitleAndDescription>>();
   const [busy, setBusy] = useState(false);
   // Whether a strategy that is published is being changed, not one made.
   const changes =

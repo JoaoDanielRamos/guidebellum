@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useState, type SubmitEvent } from "react";
 import { ServiceButtons } from "@/components/accounts/service-button";
 import { Button } from "@/components/ui/button";
+import { FormProblem } from "@/components/ui/form-problem";
 import { TextField } from "@/components/ui/text-field";
-import { authClient, FAILED, TOO_MANY } from "@/lib/accounts/auth-client";
+import { authClient, TOO_MANY } from "@/lib/accounts/auth-client";
 import {
   safeNext,
   serviceProblem,
@@ -13,6 +14,7 @@ import {
   type Service,
 } from "@/lib/accounts/rules";
 import { track } from "@/lib/site/analytics";
+import { FAILED } from "@/lib/site/refused";
 import { useQuery } from "@/lib/site/use-query";
 
 type SignInFormProps = {
@@ -92,11 +94,7 @@ export function SignInForm({ services }: SignInFormProps) {
           required
         />
 
-        {problem && (
-          <p role="alert" className="text-base text-red-300">
-            {problem}
-          </p>
-        )}
+        <FormProblem problem={problem} />
 
         <div className="flex items-center justify-between gap-4">
           <Link

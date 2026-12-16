@@ -1,4 +1,4 @@
-import { cleanDescription, lengthOf } from "../strategies/rules.ts";
+import { cleanText, lengthOf } from "./text.ts";
 
 /** What a message to the site is about: the Verified badge, or anything else. */
 export const TOPICS = ["verified", "other"] as const;
@@ -66,8 +66,7 @@ export function checkMessage(
     }
   }
 
-  const body =
-    typeof input?.body === "string" ? cleanDescription(input.body) : "";
+  const body = typeof input?.body === "string" ? cleanText(input.body) : "";
   if (body === "") {
     return { ok: false, field: "body", message: "Write your message first." };
   }

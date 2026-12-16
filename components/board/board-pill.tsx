@@ -5,7 +5,7 @@ import { Fragment, useState, type ReactNode } from "react";
 import { frameStyles } from "@/components/ui/frame";
 import { CostIcon, GameIcon } from "@/components/ui/icons";
 import { RunningNumber } from "@/components/ui/running-number";
-import type { Side } from "@/lib/board/placement";
+import type { Side } from "@/lib/board/layout";
 import { AGAINST, ringsOf, type Reach } from "@/lib/board/reach";
 
 export type PillSubject = {

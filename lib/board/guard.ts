@@ -1,5 +1,5 @@
 import { packLayout, ROOM, unpackLayout, type CodeTables } from "./code.ts";
-import { writeLayout } from "./placement.ts";
+import { writeLayout } from "./layout-text.ts";
 
 /**
  * What stops the build before a link could come to mean another board: the

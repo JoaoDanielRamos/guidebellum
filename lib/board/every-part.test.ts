@@ -7,9 +7,9 @@ import {
   lostParts,
   PARTS,
   partsIn,
-  type Part,
+  type LayoutPart,
 } from "./every-part.ts";
-import type { Layout } from "./placement.ts";
+import type { Layout } from "./layout.ts";
 
 const tables: CodeTables = JSON.parse(
   readFileSync(new URL("../../data/board-codes.json", import.meta.url), "utf8"),
@@ -100,7 +100,7 @@ test("what a layout has gained is not a loss", () => {
 });
 
 /** For each part, the change that takes that part away and no other. */
-const WITHOUT: Record<Part, (layout: Layout) => void> = {
+const WITHOUT: Record<LayoutPart, (layout: Layout) => void> = {
   squads: ({ squads }) => squads.splice(1, 1),
   levels: ({ squads }) => delete squads[0].level,
   items: ({ squads }) => delete squads[0].item,

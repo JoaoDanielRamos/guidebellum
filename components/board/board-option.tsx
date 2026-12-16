@@ -2,7 +2,7 @@ import { useId } from "react";
 import { Artwork } from "@/components/ui/artwork";
 import { CheckIcon, GameIcon } from "@/components/ui/icons";
 import { Tooltip } from "@/components/ui/tooltip";
-import type { Side } from "@/lib/board/placement";
+import type { Side } from "@/lib/board/layout";
 
 const ART = {
   /** A tech icon on the game's steel square. */

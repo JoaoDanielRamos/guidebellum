@@ -27,16 +27,8 @@ import { accountDeleted, sendEmail } from "@/lib/server/email";
 import { passwordLeaked } from "@/lib/server/password-check";
 import { currentUser } from "@/lib/server/session";
 import { claimUsername, removeUser, renameUser } from "@/lib/server/users";
+import { FAILED, SIGNED_OUT, type Refused } from "@/lib/site/refused";
 import { strategyTag } from "@/lib/strategies/cache-tags";
-
-type Refused = { error: string };
-
-const SIGNED_OUT: Refused = {
-  error: "You are signed out. Sign in and try again.",
-};
-const FAILED: Refused = {
-  error: "Something went wrong. Try again in a moment.",
-};
 
 /**
  * Deletes the account of whoever asks, with its strategies and its votes,
@@ -44,9 +36,9 @@ const FAILED: Refused = {
  */
 export async function deleteAccount(
   confirmation: string,
-): Promise<{ error: string } | void> {
+): Promise<Refused | void> {
   const user = await currentUser();
-  if (!user) return SIGNED_OUT;
+  if (!user) return { error: SIGNED_OUT };
   // A sign-in left open long ago, on a shared machine or in a copied cookie,
   // is not enough to end the account.
   if (!isRecentSignIn(user.sessionCreatedAt)) return { error: NOT_RECENT };
@@ -85,9 +77,9 @@ export async function deleteAccount(
  */
 export async function setUsername(name: string): Promise<Refused | void> {
   const user = await currentUser();
-  if (!user) return SIGNED_OUT;
+  if (!user) return { error: SIGNED_OUT };
   if (user.username) return { error: "You already have a username." };
-  if (typeof name !== "string") return FAILED;
+  if (typeof name !== "string") return { error: FAILED };
 
   const problem = usernameProblem(name);
   if (problem) return { error: problem };
@@ -108,8 +100,8 @@ export async function setUsername(name: string): Promise<Refused | void> {
  */
 export async function changeUsername(name: string): Promise<Refused | void> {
   const user = await currentUser();
-  if (!user) return SIGNED_OUT;
-  if (typeof name !== "string") return FAILED;
+  if (!user) return { error: SIGNED_OUT };
+  if (typeof name !== "string") return { error: FAILED };
 
   const problem = usernameProblem(name);
   if (problem) return { error: problem };
@@ -126,7 +118,7 @@ export async function changeUsername(name: string): Promise<Refused | void> {
       case "held":
         return { error: usernameHeld(new Date(outcome.until)) };
       default:
-        return FAILED;
+        return { error: FAILED };
     }
   }
 
@@ -147,9 +139,9 @@ export async function addPassword(
   confirm: string,
 ): Promise<Refused | void> {
   const user = await currentUser();
-  if (!user) return SIGNED_OUT;
+  if (!user) return { error: SIGNED_OUT };
   if (typeof password !== "string" || typeof confirm !== "string") {
-    return FAILED;
+    return { error: FAILED };
   }
 
   if (user.ways.password) {
@@ -169,7 +161,7 @@ export async function addPassword(
       headers: await headers(),
     });
   } catch {
-    return FAILED;
+    return { error: FAILED };
   }
 }
 
@@ -180,10 +172,10 @@ export async function addPassword(
 export async function disconnectService(
   service: Service,
 ): Promise<Refused | void> {
-  if (!isService(service)) return FAILED;
+  if (!isService(service)) return { error: FAILED };
 
   const user = await currentUser();
-  if (!user) return SIGNED_OUT;
+  if (!user) return { error: SIGNED_OUT };
 
   const held = await db
     .select({ id: accounts.id, providerId: accounts.providerId })
@@ -205,7 +197,7 @@ export async function disconnectService(
       headers: await headers(),
     });
   } catch {
-    return FAILED;
+    return { error: FAILED };
   }
 }
 

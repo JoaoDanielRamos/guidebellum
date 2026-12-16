@@ -1,12 +1,13 @@
-import type { Board } from "@/lib/board/boards";
+import type { Board } from "@/lib/board/types";
 import boardsData from "../../data/boards.json" with { type: "json" };
 import {
   isStarting,
-  sideOf,
+  SIDES,
   type Layout,
   type Side,
   type Squad,
-} from "./placement.ts";
+} from "./layout.ts";
+import { sideOf } from "./placement.ts";
 
 /**
  * A board with one of everything a board can hold, as its code. It was laid out
@@ -40,7 +41,7 @@ export const PARTS = [
   "yourPlan.reinforcements",
 ] as const;
 
-export type Part = (typeof PARTS)[number];
+export type LayoutPart = (typeof PARTS)[number];
 
 const boards = boardsData.boards as Board[];
 
@@ -50,7 +51,7 @@ const boards = boardsData.boards as Board[];
  * with its unit, an army purchase with how many times it was taken. `items` are
  * the player's own, and so are `levels` whoever the squad belongs to.
  */
-export function partsIn(layout: Layout): Record<Part, string[]> {
+export function partsIn(layout: Layout): Record<LayoutPart, string[]> {
   const seat = boards
     .find(({ id }) => id === layout.board)
     ?.seats.find(({ id }) => id === layout.seat);
@@ -86,7 +87,7 @@ export function partsIn(layout: Layout): Record<Part, string[]> {
     "enemy.purchases": army("enemy"),
     // The buildings a board starts with are no part of a layout: only a
     // change to them is.
-    built: (["yours", "enemy"] as const).flatMap((side) => {
+    built: SIDES.flatMap((side) => {
       const { ids, reversed } = layout.built[side];
 
       return isStarting(ids) && !reversed
@@ -100,7 +101,7 @@ export function partsIn(layout: Layout): Record<Part, string[]> {
 }
 
 /** The parts of which `before` has something that `after` has not. */
-export function lostParts(before: Layout, after: Layout): Part[] {
+export function lostParts(before: Layout, after: Layout): LayoutPart[] {
   const had = partsIn(before);
   const has = partsIn(after);
 

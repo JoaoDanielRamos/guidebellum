@@ -4,9 +4,30 @@ import { sql } from "drizzle-orm";
 
 import type { Vote } from "../strategies/rules.ts";
 import type { Database } from "./db/index.ts";
+import type { Handle } from "./db/new-row.ts";
 
 /** How a player stands to a strategy they voted on, or that is their own. */
 export type OwnVote = 1 | -1 | "own";
+
+/**
+ * Counts a strategy's score from its votes and stores it, or answers with
+ * nothing where the strategy is gone. Whoever asks holds its row before.
+ */
+export async function countScore(
+  handle: Handle,
+  strategyId: string,
+): Promise<number | null> {
+  const [counted] = await handle.execute<{ score: number }>(sql`
+    update strategies
+    set score = coalesce(
+      (select sum(value) from votes where strategy_id = ${strategyId}), 0
+    )
+    where id = ${strategyId}
+    returning score
+  `);
+
+  return counted?.score ?? null;
+}
 
 /**
  * Casts a player's vote on a strategy: up, down, or taken back with 0. It
@@ -56,16 +77,7 @@ export function castVote(
       `);
     }
 
-    const [counted] = await tx.execute<{ score: number }>(sql`
-      update strategies
-      set score = coalesce(
-        (select sum(value) from votes where strategy_id = ${strategyId}), 0
-      )
-      where id = ${strategyId}
-      returning score
-    `);
-
-    return counted.score;
+    return countScore(tx, strategyId);
   });
 }
 

@@ -4,15 +4,17 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useId, useState, type ReactNode, type SubmitEvent } from "react";
 import { Button, buttonStyles } from "@/components/ui/button";
+import { FormProblem } from "@/components/ui/form-problem";
 import { Frame, frameStyles } from "@/components/ui/frame";
 import { TextArea } from "@/components/ui/text-area";
 import { TextField } from "@/components/ui/text-field";
-import { authClient, FAILED } from "@/lib/accounts/auth-client";
+import { authClient } from "@/lib/accounts/auth-client";
 import { maskEmail, withNext } from "@/lib/accounts/rules";
 import { useSignedInHint } from "@/lib/accounts/signed-in-hint";
 import { track } from "@/lib/site/analytics";
 import { MESSAGE_MAX, type Topic } from "@/lib/site/contact-rules";
-import { lengthOf } from "@/lib/strategies/rules";
+import { FAILED, type Refused } from "@/lib/site/refused";
+import { lengthOf } from "@/lib/site/text";
 import { sendContactMessage } from "./actions";
 
 const CHOICES: [Topic, string][] = [
@@ -66,10 +68,7 @@ export function ContactForm({ asked }: ContactFormProps) {
   const [picked, setPicked] = useState<Topic>();
   const [body, setBody] = useState("");
   const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState<{
-    error: string;
-    field?: "email" | "body";
-  }>();
+  const [problem, setProblem] = useState<Refused<"email" | "body">>();
   /** Where the answer will come, once the message is in. */
   const [sentTo, setSentTo] = useState<string>();
   const topic = picked ?? asked;
@@ -237,11 +236,7 @@ export function ContactForm({ asked }: ContactFormProps) {
             }
           </AccountEmail>
 
-          {problem && !problem.field && (
-            <p role="alert" className="text-base text-red-300">
-              {problem.error}
-            </p>
-          )}
+          <FormProblem problem={problem?.field ? undefined : problem?.error} />
 
           <div className="flex justify-end">
             <Button kind="main" type="submit" disabled={busy} className="px-8">

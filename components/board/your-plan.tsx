@@ -18,11 +18,13 @@ import type {
   YourPlanLineup,
   YourPlanSpecialist,
 } from "@/lib/board/boards";
+import { MOST_SPECIALISTS, type YourPlan } from "@/lib/board/layout";
 import { lineupTable } from "@/lib/board/lineup-table";
-import { MOST_SPECIALISTS, type YourPlan } from "@/lib/board/placement";
+import { artOf } from "@/lib/game/icon-art";
+import { toggled } from "@/lib/game/loadout";
 
 /** The three lists of Your Plan, each with a list to pick from. */
-type Part = keyof YourPlan;
+type YourPlanPart = keyof YourPlan;
 
 /** Where a list opens: over the panel, which lies under the board. */
 const OVER = "bottom-[calc(100%+0.375rem)]";
@@ -35,11 +37,6 @@ function hpText(value: number): string {
 /** A specialist goes by its first name where every name ends the same. */
 function shortName(name: string): string {
   return name.replace(/ Specialist$/, "");
-}
-
-/** A power is drawn as its sign, a support card as its picture. */
-function artOf({ glyph }: YourPlanReinforcement) {
-  return glyph ? "glyph" : "picture";
 }
 
 /** The mark on what is picked in a list. */
@@ -216,14 +213,14 @@ export function YourPlanPanel({
   reinforcements,
   onChange,
 }: YourPlanPanelProps) {
-  const [open, setOpen] = useState<Part>();
+  const [open, setOpen] = useState<YourPlanPart>();
   // What the pointer is on in the list that is open, by its id.
   const [shown, setShown] = useState<string>();
   const specialistsOpener = useRef<HTMLButtonElement>(null);
   const lineupsOpener = useRef<HTMLButtonElement>(null);
   const cardsOpener = useRef<HTMLButtonElement>(null);
 
-  function toggle(part: Part) {
+  function toggle(part: YourPlanPart) {
     setShown(undefined);
     setOpen(open === part ? undefined : part);
   }
@@ -234,15 +231,8 @@ export function YourPlanPanel({
   }
 
   /** Puts one thing in a list of Your Plan, or takes it out. */
-  function pick(part: Part, id: string) {
-    const list = yourPlan[part];
-
-    onChange({
-      ...yourPlan,
-      [part]: list.includes(id)
-        ? list.filter((other) => other !== id)
-        : [...list, id],
-    });
+  function pick(part: YourPlanPart, id: string) {
+    onChange({ ...yourPlan, [part]: toggled(yourPlan[part], id) });
   }
 
   /** What every thing in a list answers the pointer and the keyboard with. */

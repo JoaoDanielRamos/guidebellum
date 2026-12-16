@@ -13,9 +13,7 @@ import {
   TOO_MANY_MESSAGES,
   type Topic,
 } from "@/lib/site/contact-rules";
-
-/** Why a message was not taken, and which of the form's fields it is about. */
-type Refused = { error: string; field?: "email" | "body" };
+import type { Refused } from "@/lib/site/refused";
 
 const NOT_SENDING: Refused = {
   error: "Sending is not working right now. Try again in a moment.",
@@ -38,7 +36,7 @@ export async function sendContactMessage(input: {
   body: string;
   email?: string;
   website?: string;
-}): Promise<{ ok: true; to: string } | Refused> {
+}): Promise<{ ok: true; to: string } | Refused<"email" | "body">> {
   if (input?.website) return { ok: true, to: maskEmail("") };
   if (!isTopic(input?.topic)) return NOT_SENDING;
 

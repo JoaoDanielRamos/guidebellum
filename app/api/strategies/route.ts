@@ -5,6 +5,7 @@ import { db } from "@/lib/server/db";
 import { KEPT, NOT_KEPT } from "@/lib/server/kept";
 import { failed } from "@/lib/server/log";
 import { getPlayer, listStrategies } from "@/lib/server/strategies";
+import { FAILED } from "@/lib/site/refused";
 import { strategyPartsOf } from "@/lib/strategies/data";
 import type { ListAnswer } from "@/lib/strategies/list";
 import { rowPartsOf } from "@/lib/strategies/parts";
@@ -59,7 +60,7 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     failed("Listing strategies", error);
     return Response.json(
-      { error: "Something went wrong. Try again in a moment." },
+      { error: FAILED },
       { status: 500, headers: { "Cache-Control": NOT_KEPT } },
     );
   }

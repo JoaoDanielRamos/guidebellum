@@ -2,45 +2,32 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type SubmitEvent } from "react";
+import {
+  NewPasswordFields,
+  useNewPassword,
+} from "@/components/accounts/new-password";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import { TextField } from "@/components/ui/text-field";
+import { FormProblem } from "@/components/ui/form-problem";
 import { addPassword } from "@/lib/accounts/actions";
-import { FAILED } from "@/lib/accounts/auth-client";
-import {
-  PASSWORD_MIN,
-  passwordProblem,
-  passwordsProblem,
-} from "@/lib/accounts/rules";
+import { FAILED } from "@/lib/site/refused";
 import { ChangePassword } from "./change-password";
 
 type FormProps = { onDone: () => void; onCancel: () => void };
 
 function Form({ onDone, onCancel }: FormProps) {
-  const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
-  const [confirmLeft, setConfirmLeft] = useState(false);
-  const [tried, setTried] = useState(false);
+  const password = useNewPassword();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<string>();
 
-  const short = passwordProblem(password);
-  const pair = passwordsProblem(password, confirm);
-  const passwordError = tried ? short : undefined;
-  const confirmError =
-    !short && pair && (tried || (confirmLeft && confirm !== ""))
-      ? pair
-      : undefined;
-
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    setTried(true);
     setFailed(undefined);
-    if (busy || pair) return;
+    if (!password.check() || busy) return;
 
     setBusy(true);
     try {
-      const refused = await addPassword(password, confirm);
+      const refused = await addPassword(password.value, password.confirm);
       if (!refused) {
         onDone();
         return;
@@ -54,34 +41,13 @@ function Form({ onDone, onCancel }: FormProps) {
 
   return (
     <form method="post" onSubmit={submit} className="mt-4 space-y-4">
-      <TextField
-        label="Password"
-        name="new-password"
-        type="password"
-        autoComplete="new-password"
-        required
-        value={password}
-        onChange={(event) => setPassword(event.target.value)}
-        error={passwordError}
-        hint={
-          passwordError ? undefined : `At least ${PASSWORD_MIN} characters.`
-        }
-      />
-      <TextField
-        label="Confirm Password"
-        name="confirm-password"
-        type="password"
-        autoComplete="new-password"
-        required
-        value={confirm}
-        onChange={(event) => setConfirm(event.target.value)}
-        onBlur={() => setConfirmLeft(true)}
-        error={confirmError}
+      <NewPasswordFields
+        password={password}
+        first={{ label: "Password", name: "new-password" }}
+        second={{ label: "Confirm Password", name: "confirm-password" }}
       />
 
-      <p role="alert" className="text-base text-red-300">
-        {failed}
-      </p>
+      <FormProblem problem={failed} keepsPlace />
 
       <div className="flex justify-end gap-2">
         <Button kind="secondary" onClick={onCancel}>

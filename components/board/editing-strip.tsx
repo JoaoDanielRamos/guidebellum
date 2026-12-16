@@ -1,15 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { useEffect, useEffectEvent, useState } from "react";
 import { VerifiedBadge } from "@/components/accounts/verified-badge";
+import { useStrategyInAddress } from "@/components/board/planner/address";
 import { DeleteStrategy } from "@/components/strategies/delete-strategy";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { Frame } from "@/components/ui/frame";
+import { LABEL } from "@/components/ui/labels";
 import { track } from "@/lib/site/analytics";
 import { strategyForEditing, type ForEditing } from "@/lib/strategies/actions";
-import { isStrategyId, NO_SQUADS } from "@/lib/strategies/rules";
+import { NO_SQUADS } from "@/lib/strategies/rules";
 
 /**
  * The strategy a board was opened from, as the server last said of it: its
@@ -17,8 +18,6 @@ import { isStrategyId, NO_SQUADS } from "@/lib/strategies/rules";
  * can be changed from the planner.
  */
 export type Opened = ForEditing & { id: string };
-
-const LABEL = "font-display text-xs tracking-[0.12em] uppercase text-sky";
 
 type EditingStripProps = {
   boardId: string;
@@ -60,8 +59,7 @@ export function EditingStrip({
   onSave,
   onSaveChanges,
 }: EditingStripProps) {
-  const asked = useSearchParams().get("strategy");
-  const id = asked && isStrategyId(asked) ? asked : undefined;
+  const id = useStrategyInAddress();
   const [deleting, setDeleting] = useState(false);
   const tell = useEffectEvent(onOpened);
 
@@ -103,7 +101,7 @@ export function EditingStrip({
     >
       {strategy.isAuthor ? (
         <>
-          <p className={LABEL}>Editing</p>
+          <p className={`${LABEL} text-sky`}>Editing</p>
           <span className="min-w-0 font-display text-lg wrap-anywhere text-white">
             {strategy.title}
           </span>
@@ -162,7 +160,7 @@ export function EditingStrip({
         </>
       ) : (
         <>
-          <p className={LABEL}>A copy of</p>
+          <p className={`${LABEL} text-sky`}>A copy of</p>
           <Link
             href={page}
             className="min-w-0 font-display text-lg wrap-anywhere text-white hover:text-sky"

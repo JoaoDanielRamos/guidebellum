@@ -2,8 +2,10 @@ import type { ReactNode } from "react";
 import { Artwork } from "@/components/ui/artwork";
 import { Frame } from "@/components/ui/frame";
 import { CostIcon } from "@/components/ui/icons";
+import { LABEL } from "@/components/ui/labels";
 import { Tooltip } from "@/components/ui/tooltip";
 import { catalog } from "@/lib/board/boards";
+import { artOf } from "@/lib/game/icon-art";
 import { items } from "@/lib/game/items";
 import { reinforcements } from "@/lib/game/reinforcements";
 import { towerUpgrades } from "@/lib/game/tower-upgrades";
@@ -104,8 +106,7 @@ function reinforcement(id: string, kind: Taken["kind"], times = 1): Taken[] {
   const found = reinforcements.find((one) => one.id === id);
   if (!found) return [];
 
-  const { name, description, icon, cost, glyph } = found;
-  const art = kind === "power" ? "power" : glyph ? "glyph" : "picture";
+  const { name, description, icon, cost } = found;
 
   return [
     {
@@ -114,7 +115,7 @@ function reinforcement(id: string, kind: Taken["kind"], times = 1): Taken[] {
       description,
       icon,
       cost,
-      art,
+      art: kind === "power" ? "power" : artOf(found),
       kind,
       times: times > 1 ? times : undefined,
     },
@@ -126,7 +127,7 @@ function towerUpgrade(id: string): Taken[] {
   if (!found) return [];
 
   const { name, description, icon, cost, center: kind } = found;
-  return [{ id, name, description, icon, cost, art: "glyph", kind }];
+  return [{ id, name, description, icon, cost, art: artOf(found), kind }];
 }
 
 function item(id: string): Taken[] {
@@ -241,9 +242,7 @@ export function RecommendedCards({ recommended }: RecommendedCardsProps) {
 
   return (
     <section>
-      <h2 className="font-display text-xs tracking-[0.12em] text-sky uppercase">
-        Recommended Cards
-      </h2>
+      <h2 className={`${LABEL} text-sky`}>Recommended Cards</h2>
       <p className="mt-1 text-base text-text-dim">
         Point at a card for what it does.
       </p>

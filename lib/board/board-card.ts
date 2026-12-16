@@ -1,5 +1,5 @@
 /** What a card says of one board. Addresses are whole, with the site's own in front. */
-export type Card = {
+export type BoardCard = {
   /** The board's name, with the site's name after it. */
   title: string;
   description: string;
@@ -38,7 +38,7 @@ function escaped(text: string): string {
  * The tags are the ones the site's pages have, so that a board's link
  * looks like any other of the site's where it is pasted.
  */
-export function cardPage(card: Card): string {
+export function boardCardPage(card: BoardCard): string {
   const title = escaped(card.title);
   const description = escaped(card.description);
   const address = escaped(card.address);

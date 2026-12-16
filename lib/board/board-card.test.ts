@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cardPage } from "./card.ts";
+import { boardCardPage } from "./board-card.ts";
 
 const CARD = {
   title: "2v2 Compact Board | Guidebellum",
@@ -28,7 +28,7 @@ function tagsOf(page: string): Map<string, string> {
 }
 
 test("a card says in its head all that a link's preview is made of", () => {
-  const page = cardPage(CARD);
+  const page = boardCardPage(CARD);
 
   assert.deepEqual(Object.fromEntries(tagsOf(page)), {
     viewport: "width=device-width, initial-scale=1",
@@ -61,12 +61,12 @@ test("a card says in its head all that a link's preview is made of", () => {
 
 test("a card points search engines at the page and not at the one board", () => {
   assert.ok(
-    cardPage(CARD).includes(`<link rel="canonical" href="${CARD.page}">`),
+    boardCardPage(CARD).includes(`<link rel="canonical" href="${CARD.page}">`),
   );
 });
 
 test("a card has the site's icon, which some apps show beside the name", () => {
-  const page = cardPage(CARD);
+  const page = boardCardPage(CARD);
 
   assert.ok(
     page.includes('<link rel="icon" href="/favicon.ico" sizes="48x48">'),
@@ -79,7 +79,7 @@ test("a card has the site's icon, which some apps show beside the name", () => {
 test("a person who lands on a card finds a way to the board that leads to no card", () => {
   // The board's own address would bring whatever was sent the card back to
   // it. The page's address with the layout after a `#` is the page for all.
-  const page = cardPage(CARD);
+  const page = boardCardPage(CARD);
   const body = page.slice(page.indexOf("<body>"));
 
   assert.ok(body.includes(`<a href="${CARD.open}">`));
@@ -88,7 +88,7 @@ test("a person who lands on a card finds a way to the board that leads to no car
 });
 
 test("what a card is given is text, never markup", () => {
-  const page = cardPage({
+  const page = boardCardPage({
     ...CARD,
     title: `Tom & "Jerry" <script>alert(1)</script>`,
     address: `https://www.guidebellum.com/board/a"><script>x</script>`,

@@ -32,7 +32,20 @@ export function timeAgo(then: Date, now: Date): string {
   return words.format(-Math.floor(seconds / step.from), step.unit);
 }
 
+const months = new Intl.DateTimeFormat("en", {
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
 /** The day of a moment, the same wherever it is read, as in "Dec 8, 2026". */
 export function dayOf(then: Date): string {
   return dates.format(then);
+}
+
+/**
+ * The month of a moment, the same wherever it is read, as in "December 2026".
+ */
+export function monthOf(then: Date): string {
+  return months.format(then);
 }

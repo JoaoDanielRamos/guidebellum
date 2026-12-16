@@ -4,7 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { VerifiedBadge } from "@/components/accounts/verified-badge";
-import { BoardStage, type SquadNote } from "@/components/board/board-stage";
+import { BoardStage } from "@/components/board/board-stage";
+import type { SquadNote } from "@/components/board/name-tag";
 import { HpChange } from "@/components/openings/hp-change";
 import { SpecialistCards } from "@/components/openings/specialist-card";
 import { MyVotes } from "@/components/strategies/my-votes";
@@ -16,6 +17,7 @@ import {
 import { StrategyArmies } from "@/components/strategies/strategy-armies";
 import { Artwork } from "@/components/ui/artwork";
 import { Frame } from "@/components/ui/frame";
+import { LABEL, TAG } from "@/components/ui/labels";
 import { TimeAgo } from "@/components/ui/time-ago";
 import { buildings, catalog, yourPlanLineups } from "@/lib/board/boards";
 import { sideOf, squadKey, standing } from "@/lib/board/placement";
@@ -111,9 +113,8 @@ export default function StrategyPage({ params }: Props) {
   );
 }
 
-const LABEL = "font-display text-xs tracking-[0.12em] text-sky uppercase";
-const TAG =
-  "border border-edge px-1.5 py-0.5 font-display text-[0.6rem] tracking-wider text-text-dim uppercase";
+const HEADING = `${LABEL} text-sky`;
+const FACT = `${TAG} border-edge text-text-dim`;
 const LINK = "text-sky underline-offset-4 hover:underline";
 
 /** A player's name as a link to their page, with the badge of one who is verified. */
@@ -201,8 +202,8 @@ async function StrategyById({ params }: Pick<Props, "params">) {
                 · {edited ? "Edited" : "Published"}{" "}
                 <TimeAgo at={strategy.updatedAt} />
               </span>
-              <span className={TAG}>{board.name}</span>
-              <span className={TAG}>Saved on {strategy.gameUpdate}</span>
+              <span className={FACT}>{board.name}</span>
+              <span className={FACT}>Saved on {strategy.gameUpdate}</span>
             </div>
           </div>
           <StrategyActions
@@ -262,7 +263,7 @@ async function StrategyById({ params }: Pick<Props, "params">) {
         <div className="min-w-0">
           {strategy.description && (
             <section>
-              <h2 className={LABEL}>The Plan</h2>
+              <h2 className={HEADING}>The Plan</h2>
               {/* As the author typed it: text, with its line breaks kept. */}
               <div className="mt-3 max-w-3xl space-y-3">
                 {strategy.description
@@ -293,7 +294,7 @@ async function StrategyById({ params }: Pick<Props, "params">) {
           )}
           {parts.specialists.length > 0 && (
             <section className="mt-10 first:mt-0">
-              <h2 className={LABEL}>Recommended Specialists</h2>
+              <h2 className={HEADING}>Recommended Specialists</h2>
               <div className="mt-4">
                 <SpecialistCards ids={parts.specialists} />
               </div>
@@ -301,7 +302,7 @@ async function StrategyById({ params }: Pick<Props, "params">) {
           )}
           {lineups.length > 0 && (
             <section className="mt-8 first:mt-0">
-              <h2 className={LABEL}>Recommended Starting Lineups</h2>
+              <h2 className={HEADING}>Recommended Starting Lineups</h2>
               <ul className="mt-4 flex flex-wrap gap-x-10 gap-y-4">
                 {lineups.map(({ id: lineup, name, hp, squads }) => (
                   <li key={lineup} className="flex flex-col gap-1.5">

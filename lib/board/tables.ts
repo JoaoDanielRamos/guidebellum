@@ -1,9 +1,11 @@
 import codes from "@/data/board-codes.json";
+import { timesOf } from "@/lib/board/army-purchases";
 import { boards, buildings, catalog } from "@/lib/board/boards";
 import { unpackLayout, type CodeTables } from "@/lib/board/code";
 import { EVERY_PART, lostParts, PARTS } from "@/lib/board/every-part";
 import { faultIn, outgrown } from "@/lib/board/guard";
-import { readLayout, timesOf, writeLayout } from "@/lib/board/placement";
+import type { OpenLayout } from "@/lib/board/layout";
+import { readLayout, writeLayout } from "@/lib/board/layout-text";
 import { items } from "@/lib/game/items";
 import { lineups, specialists } from "@/lib/game/openings";
 import { reinforcements } from "@/lib/game/reinforcements";
@@ -51,16 +53,23 @@ const fault =
   });
 if (fault) throw new Error(fault);
 
-// One board holds one of everything a board can hold. Opened the way the
-// planner opens a link, from its code to its text and from the text to what
-// the game has, it has to come out with all of it: a part the planner drops
-// is a part a shared board would lose.
+/**
+ * Opens a board's code the way the planner opens a link: from the code to its
+ * text, and from the text to what the game has, so a squad that cannot stand
+ * where the code puts it is left out. Nothing for a code that is no board.
+ */
+export function openCode(code: string): OpenLayout | undefined {
+  const packed = unpackLayout(code, tables);
+
+  return packed && readLayout(writeLayout(packed), catalog);
+}
+
+// One board holds one of everything a board can hold. Opened like any other,
+// it has to come out with all of it: a part the planner drops is a part a
+// shared board would lose.
 const every = unpackLayout(EVERY_PART, tables);
-const opened = every && readLayout(writeLayout(every), catalog);
-const lost =
-  every && opened
-    ? lostParts(every, { ...opened, board: opened.on.id, seat: opened.at.id })
-    : PARTS;
+const opened = openCode(EVERY_PART);
+const lost = every && opened ? lostParts(every, opened) : PARTS;
 if (lost.length > 0) {
   throw new Error(`The every-part board lost: ${lost.join(", ")}`);
 }
