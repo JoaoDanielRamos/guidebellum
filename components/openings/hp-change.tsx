@@ -15,6 +15,11 @@ export function signed(value: number): string {
   return value === 0 ? "0" : `${value > 0 ? "+" : "−"}${Math.abs(value)}`;
 }
 
+/** What a specialist or a lineup does to the starting HP, in words. */
+export function hpText(value: number): string {
+  return value === 0 ? "No change to HP" : `${signed(value)} HP`;
+}
+
 type HpChangeProps = {
   value: number;
   /** A span goes where a paragraph cannot, as inside a button. */
@@ -31,9 +36,7 @@ export function HpChange({
   return (
     <Tag className={`flex items-center gap-1.5 ${hpTone(value)} ${className}`}>
       <GameIcon src="/ui/hp.png" className="size-4" />
-      <RunningNumber
-        value={value === 0 ? "No change to HP" : `${signed(value)} HP`}
-      />
+      <RunningNumber value={hpText(value)} />
     </Tag>
   );
 }

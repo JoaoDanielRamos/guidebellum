@@ -7,7 +7,7 @@ import {
   SIDE_LOOK,
   type Marks,
 } from "@/components/board/board-look";
-import { at } from "@/components/board/stage-area";
+import { at } from "@/components/board/stage/stage-area";
 import { ChevronDownIcon } from "@/components/ui/icons";
 import type { Side } from "@/lib/board/layout";
 import { groundsOf } from "@/lib/board/placement";

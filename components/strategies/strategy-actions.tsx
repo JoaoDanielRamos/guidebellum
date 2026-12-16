@@ -17,8 +17,7 @@ import {
   usePopoverMenu,
 } from "@/components/ui/popover-menu";
 import { withNext } from "@/lib/accounts/rules";
-import { boardAddress } from "@/lib/board/code";
-import type { YourPlan } from "@/lib/board/layout";
+import { strategyBoardLink } from "@/lib/board/planner-links";
 import { useCopyLink } from "@/lib/site/use-copy-link";
 import { useIsLive } from "@/lib/site/use-is-live";
 
@@ -65,7 +64,6 @@ type StrategyActionsProps = {
   title: string;
   description: string | null;
   board: SavedBoard;
-  yourPlan: YourPlan;
 };
 
 /**
@@ -81,7 +79,6 @@ export function StrategyActions({
   title,
   description,
   board,
-  yourPlan,
 }: StrategyActionsProps) {
   const {
     signedIn,
@@ -114,7 +111,7 @@ export function StrategyActions({
 
   const address = `/strategies/${id}`;
   const link = useCopyLink(address);
-  const planner = `${boardAddress(code)}?strategy=${id}`;
+  const planner = strategyBoardLink(code, id);
   const voted =
     mine === 1
       ? "You voted this up. "
@@ -207,15 +204,12 @@ export function StrategyActions({
       </p>
 
       <SaveDialog
-        code={code}
-        yourPlan={yourPlan}
         mode={
           open === "title-and-description"
             ? { kind: "title-and-description", id, title, description }
             : undefined
         }
         board={board}
-        specialists={[]}
         onClose={() => setOpen(undefined)}
       />
       <DeleteStrategy

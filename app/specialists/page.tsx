@@ -3,6 +3,7 @@ import { OpeningBuilder } from "@/components/openings/opening-builder";
 import { items } from "@/lib/game/items";
 import {
   baseHp,
+  lineupName,
   lineups,
   specialists,
   type Gift,
@@ -74,7 +75,9 @@ function withUnits({
     id,
     hp,
     squads: listed,
-    name: listed.map(({ unit, count }) => `${count} ${unit.name}`).join(", "),
+    name: lineupName(
+      listed.map(({ count, unit }) => ({ count, unit: unit.name })),
+    ),
   };
 }
 

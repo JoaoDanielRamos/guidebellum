@@ -1,6 +1,7 @@
 import { answerWithPicture } from "@/components/board/picture/answer";
 import { thumbnail } from "@/components/board/picture/thumbnail";
-import { THUMB, THUMB_LOOK, thumbAddress } from "@/lib/board/preview";
+import { THUMB } from "@/lib/board/picture-size";
+import { THUMB_LOOK, thumbAddress } from "@/lib/board/preview";
 
 /**
  * The small picture of a board, which a strategy has in a list: the board

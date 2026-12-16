@@ -9,7 +9,7 @@ import {
 import { Button, buttonStyles } from "@/components/ui/button";
 import { FormProblem } from "@/components/ui/form-problem";
 import { authClient, TOO_MANY } from "@/lib/accounts/auth-client";
-import { LEAKED_CODE } from "@/lib/accounts/rules";
+import { LEAKED_CODE, RESET_LINK } from "@/lib/accounts/rules";
 import { FAILED } from "@/lib/site/refused";
 import { useQuery } from "@/lib/site/use-query";
 
@@ -99,7 +99,8 @@ export function ResetPasswordForm() {
     return (
       <div className="mt-6">
         <p role="alert" className="text-xl text-text">
-          This link no longer works. A link works for an hour, and only once.
+          This link no longer works. A link works for {RESET_LINK.words}, and
+          only once.
         </p>
         <p className="mt-6">
           <Link href="/forgot-password" className={buttonStyles("main")}>

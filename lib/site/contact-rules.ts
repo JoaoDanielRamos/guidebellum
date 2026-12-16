@@ -1,4 +1,4 @@
-import { cleanText, lengthOf } from "./text.ts";
+import { cleanText, lengthOf, upTo } from "./text.ts";
 
 /** What a message to the site is about: the Verified badge, or anything else. */
 export const TOPICS = ["verified", "other"] as const;
@@ -74,7 +74,7 @@ export function checkMessage(
     return {
       ok: false,
       field: "body",
-      message: `Up to ${MESSAGE_MAX.toLocaleString("en-US")} characters.`,
+      message: upTo(MESSAGE_MAX),
     };
   }
 

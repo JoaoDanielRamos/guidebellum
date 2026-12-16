@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { ServiceLogo } from "@/components/accounts/service-logo";
+import { FormProblem } from "@/components/ui/form-problem";
 import { frameStyles } from "@/components/ui/frame";
 import { authClient, TOO_MANY } from "@/lib/accounts/auth-client";
 import {
@@ -107,11 +108,7 @@ export function ServiceButtons({
 
   return (
     <>
-      {notice && (
-        <p role="alert" className="mt-4 text-base text-red-300">
-          {notice}
-        </p>
-      )}
+      <FormProblem problem={notice} className="mt-4" />
       <div className={`${notice ? "mt-4" : "mt-6"} space-y-2`}>
         {services.map((service) => (
           <ServiceButton key={service} service={service} {...button} />

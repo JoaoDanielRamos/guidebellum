@@ -6,7 +6,7 @@ import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { StoreCall } from "@/components/site/store-call";
 import { TestCopyStrip } from "@/components/site/test-copy-strip";
-import { SHARED, SITE_URL } from "@/lib/site/site";
+import { SHARED, SITE_URL, VOID } from "@/lib/site/site";
 import { isTestCopy } from "@/lib/site/test-copy";
 import "./globals.css";
 
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
 };
 
 // The colour a phone's browser takes for its own bars: the page's darkest.
-export const viewport: Viewport = { themeColor: "#0b0d13" };
+export const viewport: Viewport = { themeColor: VOID };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

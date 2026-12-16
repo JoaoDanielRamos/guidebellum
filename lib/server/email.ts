@@ -2,6 +2,7 @@ import "server-only";
 
 import { Resend } from "resend";
 
+import { CONFIRM_LINK, RESET_LINK } from "../accounts/rules.ts";
 import type { Topic } from "../site/contact-rules.ts";
 import { SITE_URL } from "../site/site.ts";
 import { env } from "./env.ts";
@@ -104,7 +105,7 @@ export function confirmEmail(url: string): Email {
   return written("Confirm your email for Guidebellum", [
     "Someone made a Guidebellum account with this email address. If it was you, open this link to confirm the address is yours:",
     { link: url },
-    "The link works for 24 hours. If it was not you, ignore this email.",
+    `The link works for ${CONFIRM_LINK.words}. If it was not you, ignore this email.`,
   ]);
 }
 
@@ -113,7 +114,7 @@ export function resetPassword(url: string): Email {
   return written("Reset your Guidebellum password", [
     "Someone asked for a new password for the Guidebellum account with this email address. If it was you, open this link to choose one:",
     { link: url },
-    "The link works for 1 hour. If it was not you, ignore this email and your password stays as it is.",
+    `The link works for ${RESET_LINK.inEmail}. If it was not you, ignore this email and your password stays as it is.`,
   ]);
 }
 

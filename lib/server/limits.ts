@@ -4,19 +4,31 @@ import { randomUUID } from "node:crypto";
 
 import { sql } from "drizzle-orm";
 
-import type { Limit } from "../strategies/rules.ts";
 import type { Database } from "./db/index.ts";
 import { rateLimits } from "./db/schema.ts";
 
-/** What the site counts for each player. */
-export const LIMITED = ["vote", "edit"] as const;
+/** How many times one player may do something within a stretch of time. */
+type Limit = { windowMs: number; max: number };
+
+/**
+ * What the site counts for each player, and how much of it they may do. Each
+ * count goes with the account when it is deleted.
+ */
+export const LIMITS = {
+  /** Votes: more than a page of strategies, less than a script. */
+  vote: { windowMs: 60_000, max: 30 },
+  /** Changes to a player's own strategies, deleting included. */
+  edit: { windowMs: 60_000, max: 30 },
+} satisfies Record<string, Limit>;
+
+export type Limited = keyof typeof LIMITS;
 
 /**
  * The key one player's count of one kind of action is kept under. It begins
  * with `site|`, where the sign-in library's own keys begin with an address,
  * so the two never meet.
  */
-export function limitKey(kind: (typeof LIMITED)[number], userId: string) {
+export function limitKey(kind: Limited, userId: string) {
   return `site|${kind}|${userId}`;
 }
 
@@ -51,4 +63,16 @@ export async function withinLimit(
     .returning({ count: rateLimits.count });
 
   return counted.count <= limit.max;
+}
+
+/**
+ * Counts one more action of a player's, and answers whether they may take
+ * it. What is counted under one kind says nothing of another.
+ */
+export function mayAct(
+  database: Database,
+  kind: Limited,
+  userId: string,
+): Promise<boolean> {
+  return withinLimit(database, limitKey(kind, userId), LIMITS[kind]);
 }

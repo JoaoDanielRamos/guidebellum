@@ -91,6 +91,11 @@ export type OpeningLineup = Omit<Lineup, "squads"> & {
   squads: LineupSquad[];
 };
 
+/** A lineup's squads in words, as in "3 Hound, 2 Mustang". */
+export function lineupName(squads: { unit: string; count: number }[]): string {
+  return squads.map(({ unit, count }) => `${count} ${unit}`).join(", ");
+}
+
 /** The specialist and the lineup one player opens with, by id. */
 export type OpeningPick = { specialist: string; lineup: string };
 

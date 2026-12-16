@@ -1,10 +1,9 @@
 "use server";
 
-import { updateTag } from "next/cache";
 import { tables } from "@/lib/board/tables";
 import { gameUpdate } from "@/lib/game/game-update";
 import { db } from "@/lib/server/db";
-import { limitKey, withinLimit } from "@/lib/server/limits";
+import { mayAct } from "@/lib/server/limits";
 import { failed } from "@/lib/server/log";
 import { currentUser, type SessionUser } from "@/lib/server/session";
 import {
@@ -19,18 +18,15 @@ import {
 } from "@/lib/server/strategies";
 import { castVote, votesOf, type OwnVote } from "@/lib/server/votes";
 import { FAILED, SIGNED_OUT, type Refused } from "@/lib/site/refused";
-import { strategyTag } from "@/lib/strategies/cache-tags";
+import { refreshStrategyPages } from "@/lib/strategies/cache-tags";
 import {
   canTakePart,
   checkTitleAndDescription,
   DAILY_CAP,
-  EDIT_LIMIT,
   isStrategyId,
   isVote,
   MY_VOTES_MAX,
   readBoard,
-  TOO_FAST,
-  VOTE_LIMIT,
   type TitleAndDescription,
   type Vote,
 } from "@/lib/strategies/rules";
@@ -44,14 +40,9 @@ const NOT_YOURS: Refused = {
 const NO_VOTE: Refused = {
   error: "That strategy is gone, or it is your own.",
 };
-const SLOW_DOWN: Refused = { error: TOO_FAST };
-
-/**
- * Whether a player may change one of their strategies now, counting this
- * change. Votes are counted apart from changes.
- */
-const mayEdit = (userId: string) =>
-  withinLimit(db, limitKey("edit", userId), EDIT_LIMIT);
+const SLOW_DOWN: Refused = {
+  error: "That's a lot at once. Wait a minute, then try again.",
+};
 
 /** Why whoever is asking may not publish or vote, or nothing when they may. */
 function barred(user: SessionUser | null): Refused | undefined {
@@ -109,7 +100,7 @@ export async function publishStrategy(
     };
   }
 
-  updateTag(strategyTag(id));
+  refreshStrategyPages([id]);
   return { id };
 }
 
@@ -126,7 +117,7 @@ export async function updateStrategyTitleAndDescription(
   if (!checked.ok) return { error: checked.message, field: checked.field };
 
   try {
-    if (!(await mayEdit(user.id))) return SLOW_DOWN;
+    if (!(await mayAct(db, "edit", user.id))) return SLOW_DOWN;
     if (!(await updateTitleAndDescription(db, id, user.id, checked)))
       return NOT_YOURS;
   } catch (error) {
@@ -134,7 +125,7 @@ export async function updateStrategyTitleAndDescription(
     return { error: FAILED };
   }
 
-  updateTag(strategyTag(id));
+  refreshStrategyPages([id]);
 }
 
 /**
@@ -153,7 +144,7 @@ export async function updateStrategyBoard(
   if (!board.ok) return { error: board.message };
 
   try {
-    if (!(await mayEdit(user.id))) return SLOW_DOWN;
+    if (!(await mayAct(db, "edit", user.id))) return SLOW_DOWN;
 
     const changed = await updateBoard(db, id, user.id, board.code, board.board);
     if (!changed) return NOT_YOURS;
@@ -162,7 +153,7 @@ export async function updateStrategyBoard(
     return NOT_SAVING;
   }
 
-  updateTag(strategyTag(id));
+  refreshStrategyPages([id]);
 }
 
 /**
@@ -179,7 +170,7 @@ export async function updateStrategy(
   if (!isStrategyId(id)) return NOT_YOURS;
 
   try {
-    if (!(await mayEdit(user.id))) return SLOW_DOWN;
+    if (!(await mayAct(db, "edit", user.id))) return SLOW_DOWN;
 
     const saved = await saveWhole(db, id, user.id, input, tables);
     if (saved === false) return NOT_YOURS;
@@ -189,7 +180,7 @@ export async function updateStrategy(
     return NOT_SAVING;
   }
 
-  updateTag(strategyTag(id));
+  refreshStrategyPages([id]);
 }
 
 /** Deletes a strategy of whoever is asking. Copies of it keep living. */
@@ -199,14 +190,14 @@ export async function deleteStrategy(id: string): Promise<Refused | void> {
   if (!isStrategyId(id)) return NOT_YOURS;
 
   try {
-    if (!(await mayEdit(user.id))) return SLOW_DOWN;
+    if (!(await mayAct(db, "edit", user.id))) return SLOW_DOWN;
     if (!(await deleteOwnStrategy(db, id, user.id))) return NOT_YOURS;
   } catch (error) {
     failed("Deleting a strategy", error);
     return { error: FAILED };
   }
 
-  updateTag(strategyTag(id));
+  refreshStrategyPages([id]);
 }
 
 /** What the planner is told of a strategy opened in it. */
@@ -273,7 +264,7 @@ export async function vote(
   if (!isStrategyId(id) || !isVote(value)) return NO_VOTE;
 
   try {
-    if (!(await withinLimit(db, limitKey("vote", user.id), VOTE_LIMIT))) {
+    if (!(await mayAct(db, "vote", user.id))) {
       return SLOW_DOWN;
     }
 

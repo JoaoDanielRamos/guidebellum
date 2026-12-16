@@ -17,7 +17,7 @@ import { authClient } from "@/lib/accounts/auth-client";
 import { useSignedInHint } from "@/lib/accounts/signed-in-hint";
 import { monthOf } from "@/lib/site/dates";
 import type { RowArt } from "@/lib/strategies/list";
-import { listQueryString } from "@/lib/strategies/rules";
+import { listQueryString, readListQuery } from "@/lib/strategies/rules";
 
 /** The name in an address of this page: what follows `/players/`. */
 function namedIn(pathname: string): string {
@@ -96,10 +96,13 @@ export function PlayerStrategies({
 }: PlayerStrategiesProps) {
   const named = namedIn(usePathname());
   const username = named.toLowerCase();
-  const sort = useSearchParams().get("sort") === "top" ? "top" : "new";
+  // Of what a list can be asked for, a player's page takes the order alone.
+  const asked = readListQuery(
+    new URLSearchParams({ sort: useSearchParams().get("sort") ?? "" }),
+  );
   // Every board and every update: a player's page narrows by nothing.
   const rows = useStrategyRows(
-    `${listQueryString({ board: "all", sort, updates: "all" })}&author=${encodeURIComponent(username)}`,
+    `${listQueryString({ ...asked, board: "all", updates: "all" })}&author=${encodeURIComponent(username)}`,
   );
   const player = rows.shown?.player;
   const name = player?.displayUsername;
@@ -174,14 +177,16 @@ export function PlayerStrategies({
 
       <div className="mt-6 flex items-center gap-3">
         <SortBy
-          sort={sort}
-          onChange={(next) =>
+          sort={asked.sort}
+          onChange={(sort) => {
+            const text = listQueryString({ ...asked, sort });
+
             window.history.pushState(
               null,
               "",
-              next === "top" ? "?sort=top" : window.location.pathname,
-            )
-          }
+              text ? `?${text}` : window.location.pathname,
+            );
+          }}
         />
       </div>
 

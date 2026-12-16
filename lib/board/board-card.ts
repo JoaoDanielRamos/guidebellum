@@ -1,3 +1,6 @@
+import { VOID } from "../site/site.ts";
+import { PICTURE } from "./picture-size.ts";
+
 /** What a card says of one board. Addresses are whole, with the site's own in front. */
 export type BoardCard = {
   /** The board's name, with the site's name after it. */
@@ -47,7 +50,7 @@ export function boardCardPage(card: BoardCard): string {
   const tags = [
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
-    '<meta name="theme-color" content="#0b0d13">',
+    `<meta name="theme-color" content="${VOID}">`,
     `<title>${title}</title>`,
     `<meta name="description" content="${description}">`,
     `<link rel="canonical" href="${escaped(card.page)}">`,
@@ -57,8 +60,8 @@ export function boardCardPage(card: BoardCard): string {
     `<meta property="og:site_name" content="${escaped(card.site.siteName)}">`,
     `<meta property="og:locale" content="${escaped(card.site.locale)}">`,
     `<meta property="og:image" content="${picture}">`,
-    '<meta property="og:image:width" content="1200">',
-    '<meta property="og:image:height" content="630">',
+    `<meta property="og:image:width" content="${PICTURE.width}">`,
+    `<meta property="og:image:height" content="${PICTURE.height}">`,
     `<meta property="og:image:alt" content="${alt}">`,
     `<meta property="og:type" content="${escaped(card.site.type)}">`,
     '<meta name="twitter:card" content="summary_large_image">',
@@ -66,8 +69,8 @@ export function boardCardPage(card: BoardCard): string {
     `<meta name="twitter:description" content="${description}">`,
     `<meta name="twitter:image" content="${picture}">`,
     `<meta name="twitter:image:alt" content="${alt}">`,
-    '<meta name="twitter:image:width" content="1200">',
-    '<meta name="twitter:image:height" content="630">',
+    `<meta name="twitter:image:width" content="${PICTURE.width}">`,
+    `<meta name="twitter:image:height" content="${PICTURE.height}">`,
     '<link rel="icon" href="/favicon.ico" sizes="48x48">',
     '<link rel="icon" href="/icon.svg" type="image/svg+xml">',
   ];

@@ -5,12 +5,19 @@
  * line can take, read off the typeface.
  */
 
+import { PICTURE } from "./picture-size.ts";
+
 /**
  * The row in pixels: how wide it is, how wide the site's mark and name are
  * at the size it draws them, and the room kept clear before the units and
  * after them.
  */
-export const ROW = { wide: 1152, brand: 402, before: 24, after: 13 };
+export const ROW = {
+  wide: PICTURE.width - 48,
+  brand: 402,
+  before: 24,
+  after: 13,
+};
 
 /** The room the units have, beside a board's name that takes so many pixels. */
 export function roomBeside(named: number): number {

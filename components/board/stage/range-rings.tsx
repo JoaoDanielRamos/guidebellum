@@ -1,5 +1,5 @@
-import { LABEL } from "@/components/board/board-look";
-import { at } from "@/components/board/stage-area";
+import { SIDE_LABEL } from "@/components/board/board-look";
+import { at } from "@/components/board/stage/stage-area";
 import { RunningNumber } from "@/components/ui/running-number";
 import type { Side } from "@/lib/board/layout";
 import { AGAINST, ringsOf, type Reach } from "@/lib/board/reach";
@@ -73,7 +73,7 @@ export function RangeRings({
           className={`pointer-events-none absolute z-30 ${glide}`}
         >
           <span
-            className={`absolute -translate-1/2 border bg-void/90 px-1 py-0.5 text-sm leading-none font-semibold whitespace-nowrap ${LABEL[side]}`}
+            className={`absolute -translate-1/2 border bg-void/90 px-1 py-0.5 text-sm leading-none font-semibold whitespace-nowrap ${SIDE_LABEL[side]}`}
           >
             {AGAINST[against] && `${AGAINST[against]} `}
             <RunningNumber value={`${range} m`} />

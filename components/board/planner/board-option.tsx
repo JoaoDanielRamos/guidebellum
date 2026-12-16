@@ -1,25 +1,20 @@
 import { useId } from "react";
 import { Artwork } from "@/components/ui/artwork";
+import { ICON_GROUND, type IconKind } from "@/components/ui/icon-ground";
 import { CheckIcon, GameIcon } from "@/components/ui/icons";
 import { Tooltip } from "@/components/ui/tooltip";
 import type { Side } from "@/lib/board/layout";
 
-const ART = {
-  /** A tech icon on the game's steel square. */
-  tech: { tile: "bg-steel p-1", image: "object-contain" },
-  /** An item, drawn with a ground of its own. */
-  item: { tile: "bg-row p-0.5", image: "object-contain" },
-  /** A drawing on a clear background. */
-  glyph: {
-    tile: "bg-linear-to-b from-signal to-signal-deep p-1",
-    image: "object-contain",
-  },
-  /** A picture that fills its square. */
-  picture: { tile: "bg-row-dim", image: "object-cover" },
+/** The room around each kind of icon. */
+const ROOM: Record<IconKind, string> = {
+  tech: "p-1",
+  item: "p-0.5",
+  glyph: "p-1",
+  picture: "",
 };
 
 /** What is picked is lit and ticked in its side's colour. */
-const PICKED: Record<Side, { lit: string; tick: string }> = {
+export const PICKED: Record<Side, { lit: string; tick: string }> = {
   yours: {
     lit: "border-edge-bright shadow-[0_0_0.5rem_rgb(136_176_236/0.7)]",
     tick: "bg-edge-bright text-void",
@@ -30,9 +25,28 @@ const PICKED: Record<Side, { lit: string; tick: string }> = {
   },
 };
 
+type TickProps = {
+  side: Side;
+  /** Set on a picture that is larger than an option's square. */
+  large?: boolean;
+};
+
+/** The mark in the corner of what is picked. */
+export function Tick({ side, large = false }: TickProps) {
+  return (
+    <span
+      className={`absolute right-0 bottom-0 grid place-items-center ${
+        large ? "size-4" : "size-3.5"
+      } ${PICKED[side].tick}`}
+    >
+      <CheckIcon className={large ? "size-3" : "size-2.5"} />
+    </span>
+  );
+}
+
 type OptionSquareProps = {
   icon: string;
-  art: keyof typeof ART;
+  art: IconKind;
   /** Whose it is, which colours it once it is picked. */
   side: Side;
   picked: boolean;
@@ -61,18 +75,17 @@ export function OptionSquare({
   asIs = false,
   className = "size-9",
 }: OptionSquareProps) {
-  const { tile, image } = ART[art];
-  const { lit, tick } = PICKED[side];
+  const { ground, image } = ICON_GROUND[art];
 
   return (
     <span
       className={`relative block shrink-0 border transition-[border-color,box-shadow] ${
         picked
-          ? lit
+          ? PICKED[side].lit
           : unavailable
             ? "border-transparent"
             : "border-transparent group-hover/option:border-edge"
-      } ${tile} ${className}`}
+      } ${ground} ${ROOM[art]} ${className}`}
     >
       <Artwork
         src={icon}
@@ -95,13 +108,7 @@ export function OptionSquare({
           <GameIcon src="/ui/range.png" className="size-3" />
         </span>
       )}
-      {picked && (
-        <span
-          className={`absolute right-0 bottom-0 grid size-3.5 place-items-center ${tick}`}
-        >
-          <CheckIcon className="size-2.5" />
-        </span>
-      )}
+      {picked && <Tick side={side} />}
     </span>
   );
 }
@@ -110,7 +117,7 @@ type BoardOptionProps = {
   name: string;
   description: string;
   icon: string;
-  art: keyof typeof ART;
+  art: IconKind;
   /** Whose it is, which colours it once it is picked. */
   side: Side;
   pressed: boolean;

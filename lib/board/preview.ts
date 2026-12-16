@@ -22,9 +22,6 @@ export function pictureAddress(code: string): string {
  */
 export const THUMB_LOOK = "4";
 
-/** How large the small picture is, whatever the board. */
-export const THUMB = { width: 864, height: 744 };
-
 /** Where the small picture of the board with this code is. */
 export function thumbAddress(code: string): string {
   return `/board-thumb/${THUMB_LOOK}/${code}`;

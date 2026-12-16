@@ -3,7 +3,12 @@ import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { AuthPanel } from "@/components/accounts/auth-panel";
 import { buttonStyles } from "@/components/ui/button";
-import { maskEmail, safeNext, withNext } from "@/lib/accounts/rules";
+import {
+  CONFIRM_LINK,
+  maskEmail,
+  safeNext,
+  withNext,
+} from "@/lib/accounts/rules";
 import { currentUser } from "@/lib/server/session";
 import { SendAgain } from "./send-again";
 
@@ -41,8 +46,8 @@ async function Body({
       <>
         <Heading>That Link No Longer Works</Heading>
         <p className="mt-6 text-xl text-text">
-          A confirmation link works for 24 hours, and only the newest one
-          counts.
+          A confirmation link works for {CONFIRM_LINK.words}, and only the
+          newest one counts.
         </p>
         {user ? (
           <div className="mt-6">
@@ -103,7 +108,7 @@ async function Body({
       </p>
       <p className="mt-3 text-lg text-text-dim">
         Until then you can sign in and look around, but not publish strategies
-        or vote. The link works for 24 hours.
+        or vote. The link works for {CONFIRM_LINK.words}.
       </p>
       <div className="mt-6 flex items-start justify-between gap-4">
         {user ? (

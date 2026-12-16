@@ -1,30 +1,17 @@
 import { Artwork } from "@/components/ui/artwork";
-import {
-  CheckIcon,
-  CostIcon,
-  MinusIcon,
-  PlusIcon,
-} from "@/components/ui/icons";
+import { ICON_GROUND } from "@/components/ui/icon-ground";
+import { CheckIcon, CostIcon } from "@/components/ui/icons";
 import { RunningNumber } from "@/components/ui/running-number";
-import { StepButton } from "@/components/ui/step-button";
+import { TimesTaken } from "@/components/ui/times-taken";
 
-const ART = {
-  /** A tech icon on the game's steel square. */
-  tech: { tile: "bg-steel p-2", image: "object-contain" },
-  /** A drawing on a clear background. */
-  glyph: {
-    tile: "bg-linear-to-b from-signal to-signal-deep p-2",
-    image: "object-contain",
-  },
-  /** A picture that fills its square. */
-  picture: { tile: "bg-row-dim", image: "object-cover" },
-};
+/** The room around each kind of icon the lab has. */
+const ROOM = { tech: "p-2", glyph: "p-2", picture: "" };
 
 type LabOptionProps = {
   name: string;
   description: string;
   icon: string;
-  art: keyof typeof ART;
+  art: keyof typeof ROOM;
   /** In supply. Zero is free. Left out for what is not bought with supply. */
   cost?: number;
   selected: boolean;
@@ -55,7 +42,7 @@ export function LabOption({
   copies,
   onCopies,
 }: LabOptionProps) {
-  const { tile, image } = ART[art];
+  const { ground, image } = ICON_GROUND[art];
 
   return (
     // The counter sits beside the text where the option is wide enough for
@@ -75,7 +62,7 @@ export function LabOption({
           onClick={unavailable ? undefined : onToggle}
           className="flex min-w-0 flex-1 items-stretch text-left aria-disabled:cursor-not-allowed"
         >
-          <span className={`relative w-14 shrink-0 ${tile}`}>
+          <span className={`relative w-14 shrink-0 ${ground} ${ROOM[art]}`}>
             <Artwork
               src={icon}
               alt=""
@@ -118,27 +105,12 @@ export function LabOption({
             <span className="mr-auto pl-1 text-base text-text-dim @sm:hidden">
               Times taken
             </span>
-            <StepButton
-              label={`One ${name} fewer`}
-              disabled={copies === 0}
-              onClick={() => onCopies?.(copies - 1)}
-            >
-              <MinusIcon className="size-4" />
-            </StepButton>
-            <output
-              aria-live="polite"
-              className="w-6 text-center text-xl text-white tabular-nums"
-            >
-              <span className="sr-only">{name} taken </span>
-              {copies}
-              <span className="sr-only"> times</span>
-            </output>
-            <StepButton
-              label={`One ${name} more`}
-              onClick={() => onCopies?.(copies + 1)}
-            >
-              <PlusIcon className="size-4" />
-            </StepButton>
+            <TimesTaken
+              name={name}
+              times={copies}
+              onChange={(times) => onCopies?.(times)}
+              className="w-6"
+            />
           </div>
         )}
       </div>

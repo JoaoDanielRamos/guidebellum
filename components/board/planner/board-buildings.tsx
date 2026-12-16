@@ -1,5 +1,5 @@
 import { SIDE_HEADING } from "@/components/board/board-look";
-import { BoardOption } from "@/components/board/board-option";
+import { BoardOption } from "@/components/board/planner/board-option";
 import { SwapIcon } from "@/components/ui/icons";
 import { StepButton } from "@/components/ui/step-button";
 import { SIDES, type Built, type Side } from "@/lib/board/layout";

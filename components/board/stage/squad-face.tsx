@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { LARGEST_SQUARE } from "@/components/board/stage/stage-area";
 import type { Side, Squad } from "@/lib/board/layout";
 import type { BoardUnit } from "@/lib/board/types";
 
@@ -27,8 +28,7 @@ export function SquadFace({ unit, asIs }: { unit: StageUnit; asIs?: boolean }) {
     width: 174,
     height: 174,
     unoptimized: asIs,
-    // A square is 1.125rem at its largest.
-    sizes: `${side * 1.125}rem`,
+    sizes: `${side * LARGEST_SQUARE}rem`,
     quality: 90,
     draggable: false,
   };

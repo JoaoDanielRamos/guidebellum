@@ -1,14 +1,21 @@
 import { useRef, useState } from "react";
 import { SIDE_HEADING } from "@/components/board/board-look";
-import { BoardOption, OptionSquare } from "@/components/board/board-option";
-import { BoardPicker, Opener, Price } from "@/components/board/board-picker";
-import { MinusIcon, PlusIcon } from "@/components/ui/icons";
+import {
+  BoardOption,
+  OptionSquare,
+} from "@/components/board/planner/board-option";
+import {
+  BoardPicker,
+  Opener,
+  Price,
+} from "@/components/board/planner/board-picker";
 import { RunningNumber } from "@/components/ui/running-number";
-import { StepButton } from "@/components/ui/step-button";
-import { firstOf, timesOf, isTowerUpgrade } from "@/lib/board/army-purchases";
+import { TimesTaken } from "@/components/ui/times-taken";
+import { isTowerUpgrade, timesOf } from "@/lib/board/army-purchases";
 import { SIDES, type Army, type Side } from "@/lib/board/layout";
 import { changesReach } from "@/lib/board/reach";
 import type { ArmyPurchase } from "@/lib/board/types";
+import { canStand, CENTER_NAMES, firstOf } from "@/lib/game/centers";
 import { artOf } from "@/lib/game/icon-art";
 
 /** What is said of each army, and the colour of its counts. */
@@ -32,16 +39,11 @@ const SHELVES: { label: string; holds: (purchase: ArmyPurchase) => boolean }[] =
       label: "Reinforcement Cards",
       holds: (purchase) => !isTowerUpgrade(purchase),
     },
-    {
-      label: "Research Center",
-      holds: (purchase) =>
-        isTowerUpgrade(purchase) && purchase.center === "research",
-    },
-    {
-      label: "Command Center",
-      holds: (purchase) =>
-        isTowerUpgrade(purchase) && purchase.center === "command",
-    },
+    ...(["research", "command"] as const).map((center) => ({
+      label: CENTER_NAMES[center],
+      holds: (purchase: ArmyPurchase) =>
+        isTowerUpgrade(purchase) && purchase.center === center,
+    })),
   ];
 
 /** The metres a purchase adds to the range of every unit it reaches. */
@@ -108,31 +110,17 @@ function PurchaseRow({
       </button>
       {counted && (
         <span className="flex shrink-0 items-center gap-1">
-          <StepButton
-            label={`One ${purchase.name} fewer`}
-            onClick={() => {
-              onChange(times - 1);
+          <TimesTaken
+            name={purchase.name}
+            times={times}
+            most={most}
+            onChange={(next) => {
+              onChange(next);
               // The counter goes with the last one, so focus goes to the row.
-              if (times === 1) row.current?.focus();
+              if (next === 0) row.current?.focus();
             }}
-          >
-            <MinusIcon className="size-4" />
-          </StepButton>
-          <output
-            aria-live="polite"
-            className="w-5 text-center text-xl text-white tabular-nums"
-          >
-            <span className="sr-only">{purchase.name} taken </span>
-            {times}
-            <span className="sr-only"> times</span>
-          </output>
-          <StepButton
-            label={`One ${purchase.name} more`}
-            disabled={times === most}
-            onClick={() => onChange(times + 1)}
-          >
-            <PlusIcon className="size-4" />
-          </StepButton>
+            className="w-5"
+          />
         </span>
       )}
     </li>
@@ -244,7 +232,8 @@ function ArmySide({ side, purchases, taken, onChange }: ArmySideProps) {
                   const times = taken[purchase.id] ?? 0;
                   const first = firstOf(purchase.id);
                   const waits =
-                    first !== undefined && times === 0 && !(taken[first] > 0);
+                    times === 0 &&
+                    !canStand(purchase.id, (id) => taken[id] > 0);
 
                   return (
                     <PurchaseRow

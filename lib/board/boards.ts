@@ -14,7 +14,12 @@ import type {
   Building,
 } from "@/lib/board/types";
 import { getUnitItems } from "@/lib/game/items";
-import { lineups, specialists, type Specialist } from "@/lib/game/openings";
+import {
+  lineupName,
+  lineups,
+  specialists,
+  type Specialist,
+} from "@/lib/game/openings";
 import {
   getArmyReinforcements,
   getUnitReinforcements,
@@ -25,6 +30,11 @@ import { getTowerUpgrades, towerUpgrades } from "@/lib/game/tower-upgrades";
 import { levels, units, type Level } from "@/lib/game/units";
 
 export const boards = boardsData.boards as Board[];
+
+/** How many squares across the widest board is. */
+export const WIDEST = Math.max(
+  ...boards.flatMap(({ seats }) => seats.map(({ columns }) => columns)),
+);
 
 /** The wall, then the cannons. */
 export const buildings = boardsData.buildings as Building[];
@@ -105,7 +115,7 @@ export const yourPlanLineups: YourPlanLineup[] = lineups.map(
       id,
       hp,
       squads: listed,
-      name: listed.map(({ unit, count }) => `${count} ${unit}`).join(", "),
+      name: lineupName(listed),
     };
   },
 );

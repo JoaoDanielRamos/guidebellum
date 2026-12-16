@@ -4,10 +4,9 @@ import { after, beforeEach, describe, it } from "node:test";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 
-import { VOTE_LIMIT } from "../strategies/rules.ts";
 import * as schema from "./db/schema.ts";
 import { testDb } from "./db/test-db.ts";
-import { withinLimit } from "./limits.ts";
+import { LIMITS, withinLimit } from "./limits.ts";
 
 const test = testDb();
 
@@ -73,7 +72,7 @@ describe(
     it("lets a page of votes through", async () => {
       for (let index = 0; index < 24; index++) {
         assert.equal(
-          await withinLimit(db, "site|vote|ann", VOTE_LIMIT, NOW + index),
+          await withinLimit(db, "site|vote|ann", LIMITS.vote, NOW + index),
           true,
         );
       }

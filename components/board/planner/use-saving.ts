@@ -1,8 +1,10 @@
 import { useState } from "react";
-import type { Opened } from "@/components/board/editing-strip";
+import type { Opened } from "@/components/board/planner/editing-strip";
 import type { SaveMode } from "@/components/strategies/save-dialog";
 import { useSignedInHint } from "@/lib/accounts/signed-in-hint";
-import { boardAddress } from "@/lib/board/code";
+import type { YourPlanSpecialist } from "@/lib/board/boards";
+import { sideOf } from "@/lib/board/placement";
+import { saveBoardLink } from "@/lib/board/planner-links";
 import { track } from "@/lib/site/analytics";
 import type { TitleAndDescription } from "@/lib/strategies/rules";
 import type { BoardLayout } from "./use-board-layout";
@@ -13,6 +15,8 @@ import type { BoardLayout } from "./use-board-layout";
  */
 export function useSaving(
   { layout, code }: BoardLayout,
+  /** Every specialist Your Plan can name. */
+  specialists: YourPlanSpecialist[],
   /** The game update a new strategy is saved under. */
   gameUpdate: string,
 ) {
@@ -89,6 +93,7 @@ export function useSaving(
         now && {
           kind: "changes",
           id: mine.id,
+          code,
           title: now.title,
           description: now.description,
           changed: {
@@ -99,11 +104,25 @@ export function useSaving(
         }
       );
     }
+
+    const made = {
+      code,
+      yourPlan: layout.yourPlan,
+      specialists,
+      hasEnemy: layout.squads.some(
+        (squad) => sideOf(layout.at, squad) === "enemy",
+      ),
+    };
     if (opened && !opened.isAuthor) {
-      return { kind: "copy", basedOnId: opened.id };
+      return { kind: "copy", basedOnId: opened.id, ...made };
     }
 
-    return { kind: "new", title: now?.title, description: now?.description };
+    return {
+      kind: "new",
+      title: now?.title,
+      description: now?.description,
+      ...made,
+    };
   }
 
   return {
@@ -120,7 +139,7 @@ export function useSaving(
     /** Whether the ask to sign in is open in its place. */
     asksToSignIn: saving !== undefined && !signedIn,
     /** Where signing in leads back to: this board, asking to be saved. */
-    wayBack: `${boardAddress(code)}?save=1${opened ? `&strategy=${opened.id}` : ""}`,
+    wayBack: saveBoardLink(code, opened?.id),
     // A strategy stays in the update it was first saved in.
     gameUpdate: saving === "changes" && mine ? mine.gameUpdate : gameUpdate,
     close: () => setSaving(undefined),

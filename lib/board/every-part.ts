@@ -1,7 +1,7 @@
 import type { Board } from "@/lib/board/types";
 import boardsData from "../../data/boards.json" with { type: "json" };
 import {
-  isStarting,
+  isAsStarted,
   SIDES,
   type Layout,
   type Side,
@@ -90,7 +90,7 @@ export function partsIn(layout: Layout): Record<LayoutPart, string[]> {
     built: SIDES.flatMap((side) => {
       const { ids, reversed } = layout.built[side];
 
-      return isStarting(ids) && !reversed
+      return isAsStarted(layout.built[side])
         ? []
         : `${side}.${[...ids].sort().join("+")}${reversed ? ".reversed" : ""}`;
     }),

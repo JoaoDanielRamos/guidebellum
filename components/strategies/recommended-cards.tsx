@@ -1,86 +1,25 @@
 import type { ReactNode } from "react";
+import { PickSquare, type PickArt } from "@/components/strategies/pick-square";
 import { Artwork } from "@/components/ui/artwork";
 import { Frame } from "@/components/ui/frame";
 import { CostIcon } from "@/components/ui/icons";
 import { LABEL } from "@/components/ui/labels";
 import { Tooltip } from "@/components/ui/tooltip";
 import { catalog } from "@/lib/board/boards";
+import { CENTER_NAMES } from "@/lib/game/centers";
 import { artOf } from "@/lib/game/icon-art";
 import { items } from "@/lib/game/items";
 import { reinforcements } from "@/lib/game/reinforcements";
 import { towerUpgrades } from "@/lib/game/tower-upgrades";
 import type { StrategyParts } from "@/lib/strategies/parts";
 
-/** How a small picture sits in its square: the ground under it, and how it fills it. */
-const ART = {
-  /** A tech icon on the game's steel square. */
-  tech: { tile: "bg-steel p-0.5", image: "size-full object-contain" },
-  /** An item, drawn with a ground of its own. */
-  item: { tile: "bg-row p-0.5", image: "size-full object-contain" },
-  /** A drawing on a clear background. */
-  glyph: {
-    tile: "bg-linear-to-b from-signal to-signal-deep p-1",
-    image: "size-full object-contain",
-  },
-  /** A picture that fills its square. */
-  picture: { tile: "bg-row-dim", image: "size-full object-cover" },
-  /** A Battlefield Power's drawing, on the light the game puts behind it. */
-  power: {
-    tile: "grid place-items-center bg-[radial-gradient(circle,#2f5b9a,#0e1a33_75%)]",
-    image: "size-4/5 object-contain",
-  },
-};
-
-export type PickArt = keyof typeof ART;
-
-type PickSquareProps = {
-  icon: string;
-  art: PickArt;
-  /** Its name, for whoever cannot see the picture. Left out where the name stands beside it. */
-  label?: string;
-  /** Set where many stand in a line, each named only as it is pointed at. */
-  small?: boolean;
-  /** The colour of its border, where it is not the usual one. */
-  className?: string;
-};
-
-/** Something a strategy takes, as a small square: a tech, an item, a card, a building. */
-export function PickSquare({
-  icon,
-  art,
-  label,
-  small = false,
-  className = small ? "border-edge/70" : "border-edge",
-}: PickSquareProps) {
-  const { tile, image } = ART[art];
-
-  return (
-    <span
-      title={label}
-      className={`block shrink-0 border ${tile} ${
-        small ? "size-7 p-0.5" : "size-11"
-      } ${className}`}
-    >
-      <Artwork
-        src={icon}
-        alt={label ?? ""}
-        width={128}
-        height={128}
-        unoptimized
-        boxed
-        className={image}
-      />
-    </span>
-  );
-}
-
 /** The kinds of card, as the tag under a card's name says them. */
 const KINDS = {
   power: { name: "Battlefield Power", tone: "text-sky" },
   support: { name: "Support", tone: "text-sky" },
   army: { name: "Army Upgrade", tone: "text-credit-soft" },
-  research: { name: "Research Center", tone: "text-credit-soft" },
-  command: { name: "Command Center", tone: "text-credit-soft" },
+  research: { name: CENTER_NAMES.research, tone: "text-credit-soft" },
+  command: { name: CENTER_NAMES.command, tone: "text-credit-soft" },
   unit: { name: "Unit Card", tone: "text-ice" },
   equipment: { name: "Equipment", tone: "text-ice" },
 };

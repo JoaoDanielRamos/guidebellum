@@ -94,3 +94,11 @@ export function isStarting(ids: string[]): boolean {
     ids.length === STARTING.length && STARTING.every((id) => ids.includes(id))
   );
 }
+
+/**
+ * Whether a player's buildings are as a board starts them, the way they stand
+ * too.
+ */
+export function isAsStarted({ ids, reversed }: Built): boolean {
+  return isStarting(ids) && !reversed;
+}

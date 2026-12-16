@@ -58,7 +58,7 @@ function Form({ current, onCancel }: FormProps) {
 
       <UsernameField username={username} changing />
 
-      <FormProblem problem={problem} keepsPlace />
+      <FormProblem problem={problem} always />
 
       <div className="flex justify-end gap-2">
         <Button kind="secondary" onClick={onCancel}>

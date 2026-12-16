@@ -1,9 +1,14 @@
-import Image from "next/image";
 import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
-import { BoardOption, OptionSquare } from "@/components/board/board-option";
-import { BoardPicker, Opener, Price } from "@/components/board/board-picker";
-import { MinusIcon, PlusIcon } from "@/components/ui/icons";
-import { StepButton } from "@/components/ui/step-button";
+import {
+  BoardOption,
+  OptionSquare,
+} from "@/components/board/planner/board-option";
+import {
+  BoardPicker,
+  Opener,
+  Price,
+} from "@/components/board/planner/board-picker";
+import { LevelSteps } from "@/components/ui/level-steps";
 import { Tooltip } from "@/components/ui/tooltip";
 import type { Kit, Side } from "@/lib/board/layout";
 import { changesReach } from "@/lib/board/reach";
@@ -145,31 +150,7 @@ export function BoardLoadout({
       className="pointer-events-auto relative mt-1.5 flex max-w-full flex-wrap gap-x-5 gap-y-2 border border-edge bg-void px-3 pt-2 pb-2.5 shadow-[0_0_0_1px_rgb(0_0_0/0.5),0_0.25rem_0.5rem_rgb(0_0_0/0.45),0_0.75rem_2.5rem_0.25rem_rgb(0_0_0/0.8)]"
     >
       <Group label="Level">
-        <StepButton
-          label="Lower level"
-          disabled={level === 1}
-          onClick={() => onLevel(level - 1)}
-        >
-          <MinusIcon className="size-4" />
-        </StepButton>
-        <Image
-          src={`/ui/level-${level}.png`}
-          alt=""
-          width={44}
-          height={44}
-          unoptimized
-          className="size-9"
-        />
-        <output aria-live="polite" className="sr-only">
-          Level {level}
-        </output>
-        <StepButton
-          label="Raise level"
-          disabled={level === highest}
-          onClick={() => onLevel(level + 1)}
-        >
-          <PlusIcon className="size-4" />
-        </StepButton>
+        <LevelSteps level={level} highest={highest} onChange={onLevel} />
       </Group>
 
       {/* The longest row. On a narrow screen it goes last, on a line of its

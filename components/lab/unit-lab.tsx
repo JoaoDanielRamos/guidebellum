@@ -10,9 +10,9 @@ import { CostIcon, GameIcon } from "@/components/ui/icons";
 import { LevelStepper } from "@/components/ui/level-stepper";
 import { RunningNumber } from "@/components/ui/running-number";
 import { SectionTab } from "@/components/ui/section-tab";
+import { canStand, CENTER_NAMES } from "@/lib/game/centers";
 import { artOf } from "@/lib/game/icon-art";
 import type { Item } from "@/lib/game/items";
-import { toggled } from "@/lib/game/loadout";
 import {
   applyLoadout,
   getItemSlots,
@@ -25,15 +25,15 @@ import type { Reinforcement } from "@/lib/game/reinforcements";
 import type { TowerUpgrade } from "@/lib/game/tower-upgrades";
 import type { Level, Tech, Unit } from "@/lib/game/units";
 import { track } from "@/lib/site/analytics";
+import { toggled } from "@/lib/site/toggled";
 
 /** The two centers. How long a purchase lasts is in the game's own words. */
 const CENTERS = [
   {
     id: "research",
-    label: "Research Center",
     lasts: "Permanent once purchased. A second level adds to the first.",
   },
-  { id: "command", label: "Command Center", lasts: "Valid for 1 round." },
+  { id: "command", lasts: "Valid for 1 round." },
 ] as const;
 
 /**
@@ -166,14 +166,10 @@ export function UnitLab({
       !picks.towerUpgrades.includes(upgrade.id),
     );
     update((current) => ({
-      towerUpgrades: current.towerUpgrades.includes(upgrade.id)
-        ? // A second level goes when its first one does.
-          withIds(towerUpgrades, current.towerUpgrades)
-            .filter(
-              ({ id, after }) => id !== upgrade.id && after !== upgrade.id,
-            )
-            .map(({ id }) => id)
-        : [...current.towerUpgrades, upgrade.id],
+      // A second level goes when its first one does.
+      towerUpgrades: toggled(current.towerUpgrades, upgrade.id).filter(
+        (id, _, bought) => canStand(id, (first) => bought.includes(first)),
+      ),
     }));
   }
 
@@ -350,20 +346,18 @@ export function UnitLab({
             as it changes {unit.name}.
           </p>
           <div className="mt-4 grid gap-x-1.5 gap-y-6 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-            {CENTERS.map(({ id, label, lasts }) => (
+            {CENTERS.map(({ id, lasts }) => (
               <div key={id}>
-                <h3 className="text-xl text-ice">{label}</h3>
+                <h3 className="text-xl text-ice">{CENTER_NAMES[id]}</h3>
                 <p className="text-base text-text-dim">{lasts}</p>
                 <ul className="mt-2 grid gap-1.5">
                   {towerUpgrades
                     .filter((upgrade) => upgrade.center === id)
                     .map((upgrade) => {
                       const selected = loadout.towerUpgrades.includes(upgrade);
-                      const ready =
-                        !upgrade.after ||
-                        loadout.towerUpgrades.some(
-                          (other) => other.id === upgrade.after,
-                        );
+                      const ready = canStand(upgrade.id, (id) =>
+                        picks.towerUpgrades.includes(id),
+                      );
 
                       return (
                         <li key={upgrade.id}>

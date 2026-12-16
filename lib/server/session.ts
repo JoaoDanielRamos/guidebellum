@@ -1,12 +1,10 @@
 import "server-only";
 
-import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
 
 import type { Service } from "../accounts/rules.ts";
 import { auth } from "./auth.ts";
-import { db } from "./db/index.ts";
-import { accounts } from "./db/schema.ts";
+import { waysHeld, waysIn } from "./ways-in.ts";
 
 /** The signed-in player, as the site's own code sees them. */
 export type SessionUser = {
@@ -44,13 +42,6 @@ export async function currentUser(): Promise<SessionUser | null> {
   if (!found) return null;
 
   const { user, session } = found;
-  const held = await db
-    .select({ providerId: accounts.providerId })
-    .from(accounts)
-    .where(eq(accounts.userId, user.id));
-  const has = (provider: string) =>
-    held.some(({ providerId }) => providerId === provider);
-
   return {
     id: user.id,
     username: user.username ?? null,
@@ -58,11 +49,7 @@ export async function currentUser(): Promise<SessionUser | null> {
     email: user.email,
     emailVerified: user.emailVerified,
     verified: user.verifiedAt != null,
-    ways: {
-      password: has("credential"),
-      discord: has("discord"),
-      google: has("google"),
-    },
+    ways: waysHeld(await waysIn(user.id)),
     usernameChangedAt: user.usernameChangedAt ?? null,
     joinedAt: user.createdAt,
     sessionCreatedAt: session.createdAt,

@@ -15,7 +15,7 @@ import {
   type CodeTables,
 } from "../board/code.ts";
 import { isId } from "../site/ids.ts";
-import { cleanLine, cleanText, lengthOf } from "../site/text.ts";
+import { cleanLine, cleanText, lengthOf, upTo } from "../site/text.ts";
 
 export const TITLE = { min: 3, max: 80 };
 
@@ -29,18 +29,6 @@ export const PAGE_SIZE = 24;
 
 /** The most strategies a player's own votes are asked about at once. */
 export const MY_VOTES_MAX = 2 * PAGE_SIZE;
-
-/** How many times one player may do something within a stretch of time. */
-export type Limit = { windowMs: number; max: number };
-
-/** Votes in a minute: more than a page of strategies, less than a script. */
-export const VOTE_LIMIT: Limit = { windowMs: 60_000, max: 30 };
-
-/** Changes to a player's own strategies in a minute, deleting included. */
-export const EDIT_LIMIT: Limit = { windowMs: 60_000, max: 30 };
-
-/** Said to a player who is over either. */
-export const TOO_FAST = "That's a lot at once. Wait a minute, then try again.";
 
 /** A vote as it is cast: up, down, or taken back. */
 export type Vote = 1 | -1 | 0;
@@ -64,8 +52,6 @@ type CheckedTitleAndDescription =
 export function checkTitleAndDescription(
   input: TitleAndDescription,
 ): CheckedTitleAndDescription {
-  const tooLong = `Up to ${DESCRIPTION_MAX.toLocaleString("en-US")} characters.`;
-
   const title = typeof input?.title === "string" ? cleanLine(input.title) : "";
   const size = lengthOf(title);
   if (size < TITLE.min || size > TITLE.max) {
@@ -79,11 +65,11 @@ export function checkTitleAndDescription(
   // Nothing sent for a description is the same as an empty one.
   const sent: unknown = input?.description ?? "";
   if (typeof sent !== "string") {
-    return { ok: false, field: "description", message: tooLong };
+    return { ok: false, field: "description", message: upTo(DESCRIPTION_MAX) };
   }
   const description = cleanText(sent);
   if (lengthOf(description) > DESCRIPTION_MAX) {
-    return { ok: false, field: "description", message: tooLong };
+    return { ok: false, field: "description", message: upTo(DESCRIPTION_MAX) };
   }
 
   return { ok: true, title, description: description || null };
@@ -212,7 +198,10 @@ export function readIds(text: string | null): string[] | undefined {
  * `data.ts` holds them to the boards there are.
  */
 export const LIST_BOARDS = ["all", "1v1", "2v2", "2v2-compact"] as const;
-const SORTS = ["new", "top"] as const;
+
+/** The orders the list can come in. */
+export const SORTS = ["new", "top"] as const;
+
 const UPDATES = ["current", "all"] as const;
 
 /**

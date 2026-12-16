@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { firstOf, withoutOrphans } from "./army-purchases.ts";
+import { firstOf } from "../game/centers.ts";
+import { withoutOrphans } from "./army-purchases.ts";
 
 test("a II names the I it is bought after", () => {
   assert.equal(firstOf("attack-enhancement-ii"), "attack-enhancement");

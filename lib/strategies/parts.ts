@@ -1,14 +1,14 @@
 import type { BoardUnit } from "@/lib/board/types";
 import type { LayoutPart } from "../board/every-part.ts";
 import {
-  isStarting,
+  isAsStarted,
   type Built,
-  type Layout,
-  type OpenLayout,
   type Side,
   type Squad,
 } from "../board/layout.ts";
 import { sideOf } from "../board/placement.ts";
+import { isEnemyUntouched, type Seated } from "../board/untouched.ts";
+import type { Center } from "../game/centers.ts";
 
 /** One unit of an army: its squads counted, and what all of them share. */
 export type UnitLine = {
@@ -66,13 +66,10 @@ export type StrategyParts = {
 export type PartsData = {
   units: Map<string, BoardUnit>;
   /** The tower upgrades, in the game's order. */
-  towerUpgrades: { id: string; center: "research" | "command" }[];
+  towerUpgrades: { id: string; center: Center }[];
   /** The category of each reinforcement, by its id. */
   categories: Map<string, string>;
 };
-
-/** A layout with the seat it is seen from, which says whose each squad is. */
-type Seated = Layout & Pick<OpenLayout, "at">;
 
 /** What squads cost together. A level and an item are not counted. */
 export function supplyOf(squads: Squad[], units: PartsData["units"]): number {
@@ -128,28 +125,13 @@ function linesOf(layout: Seated, side: Side, data: PartsData) {
     );
 }
 
-/**
- * Whether the author left the enemy's side alone: no squad on it, nothing
- * bought for its army, and its buildings as the board starts them.
- */
-export function isEnemyUntouched(layout: Seated): boolean {
-  const { ids, reversed } = layout.built.enemy;
-
-  return (
-    squadsOf(layout, "enemy").length === 0 &&
-    bought(layout.armies.enemy.purchases).length === 0 &&
-    isStarting(ids) &&
-    !reversed
-  );
-}
-
 /** What a strategy's page shows of a layout. */
 export function partsOf(layout: Seated, data: PartsData): StrategyParts {
   const yours = linesOf(layout, "yours", data);
   const theirs = linesOf(layout, "enemy", data);
   const mine = bought(layout.armies.yours.purchases);
   const towerUpgrades = new Set(data.towerUpgrades.map(({ id }) => id));
-  const from = (center: "research" | "command") =>
+  const from = (center: Center) =>
     data.towerUpgrades
       .filter((one) => one.center === center)
       .flatMap(({ id }) => (mine.some(([taken]) => taken === id) ? id : []));
@@ -219,7 +201,7 @@ export function rowPartsOf(parts: StrategyParts): RowParts {
 export function missingParts(parts: StrategyParts): LayoutPart[] {
   const { yours, enemy, recommended } = parts;
   const lines = [...yours.units, ...(enemy?.units ?? [])];
-  const changed = ({ ids, reversed }: Built) => !isStarting(ids) || reversed;
+  const changed = (built: Built) => !isAsStarted(built);
 
   // One for every part, so a new part cannot be left out of the count.
   const has: Record<LayoutPart, boolean> = {

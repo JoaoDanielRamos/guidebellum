@@ -1,5 +1,6 @@
 import { SquadPicture } from "@/components/openings/squad-picture";
 import { Artwork } from "@/components/ui/artwork";
+import { ICON_GROUND } from "@/components/ui/icon-ground";
 import { Tooltip } from "@/components/ui/tooltip";
 import type { Gift } from "@/lib/game/openings";
 
@@ -57,7 +58,7 @@ function GiftRow({ gift }: { gift: Gift }) {
 
   return (
     <div className="flex items-center gap-3">
-      <span className="size-16 shrink-0 bg-linear-to-b from-signal to-signal-deep p-2">
+      <span className={`size-16 shrink-0 p-2 ${ICON_GROUND.glyph.ground}`}>
         <Artwork
           src={gift.icon}
           alt=""

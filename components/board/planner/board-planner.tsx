@@ -1,18 +1,20 @@
 "use client";
 
 import { useMemo, useRef } from "react";
-import { BoardArmies } from "@/components/board/board-armies";
-import { BoardBuildings } from "@/components/board/board-buildings";
-import { BoardLoadout } from "@/components/board/board-loadout";
-import { BoardPill, type PillSubject } from "@/components/board/board-pill";
-import { BoardRoster } from "@/components/board/board-roster";
-import { BoardStage } from "@/components/board/board-stage";
-import { EditingStrip } from "@/components/board/editing-strip";
 import {
   AddressKeeper,
   SaveOnReturn,
   StartFresh,
 } from "@/components/board/planner/address";
+import { BoardArmies } from "@/components/board/planner/board-armies";
+import { BoardBuildings } from "@/components/board/planner/board-buildings";
+import { BoardLoadout } from "@/components/board/planner/board-loadout";
+import {
+  BoardPill,
+  type PillSubject,
+} from "@/components/board/planner/board-pill";
+import { BoardRoster } from "@/components/board/planner/board-roster";
+import { EditingStrip } from "@/components/board/planner/editing-strip";
 import { Help } from "@/components/board/planner/help";
 import { StatusLine } from "@/components/board/planner/status-line";
 import { Toolbar, type Tally } from "@/components/board/planner/toolbar";
@@ -21,7 +23,8 @@ import { useHand } from "@/components/board/planner/use-hand";
 import { useLoadout } from "@/components/board/planner/use-loadout";
 import { useSaving } from "@/components/board/planner/use-saving";
 import { useShortcuts } from "@/components/board/planner/use-shortcuts";
-import { YourPlanPanel } from "@/components/board/your-plan";
+import { YourPlanPanel } from "@/components/board/planner/your-plan";
+import { BoardStage } from "@/components/board/stage/board-stage";
 import { SaveDialog, SignInToSave } from "@/components/strategies/save-dialog";
 import { Frame } from "@/components/ui/frame";
 import type { BoardData } from "@/lib/board/boards";
@@ -61,7 +64,7 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
   const board = useBoardLayout(catalog, tables);
   const hand = useHand(board, catalog.units);
   const loadout = useLoadout(board, hand, catalog);
-  const saving = useSaving(board, gameUpdate);
+  const saving = useSaving(board, data.specialists, gameUpdate);
   const { layout, code } = board;
   const { armed, armedUnit, picked, groupKeys, held } = hand;
 
@@ -291,17 +294,13 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
       </div>
 
       <SaveDialog
-        code={code}
-        yourPlan={layout.yourPlan}
         mode={saving.mode}
         board={{
           id: layout.board,
           name: layout.on.name,
           squads: layout.squads.length,
-          enemySquads: tally.enemy.squads,
           gameUpdate: saving.gameUpdate,
         }}
-        specialists={data.specialists}
         onClose={saving.close}
       />
       <SignInToSave

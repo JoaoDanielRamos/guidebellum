@@ -2,22 +2,22 @@
 
 import { useState, type CSSProperties } from "react";
 import { SIDE_LOOK } from "@/components/board/board-look";
-import { NameTag, type SquadNote } from "@/components/board/name-tag";
-import { RangeRings } from "@/components/board/range-rings";
+import { NameTag, type SquadNote } from "@/components/board/stage/name-tag";
+import { RangeRings } from "@/components/board/stage/range-rings";
 import {
   LevelBadge,
   nameOf,
   SquadFace,
   type StageUnit,
-} from "@/components/board/squad-face";
-import { at } from "@/components/board/stage-area";
-import { StageBuildings } from "@/components/board/stage-buildings";
-import { StageGround } from "@/components/board/stage-ground";
+} from "@/components/board/stage/squad-face";
+import { at, LARGEST_SQUARE } from "@/components/board/stage/stage-area";
+import { StageBuildings } from "@/components/board/stage/stage-buildings";
+import { StageGround } from "@/components/board/stage/stage-ground";
 import {
   useStagePointer,
   type Ghost,
   type PointerEdits,
-} from "@/components/board/use-stage-pointer";
+} from "@/components/board/stage/use-stage-pointer";
 import type { Side, Squad } from "@/lib/board/layout";
 import {
   contains,
@@ -186,10 +186,11 @@ export function BoardStage(props: BoardStageProps) {
         {
           "--columns": seat.columns,
           "--rows": seat.rows,
+          "--largest": `${LARGEST_SQUARE}rem`,
         } as CSSProperties
       }
       // Looked at, the two halves stand apart, with the page between them.
-      className={`relative ${editing ? "bg-void " : ""}h-[calc(var(--cell)*var(--rows))] w-[calc(var(--cell)*var(--columns))] overflow-hidden select-none [--cell:max(0.625rem,round(down,min(calc(100cqw/var(--columns)),1.125rem),1px))] ${
+      className={`relative ${editing ? "bg-void " : ""}h-[calc(var(--cell)*var(--rows))] w-[calc(var(--cell)*var(--columns))] overflow-hidden select-none [--cell:max(0.625rem,round(down,min(calc(100cqw/var(--columns)),var(--largest)),1px))] ${
         ghosts.length > 0 && !allFree
           ? "cursor-not-allowed"
           : armed

@@ -10,8 +10,8 @@ import {
   type Layout,
   type Squad,
 } from "../board/layout.ts";
+import { isEnemyUntouched } from "../board/untouched.ts";
 import {
-  isEnemyUntouched,
   missingParts,
   partsOf,
   supplyOf,

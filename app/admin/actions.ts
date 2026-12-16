@@ -1,6 +1,6 @@
 "use server";
 
-import { refresh, updateTag } from "next/cache";
+import { refresh } from "next/cache";
 import { db } from "@/lib/server/db";
 import { reply, sendEmail } from "@/lib/server/email";
 import { failed } from "@/lib/server/log";
@@ -19,12 +19,13 @@ import {
   findPlayer,
   removeUser,
   setBadge,
+  staleAfter,
   strategiesOf,
 } from "@/lib/server/users";
 import { MESSAGE_MAX } from "@/lib/site/contact-rules";
 import { FAILED, type Refused } from "@/lib/site/refused";
-import { cleanText, lengthOf } from "@/lib/site/text";
-import { strategyTag } from "@/lib/strategies/cache-tags";
+import { cleanText, lengthOf, upTo } from "@/lib/site/text";
+import { refreshStrategyPages } from "@/lib/strategies/cache-tags";
 import { isStrategyId } from "@/lib/strategies/rules";
 
 /**
@@ -48,7 +49,7 @@ async function done(
   target: string,
   strategyIds: Iterable<string> = [],
 ) {
-  for (const id of new Set(strategyIds)) updateTag(strategyTag(id));
+  refreshStrategyPages(strategyIds);
 
   try {
     await logAdmin(action, target);
@@ -167,12 +168,7 @@ export async function deleteUserAsOwner(
   }
   if (!removed) return NO_PLAYER;
 
-  // Every kept page that showed the account, a vote or a strategy of its.
-  await done("delete_user", removed.username, [
-    ...removed.strategyIds,
-    ...removed.repairedIds,
-    ...removed.copyIds,
-  ]);
+  await done("delete_user", removed.username, staleAfter(removed));
 }
 
 /**
@@ -192,7 +188,7 @@ export async function replyToMessage(
   const answer = cleanText(body);
   if (!answer) return { error: "Write your reply first." };
   if (lengthOf(answer) > MESSAGE_MAX) {
-    return { error: "Up to 2,000 characters." };
+    return { error: upTo(MESSAGE_MAX) };
   }
 
   try {
