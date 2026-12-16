@@ -2,18 +2,18 @@
 
 import Link from "next/link";
 import { useState, type SubmitEvent } from "react";
-import { Button } from "@/components/button";
-import { ProviderButtons } from "@/components/provider-button";
-import { TextField } from "@/components/text-field";
+import { ProviderButtons } from "@/components/accounts/provider-button";
+import { Button } from "@/components/ui/button";
+import { TextField } from "@/components/ui/text-field";
+import { authClient, FAILED, TOO_MANY } from "@/lib/accounts/auth-client";
 import {
   safeNext,
   serviceProblem,
   withNext,
   type Service,
-} from "@/lib/account-rules";
-import { track } from "@/lib/analytics";
-import { authClient, FAILED, TOO_MANY } from "@/lib/auth-client";
-import { useQuery } from "@/lib/use-query";
+} from "@/lib/accounts/rules";
+import { track } from "@/lib/site/analytics";
+import { useQuery } from "@/lib/site/use-query";
 
 type SignInFormProps = {
   /** The services this deployment can sign a player in through. */

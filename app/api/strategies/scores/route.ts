@@ -3,7 +3,7 @@ import { db } from "@/lib/server/db";
 import { KEPT, NOT_KEPT } from "@/lib/server/kept";
 import { failed } from "@/lib/server/log";
 import { scoresOf } from "@/lib/server/strategies";
-import { readIds } from "@/lib/strategy-rules";
+import { readIds } from "@/lib/strategies/rules";
 
 /**
  * The scores of the strategies a page shows, by id: `?ids=` with commas

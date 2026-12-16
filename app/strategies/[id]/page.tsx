@@ -3,27 +3,30 @@ import { cacheLife, cacheTag } from "next/cache";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Artwork } from "@/components/artwork";
-import { BoardStage, type SquadNote } from "@/components/board-stage";
-import { Frame } from "@/components/frame";
-import { HpChange } from "@/components/hp-change";
-import { RecommendedCards } from "@/components/recommended-cards";
-import { SpecialistCards } from "@/components/specialist-card";
-import { MyVotes } from "@/components/my-votes";
-import { StrategyActions, StrategyVote } from "@/components/strategy-actions";
-import { StrategyArmies } from "@/components/strategy-armies";
-import { TimeAgo } from "@/components/time-ago";
-import { VerifiedBadge } from "@/components/verified-badge";
-import { pictureAddress } from "@/lib/board-preview";
-import { buildings, catalog, planLineups } from "@/lib/boards";
-import { strategyTag } from "@/lib/cache-tags";
-import { items } from "@/lib/items";
-import { sideOf, squadKey, standing } from "@/lib/placement";
+import { VerifiedBadge } from "@/components/accounts/verified-badge";
+import { BoardStage, type SquadNote } from "@/components/board/board-stage";
+import { HpChange } from "@/components/openings/hp-change";
+import { SpecialistCards } from "@/components/openings/specialist-card";
+import { MyVotes } from "@/components/strategies/my-votes";
+import { RecommendedCards } from "@/components/strategies/recommended-cards";
+import {
+  StrategyActions,
+  StrategyVote,
+} from "@/components/strategies/strategy-actions";
+import { StrategyArmies } from "@/components/strategies/strategy-armies";
+import { Artwork } from "@/components/ui/artwork";
+import { Frame } from "@/components/ui/frame";
+import { TimeAgo } from "@/components/ui/time-ago";
+import { buildings, catalog, planLineups } from "@/lib/board/boards";
+import { sideOf, squadKey, standing } from "@/lib/board/placement";
+import { pictureAddress } from "@/lib/board/preview";
+import { items } from "@/lib/game/items";
 import { db } from "@/lib/server/db";
 import { getStrategyPage, type Author } from "@/lib/server/strategies";
-import { SHARED } from "@/lib/site";
-import { strategyPartsOf } from "@/lib/strategy-data";
-import { isStrategyId } from "@/lib/strategy-rules";
+import { SHARED } from "@/lib/site/site";
+import { strategyTag } from "@/lib/strategies/cache-tags";
+import { strategyPartsOf } from "@/lib/strategies/data";
+import { isStrategyId } from "@/lib/strategies/rules";
 
 type Props = PageProps<"/strategies/[id]">;
 

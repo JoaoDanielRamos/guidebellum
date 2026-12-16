@@ -1,0 +1,64 @@
+import codes from "@/data/board-codes.json";
+import { boards, buildings, catalog } from "@/lib/board/boards";
+import { unpackLayout, type CodeTables } from "@/lib/board/code";
+import { EVERY_PART, lostParts, PARTS } from "@/lib/board/every-part";
+import { faultIn, outgrown } from "@/lib/board/guard";
+import { readLayout, timesOf, writeLayout } from "@/lib/board/placement";
+import { centerUpgrades } from "@/lib/game/centers";
+import { items } from "@/lib/game/items";
+import { lineups, specialists } from "@/lib/game/openings";
+import { units } from "@/lib/game/units";
+import { upgrades } from "@/lib/game/upgrades";
+
+/** The names a board's code stands for, by their place. See `CodeTables`. */
+export const tables: CodeTables = codes;
+
+// A link to a board is only numbers, and these lists say what each one means.
+// The build stops when the game has something they do not name, or when they
+// no longer mean what they meant for the links already shared, or when the
+// game has grown past what a code can say.
+const boardUnits = [...catalog.units.values()];
+const fault =
+  faultIn(tables, {
+    boards: boards.map(({ id, seats }) => ({
+      id,
+      seats: seats.map((seat) => seat.id),
+    })),
+    units: units.map(({ slug }) => slug),
+    items: items.map(({ id }) => id),
+    techs: units.flatMap(({ techs }) => techs.map(({ id }) => id)),
+    upgrades: [...upgrades, ...centerUpgrades].map(({ id }) => id),
+    buildings: buildings.map(({ id }) => id),
+    specialists: specialists.map(({ id }) => id),
+    lineups: lineups.map(({ id }) => id),
+  }) ??
+  outgrown({
+    level: catalog.highest,
+    squares: Math.max(
+      ...boards.flatMap(({ seats }) =>
+        seats.flatMap(({ columns, rows }) => [columns, rows]),
+      ),
+    ),
+    techs: Math.max(...boardUnits.map(({ techs }) => techs.length)),
+    cards: Math.max(...boardUnits.map(({ cards }) => cards.length)),
+    times: Math.max(...catalog.upgrades.map(timesOf)),
+    units: boardUnits.length,
+    upgrades: catalog.upgrades.length,
+    specialists: specialists.length,
+    lineups: lineups.length,
+  });
+if (fault) throw new Error(fault);
+
+// One board holds one of everything a board can hold. Opened the way the
+// planner opens a link, from its code to its text and from the text to what
+// the game has, it has to come out with all of it: a part the planner drops
+// is a part a shared board would lose.
+const every = unpackLayout(EVERY_PART, tables);
+const opened = every && readLayout(writeLayout(every), catalog);
+const lost =
+  every && opened
+    ? lostParts(every, { ...opened, board: opened.on.id, seat: opened.at.id })
+    : PARTS;
+if (lost.length > 0) {
+  throw new Error(`The every-part board lost: ${lost.join(", ")}`);
+}

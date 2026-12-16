@@ -16,8 +16,8 @@ import {
   type ExtraConfigColumn,
 } from "drizzle-orm/pg-core";
 
-import { MAX_CODE } from "../../board-code.ts";
-import { TOPICS } from "../../contact-rules.ts";
+import { MAX_CODE } from "../../board/code.ts";
+import { TOPICS } from "../../site/contact-rules.ts";
 
 const moment = (name: string) => timestamp(name, { withTimezone: true });
 const made = () => moment("created_at").defaultNow().notNull();

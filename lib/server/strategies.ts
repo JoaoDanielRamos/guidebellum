@@ -2,8 +2,8 @@ import "server-only";
 
 import { sql, type SQL } from "drizzle-orm";
 
-import { USERNAME } from "../account-rules.ts";
-import type { CodeTables } from "../board-code.ts";
+import { USERNAME } from "../accounts/rules.ts";
+import type { CodeTables } from "../board/code.ts";
 import {
   DAILY_CAP,
   PAGE_SIZE,
@@ -14,7 +14,7 @@ import {
   newId,
   readBoard,
   type ListQuery,
-} from "../strategy-rules.ts";
+} from "../strategies/rules.ts";
 import type { Database } from "./db/index.ts";
 
 /** A player as a page shows them beside a strategy. */

@@ -1,20 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { AdminMessages } from "@/components/admin-messages";
-import { AdminPlayers } from "@/components/admin-players";
-import { AdminStrategies } from "@/components/admin-strategies";
-import { AdminVerified } from "@/components/admin-verified";
-import { frameStyles } from "@/components/frame";
-import { isFresh, isOwner } from "@/lib/owner-rule";
-import { boardNames } from "@/lib/row-art";
+import { AdminMessages } from "@/app/admin/admin-messages";
+import { AdminPlayers } from "@/app/admin/admin-players";
+import { AdminStrategies } from "@/app/admin/admin-strategies";
+import { AdminVerified } from "@/app/admin/admin-verified";
+import { frameStyles } from "@/components/ui/frame";
+import { isFresh, isOwner } from "@/lib/accounts/owner-rule";
 import { db } from "@/lib/server/db";
 import { listMessages } from "@/lib/server/messages";
 import { requireOwner } from "@/lib/server/owner";
 import { currentUser } from "@/lib/server/session";
 import { findStrategy } from "@/lib/server/strategies";
 import { findPlayer, verifiedPlayers } from "@/lib/server/users";
-import { strategyIdIn } from "@/lib/strategy-rules";
+import { boardNames } from "@/lib/strategies/row-art";
+import { strategyIdIn } from "@/lib/strategies/rules";
 
 /**
  * The page's name in the browser's tab, for its owner alone. Anyone else

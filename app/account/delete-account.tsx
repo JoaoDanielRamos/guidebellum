@@ -1,12 +1,12 @@
 "use client";
 
 import { useState, type SubmitEvent } from "react";
-import { Button } from "@/components/button";
-import { Dialog } from "@/components/dialog";
-import { TextField } from "@/components/text-field";
-import { track } from "@/lib/analytics";
-import { FAILED } from "@/lib/auth-client";
-import { deleteAccount } from "./actions";
+import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
+import { TextField } from "@/components/ui/text-field";
+import { deleteAccount } from "@/lib/accounts/actions";
+import { FAILED } from "@/lib/accounts/auth-client";
+import { track } from "@/lib/site/analytics";
 
 type DeleteAccountProps = {
   /** The username as its owner typed it: the word that confirms. */

@@ -6,7 +6,7 @@ import {
   THUMB,
   THUMB_LOOK,
   thumbAddress,
-} from "@/lib/board-preview";
+} from "@/lib/board/preview";
 
 /**
  * The small picture of a board, which a strategy has in a list: the board

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { OpeningBuilder } from "@/components/opening-builder";
-import { items } from "@/lib/items";
+import { OpeningBuilder } from "@/components/openings/opening-builder";
+import { items } from "@/lib/game/items";
 import {
   baseHp,
   lineups,
@@ -9,9 +9,9 @@ import {
   type Grant,
   type OpeningLineup,
   type SquadUnit,
-} from "@/lib/openings";
-import { STATS } from "@/lib/stats";
-import { getUnit, type Unit } from "@/lib/units";
+} from "@/lib/game/openings";
+import { STATS } from "@/lib/game/stats";
+import { getUnit, type Unit } from "@/lib/game/units";
 
 export const metadata: Metadata = {
   title: "Mechabellum Specialists and Starting Lineups",

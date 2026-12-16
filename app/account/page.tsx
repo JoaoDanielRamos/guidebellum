@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
-import { Frame } from "@/components/frame";
-import { ServiceLogo } from "@/components/service-logo";
-import { VerifiedBadge } from "@/components/verified-badge";
+import { ServiceLogo } from "@/components/accounts/service-logo";
+import { VerifiedBadge } from "@/components/accounts/verified-badge";
+import { Frame } from "@/components/ui/frame";
 import {
   isService,
   SERVICE_NAMES,
@@ -14,7 +14,7 @@ import {
   usernameHeld,
   usernameHeldUntil,
   withNext,
-} from "@/lib/account-rules";
+} from "@/lib/accounts/rules";
 import { db } from "@/lib/server/db";
 import { servicesSetUp } from "@/lib/server/env";
 import { currentUser } from "@/lib/server/session";

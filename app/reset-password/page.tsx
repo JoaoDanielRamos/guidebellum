@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AuthPanel } from "@/components/auth-panel";
+import { AuthPanel } from "@/components/accounts/auth-panel";
 import { ResetPasswordForm } from "./reset-password-form";
 
 export const metadata: Metadata = {

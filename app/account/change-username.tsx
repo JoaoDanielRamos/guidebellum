@@ -1,18 +1,18 @@
 "use client";
 
 import { useEffect, useState, type SubmitEvent } from "react";
-import { Button } from "@/components/button";
-import { Dialog } from "@/components/dialog";
-import { TextField } from "@/components/text-field";
+import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
+import { TextField } from "@/components/ui/text-field";
+import { changeUsername } from "@/lib/accounts/actions";
+import { authClient, FAILED } from "@/lib/accounts/auth-client";
 import {
   USERNAME,
   USERNAME_HOLD_DAYS,
   USERNAME_SAME,
   USERNAME_TAKEN,
   usernameProblem,
-} from "@/lib/account-rules";
-import { authClient, FAILED } from "@/lib/auth-client";
-import { changeUsername } from "./actions";
+} from "@/lib/accounts/rules";
 
 /** How long typing has to rest before a name is asked about. */
 const REST = 400;

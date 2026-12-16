@@ -1,17 +1,17 @@
 "use client";
 
 import { useState, type SubmitEvent } from "react";
-import { Button } from "@/components/button";
-import { Dialog } from "@/components/dialog";
-import { TextField } from "@/components/text-field";
+import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
+import { TextField } from "@/components/ui/text-field";
+import { authClient, FAILED, TOO_MANY } from "@/lib/accounts/auth-client";
 import {
   LEAKED_CODE,
   PASSWORD_LEAKED,
   PASSWORD_MIN,
   passwordProblem,
   passwordsProblem,
-} from "@/lib/account-rules";
-import { authClient, FAILED, TOO_MANY } from "@/lib/auth-client";
+} from "@/lib/accounts/rules";
 
 type FormProps = { onDone: () => void; onCancel: () => void };
 

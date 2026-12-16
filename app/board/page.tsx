@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { BoardPlanner } from "@/components/board-planner";
-import { tables } from "@/lib/board-tables";
+import { BoardPlanner } from "@/components/board/board-planner";
 import {
   armyUpgrades,
   boards,
@@ -10,9 +9,10 @@ import {
   planLineups,
   planSpecialists,
   SQUARE,
-} from "@/lib/boards";
-import { patch } from "@/lib/patch";
-import { levels } from "@/lib/units";
+} from "@/lib/board/boards";
+import { tables } from "@/lib/board/tables";
+import { patch } from "@/lib/game/patch";
+import { levels } from "@/lib/game/units";
 
 /**
  * This one page is the board at every address: `/board`, and `/board/` with

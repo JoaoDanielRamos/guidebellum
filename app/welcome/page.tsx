@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { AuthPanel } from "@/components/auth-panel";
+import { AuthPanel } from "@/components/accounts/auth-panel";
 import {
   safeNext,
   SERVICE_NAMES,
   SERVICES,
   withNext,
-} from "@/lib/account-rules";
+} from "@/lib/accounts/rules";
 import { db } from "@/lib/server/db";
 import { currentUser } from "@/lib/server/session";
 import { suggestedUsername } from "@/lib/server/users";

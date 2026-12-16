@@ -4,7 +4,7 @@ import { after, beforeEach, describe, it } from "node:test";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 
-import { VOTE_LIMIT } from "../strategy-rules.ts";
+import { VOTE_LIMIT } from "../strategies/rules.ts";
 import * as schema from "./db/schema.ts";
 import { testDb } from "./db/test-db.ts";
 import { withinLimit } from "./limits.ts";

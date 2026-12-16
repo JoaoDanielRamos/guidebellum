@@ -1,13 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed } from "next/font/google";
 import localFont from "next/font/local";
-import { SiteFooter } from "@/components/site-footer";
-import { SignedInMark } from "@/components/signed-in-mark";
-import { SiteHeader } from "@/components/site-header";
-import { StoreCall } from "@/components/store-call";
-import { TestCopyStrip } from "@/components/test-copy-strip";
-import { SHARED, SITE_URL } from "@/lib/site";
-import { isTestCopy } from "@/lib/test-copy";
+import { SignedInMark } from "@/components/accounts/signed-in-mark";
+import { SiteFooter } from "@/components/site/site-footer";
+import { SiteHeader } from "@/components/site/site-header";
+import { StoreCall } from "@/components/site/store-call";
+import { TestCopyStrip } from "@/components/site/test-copy-strip";
+import { SHARED, SITE_URL } from "@/lib/site/site";
+import { isTestCopy } from "@/lib/site/test-copy";
 import "./globals.css";
 
 const xolonium = localFont({

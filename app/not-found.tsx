@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { frameStyles } from "@/components/frame";
+import { frameStyles } from "@/components/ui/frame";
 
 export const metadata: Metadata = { title: "Page Not Found" };
 

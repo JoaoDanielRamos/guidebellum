@@ -1,9 +1,9 @@
-import { cardPage } from "@/lib/board-card";
-import { boardAddress } from "@/lib/board-code";
-import { INVITATION } from "@/lib/board-headline";
-import { pictureAddress, previewOf } from "@/lib/board-preview";
-import { writeLayout } from "@/lib/placement";
-import { SHARED, SITE_URL } from "@/lib/site";
+import { cardPage } from "@/lib/board/card";
+import { boardAddress } from "@/lib/board/code";
+import { INVITATION } from "@/lib/board/headline";
+import { writeLayout } from "@/lib/board/placement";
+import { pictureAddress, previewOf } from "@/lib/board/preview";
+import { SHARED, SITE_URL } from "@/lib/site/site";
 
 /**
  * What an app is sent when it fetches a board's link to preview it: the

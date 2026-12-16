@@ -5,7 +5,7 @@ import {
   isPasswordCompromised,
 } from "better-auth/plugins/haveibeenpwned";
 
-import { PASSWORD_LEAKED } from "../account-rules.ts";
+import { PASSWORD_LEAKED } from "../accounts/rules.ts";
 
 /** The ways of setting a password that the library lets be checked. */
 export const CHECKED_PATHS = [

@@ -1,8 +1,6 @@
 "use server";
 
 import { refresh, updateTag } from "next/cache";
-import { strategyTag } from "@/lib/cache-tags";
-import { MESSAGE_MAX } from "@/lib/contact-rules";
 import { db } from "@/lib/server/db";
 import { reply, sendEmail } from "@/lib/server/email";
 import { failed } from "@/lib/server/log";
@@ -23,7 +21,13 @@ import {
   setBadge,
   strategiesOf,
 } from "@/lib/server/users";
-import { cleanDescription, isStrategyId, lengthOf } from "@/lib/strategy-rules";
+import { MESSAGE_MAX } from "@/lib/site/contact-rules";
+import { strategyTag } from "@/lib/strategies/cache-tags";
+import {
+  cleanDescription,
+  isStrategyId,
+  lengthOf,
+} from "@/lib/strategies/rules";
 
 /**
  * What the site's owner does on the Admin page. Every action here begins by

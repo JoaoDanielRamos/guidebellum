@@ -6,7 +6,7 @@ import {
   USERNAME,
   USERNAME_HOLD_DAYS,
   usernameProblem,
-} from "../account-rules.ts";
+} from "../accounts/rules.ts";
 import type { Database } from "./db/index.ts";
 import { LIMITED, limitKey } from "./limits.ts";
 
