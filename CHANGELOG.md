@@ -6,7 +6,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
-The site is deployed whenever a change is merged, so what is merged after a release is live before it is written up here. Until the next release, it is in [the comparison with 1.5.4][unreleased].
+The site is deployed whenever a change is merged, so what is merged after a release is live before it is written up here. Until the next release, it is in [the comparison with 1.5.5][unreleased].
+
+## [1.5.5] - 2026-12-16
+
+Whose a strategy is stands out, and a verified player is known by the game's own helmet.
+
+### Changed
+
+- **Strategies.** A verified author's name stands on an orange plate with the Mechabellum helmet, in the list and on the strategy's page. Any other author's name is in the site's display lettering, without a plate. Both open the player's page, as before.
+- **Strategies.** On every card of the list, and of a player's page, the specialists and the units are on a line of their own under the name. On a wide card they stood beside it.
+- **Accounts.** The Verified badge shows the helmet in place of a check mark.
 
 ## [1.5.4] - 2026-12-16
 
@@ -141,7 +151,8 @@ The first release. The data is from version 2.1.0.3 of the game.
 - **Sounds.** The game's own two button sounds, with a switch that is remembered.
 - **Accessibility.** Every page is built to level AA of WCAG 2.2 and can be used from the keyboard.
 
-[unreleased]: https://github.com/JoaoDanielRamos/guidebellum/compare/v1.5.4...HEAD
+[unreleased]: https://github.com/JoaoDanielRamos/guidebellum/compare/v1.5.5...HEAD
+[1.5.5]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.5.5
 [1.5.4]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.5.4
 [1.5.3]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.5.3
 [1.5.2]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.5.2
