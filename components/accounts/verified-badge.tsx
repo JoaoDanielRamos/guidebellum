@@ -1,8 +1,8 @@
 import { frameStyles } from "@/components/ui/frame";
-import { CheckIcon } from "@/components/ui/icons";
+import { GameIcon } from "@/components/ui/icons";
 import { NAME } from "@/lib/site/site";
 
-const TIP = `Verified by ${NAME}`;
+export const VERIFIED_TIP = `Verified by ${NAME}`;
 
 /**
  * The mark beside the name of a player the site has verified: someone known
@@ -12,12 +12,12 @@ const TIP = `Verified by ${NAME}`;
 export function VerifiedBadge({ className = "" }: { className?: string }) {
   return (
     <span
-      title={TIP}
+      title={VERIFIED_TIP}
       className={`${frameStyles({ shape: "mark", tone: "verified" })} inline-flex h-5 shrink-0 items-center gap-1 px-1.5 font-display text-[0.6rem] tracking-[0.12em] text-credit-soft ${className}`}
     >
-      <CheckIcon className="size-2.5" />
+      <GameIcon src="/ui/helmet.png" className="size-3" />
       <span aria-hidden="true">VERIFIED</span>
-      <span className="sr-only">{TIP}</span>
+      <span className="sr-only">{VERIFIED_TIP}</span>
     </span>
   );
 }
