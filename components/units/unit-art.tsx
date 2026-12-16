@@ -52,7 +52,6 @@ export function UnitArt({
           alt={alt}
           fill
           sizes={sizes}
-          quality={90}
           loading={loading}
           preload={preload}
           className="object-cover object-top"

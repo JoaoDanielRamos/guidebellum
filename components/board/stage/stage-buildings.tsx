@@ -98,7 +98,6 @@ export function StageBuildings({
               width={174}
               height={174}
               sizes="2.25rem"
-              quality={90}
               unoptimized={readOnly}
               draggable={false}
               className="size-full object-cover"

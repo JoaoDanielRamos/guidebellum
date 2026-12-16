@@ -50,7 +50,6 @@ export function MatchupList({
                   width={174}
                   height={174}
                   sizes="5rem"
-                  quality={90}
                   className="aspect-square h-auto w-full border border-edge bg-void object-cover transition-colors group-hover:border-edge-bright"
                 />
                 <span className="text-base leading-tight text-text">
@@ -103,7 +102,6 @@ export function MatchupList({
                       width={174}
                       height={174}
                       sizes="3rem"
-                      quality={90}
                       className="size-12 shrink-0 border border-dashed border-edge bg-void object-cover transition-colors group-hover:border-edge-bright"
                     />
                     <span className="min-w-0 text-base leading-tight">

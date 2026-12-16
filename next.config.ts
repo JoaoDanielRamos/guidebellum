@@ -27,9 +27,6 @@ const nextConfig: NextConfig = {
     // resized before does not load at all.
     loader: "custom",
     loaderFile: "./lib/site/picture-loader.ts",
-    // Every copy is made at one quality. This only lets the pictures that
-    // ask for 90 go on asking.
-    qualities: [75, 90],
   },
   headers: async () => [
     {

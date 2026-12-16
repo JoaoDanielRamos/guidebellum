@@ -21,7 +21,6 @@ function UnitLinks({ current }: { current?: Unit }) {
               width={174}
               height={174}
               sizes="5rem"
-              quality={90}
               className="aspect-square h-auto w-full border border-edge bg-void object-cover transition-colors group-hover/unit:border-edge-bright group-aria-[current]/unit:border-edge-bright group-aria-[current]/unit:outline-2 group-aria-[current]/unit:outline-edge-bright"
             />
             <span className="text-base leading-tight text-text group-aria-[current]/unit:text-white">
@@ -57,7 +56,6 @@ export function LabUnitPicker({ current }: { current?: Unit }) {
           width={174}
           height={174}
           sizes="3.5rem"
-          quality={90}
           preload
           className="size-14 border border-edge object-cover"
         />

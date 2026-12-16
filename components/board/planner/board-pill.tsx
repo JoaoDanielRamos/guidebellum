@@ -77,7 +77,6 @@ export function BoardPill({ subject }: { subject?: PillSubject }) {
                 width={174}
                 height={174}
                 sizes="2.5rem"
-                quality={90}
                 className="size-9 object-cover [clip-path:polygon(0.375rem_0,100%_0,100%_100%,0_100%,0_0.375rem)]"
               />
               <span className="flex items-baseline gap-2">
