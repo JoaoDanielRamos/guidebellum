@@ -3,7 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { VerifiedBadge } from "@/components/accounts/verified-badge";
+import { PlayerName } from "@/components/accounts/player-name";
 import { BoardView } from "@/components/board/stage/board-view";
 import { MyVotes } from "@/components/strategies/my-votes";
 import { RecommendedCards } from "@/components/strategies/recommended-cards";
@@ -21,7 +21,7 @@ import { yourPlanLineups } from "@/lib/board/boards";
 import { PICTURE } from "@/lib/board/picture-size";
 import { pictureAddress } from "@/lib/board/preview";
 import { db } from "@/lib/server/db";
-import { getStrategyPage, type Author } from "@/lib/server/strategies";
+import { getStrategyPage } from "@/lib/server/strategies";
 import { SHARED } from "@/lib/site/site";
 import { strategyTag } from "@/lib/strategies/cache-tags";
 import { strategyPartsOf } from "@/lib/strategies/parts-from-code";
@@ -113,22 +113,6 @@ const HEADING = `${LABEL} text-sky`;
 const FACT = `${TAG} border-edge text-text-dim`;
 const LINK = "text-sky underline-offset-4 hover:underline";
 
-/** A player's name as a link to their page, with the badge of one who is verified. */
-function Byline({ author }: { author: Author }) {
-  return (
-    <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
-      <Link
-        href={`/players/${author.displayUsername}`}
-        prefetch={false}
-        className={LINK}
-      >
-        {author.displayUsername}
-      </Link>
-      {author.verified && <VerifiedBadge />}
-    </span>
-  );
-}
-
 async function StrategyById({ params }: Pick<Props, "params">) {
   const { id } = await params;
   const shown = await shownAt(id);
@@ -164,9 +148,9 @@ async function StrategyById({ params }: Pick<Props, "params">) {
               {strategy.title}
             </h1>
             <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-lg">
-              <Byline author={strategy.author} />
+              <PlayerName player={strategy.author} size="large" />
               <span className="text-text-dim">
-                · {edited ? "Edited" : "Published"}{" "}
+                {edited ? "Edited" : "Published"}{" "}
                 <TimeAgo at={strategy.updatedAt} />
               </span>
               <span className={FACT}>{board.name}</span>
@@ -224,7 +208,7 @@ async function StrategyById({ params }: Pick<Props, "params">) {
               >
                 {strategy.basedOn.title}
               </Link>{" "}
-              by <Byline author={strategy.basedOn.author} />
+              by <PlayerName player={strategy.basedOn.author} />
             </p>
           )}
           {parts.specialists.length > 0 && (

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { VerifiedBadge } from "@/components/accounts/verified-badge";
+import { PlayerName } from "@/components/accounts/player-name";
 import { VoteProblem, Voting } from "@/components/strategies/my-votes";
 import { UnitChips } from "@/components/strategies/unit-chips";
 import { Artwork } from "@/components/ui/artwork";
@@ -127,25 +127,14 @@ export function StrategyRow({
             </Link>
           </h2>
 
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-base">
-            {/* On a narrow card the name has a line to itself. */}
-            <p className="inline-flex w-full flex-wrap items-center gap-x-2 gap-y-1 @6xl/card:w-auto">
-              <Link
-                href={`/players/${author.displayUsername}`}
-                prefetch={false}
-                className="text-sky underline-offset-4 hover:underline"
-              >
-                {author.displayUsername}
-              </Link>
-              {author.verified && <VerifiedBadge />}
+          <div className="flex flex-col items-start gap-2 text-base">
+            <p className="flex max-w-full flex-wrap items-center gap-x-3 gap-y-1">
+              <PlayerName player={author} />
               <span className="text-text-dim">
-                · <TimeAgo at={createdAt} />
+                <TimeAgo at={createdAt} />
               </span>
             </p>
-            {/*
-             * The specialists and the units stand side by side, and go to
-             * the next line together where the name leaves them no room.
-             */}
+            {/* The specialists and the units are always under the name. */}
             {faces.length + units.length > 0 && (
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
                 {faces.length > 0 && (
