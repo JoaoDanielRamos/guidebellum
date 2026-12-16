@@ -6,7 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
-The site is deployed whenever a change is merged, so what is merged after a release is live before it is written up here. Until the next release, it is in [the comparison with 1.5.3][unreleased].
+The site is deployed whenever a change is merged, so what is merged after a release is live before it is written up here. Until the next release, it is in [the comparison with 1.5.4][unreleased].
+
+## [1.5.4] - 2026-12-16
+
+Tooltips open with a tap, so they work on a phone.
+
+### Fixed
+
+- **Tooltips.** On a phone or a tablet, a tap on an update mark, a tech or an item shows what it says, and the next tap closes it. No tooltip opened there before. In the Board Planner and the Unit Lab a tap still picks.
+- **Tooltips.** A tooltip is no longer covered by the panels after it. In a narrow window that hid most of those on a unit's page, partly or fully.
 
 ## [1.5.3] - 2026-12-15
 
@@ -132,7 +141,8 @@ The first release. The data is from version 2.1.0.3 of the game.
 - **Sounds.** The game's own two button sounds, with a switch that is remembered.
 - **Accessibility.** Every page is built to level AA of WCAG 2.2 and can be used from the keyboard.
 
-[unreleased]: https://github.com/JoaoDanielRamos/guidebellum/compare/v1.5.3...HEAD
+[unreleased]: https://github.com/JoaoDanielRamos/guidebellum/compare/v1.5.4...HEAD
+[1.5.4]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.5.4
 [1.5.3]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.5.3
 [1.5.2]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.5.2
 [1.5.1]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.5.1
