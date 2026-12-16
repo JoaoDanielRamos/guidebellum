@@ -46,7 +46,7 @@ function Face({ service, verb }: { service: Service; verb: string }) {
  * for the service and comes back signed in. Whoever is new is sent on to pick
  * a username first.
  */
-export function ServiceButton({
+function ServiceButton({
   service,
   next,
   verb = "Continue with",

@@ -6,7 +6,7 @@ import {
   NewPasswordFields,
   useNewPassword,
 } from "@/components/accounts/new-password";
-import { ServiceButtons } from "@/components/accounts/service-button";
+import { ServiceButtons } from "@/components/accounts/service-buttons";
 import {
   UsernameField,
   useUsername,

@@ -272,7 +272,7 @@ scripts/      makes the copies of the pictures that pages are sent
 | `game` | In `lib/` only: typed access to units, items, reinforcements, tower upgrades and openings, and the lab's arithmetic |
 | `units`, `lab`, `openings` | In `components/` only: the unit pages with their items and reinforcement cards, the Unit Lab, and the opening builder |
 | `site` | What every page shares: the header and footer, addresses, analytics, sounds and pictures |
-| `ui` | In `components/` only: plain controls that know nothing of the game |
+| `ui` | In `components/` only: the controls and small pieces the rest is put together from |
 | `server` | In `lib/` only: what reads and writes the database, signs players in and sends the emails. None of it reaches a browser |
 
 What a page asks the server to do is in `actions.ts`, in `lib/strategies/`, `lib/accounts/`, `app/contact/` and `app/admin/`.

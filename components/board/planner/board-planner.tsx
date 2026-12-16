@@ -208,6 +208,8 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
         onSave={saving.saveNew}
       />
 
+      {/* `BESIDE` in app/board/page.tsx and the width of the Army Upgrades
+          list in board-armies.tsx count on this column and its gap. */}
       <div className="grid grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start">
         {/* The units and, under them, what the two armies have bought and
             the buildings they have. Both stay on screen beside the board,
