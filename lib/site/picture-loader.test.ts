@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { copyAddress, type Made } from "./picture-copies.ts";
+import pictureLoader, { type Made } from "./picture-loader.ts";
 
 const copies: Made = {
   version: "1a2b",
@@ -16,38 +16,41 @@ const copies: Made = {
 
 test("a picture is sent as the smallest copy that is wide enough", () => {
   assert.equal(
-    copyAddress("/units/crawler.png", 48, copies),
+    pictureLoader({ src: "/units/crawler.png", width: 48 }, copies),
     "/_pictures/48/units/crawler.webp?v=1a2b",
   );
   assert.equal(
-    copyAddress("/units/crawler.png", 64, copies),
+    pictureLoader({ src: "/units/crawler.png", width: 64 }, copies),
     "/_pictures/96/units/crawler.webp?v=1a2b",
   );
   assert.equal(
-    copyAddress("/units/crawler.png", 256, copies),
+    pictureLoader({ src: "/units/crawler.png", width: 256 }, copies),
     "/_pictures/256/units/crawler.webp?v=1a2b",
   );
 });
 
 test("a place wider than every copy gets the picture at its own size", () => {
   assert.equal(
-    copyAddress("/units/crawler.png", 384, copies),
+    pictureLoader({ src: "/units/crawler.png", width: 384 }, copies),
     "/_pictures/full/units/crawler.webp?v=1a2b",
   );
   assert.equal(
-    copyAddress("/tech/armor.png", 3840, copies),
+    pictureLoader({ src: "/tech/armor.png", width: 3840 }, copies),
     "/_pictures/full/tech/armor.webp?v=1a2b",
   );
   assert.equal(
-    copyAddress("/ui/tick.png", 16, copies),
+    pictureLoader({ src: "/ui/tick.png", width: 16 }, copies),
     "/_pictures/full/ui/tick.webp?v=1a2b",
   );
 });
 
 test("a picture with no copies is sent from where it is", () => {
-  assert.equal(copyAddress("/site/mark.svg", 64, copies), "/site/mark.svg");
   assert.equal(
-    copyAddress("https://example.test/a.png", 64, copies),
+    pictureLoader({ src: "/site/mark.svg", width: 64 }, copies),
+    "/site/mark.svg",
+  );
+  assert.equal(
+    pictureLoader({ src: "https://example.test/a.png", width: 64 }, copies),
     "https://example.test/a.png",
   );
 });
