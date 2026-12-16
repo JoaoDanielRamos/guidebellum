@@ -4,8 +4,8 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { VerifiedBadge } from "@/components/accounts/verified-badge";
+import { NewStrategyLink } from "@/components/strategies/new-strategy-link";
 import { SortBy } from "@/components/strategies/sort-by";
-import { NewStrategy } from "@/components/strategies/strategy-list";
 import {
   Notice,
   StrategyRows,
@@ -212,7 +212,7 @@ export function PlayerStrategies({
                 You have not shared a strategy yet. Lay a board out in the Board
                 Planner and save it.
               </p>
-              <NewStrategy className="mt-5 inline-block" />
+              <NewStrategyLink className="mt-5 inline-block" />
             </Notice>
           </ForOwner>
         }
