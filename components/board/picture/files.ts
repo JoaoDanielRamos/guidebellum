@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { BODY, DISPLAY } from "@/components/board/picture/typefaces";
 
 /**
  * The typefaces of the picture, read once. The drawing takes TTF and not the
@@ -8,10 +9,10 @@ import { join } from "node:path";
 export const fonts = Promise.all(
   (
     [
-      ["Xolonium", "Xolonium-Regular.ttf", 400],
-      ["Xolonium", "Xolonium-Bold.ttf", 700],
-      ["Barlow Condensed", "BarlowCondensed-Medium.ttf", 500],
-      ["Barlow Condensed", "BarlowCondensed-SemiBold.ttf", 600],
+      [DISPLAY, "Xolonium-Regular.ttf", 400],
+      [DISPLAY, "Xolonium-Bold.ttf", 700],
+      [BODY, "BarlowCondensed-Medium.ttf", 500],
+      [BODY, "BarlowCondensed-SemiBold.ttf", 600],
     ] as const
   ).map(async ([name, file, weight]) => ({
     name,

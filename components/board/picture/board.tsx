@@ -87,9 +87,9 @@ type BoardProps = {
   cell: number;
   /** The rows to show, where it is not all of them. */
   rows?: Rows;
-  fine: boolean;
+  fine?: boolean;
   /** Whether a squad above level 1 shows its level. */
-  levels: boolean;
+  levels?: boolean;
   /** Set for the small picture. See `Small`. */
   small?: Small;
 };
@@ -102,8 +102,8 @@ export function PictureBoard({
   towers,
   cell,
   rows,
-  fine,
-  levels,
+  fine = false,
+  levels = false,
   small,
 }: BoardProps) {
   const shown = rows ?? { from: 0, count: seat.rows };

@@ -11,6 +11,7 @@ import {
 import { BODY, DISPLAY } from "@/components/board/picture/typefaces";
 import {
   barOf,
+  DISPLAY_SPACING,
   displayWidth,
   roomBeside,
   ROW,
@@ -57,7 +58,7 @@ function Label({ children, color, size }: LabelProps) {
         display: "flex",
         fontFamily: DISPLAY,
         fontSize: size,
-        letterSpacing: "0.1em",
+        letterSpacing: `${DISPLAY_SPACING}em`,
         color,
         lineHeight: 1,
       }}
@@ -132,7 +133,7 @@ export async function sharePicture(layout: OpenLayout): Promise<ReactElement> {
     // board's, less the room kept clear on each side of them.
     const title = `${on.name.toUpperCase()} BOARD`;
     const bar = barOf(
-      roomBeside(displayWidth(title, 24)),
+      roomBeside(displayWidth(title, ROW.titleSize)),
       sides.map((side) => rosters[side].length),
     );
 
@@ -156,7 +157,7 @@ export async function sharePicture(layout: OpenLayout): Promise<ReactElement> {
             height: head,
           }}
         >
-          <Brand icon={icon} size={52} />
+          <Brand icon={icon} size={ROW.brandSize} />
           <div style={{ display: "flex", alignItems: "center" }}>
             <div
               style={{
@@ -186,7 +187,7 @@ export async function sharePicture(layout: OpenLayout): Promise<ReactElement> {
               ))}
             </div>
             <div style={{ display: "flex", marginLeft: ROW.after }}>
-              <Label color="#ffffff" size={24}>
+              <Label color="#ffffff" size={ROW.titleSize}>
                 {title}
               </Label>
             </div>
@@ -287,7 +288,7 @@ export async function sharePicture(layout: OpenLayout): Promise<ReactElement> {
           </div>
         </div>
         <div style={FRAME}>
-          <PictureBoard {...board} cell={cell} fine={false} levels={false} />
+          <PictureBoard {...board} cell={cell} />
         </div>
       </div>
     );
