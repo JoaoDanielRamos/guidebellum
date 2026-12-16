@@ -4,12 +4,13 @@ import { after, beforeEach, describe, it } from "node:test";
 
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { isPasswordCompromised } from "better-auth/plugins/haveibeenpwned";
 import { username } from "better-auth/plugins/username";
 
 import { LEAKED_CODE, PASSWORD_LEAKED } from "../accounts/rules.ts";
 import * as schema from "./db/schema.ts";
 import { testDb } from "./db/test-db.ts";
-import { passwordCheck, passwordLeaked } from "./password-check.ts";
+import { passwordCheck } from "./password-check.ts";
 
 const { users } = schema;
 
@@ -129,14 +130,14 @@ describe(
     it("tells a leaked password apart where the library does not look", async () => {
       // Adding a password to an account made through a service goes past
       // the library's own check, so the site asks the list itself.
-      assert.equal(await passwordLeaked(LEAKED), true);
-      assert.equal(await passwordLeaked(unleaked()), false);
+      assert.equal(await isPasswordCompromised(LEAKED), true);
+      assert.equal(await isPasswordCompromised(unleaked()), false);
       for (const address of asked) {
         assert.match(address, /\/range\/[0-9A-F]{5}$/);
       }
 
       down = true;
-      await assert.rejects(passwordLeaked(unleaked()));
+      await assert.rejects(isPasswordCompromised(unleaked()));
     });
 
     it("checks a changed password", async () => {

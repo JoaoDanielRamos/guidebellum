@@ -8,7 +8,6 @@ import {
   USERNAME,
   isRecentSignIn,
   maskEmail,
-  mayAutoLink,
   passwordProblem,
   passwordsProblem,
   safeNext,
@@ -125,11 +124,6 @@ test("a masked email of something that is no address shows nothing of it", () =>
   assert.equal(maskEmail("no-at-sign"), "•••");
   assert.equal(maskEmail("@gmail.com"), "•••");
   assert.equal(maskEmail(""), "•••");
-});
-
-test("a sign-in service links itself only to a confirmed email", () => {
-  assert.equal(mayAutoLink({ emailVerified: false }), false);
-  assert.equal(mayAutoLink({ emailVerified: true }), true);
 });
 
 test("a page's address carries the way back only when there is one", () => {

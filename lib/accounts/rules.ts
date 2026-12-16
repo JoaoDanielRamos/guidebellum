@@ -264,17 +264,6 @@ export function maskEmail(email: string): string {
   return at < 1 ? "•••" : `${email[0]}•••${email.slice(at)}`;
 }
 
-/**
- * Whether an account may take another way in: a Discord or Google sign-in
- * linking itself to the account that already has its email, or its player
- * connecting a service. Never an unconfirmed one: whoever made that account
- * has not shown the address is theirs, and a way in they add would outlast
- * the owner of the address taking the account back with a new password.
- */
-export function mayAutoLink(existing: { emailVerified: boolean }): boolean {
-  return existing.emailVerified;
-}
-
 /** How old a sign-in may be when the ways in to its account are changed. */
 const RECENT_SIGN_IN = 24 * 60 * 60 * 1000;
 
