@@ -1,4 +1,4 @@
-import { HINT_COOKIE } from "@/lib/accounts/rules";
+import { HINT_COOKIE, HINT_SET } from "@/lib/accounts/rules";
 
 /**
  * Says on the page's root, before anything is drawn, whether the browser
@@ -11,7 +11,7 @@ export function SignedInMark() {
   return (
     <script
       dangerouslySetInnerHTML={{
-        __html: `if(document.cookie.split("; ").includes("${HINT_COOKIE}=1"))document.documentElement.dataset.signedIn=""`,
+        __html: `if(document.cookie.split("; ").includes("${HINT_COOKIE}=${HINT_SET}"))document.documentElement.dataset.signedIn=""`,
       }}
     />
   );
