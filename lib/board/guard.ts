@@ -1,9 +1,4 @@
-import {
-  packLayout,
-  ROOM,
-  unpackLayout,
-  type CodeTables,
-} from "./code.ts";
+import { packLayout, ROOM, unpackLayout, type CodeTables } from "./code.ts";
 import { writeLayout } from "./placement.ts";
 
 /**
@@ -36,7 +31,7 @@ export const KNOWN: [code: string, text: string][] = [
     "1RQAAEAAAAESMZAQklZA",
     "2v2-compact/left/stormcaller.12.50_arclight.18.37.9/anti-armor-cannon/no-buildings",
   ],
-  // The second format: a plan alone, and a plan after squads and armies.
+  // The second format: Your Plan alone, and Your Plan after squads and armies.
   [
     "2AABAcEAEEBjQ",
     "1v1/solo////giant-specialist.training-specialist_marksman-sledgehammer.fang-steel-ball_shield-airdrop.supply-enhancement",
@@ -88,30 +83,34 @@ export function faultIn(
   known = KNOWN,
   sealed = SEALED,
 ): string | undefined {
-  const lists: [list: string, names: string[], wanted: string[], room: number][] =
+  const lists: [
+    list: string,
+    names: string[],
+    wanted: string[],
+    room: number,
+  ][] = [
     [
-      [
-        "boards",
-        tables.boards.map(({ id }) => id),
-        game.boards.map(({ id }) => id),
-        ROOM.boards,
+      "boards",
+      tables.boards.map(({ id }) => id),
+      game.boards.map(({ id }) => id),
+      ROOM.boards,
+    ],
+    ...tables.boards.map(
+      ({ id, seats }): [string, string[], string[], number] => [
+        `the seats of ${id}`,
+        seats,
+        game.boards.find((board) => board.id === id)?.seats ?? [],
+        ROOM.seats,
       ],
-      ...tables.boards.map(
-        ({ id, seats }): [string, string[], string[], number] => [
-          `the seats of ${id}`,
-          seats,
-          game.boards.find((board) => board.id === id)?.seats ?? [],
-          ROOM.seats,
-        ],
-      ),
-      ["units", tables.units, game.units, ROOM.units],
-      ["items", tables.items, game.items, ROOM.items],
-      ["techs", tables.techs, game.techs, ROOM.techs],
-      ["upgrades", tables.upgrades, game.upgrades, ROOM.upgrades],
-      ["buildings", tables.buildings, game.buildings, ROOM.buildings],
-      ["specialists", tables.specialists, game.specialists, ROOM.specialists],
-      ["lineups", tables.lineups, game.lineups, ROOM.lineups],
-    ];
+    ),
+    ["units", tables.units, game.units, ROOM.units],
+    ["items", tables.items, game.items, ROOM.items],
+    ["techs", tables.techs, game.techs, ROOM.techs],
+    ["upgrades", tables.upgrades, game.upgrades, ROOM.upgrades],
+    ["buildings", tables.buildings, game.buildings, ROOM.buildings],
+    ["specialists", tables.specialists, game.specialists, ROOM.specialists],
+    ["lineups", tables.lineups, game.lineups, ROOM.lineups],
+  ];
 
   for (const [list, names, wanted, room] of lists) {
     const twice = names.find((name, at) => names.indexOf(name) !== at);
@@ -170,14 +169,14 @@ export type Sizes = {
   level: number;
   /** How many squares the largest board is across, or down. */
   squares: number;
-  /** The most techs one unit has, and the most cards. */
+  /** The most techs one unit has, and the most reinforcements. */
   techs: number;
-  cards: number;
-  /** The most times one upgrade can be taken. */
+  reinforcements: number;
+  /** The most times one army purchase can be taken. */
   times: number;
-  /** How many units can have a kit, and how many upgrades an army can take. */
+  /** How many units can have a kit, and how much an army can buy. */
   units: number;
-  upgrades: number;
+  purchases: number;
   /** How many specialists there are, and how many starting lineups. */
   specialists: number;
   lineups: number;
@@ -193,10 +192,14 @@ export function outgrown(sizes: Sizes): string | undefined {
     [sizes.level, ROOM.level, `a squad of level ${sizes.level}`],
     [sizes.squares, ROOM.squares, `a board of ${sizes.squares} squares`],
     [sizes.techs, ROOM.kit, `a unit with ${sizes.techs} techs`],
-    [sizes.cards, ROOM.kit, `a unit with ${sizes.cards} cards`],
+    [
+      sizes.reinforcements,
+      ROOM.kit,
+      `a unit with ${sizes.reinforcements} cards`,
+    ],
     [sizes.times, ROOM.times, `an upgrade taken ${sizes.times} times`],
     [sizes.units, ROOM.bought, `${sizes.units} units that can each have a kit`],
-    [sizes.upgrades, ROOM.bought, `${sizes.upgrades} upgrades for an army`],
+    [sizes.purchases, ROOM.bought, `${sizes.purchases} upgrades for an army`],
     [sizes.specialists, ROOM.specialists, `${sizes.specialists} specialists`],
     [sizes.lineups, ROOM.lineups, `${sizes.lineups} starting lineups`],
   ];

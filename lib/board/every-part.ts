@@ -9,12 +9,12 @@ import {
 } from "./placement.ts";
 
 /**
- * A board with one of everything a board can hold, as its code. It was laid
- * out once in the planner: two of the player's units, one of them at level 3
- * with an item, two techs and a card, an army card taken twice and an upgrade
- * from each center; an enemy squad with an item, a tech and a card, and an
- * army card; a cannon changed for the other; and a plan of two specialists,
- * two lineups, a power and a support card.
+ * A board with one of everything a board can hold, as its code. It was laid out
+ * once in the planner: two of the player's units, one of them at level 3 with
+ * an item, two techs and a reinforcement, an army upgrade taken twice and a
+ * tower upgrade from each center; an enemy squad with an item, a tech and a
+ * reinforcement, and an army upgrade; a cannon changed for the other; and Your
+ * Plan with two specialists, two lineups, a power and a support card.
  *
  * Whatever reads a board has to come out with all of it. A new kind of thing
  * a board can hold adds its part to `PARTS`, and one of it to a new code here.
@@ -28,16 +28,16 @@ export const PARTS = [
   "levels",
   "items",
   "yours.techs",
-  "yours.cards",
-  "yours.army",
+  "yours.reinforcements",
+  "yours.purchases",
   "enemy.techs",
-  "enemy.cards",
+  "enemy.reinforcements",
   "enemy.items",
-  "enemy.army",
+  "enemy.purchases",
   "built",
-  "plan.specialists",
-  "plan.lineups",
-  "plan.cards",
+  "yourPlan.specialists",
+  "yourPlan.lineups",
+  "yourPlan.reinforcements",
 ] as const;
 
 export type Part = (typeof PARTS)[number];
@@ -45,10 +45,10 @@ export type Part = (typeof PARTS)[number];
 const boards = boardsData.boards as Board[];
 
 /**
- * What a layout has in each part, each thing as a word of its own: a squad
- * with where it stands, a level or an item with its squad, a tech or a card
- * with its unit, an upgrade with how many times it was taken. `items` are the
- * player's own, and so are `levels` whoever the squad belongs to.
+ * What a layout has in each part, each thing as a word of its own: a squad with
+ * where it stands, a level or an item with its squad, a tech or a reinforcement
+ * with its unit, an army purchase with how many times it was taken. `items` are
+ * the player's own, and so are `levels` whoever the squad belongs to.
  */
 export function partsIn(layout: Layout): Record<Part, string[]> {
   const seat = boards
@@ -62,12 +62,12 @@ export function partsIn(layout: Layout): Record<Part, string[]> {
     layout.squads.flatMap((squad) =>
       squad.item && whose(squad) === side ? `${at(squad)}.${squad.item}` : [],
     );
-  const kits = (side: Side, part: "techs" | "cards") =>
+  const kits = (side: Side, part: "techs" | "reinforcements") =>
     Object.entries(layout.armies[side].kits).flatMap(([unit, kit]) =>
       kit[part].map((id) => `${unit}.${id}`),
     );
   const army = (side: Side) =>
-    Object.entries(layout.armies[side].upgrades).flatMap(([id, times]) =>
+    Object.entries(layout.armies[side].purchases).flatMap(([id, times]) =>
       times > 0 ? `${id}.${times}` : [],
     );
 
@@ -78,12 +78,12 @@ export function partsIn(layout: Layout): Record<Part, string[]> {
     ),
     items: items("yours"),
     "yours.techs": kits("yours", "techs"),
-    "yours.cards": kits("yours", "cards"),
-    "yours.army": army("yours"),
+    "yours.reinforcements": kits("yours", "reinforcements"),
+    "yours.purchases": army("yours"),
     "enemy.techs": kits("enemy", "techs"),
-    "enemy.cards": kits("enemy", "cards"),
+    "enemy.reinforcements": kits("enemy", "reinforcements"),
     "enemy.items": items("enemy"),
-    "enemy.army": army("enemy"),
+    "enemy.purchases": army("enemy"),
     // The buildings a board starts with are no part of a layout: only a
     // change to them is.
     built: (["yours", "enemy"] as const).flatMap((side) => {
@@ -93,9 +93,9 @@ export function partsIn(layout: Layout): Record<Part, string[]> {
         ? []
         : `${side}.${[...ids].sort().join("+")}${reversed ? ".reversed" : ""}`;
     }),
-    "plan.specialists": layout.plan.specialists,
-    "plan.lineups": layout.plan.lineups,
-    "plan.cards": layout.plan.cards,
+    "yourPlan.specialists": layout.yourPlan.specialists,
+    "yourPlan.lineups": layout.yourPlan.lineups,
+    "yourPlan.reinforcements": layout.yourPlan.reinforcements,
   };
 }
 

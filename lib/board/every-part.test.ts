@@ -49,27 +49,29 @@ const full: Layout = {
   ],
   armies: {
     yours: {
-      upgrades: { "advanced-targeting-system": 2, "attack-enhancement": 1 },
+      purchases: { "advanced-targeting-system": 2, "attack-enhancement": 1 },
       kits: {
         marksman: {
           techs: ["range-enhancement", "elite-marksman"],
-          cards: ["extended-range-marksman"],
+          reinforcements: ["extended-range-marksman"],
         },
       },
     },
     enemy: {
-      upgrades: { "advanced-offensive-tactics": 1 },
-      kits: { rhino: { techs: ["whirlwind"], cards: ["berserk-rhino"] } },
+      purchases: { "advanced-offensive-tactics": 1 },
+      kits: {
+        rhino: { techs: ["whirlwind"], reinforcements: ["berserk-rhino"] },
+      },
     },
   },
   built: {
     yours: { ids: ["defensive-wall", "anti-armor-cannon"], reversed: false },
     enemy: { ids: ["defensive-wall", "rapid-fire-cannon"], reversed: false },
   },
-  plan: {
+  yourPlan: {
     specialists: ["fortified-specialist", "training-specialist"],
     lineups: ["fang-steel-ball", "hound-mustang"],
-    cards: ["missile-strike", "supply-enhancement"],
+    reinforcements: ["missile-strike", "supply-enhancement"],
   },
 };
 
@@ -91,8 +93,8 @@ test("a layout loses nothing against itself", () => {
 test("what a layout has gained is not a loss", () => {
   const more = copy();
   more.squads.push({ unit: "crawler", column: 40, row: 50, turned: false });
-  more.armies.enemy.upgrades["enhanced-range"] = 1;
-  more.plan.cards.push("smoke-bomb");
+  more.armies.enemy.purchases["enhanced-range"] = 1;
+  more.yourPlan.reinforcements.push("smoke-bomb");
 
   assert.deepEqual(lostParts(full, more), []);
 });
@@ -103,20 +105,22 @@ const WITHOUT: Record<Part, (layout: Layout) => void> = {
   levels: ({ squads }) => delete squads[0].level,
   items: ({ squads }) => delete squads[0].item,
   "yours.techs": ({ armies }) => armies.yours.kits.marksman.techs.pop(),
-  "yours.cards": ({ armies }) => armies.yours.kits.marksman.cards.pop(),
+  "yours.reinforcements": ({ armies }) =>
+    armies.yours.kits.marksman.reinforcements.pop(),
   // One taken twice is not the same one taken once.
-  "yours.army": ({ armies }) =>
-    (armies.yours.upgrades["advanced-targeting-system"] = 1),
+  "yours.purchases": ({ armies }) =>
+    (armies.yours.purchases["advanced-targeting-system"] = 1),
   "enemy.techs": ({ armies }) => armies.enemy.kits.rhino.techs.pop(),
-  "enemy.cards": ({ armies }) => armies.enemy.kits.rhino.cards.pop(),
+  "enemy.reinforcements": ({ armies }) =>
+    armies.enemy.kits.rhino.reinforcements.pop(),
   "enemy.items": ({ squads }) => delete squads[2].item,
-  "enemy.army": ({ armies }) =>
-    delete armies.enemy.upgrades["advanced-offensive-tactics"],
+  "enemy.purchases": ({ armies }) =>
+    delete armies.enemy.purchases["advanced-offensive-tactics"],
   built: ({ built }) =>
     (built.yours.ids = ["defensive-wall", "rapid-fire-cannon"]),
-  "plan.specialists": ({ plan }) => plan.specialists.pop(),
-  "plan.lineups": ({ plan }) => plan.lineups.pop(),
-  "plan.cards": ({ plan }) => plan.cards.shift(),
+  "yourPlan.specialists": ({ yourPlan }) => yourPlan.specialists.pop(),
+  "yourPlan.lineups": ({ yourPlan }) => yourPlan.lineups.pop(),
+  "yourPlan.reinforcements": ({ yourPlan }) => yourPlan.reinforcements.shift(),
 };
 
 for (const name of PARTS) {
@@ -130,14 +134,14 @@ for (const name of PARTS) {
 
 test("every loss is named, in the order of the parts", () => {
   const less = copy();
-  WITHOUT["plan.cards"](less);
+  WITHOUT["yourPlan.reinforcements"](less);
   WITHOUT["enemy.items"](less);
   WITHOUT.levels(less);
 
   assert.deepEqual(lostParts(full, less), [
     "levels",
     "enemy.items",
-    "plan.cards",
+    "yourPlan.reinforcements",
   ]);
 });
 

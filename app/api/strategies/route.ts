@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { thumbAddress } from "@/lib/board/preview";
-import { patch } from "@/lib/game/patch";
+import { gameUpdate } from "@/lib/game/game-update";
 import { db } from "@/lib/server/db";
 import { KEPT, NOT_KEPT } from "@/lib/server/kept";
 import { failed } from "@/lib/server/log";
@@ -38,7 +38,7 @@ export async function GET(request: NextRequest) {
     }
 
     const { items, next } = await listStrategies(db, readListQuery(params), {
-      current: patch.name,
+      current: gameUpdate.name,
       author,
     });
     const answer: ListAnswer = {

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { DeleteStrategy } from "@/components/strategies/delete-strategy";
-import { useStand, Voting } from "@/components/strategies/my-votes";
+import { useOwnVote, Voting } from "@/components/strategies/my-votes";
 import {
   SaveDialog,
   type SavedBoard,
@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/popover-menu";
 import { withNext } from "@/lib/accounts/rules";
 import { boardAddress } from "@/lib/board/code";
-import type { Plan } from "@/lib/board/placement";
+import type { YourPlan } from "@/lib/board/placement";
 
 /**
  * A strategy's score with the arrows to vote on it, beside its title. The
@@ -65,15 +65,15 @@ type StrategyActionsProps = {
   title: string;
   description: string | null;
   board: SavedBoard;
-  plan: Plan;
+  yourPlan: YourPlan;
 };
 
 /**
- * What can be done with a strategy from its page: copy its link, and open
- * its board in the planner. Its author gets one Edit in that place, with a
- * menu for the board and for the words, and can delete it. Whether the
- * visitor is its author, and how they voted, comes from the `MyVotes`
- * around it, and the line under the buttons says which.
+ * What can be done with a strategy from its page: copy its link, and open its
+ * board in the planner. Its author gets one Edit in that place, with a menu for
+ * the board and for the title and description, and can delete it. Whether the
+ * visitor is its author, and how they voted, comes from the `MyVotes` around
+ * it, and the line under the buttons says which.
  */
 export function StrategyActions({
   id,
@@ -81,9 +81,16 @@ export function StrategyActions({
   title,
   description,
   board,
-  plan,
+  yourPlan,
 }: StrategyActionsProps) {
-  const { signedIn, known, waiting, own, mine, problem: noVote } = useStand(id);
+  const {
+    signedIn,
+    known,
+    waiting,
+    own,
+    mine,
+    problem: noVote,
+  } = useOwnVote(id);
   // The page is built as for a visitor who is not signed in, and stays so
   // until it is live.
   const live = useSyncExternalStore(
@@ -96,18 +103,19 @@ export function StrategyActions({
   const [copy, setCopy] = useState<"Copy Link" | "Link Copied" | "Copy Failed">(
     "Copy Link",
   );
-  const [open, setOpen] = useState<"words" | "delete">();
+  const [open, setOpen] = useState<"title-and-description" | "delete">();
 
-  // The window for the words gives the keyboard back to Edit as it closes.
-  const worded = useRef(false);
+  // The window for the title and description gives the keyboard back to Edit as
+  // it closes.
+  const wasEditing = useRef(false);
   useEffect(() => {
-    if (open === "words") {
-      worded.current = true;
+    if (open === "title-and-description") {
+      wasEditing.current = true;
       return;
     }
-    if (!worded.current) return;
+    if (!wasEditing.current) return;
 
-    worded.current = false;
+    wasEditing.current = false;
     edit.current?.focus();
   }, [open, edit]);
 
@@ -165,7 +173,7 @@ export function StrategyActions({
                   type="button"
                   onClick={() => {
                     menu.close();
-                    setOpen("words");
+                    setOpen("title-and-description");
                   }}
                   className={MENU_ITEM}
                 >
@@ -217,10 +225,10 @@ export function StrategyActions({
 
       <SaveDialog
         code={code}
-        plan={plan}
+        yourPlan={yourPlan}
         mode={
-          open === "words"
-            ? { kind: "words", id, title, description }
+          open === "title-and-description"
+            ? { kind: "title-and-description", id, title, description }
             : undefined
         }
         board={board}

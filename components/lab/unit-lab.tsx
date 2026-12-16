@@ -10,7 +10,6 @@ import { CostIcon, GameIcon } from "@/components/ui/icons";
 import { LevelStepper } from "@/components/ui/level-stepper";
 import { RunningNumber } from "@/components/ui/running-number";
 import { SectionTab } from "@/components/ui/section-tab";
-import type { CenterUpgrade } from "@/lib/game/centers";
 import type { Item } from "@/lib/game/items";
 import {
   applyLoadout,
@@ -20,8 +19,9 @@ import {
   type Loadout,
 } from "@/lib/game/loadout";
 import type { Specialist } from "@/lib/game/openings";
+import type { Reinforcement } from "@/lib/game/reinforcements";
+import type { TowerUpgrade } from "@/lib/game/tower-upgrades";
 import type { Level, Tech, Unit } from "@/lib/game/units";
-import type { Upgrade } from "@/lib/game/upgrades";
 import { track } from "@/lib/site/analytics";
 
 /** The two centers. How long a purchase lasts is in the game's own words. */
@@ -45,9 +45,9 @@ type Picks = {
   /** In the order they were bought. */
   techs: string[];
   items: string[];
-  /** A card taken twice is in the list twice. */
-  cards: string[];
-  centers: string[];
+  /** A reinforcement taken twice is in the list twice. */
+  reinforcements: string[];
+  towerUpgrades: string[];
   specialist?: string;
 };
 
@@ -55,8 +55,8 @@ const NO_PICKS: Picks = {
   level: 1,
   techs: [],
   items: [],
-  cards: [],
-  centers: [],
+  reinforcements: [],
+  towerUpgrades: [],
 };
 
 /** The list with the id taken out if it is in it, and added if it is not. */
@@ -78,10 +78,13 @@ type UnitLabProps = {
   levels: Level[];
   /** The items the unit can mount. */
   items: Item[];
-  /** The cards that change the unit: its own first, then the army upgrades. */
-  cards: Upgrade[];
-  /** The center upgrades that reach the unit. */
-  centers: CenterUpgrade[];
+  /**
+   * The reinforcements that change the unit: its own first, then the army
+   * upgrades.
+   */
+  reinforcements: Reinforcement[];
+  /** The tower upgrades that reach the unit. */
+  towerUpgrades: TowerUpgrade[];
   /** The specialists that change the unit. */
   specialists: Specialist[];
 };
@@ -94,8 +97,8 @@ export function UnitLab({
   unit,
   levels,
   items,
-  cards,
-  centers,
+  reinforcements,
+  towerUpgrades,
   specialists,
 }: UnitLabProps) {
   const [picks, setPicks] = useState(NO_PICKS);
@@ -103,30 +106,36 @@ export function UnitLab({
     level: picks.level,
     techs: withIds(unit.techs, picks.techs),
     items: withIds(items, picks.items),
-    cards: withIds(cards, picks.cards),
-    centers: withIds(centers, picks.centers),
+    reinforcements: withIds(reinforcements, picks.reinforcements),
+    towerUpgrades: withIds(towerUpgrades, picks.towerUpgrades),
     specialist: specialists.find(({ id }) => id === picks.specialist),
   };
   const build = applyLoadout(unit, loadout, levels);
-  const itemSlots = getItemSlots(unit, loadout.cards);
+  const itemSlots = getItemSlots(unit, loadout.reinforcements);
   const techsFull = loadout.techs.length >= unit.techSlots;
 
   function update(change: (current: Picks) => Partial<Picks>) {
     setPicks((current) => ({ ...current, ...change(current) }));
   }
 
-  /** How many items the unit can carry with these cards on it. */
-  function slotsWith(cardIds: string[]) {
-    return getItemSlots(unit, withIds(cards, cardIds));
+  /** How many items the unit can carry with these reinforcements on it. */
+  function slotsWith(reinforcementIds: string[]) {
+    return getItemSlots(unit, withIds(reinforcements, reinforcementIds));
   }
 
   /** For the count of what people try in the lab: what changed, on which unit. */
   function note(
-    category: "tech" | "reinforcement" | "item" | "specialist" | "tower_upgrade",
+    category:
+      "tech" | "reinforcement" | "item" | "specialist" | "tower_upgrade",
     option: string,
     on: boolean,
   ) {
-    track("lab_loadout_updated", { unit_slug: unit.slug, category, option, on });
+    track("lab_loadout_updated", {
+      unit_slug: unit.slug,
+      category,
+      option,
+      on,
+    });
   }
 
   function toggleTech(tech: Tech) {
@@ -134,29 +143,40 @@ export function UnitLab({
     update(({ techs }) => ({ techs: toggled(techs, tech.id) }));
   }
 
-  /** Puts a card on the unit that many times. Most cards can be taken once. */
-  function setCopies(card: Upgrade, copies: number) {
-    note("reinforcement", card.name, copies > 0);
+  /**
+   * Puts a reinforcement on the unit that many times. Most can be taken once.
+   */
+  function setCopies(reinforcement: Reinforcement, copies: number) {
+    note("reinforcement", reinforcement.name, copies > 0);
     update((current) => {
       const taken = [
-        ...current.cards.filter((id) => id !== card.id),
-        ...Array<string>(copies).fill(card.id),
+        ...current.reinforcements.filter((id) => id !== reinforcement.id),
+        ...Array<string>(copies).fill(reinforcement.id),
       ];
 
       // An item slot that goes takes the item in it along.
-      return { cards: taken, items: current.items.slice(0, slotsWith(taken)) };
+      return {
+        reinforcements: taken,
+        items: current.items.slice(0, slotsWith(taken)),
+      };
     });
   }
 
-  function toggleCenter(upgrade: CenterUpgrade) {
-    note("tower_upgrade", upgrade.name, !picks.centers.includes(upgrade.id));
+  function toggleTowerUpgrade(upgrade: TowerUpgrade) {
+    note(
+      "tower_upgrade",
+      upgrade.name,
+      !picks.towerUpgrades.includes(upgrade.id),
+    );
     update((current) => ({
-      centers: current.centers.includes(upgrade.id)
+      towerUpgrades: current.towerUpgrades.includes(upgrade.id)
         ? // A second level goes when its first one does.
-          withIds(centers, current.centers)
-            .filter(({ id, after }) => id !== upgrade.id && after !== upgrade.id)
+          withIds(towerUpgrades, current.towerUpgrades)
+            .filter(
+              ({ id, after }) => id !== upgrade.id && after !== upgrade.id,
+            )
             .map(({ id }) => id)
-        : [...current.centers, upgrade.id],
+        : [...current.towerUpgrades, upgrade.id],
     }));
   }
 
@@ -168,7 +188,10 @@ export function UnitLab({
       }
 
       // With every slot taken, the item replaces the last one mounted.
-      const kept = current.items.slice(0, slotsWith(current.cards) - 1);
+      const kept = current.items.slice(
+        0,
+        slotsWith(current.reinforcements) - 1,
+      );
       return { items: [...kept, item.id] };
     });
   }
@@ -235,27 +258,29 @@ export function UnitLab({
           <SectionTab>Reinforcements</SectionTab>
           <p className="mt-3 text-text-dim">
             The cards that change {unit.name}&apos;s stats or prices, and the
-            army upgrades that reach it. A card with a counter can be taken
-            more than once.
+            army upgrades that reach it. A card with a counter can be taken more
+            than once.
           </p>
           <ul className="mt-4 grid gap-1.5 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-            {cards.map((card) => {
-              const copies = loadout.cards.filter(
-                (other) => other === card,
+            {reinforcements.map((reinforcement) => {
+              const copies = loadout.reinforcements.filter(
+                (other) => other === reinforcement,
               ).length;
 
               return (
-                <li key={card.id}>
+                <li key={reinforcement.id}>
                   <LabOption
-                    name={card.name}
-                    description={card.description}
-                    icon={card.icon}
-                    art={card.glyph ? "glyph" : "picture"}
-                    cost={card.cost}
+                    name={reinforcement.name}
+                    description={reinforcement.description}
+                    icon={reinforcement.icon}
+                    art={reinforcement.glyph ? "glyph" : "picture"}
+                    cost={reinforcement.cost}
                     selected={copies > 0}
-                    onToggle={() => setCopies(card, copies > 0 ? 0 : 1)}
-                    copies={card.repeatable ? copies : undefined}
-                    onCopies={(next) => setCopies(card, next)}
+                    onToggle={() =>
+                      setCopies(reinforcement, copies > 0 ? 0 : 1)
+                    }
+                    copies={reinforcement.repeatable ? copies : undefined}
+                    onCopies={(next) => setCopies(reinforcement, next)}
                   />
                 </li>
               );
@@ -293,8 +318,8 @@ export function UnitLab({
         <section aria-label="Specialist">
           <SectionTab>Specialist</SectionTab>
           <p className="mt-3 text-text-dim">
-            A match opens with one specialist, and it costs no supply. These
-            are the ones that change {unit.name}.
+            A match opens with one specialist, and it costs no supply. These are
+            the ones that change {unit.name}.
           </p>
           <ul className="mt-4 grid gap-1.5 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
             {specialists.map((specialist) => {
@@ -333,13 +358,13 @@ export function UnitLab({
                 <h3 className="text-xl text-ice">{label}</h3>
                 <p className="text-base text-text-dim">{lasts}</p>
                 <ul className="mt-2 grid gap-1.5">
-                  {centers
+                  {towerUpgrades
                     .filter((upgrade) => upgrade.center === id)
                     .map((upgrade) => {
-                      const selected = loadout.centers.includes(upgrade);
+                      const selected = loadout.towerUpgrades.includes(upgrade);
                       const ready =
                         !upgrade.after ||
-                        loadout.centers.some(
+                        loadout.towerUpgrades.some(
                           (other) => other.id === upgrade.after,
                         );
 
@@ -353,7 +378,7 @@ export function UnitLab({
                             cost={upgrade.cost}
                             selected={selected}
                             unavailable={!ready && !selected}
-                            onToggle={() => toggleCenter(upgrade)}
+                            onToggle={() => toggleTowerUpgrade(upgrade)}
                           />
                         </li>
                       );
@@ -404,9 +429,9 @@ export function UnitLab({
             <p>
               Every number a tech, an item, a card, a specialist or a tower
               upgrade changes is read from the game&apos;s files. A level
-              multiplies HP and ATK. Bonuses to one stat are added together
-              and penalties are multiplied in, which is the rule the
-              game&apos;s wiki gives. Decimals are dropped, as the game does.
+              multiplies HP and ATK. Bonuses to one stat are added together and
+              penalties are multiplied in, which is the rule the game&apos;s
+              wiki gives. Decimals are dropped, as the game does.
             </p>
             <p>
               Every tech on a unit makes its next one cost {TECH_PRICE_STEP}{" "}
@@ -414,8 +439,8 @@ export function UnitLab({
               charges.
             </p>
             <p>
-              Only what the unit panel shows is counted. A second shot, a
-              shield or a burn is in the description and not in these numbers.
+              Only what the unit panel shows is counted. A second shot, a shield
+              or a burn is in the description and not in these numbers.
             </p>
           </div>
         </details>

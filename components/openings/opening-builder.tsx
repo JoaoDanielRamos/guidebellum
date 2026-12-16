@@ -8,7 +8,7 @@ import {
   UndealtPanel,
 } from "@/components/openings/opening-panel";
 import { LineupTile, SpecialistTile } from "@/components/openings/opening-tile";
-import { SeatPanel, TeamTotal } from "@/components/openings/team-opening";
+import { PlayerPanel, TeamTotal } from "@/components/openings/team-opening";
 import { CONTROL } from "@/components/ui/control";
 import { SectionTab } from "@/components/ui/section-tab";
 import type {
@@ -21,7 +21,7 @@ import type {
 const MODES: Mode[] = ["1v1", "2v2"];
 
 /** The players of a team, in words. A 1v1 match has the first one only. */
-const SEATS = [
+const PLAYERS = [
   { label: "You", who: "you", whose: "your", idle: "Pick for you" },
   {
     label: "Teammate",
@@ -50,7 +50,7 @@ function deal(
 ): OpeningPick[] {
   const left = { specialists: [...specialists], lineups: [...lineups] };
 
-  return SEATS.map(() => ({
+  return PLAYERS.map(() => ({
     specialist: draw(left.specialists).id,
     lineup: draw(left.lineups).id,
   }));
@@ -74,11 +74,11 @@ function useInBrowser(): boolean {
 /** The picks with one player's changed. */
 function repick(
   picks: OpeningPick[],
-  seat: number,
+  player: number,
   change: Partial<OpeningPick>,
 ): OpeningPick[] {
   return picks.map((made, index) =>
-    index === seat ? { ...made, ...change } : made,
+    index === player ? { ...made, ...change } : made,
   );
 }
 
@@ -96,7 +96,7 @@ type Opening = {
   total: number;
 };
 
-type StandingProps = {
+type OpeningsSoFarProps = {
   mode: Mode;
   /** The HP of the mode before the picks change it. */
   base: number;
@@ -105,8 +105,8 @@ type StandingProps = {
   /** The opening of each player of a team. */
   openings: Opening[];
   /** The player the tiles pick for. */
-  seat: number;
-  onSeat: (seat: number) => void;
+  player: number;
+  onPlayer: (player: number) => void;
   preview: Preview | null;
 };
 
@@ -115,19 +115,19 @@ type StandingProps = {
  * 1v1 match, a panel for each player and the team's total in a 2v2 match.
  * Under the HP is how the tile under the pointer would move it.
  */
-function Standing({
+function OpeningsSoFar({
   mode,
   base,
   specialists,
   lineups,
   openings,
-  seat,
-  onSeat,
+  player,
+  onPlayer,
   preview,
-}: StandingProps) {
+}: OpeningsSoFarProps) {
   const isTeam = mode === "2v2";
-  const { who } = SEATS[seat];
-  const current = openings[seat];
+  const { who } = PLAYERS[player];
+  const current = openings[player];
   const team = openings.reduce((sum, { total }) => sum + total, 0);
 
   // What the tile under the pointer would start the player on, unless it is the pick.
@@ -219,23 +219,23 @@ function Standing({
     <div className="mt-5 flex flex-col gap-4">
       <div className="flex flex-wrap gap-4">
         {openings.map((opening, index) => (
-          <SeatPanel
-            key={SEATS[index].label}
-            label={SEATS[index].label}
-            idle={SEATS[index].idle}
+          <PlayerPanel
+            key={PLAYERS[index].label}
+            label={PLAYERS[index].label}
+            idle={PLAYERS[index].idle}
             specialist={opening.specialist}
             lineup={opening.lineup}
             base={base}
             total={opening.total}
-            active={index === seat}
-            onSelect={() => onSeat(index)}
+            active={index === player}
+            onSelect={() => onPlayer(index)}
           />
         ))}
       </div>
       <TeamTotal
         total={team}
         shares={openings.map(({ total }, index) => ({
-          label: SEATS[index].label,
+          label: PLAYERS[index].label,
           total,
         }))}
       >
@@ -274,7 +274,7 @@ export function OpeningBuilder({
   lineups,
 }: OpeningBuilderProps) {
   const [mode, setMode] = useState<Mode>("1v1");
-  const [seat, setSeat] = useState(0);
+  const [player, setPlayer] = useState(0);
   // By id. The lists are read again from the props on every render. The
   // draw is the browser's: one made while the page is prerendered would be
   // the same opening for every visitor.
@@ -286,8 +286,8 @@ export function OpeningBuilder({
 
   const isTeam = mode === "2v2";
   const base = baseHp[mode];
-  const picking = isTeam ? seat : 0;
-  const { whose } = SEATS[picking];
+  const picking = isTeam ? player : 0;
+  const { whose } = PLAYERS[picking];
 
   // Nothing is picked on the page as it is prerendered.
   const openings = picks?.map((pick) => {
@@ -357,12 +357,12 @@ export function OpeningBuilder({
             className="flex items-center gap-2"
           >
             <span>Picking for</span>
-            {SEATS.map(({ label }, index) => (
+            {PLAYERS.map(({ label }, index) => (
               <button
                 key={label}
                 type="button"
-                aria-pressed={index === seat}
-                onClick={() => choose(() => setSeat(index))}
+                aria-pressed={index === player}
+                onClick={() => choose(() => setPlayer(index))}
                 className={TOGGLE}
               >
                 {label}
@@ -373,14 +373,14 @@ export function OpeningBuilder({
       </div>
 
       {openings ? (
-        <Standing
+        <OpeningsSoFar
           mode={mode}
           base={base}
           specialists={specialists}
           lineups={lineups}
           openings={openings}
-          seat={picking}
-          onSeat={(index) => choose(() => setSeat(index))}
+          player={picking}
+          onPlayer={(index) => choose(() => setPlayer(index))}
           preview={preview}
         />
       ) : (

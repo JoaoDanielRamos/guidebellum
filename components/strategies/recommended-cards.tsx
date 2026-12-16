@@ -4,9 +4,9 @@ import { Frame } from "@/components/ui/frame";
 import { CostIcon } from "@/components/ui/icons";
 import { Tooltip } from "@/components/ui/tooltip";
 import { catalog } from "@/lib/board/boards";
-import { centerUpgrades } from "@/lib/game/centers";
 import { items } from "@/lib/game/items";
-import { upgrades } from "@/lib/game/upgrades";
+import { reinforcements } from "@/lib/game/reinforcements";
+import { towerUpgrades } from "@/lib/game/tower-upgrades";
 import type { StrategyParts } from "@/lib/strategies/parts";
 
 /** How a small picture sits in its square: the ground under it, and how it fills it. */
@@ -96,9 +96,12 @@ type Taken = {
   times?: number;
 };
 
-/** A card of the game's, by its id, as one of a kind. Nothing for an id the game no longer has. */
-function card(id: string, kind: Taken["kind"], times = 1): Taken[] {
-  const found = upgrades.find((upgrade) => upgrade.id === id);
+/**
+ * A reinforcement, by its id, as one of a kind. Nothing for an id the game no
+ * longer has.
+ */
+function reinforcement(id: string, kind: Taken["kind"], times = 1): Taken[] {
+  const found = reinforcements.find((one) => one.id === id);
   if (!found) return [];
 
   const { name, description, icon, cost, glyph } = found;
@@ -118,8 +121,8 @@ function card(id: string, kind: Taken["kind"], times = 1): Taken[] {
   ];
 }
 
-function center(id: string): Taken[] {
-  const found = centerUpgrades.find((upgrade) => upgrade.id === id);
+function towerUpgrade(id: string): Taken[] {
+  const found = towerUpgrades.find((one) => one.id === id);
   if (!found) return [];
 
   const { name, description, icon, cost, center: kind } = found;
@@ -196,18 +199,20 @@ function Row({ head, taken }: { head: ReactNode; taken: Taken[] }) {
   );
 }
 
+type RecommendedCardsProps = { recommended: StrategyParts["recommended"] };
+
 /**
  * The cards a strategy means to take, in one panel: a row for each unit that
  * gets something, then one each for the army's upgrades, the powers and the
  * support cards. They have no order, since the game deals its cards at
  * random. Nothing at all for a strategy that names none.
  */
-export function RecommendedCards({ cards }: { cards: StrategyParts["cards"] }) {
-  const units = cards.units.flatMap(
-    ({ unit: slug, cards: own, items: carried }) => {
+export function RecommendedCards({ recommended }: RecommendedCardsProps) {
+  const units = recommended.units.flatMap(
+    ({ unit: slug, reinforcements: own, items: carried }) => {
       const unit = catalog.units.get(slug);
       const taken = [
-        ...own.flatMap((id) => card(id, "unit")),
+        ...own.flatMap((id) => reinforcement(id, "unit")),
         ...carried.flatMap(item),
       ];
 
@@ -215,14 +220,16 @@ export function RecommendedCards({ cards }: { cards: StrategyParts["cards"] }) {
     },
   );
   const army = [
-    ...Object.entries(cards.army).flatMap(([id, times]) =>
-      card(id, "army", times),
+    ...Object.entries(recommended.army).flatMap(([id, times]) =>
+      reinforcement(id, "army", times),
     ),
-    ...cards.research.flatMap(center),
-    ...cards.command.flatMap(center),
+    ...recommended.research.flatMap(towerUpgrade),
+    ...recommended.command.flatMap(towerUpgrade),
   ];
-  const powers = cards.powers.flatMap((id) => card(id, "power"));
-  const support = cards.support.flatMap((id) => card(id, "support"));
+  const powers = recommended.powers.flatMap((id) => reinforcement(id, "power"));
+  const support = recommended.support.flatMap((id) =>
+    reinforcement(id, "support"),
+  );
 
   if (units.length + army.length + powers.length + support.length === 0) {
     return null;

@@ -4,8 +4,8 @@ import { BoardPicker, Opener, Price } from "@/components/board/board-picker";
 import { MinusIcon, PlusIcon } from "@/components/ui/icons";
 import { RunningNumber } from "@/components/ui/running-number";
 import { StepButton } from "@/components/ui/step-button";
-import { firstOf } from "@/lib/board/army-picks";
-import type { ArmyUpgrade } from "@/lib/board/boards";
+import { firstOf } from "@/lib/board/army-purchases";
+import type { ArmyPurchase } from "@/lib/board/boards";
 import { timesOf, type Army, type Side } from "@/lib/board/placement";
 import { changesReach } from "@/lib/board/reach";
 
@@ -35,45 +35,57 @@ const SIDES: {
   },
 ];
 
-/** Where each upgrade is bought, in the order the list shows them. */
-const SHELVES: { label: string; holds: (upgrade: ArmyUpgrade) => boolean }[] = [
-  { label: "Reinforcement Cards", holds: (upgrade) => !("center" in upgrade) },
-  {
-    label: "Research Center",
-    holds: (upgrade) => "center" in upgrade && upgrade.center === "research",
-  },
-  {
-    label: "Command Center",
-    holds: (upgrade) => "center" in upgrade && upgrade.center === "command",
-  },
-];
+/** Where each purchase is made, in the order the list shows them. */
+const SHELVES: { label: string; holds: (purchase: ArmyPurchase) => boolean }[] =
+  [
+    {
+      label: "Reinforcement Cards",
+      holds: (purchase) => !("center" in purchase),
+    },
+    {
+      label: "Research Center",
+      holds: (purchase) =>
+        "center" in purchase && purchase.center === "research",
+    },
+    {
+      label: "Command Center",
+      holds: (purchase) =>
+        "center" in purchase && purchase.center === "command",
+    },
+  ];
 
-/** The metres an upgrade adds to the range of every unit it reaches. */
-function metresOf({ effects }: ArmyUpgrade): number {
+/** The metres a purchase adds to the range of every unit it reaches. */
+function metresOf({ effects }: ArmyPurchase): number {
   return typeof effects?.range === "number" ? effects.range : 0;
 }
 
-/** A card is drawn as its picture, a center upgrade as its sign. */
-function artOf(upgrade: ArmyUpgrade) {
-  return "glyph" in upgrade && !upgrade.glyph ? "picture" : "glyph";
+/** A card is drawn as its picture, a tower upgrade as its sign. */
+function artOf(purchase: ArmyPurchase) {
+  return "glyph" in purchase && !purchase.glyph ? "picture" : "glyph";
 }
 
-type ArmyRowProps = {
-  upgrade: ArmyUpgrade;
+type PurchaseRowProps = {
+  purchase: ArmyPurchase;
   side: Side;
   times: number;
-  /** The name of the upgrade this one waits for, while it does. */
+  /** The name of the purchase this one waits for, while it does. */
   waitsFor?: string;
   onChange: (times: number) => void;
 };
 
 /**
- * One upgrade in the list: a click buys it and a second click gives it back.
+ * One purchase in the list: a click buys it and a second click gives it back.
  * One the game offers again has a counter once it is bought.
  */
-function ArmyRow({ upgrade, side, times, waitsFor, onChange }: ArmyRowProps) {
+function PurchaseRow({
+  purchase,
+  side,
+  times,
+  waitsFor,
+  onChange,
+}: PurchaseRowProps) {
   const row = useRef<HTMLButtonElement>(null);
-  const most = timesOf(upgrade);
+  const most = timesOf(purchase);
   const counted = most > 1 && times > 0;
   const waits = waitsFor !== undefined;
 
@@ -88,31 +100,31 @@ function ArmyRow({ upgrade, side, times, waitsFor, onChange }: ArmyRowProps) {
         className="group/option flex min-w-0 flex-1 items-center gap-2.5 text-left aria-disabled:cursor-not-allowed"
       >
         <OptionSquare
-          icon={upgrade.icon}
-          art={artOf(upgrade)}
+          icon={purchase.icon}
+          art={artOf(purchase)}
           side={side}
           picked={times > 0}
           unavailable={waits}
-          reaches={changesReach(upgrade.effects)}
+          reaches={changesReach(purchase.effects)}
           asIs
         />
         <span className="min-w-0 flex-1">
           <span
             className={`block text-base leading-tight ${waits ? "text-text-dim" : "text-white"}`}
           >
-            {upgrade.name}
+            {purchase.name}
           </span>
           <span className="block text-sm leading-tight text-text-dim">
             {waits && <span className="text-sky">After {waitsFor} · </span>}
-            {upgrade.description}
+            {purchase.description}
           </span>
         </span>
-        {!counted && <Price cost={upgrade.cost} />}
+        {!counted && <Price cost={purchase.cost} />}
       </button>
       {counted && (
         <span className="flex shrink-0 items-center gap-1">
           <StepButton
-            label={`One ${upgrade.name} fewer`}
+            label={`One ${purchase.name} fewer`}
             onClick={() => {
               onChange(times - 1);
               // The counter goes with the last one, so focus goes to the row.
@@ -125,12 +137,12 @@ function ArmyRow({ upgrade, side, times, waitsFor, onChange }: ArmyRowProps) {
             aria-live="polite"
             className="w-5 text-center text-xl text-white tabular-nums"
           >
-            <span className="sr-only">{upgrade.name} taken </span>
+            <span className="sr-only">{purchase.name} taken </span>
             {times}
             <span className="sr-only"> times</span>
           </output>
           <StepButton
-            label={`One ${upgrade.name} more`}
+            label={`One ${purchase.name} more`}
             disabled={times === most}
             onClick={() => onChange(times + 1)}
           >
@@ -143,10 +155,10 @@ function ArmyRow({ upgrade, side, times, waitsFor, onChange }: ArmyRowProps) {
 }
 
 type ArmySideProps = (typeof SIDES)[number] & {
-  upgrades: ArmyUpgrade[];
-  /** How many times the army has each upgrade, by its id. */
+  purchases: ArmyPurchase[];
+  /** How many times the army has each purchase, by its id. */
   taken: Record<string, number>;
-  onChange: (upgrade: ArmyUpgrade, times: number) => void;
+  onChange: (purchase: ArmyPurchase, times: number) => void;
 };
 
 /**
@@ -161,16 +173,16 @@ function ArmySide({
   tone,
   count,
   add,
-  upgrades,
+  purchases,
   taken,
   onChange,
 }: ArmySideProps) {
   const [open, setOpen] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
 
-  const bought = upgrades.filter(({ id }) => (taken[id] ?? 0) > 0);
-  const gain = upgrades.reduce(
-    (total, upgrade) => total + metresOf(upgrade) * (taken[upgrade.id] ?? 0),
+  const bought = purchases.filter(({ id }) => (taken[id] ?? 0) > 0);
+  const gain = purchases.reduce(
+    (total, purchase) => total + metresOf(purchase) * (taken[purchase.id] ?? 0),
     0,
   );
 
@@ -188,24 +200,24 @@ function ArmySide({
         </span>
       </p>
       <div className="flex flex-wrap items-center gap-1">
-        {bought.map((upgrade) => {
-          const times = taken[upgrade.id];
+        {bought.map((purchase) => {
+          const times = taken[purchase.id];
 
           return (
-            <div key={upgrade.id} className="relative">
+            <div key={purchase.id} className="relative">
               <BoardOption
-                name={times > 1 ? `${upgrade.name} ×${times}` : upgrade.name}
-                description={upgrade.description}
-                icon={upgrade.icon}
-                art={artOf(upgrade)}
+                name={times > 1 ? `${purchase.name} ×${times}` : purchase.name}
+                description={purchase.description}
+                icon={purchase.icon}
+                art={artOf(purchase)}
                 side={side}
                 pressed
-                reaches={changesReach(upgrade.effects)}
+                reaches={changesReach(purchase.effects)}
                 asIs
                 tip="over"
                 onToggle={() => {
-                  onChange(upgrade, 0);
-                  // The square goes with the upgrade, so focus goes to the plus.
+                  onChange(purchase, 0);
+                  // The square goes with the purchase, so focus goes to the plus.
                   opener.current?.focus();
                 }}
               />
@@ -250,24 +262,24 @@ function ArmySide({
             >
               <p className="mb-1 text-sm text-text-dim">{shelf}</p>
               <ul className="flex flex-col gap-0.5">
-                {upgrades.filter(holds).map((upgrade) => {
-                  const times = taken[upgrade.id] ?? 0;
-                  const first = firstOf(upgrade.id);
+                {purchases.filter(holds).map((purchase) => {
+                  const times = taken[purchase.id] ?? 0;
+                  const first = firstOf(purchase.id);
                   const waits =
                     first !== undefined && times === 0 && !(taken[first] > 0);
 
                   return (
-                    <ArmyRow
-                      key={upgrade.id}
-                      upgrade={upgrade}
+                    <PurchaseRow
+                      key={purchase.id}
+                      purchase={purchase}
                       side={side}
                       times={times}
                       waitsFor={
                         waits
-                          ? upgrades.find(({ id }) => id === first)?.name
+                          ? purchases.find(({ id }) => id === first)?.name
                           : undefined
                       }
-                      onChange={(next) => onChange(upgrade, next)}
+                      onChange={(next) => onChange(purchase, next)}
                     />
                   );
                 })}
@@ -282,19 +294,19 @@ function ArmySide({
 
 type BoardArmiesProps = {
   /** What can be bought for a whole army. */
-  upgrades: ArmyUpgrade[];
+  purchases: ArmyPurchase[];
   armies: Record<Side, Army>;
-  /** Sets how many times an army has an upgrade. */
-  onChange: (side: Side, upgrade: ArmyUpgrade, times: number) => void;
+  /** Sets how many times an army has a purchase. */
+  onChange: (side: Side, purchase: ArmyPurchase, times: number) => void;
 };
 
 /**
  * What each player has bought between rounds that reaches a whole army: the
- * reinforcement cards and the upgrades of the two centers. Each side shows
+ * reinforcement cards and the tower upgrades. Each side shows
  * what it has, with a plus that opens the rest. The line of metres counts
  * only what adds range.
  */
-export function BoardArmies({ upgrades, armies, onChange }: BoardArmiesProps) {
+export function BoardArmies({ purchases, armies, onChange }: BoardArmiesProps) {
   return (
     <section aria-label="Army Upgrades" className="flex flex-col gap-2.5">
       <h2 className="font-display text-sm text-ice uppercase">Army Upgrades</h2>
@@ -303,9 +315,9 @@ export function BoardArmies({ upgrades, armies, onChange }: BoardArmiesProps) {
         <ArmySide
           key={about.side}
           {...about}
-          upgrades={upgrades}
-          taken={armies[about.side].upgrades}
-          onChange={(upgrade, times) => onChange(about.side, upgrade, times)}
+          purchases={purchases}
+          taken={armies[about.side].purchases}
+          onChange={(purchase, times) => onChange(about.side, purchase, times)}
         />
       ))}
     </section>

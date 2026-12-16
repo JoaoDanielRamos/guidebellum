@@ -6,7 +6,7 @@ import { packLayout, unpackLayout, type CodeTables } from "../board/code.ts";
 import { EVERY_PART } from "../board/every-part.ts";
 import {
   canTakePart,
-  checkWords,
+  checkTitleAndDescription,
   comesWithBoard,
   DAILY_CAP,
   decodeCursor,
@@ -40,46 +40,74 @@ test("the limits are the ones the design names", () => {
 
 test("a title and a description are trimmed, and an empty description is none", () => {
   assert.deepEqual(
-    checkWords({ title: "  Fortress wall  ", description: "  " }),
+    checkTitleAndDescription({ title: "  Fortress wall  ", description: "  " }),
     { ok: true, title: "Fortress wall", description: null },
   );
   assert.deepEqual(
-    checkWords({ title: "abc", description: "\n  Hold the line.  \n" }),
+    checkTitleAndDescription({
+      title: "abc",
+      description: "\n  Hold the line.  \n",
+    }),
     { ok: true, title: "abc", description: "Hold the line." },
   );
 });
 
 test("a title is 3 to 80 characters", () => {
-  assert.equal(checkWords({ title: "ab", description: "" }).ok, false);
-  assert.equal(checkWords({ title: "  ab  ", description: "" }).ok, false);
-  assert.equal(checkWords({ title: "", description: "" }).ok, false);
   assert.equal(
-    checkWords({ title: "a".repeat(81), description: "" }).ok,
+    checkTitleAndDescription({ title: "ab", description: "" }).ok,
     false,
   );
-  assert.equal(checkWords({ title: "a".repeat(80), description: "" }).ok, true);
+  assert.equal(
+    checkTitleAndDescription({ title: "  ab  ", description: "" }).ok,
+    false,
+  );
+  assert.equal(
+    checkTitleAndDescription({ title: "", description: "" }).ok,
+    false,
+  );
+  assert.equal(
+    checkTitleAndDescription({ title: "a".repeat(81), description: "" }).ok,
+    false,
+  );
+  assert.equal(
+    checkTitleAndDescription({ title: "a".repeat(80), description: "" }).ok,
+    true,
+  );
 
-  const short = checkWords({ title: "ab", description: "x".repeat(2001) });
+  const short = checkTitleAndDescription({
+    title: "ab",
+    description: "x".repeat(2001),
+  });
   assert.equal(!short.ok && short.field, "title");
   assert.equal(!short.ok && short.message, "3 to 80 characters.");
 });
 
 test("a description is up to 2,000 characters, with its line breaks kept", () => {
-  const long = checkWords({ title: "abc", description: "x".repeat(2001) });
+  const long = checkTitleAndDescription({
+    title: "abc",
+    description: "x".repeat(2001),
+  });
   assert.equal(!long.ok && long.field, "description");
   assert.equal(!long.ok && long.message, "Up to 2,000 characters.");
 
   assert.equal(
-    checkWords({ title: "abc", description: "x".repeat(2000) }).ok,
+    checkTitleAndDescription({ title: "abc", description: "x".repeat(2000) })
+      .ok,
     true,
   );
   assert.deepEqual(
-    checkWords({ title: "abc", description: "line one\n\nline two" }),
+    checkTitleAndDescription({
+      title: "abc",
+      description: "line one\n\nline two",
+    }),
     { ok: true, title: "abc", description: "line one\n\nline two" },
   );
   // However the line breaks were sent.
   assert.deepEqual(
-    checkWords({ title: "abc", description: "line one\r\n\r\nline two\rend" }),
+    checkTitleAndDescription({
+      title: "abc",
+      description: "line one\r\n\r\nline two\rend",
+    }),
     { ok: true, title: "abc", description: "line one\n\nline two\nend" },
   );
 });
@@ -90,54 +118,72 @@ test("characters are counted as the database counts them", () => {
   assert.equal(lengthOf("😀😀😀"), 3);
 
   // Three to the database, six to JavaScript's length.
-  assert.equal(checkWords({ title: "😀😀😀", description: "" }).ok, true);
-  // Two to the database, though three to JavaScript's length.
-  assert.equal(checkWords({ title: "😀x", description: "" }).ok, false);
   assert.equal(
-    checkWords({ title: "😀".repeat(80), description: "😀".repeat(2000) }).ok,
+    checkTitleAndDescription({ title: "😀😀😀", description: "" }).ok,
+    true,
+  );
+  // Two to the database, though three to JavaScript's length.
+  assert.equal(
+    checkTitleAndDescription({ title: "😀x", description: "" }).ok,
+    false,
+  );
+  assert.equal(
+    checkTitleAndDescription({
+      title: "😀".repeat(80),
+      description: "😀".repeat(2000),
+    }).ok,
     true,
   );
   assert.equal(
-    checkWords({ title: "😀".repeat(81), description: "" }).ok,
+    checkTitleAndDescription({ title: "😀".repeat(81), description: "" }).ok,
     false,
   );
 });
 
 test("a title is one line, and neither text keeps what is no text", () => {
   assert.deepEqual(
-    checkWords({ title: "Fortress\n\t  wall", description: "a\u0000b\tc" }),
+    checkTitleAndDescription({
+      title: "Fortress\n\t  wall",
+      description: "a\u0000b\tc",
+    }),
     { ok: true, title: "Fortress wall", description: "ab\tc" },
   );
 
   // A character the database refuses outright never reaches it.
-  const cleaned = checkWords({ title: "ab\u0000", description: "" });
+  const cleaned = checkTitleAndDescription({
+    title: "ab\u0000",
+    description: "",
+  });
   assert.equal(cleaned.ok, false);
 
   // Marks that turn the text around them are taken out.
-  assert.deepEqual(checkWords({ title: "‮abc⁦", description: "x‭y" }), {
-    ok: true,
-    title: "abc",
-    description: "xy",
-  });
+  assert.deepEqual(
+    checkTitleAndDescription({ title: "‮abc⁦", description: "x‭y" }),
+    {
+      ok: true,
+      title: "abc",
+      description: "xy",
+    },
+  );
   // The joiner inside an emoji stays.
   const family = "👨‍👩‍👧 wall";
-  const kept = checkWords({ title: family, description: "" });
+  const kept = checkTitleAndDescription({ title: family, description: "" });
   assert.equal(kept.ok && kept.title, family);
 });
 
-test("words that are no text at all are refused, never thrown on", () => {
+test("a title or a description that is no text at all is refused, never thrown on", () => {
   const sent = { title: 5, description: ["x"] } as unknown as {
     title: string;
     description: string;
   };
-  const result = checkWords(sent);
+  const result = checkTitleAndDescription(sent);
   assert.equal(!result.ok && result.field, "title");
 
   const none = { title: "abc", description: null } as unknown as {
     title: string;
     description: string;
   };
-  assert.deepEqual(checkWords(none), {
+  assert.deepEqual(checkTitleAndDescription(none), {
     ok: true,
     title: "abc",
     description: null,
@@ -147,12 +193,12 @@ test("words that are no text at all are refused, never thrown on", () => {
     title: string;
     description: string;
   };
-  assert.equal(checkWords(odd).ok, false);
+  assert.equal(checkTitleAndDescription(odd).ok, false);
 });
 
-test("words sent as nothing at all are refused too", () => {
+test("a title and a description sent as nothing at all are refused too", () => {
   const nothing = null as unknown as { title: string; description: string };
-  assert.equal(checkWords(nothing).ok, false);
+  assert.equal(checkTitleAndDescription(nothing).ok, false);
 });
 
 test("a strategy's board is read from its code, not taken on trust", () => {
@@ -206,34 +252,38 @@ test("a board with no squad, or that is no board, is no strategy", () => {
   }
 });
 
-test("what a plan brings along is put in words", () => {
-  const plan = (specialists: number, lineups: number, cards: number) => ({
+test("what Your Plan brings along is put in words", () => {
+  const yourPlan = (
+    specialists: number,
+    lineups: number,
+    reinforcements: number,
+  ) => ({
     specialists: Array(specialists).fill("s"),
     lineups: Array(lineups).fill("l"),
-    cards: Array(cards).fill("c"),
+    reinforcements: Array(reinforcements).fill("c"),
   });
 
-  assert.deepEqual(comesWithBoard(plan(2, 3, 3)), {
+  assert.deepEqual(comesWithBoard(yourPlan(2, 3, 3)), {
     what: "2 specialists, 3 starting lineups and 3 powers and support cards",
     one: false,
   });
-  assert.deepEqual(comesWithBoard(plan(1, 1, 1)), {
+  assert.deepEqual(comesWithBoard(yourPlan(1, 1, 1)), {
     what: "1 specialist, 1 starting lineup and 1 power or support card",
     one: false,
   });
-  assert.deepEqual(comesWithBoard(plan(0, 2, 1)), {
+  assert.deepEqual(comesWithBoard(yourPlan(0, 2, 1)), {
     what: "2 starting lineups and 1 power or support card",
     one: false,
   });
-  assert.deepEqual(comesWithBoard(plan(1, 0, 0)), {
+  assert.deepEqual(comesWithBoard(yourPlan(1, 0, 0)), {
     what: "1 specialist",
     one: true,
   });
-  assert.deepEqual(comesWithBoard(plan(0, 0, 4)), {
+  assert.deepEqual(comesWithBoard(yourPlan(0, 0, 4)), {
     what: "4 powers and support cards",
     one: false,
   });
-  assert.equal(comesWithBoard(plan(0, 0, 0)), undefined);
+  assert.equal(comesWithBoard(yourPlan(0, 0, 0)), undefined);
 });
 
 test("publishing and voting need a username and a confirmed email", () => {

@@ -5,9 +5,13 @@ import {
   ReinforcementCard,
   ReinforcementCardTints,
 } from "@/components/units/reinforcement-card";
-import { UpgradeList } from "@/components/units/upgrade-list";
+import { ReinforcementList } from "@/components/units/reinforcement-list";
+import {
+  CATEGORIES,
+  reinforcements,
+  type Reinforcement,
+} from "@/lib/game/reinforcements";
 import { units, type Unit } from "@/lib/game/units";
-import { CATEGORIES, upgrades, type Upgrade } from "@/lib/game/upgrades";
 
 export const metadata: Metadata = {
   title: "Mechabellum Powers and Upgrades",
@@ -38,17 +42,19 @@ function UnitHeading({ unit }: { unit: Unit }) {
   );
 }
 
-function toEntry(upgrade: Upgrade, heading?: "h4") {
+function toEntry(reinforcement: Reinforcement, heading?: "h4") {
   return {
-    id: upgrade.id,
-    category: upgrade.category,
-    tier: upgrade.tier,
-    card: <ReinforcementCard upgrade={upgrade} heading={heading} />,
+    id: reinforcement.id,
+    category: reinforcement.category,
+    tier: reinforcement.tier,
+    card: <ReinforcementCard reinforcement={reinforcement} heading={heading} />,
   };
 }
 
 const sections = CATEGORIES.map((category) => {
-  const listed = upgrades.filter((upgrade) => upgrade.category === category.id);
+  const listed = reinforcements.filter(
+    (reinforcement) => reinforcement.category === category.id,
+  );
 
   return {
     ...category,
@@ -56,7 +62,9 @@ const sections = CATEGORIES.map((category) => {
       category.id === "unit"
         ? // One group for each unit that has upgrades, in the unit order.
           units.flatMap((unit) => {
-            const own = listed.filter((upgrade) => upgrade.unit === unit.slug);
+            const own = listed.filter(
+              (reinforcement) => reinforcement.unit === unit.slug,
+            );
             if (own.length === 0) return [];
 
             return {
@@ -65,31 +73,31 @@ const sections = CATEGORIES.map((category) => {
               // The cheapest first. Cards of one price keep the game's order.
               entries: own
                 .toSorted((a, b) => a.cost - b.cost)
-                .map((upgrade) => toEntry(upgrade, "h4")),
+                .map((reinforcement) => toEntry(reinforcement, "h4")),
             };
           })
         : [
             {
               id: category.id,
-              entries: listed.map((upgrade) => toEntry(upgrade)),
+              entries: listed.map((reinforcement) => toEntry(reinforcement)),
             },
           ],
   };
 });
 
-export default function UpgradesPage() {
+export default function ReinforcementsPage() {
   return (
     <>
       {/* The header's lit tab is the title people see. */}
       <h1 className="sr-only">Powers & Upgrades</h1>
       <p className="max-w-prose text-xl text-text">
-        Between rounds the game offers both players the same reinforcements,
-        and each picks one. These are all the cards that can come up in a 1v1
-        or 2v2 match.
+        Between rounds the game offers both players the same reinforcements, and
+        each picks one. These are all the cards that can come up in a 1v1 or 2v2
+        match.
       </p>
 
       <ReinforcementCardTints />
-      <UpgradeList sections={sections} />
+      <ReinforcementList sections={sections} />
     </>
   );
 }

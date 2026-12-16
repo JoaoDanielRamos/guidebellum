@@ -1,6 +1,6 @@
 import type {
   Area,
-  ArmyUpgrade,
+  ArmyPurchase,
   Board,
   BoardUnit,
   Building,
@@ -19,13 +19,16 @@ export type Squad = Square & {
   item?: string;
 };
 
-/** The tech and the cards of one unit. Every squad of the unit has them. */
-export type Kit = { techs: string[]; cards: string[] };
+/**
+ * The tech and the reinforcements of one unit. Every squad of the unit has
+ * them.
+ */
+export type Kit = { techs: string[]; reinforcements: string[] };
 
 /** What a player has bought beyond the squads themselves. */
 export type Army = {
-  /** How many times each upgrade for the whole army was taken, by its id. */
-  upgrades: Record<string, number>;
+  /** How many times each purchase for the whole army was taken, by its id. */
+  purchases: Record<string, number>;
   /** By the slug of the unit. */
   kits: Record<string, Kit>;
 };
@@ -42,13 +45,13 @@ export type Built = {
  * What a player means to take that has no place on the board. Nothing here
  * has an order: the game deals its cards at random between rounds.
  */
-export type Plan = {
+export type YourPlan = {
   /** The ids of the specialists, `MOST_SPECIALISTS` at most. */
   specialists: string[];
   /** The ids of the starting lineups. */
   lineups: string[];
-  /** The ids of the powers and the support cards. */
-  cards: string[];
+  /** The ids of its reinforcements: powers and support cards. */
+  reinforcements: string[];
 };
 
 export type Layout = {
@@ -57,7 +60,7 @@ export type Layout = {
   squads: Squad[];
   armies: Record<Side, Army>;
   built: Record<Side, Built>;
-  plan: Plan;
+  yourPlan: YourPlan;
 };
 
 /** What a layout is read against. */
@@ -65,27 +68,31 @@ export type Catalog = {
   boards: Board[];
   units: Map<string, BoardUnit>;
   /** What can be bought for a whole army. */
-  upgrades: ArmyUpgrade[];
+  purchases: ArmyPurchase[];
   /** What a match can start a player with, beyond the two towers. */
   buildings: Building[];
   /** The highest level a squad can be. */
   highest: number;
-  /** The ids of the specialists a plan can name. */
+  /** The ids of the specialists Your Plan can name. */
   specialists: string[];
   /** The ids of the starting lineups it can name. */
   lineups: string[];
-  /** The ids of the powers and the support cards it can name. */
-  planCards: string[];
+  /** The ids of the reinforcements it can name: powers and support cards. */
+  yourPlanReinforcements: string[];
 };
 
 export const NO_ARMIES: Record<Side, Army> = {
-  yours: { upgrades: {}, kits: {} },
-  enemy: { upgrades: {}, kits: {} },
+  yours: { purchases: {}, kits: {} },
+  enemy: { purchases: {}, kits: {} },
 };
 
-export const NO_PLAN: Plan = { specialists: [], lineups: [], cards: [] };
+export const EMPTY_YOUR_PLAN: YourPlan = {
+  specialists: [],
+  lineups: [],
+  reinforcements: [],
+};
 
-/** The most specialists one plan can name. */
+/** The most specialists Your Plan can name. */
 export const MOST_SPECIALISTS = 3;
 
 /**
@@ -108,14 +115,14 @@ export function isStarting(ids: string[]): boolean {
 }
 
 /**
- * The most times one army upgrade can be taken on the board. The game sets no
+ * The most times one army purchase can be taken on the board. The game sets no
  * limit to a card it offers again. This one keeps the count to one digit.
  */
 export const MOST_TIMES = 9;
 
-/** How many times an army upgrade can be taken. */
-export function timesOf(upgrade: ArmyUpgrade): number {
-  return "repeatable" in upgrade && upgrade.repeatable ? MOST_TIMES : 1;
+/** How many times an army purchase can be taken. */
+export function timesOf(purchase: ArmyPurchase): number {
+  return "repeatable" in purchase && purchase.repeatable ? MOST_TIMES : 1;
 }
 
 /** What tells one squad on a board from another: no two share a top left square. */
@@ -173,13 +180,17 @@ type Part = { name: string; side: Side; area: Area };
 function partsOf(seat: Seat): Part[] {
   return [
     { name: "field", side: "yours", area: seat.field },
-    ...seat.flanks.map(
-      (area): Part => ({ name: `flank-${area.side}`, side: "yours", area }),
-    ),
+    ...seat.flanks.map((area): Part => ({
+      name: `flank-${area.side}`,
+      side: "yours",
+      area,
+    })),
     { name: "enemy-field", side: "enemy", area: seat.enemy },
-    ...seat.enemyFlanks.map(
-      (area): Part => ({ name: `enemy-flank-${area.side}`, side: "enemy", area }),
-    ),
+    ...seat.enemyFlanks.map((area): Part => ({
+      name: `enemy-flank-${area.side}`,
+      side: "enemy",
+      area,
+    })),
   ];
 }
 
@@ -223,7 +234,10 @@ export function rebuilt(
     reversed: ways.length > 1 && built[side].reversed !== mirrored,
   });
 
-  return { yours: on("yours", seat.sites), enemy: on("enemy", seat.enemySites) };
+  return {
+    yours: on("yours", seat.sites),
+    enemy: on("enemy", seat.enemySites),
+  };
 }
 
 /**
@@ -267,7 +281,11 @@ export function firstFree(
   const { field } = seat;
 
   for (let row = field.row; row < field.row + field.rows; row++) {
-    for (let column = field.column; column < field.column + field.columns; column++) {
+    for (
+      let column = field.column;
+      column < field.column + field.columns;
+      column++
+    ) {
       if (isFree(seat, taken, { column, row, ...size })) return { column, row };
     }
   }
@@ -318,9 +336,9 @@ export function mirrored(
  *   2v2-compact/left/crawler.12.40_marksman.20.44t.3.laser-sights
  *
  * What the two players have beyond their squads follows where there is any,
- * the player's own and then the enemy's: an army upgrade by its name, with
+ * the player's own and then the enemy's: an army purchase by its name, with
  * the times it was taken if more than once, and a unit with its techs and
- * its cards.
+ * its reinforcements.
  *
  *   .../advanced-targeting-system.2_marksman.range-enhancement/enhanced-range
  *
@@ -330,13 +348,13 @@ export function mirrored(
  *
  *   .../defensive-wall_anti-armor-cannon/no-buildings
  *
- * A plan comes last, where there is one: its specialists, its starting
- * lineups, then its powers and support cards. The two parts before it are
- * then written even when they are empty.
+ * Your Plan comes last, where there is anything in it: its specialists, its
+ * starting lineups, then its powers and support cards. The two parts before
+ * it are then written even when they are empty.
  *
  *   ...///giant-specialist_marksman-sledgehammer_shield-airdrop.supply-enhancement
  *
- * Everything goes by name, not by number, so a link survives a patch that
+ * Everything goes by name, not by number, so a link survives an update that
  * adds a unit or a tech.
  */
 export function writeLayout({
@@ -345,7 +363,7 @@ export function writeLayout({
   squads,
   armies,
   built,
-  plan,
+  yourPlan,
 }: Layout): string {
   const parts = squads.map(({ unit, column, row, turned, level = 1, item }) =>
     [
@@ -356,7 +374,7 @@ export function writeLayout({
   );
   const yours = writeSide(built.yours, armies.yours);
   const enemy = writeSide(built.enemy, armies.enemy);
-  const planned = writePlan(plan);
+  const planned = writeYourPlan(yourPlan);
   // A layout of squads alone reads as it did before there was anything else.
   const beyond = planned
     ? `/${yours}/${enemy}/${planned}`
@@ -369,22 +387,34 @@ export function writeLayout({
   return `${board}/${seat}/${parts.join("_")}${beyond}`;
 }
 
-function writePlan({ specialists, lineups, cards }: Plan): string {
-  if (specialists.length + lineups.length + cards.length === 0) return "";
+function writeYourPlan({
+  specialists,
+  lineups,
+  reinforcements,
+}: YourPlan): string {
+  if (specialists.length + lineups.length + reinforcements.length === 0)
+    return "";
 
-  return [specialists.join("."), lineups.join("."), cards.join(".")].join("_");
+  return [
+    specialists.join("."),
+    lineups.join("."),
+    reinforcements.join("."),
+  ].join("_");
 }
 
-function writeSide({ ids, reversed }: Built, { upgrades, kits }: Army): string {
+function writeSide(
+  { ids, reversed }: Built,
+  { purchases, kits }: Army,
+): string {
   return [
     ...(isStarting(ids) ? [] : ids.length > 0 ? ids : [UNBUILT]),
     ...(reversed ? [REVERSED] : []),
-    ...Object.entries(upgrades).flatMap(([id, times]) =>
+    ...Object.entries(purchases).flatMap(([id, times]) =>
       times > 1 ? `${id}.${times}` : times === 1 ? id : [],
     ),
-    ...Object.entries(kits).flatMap(([unit, { techs, cards }]) =>
-      techs.length + cards.length > 0
-        ? [unit, ...techs, ...cards].join(".")
+    ...Object.entries(kits).flatMap(([unit, { techs, reinforcements }]) =>
+      techs.length + reinforcements.length > 0
+        ? [unit, ...techs, ...reinforcements].join(".")
         : [],
     ),
   ].join("_");
@@ -400,8 +430,8 @@ function writeSide({ ids, reversed }: Built, { upgrades, kits }: Army): string {
  * buildings that the text leaves unsaid gives way to a squad instead: a link
  * from before the board had buildings keeps every squad it had.
  *
- * A plan keeps the names the catalog lists, each once and in the catalog's
- * order, so one plan has one text however it was put together.
+ * Your Plan keeps the names the catalog lists, each once and in the catalog's
+ * order, so it has one text however it was put together.
  */
 export function readLayout(
   text: string,
@@ -447,15 +477,15 @@ export function readLayout(
     standing(at, built, buildings).map(({ area }) => area),
   );
 
-  const plan = readPlan(planned, catalog);
+  const yourPlan = readYourPlan(planned, catalog);
 
-  return { board: on.id, seat: at.id, squads, armies, built, plan, on, at };
+  return { board: on.id, seat: at.id, squads, armies, built, yourPlan, on, at };
 }
 
-function readPlan(
+function readYourPlan(
   text: string,
-  { specialists, lineups, planCards }: Catalog,
-): Plan {
+  { specialists, lineups, yourPlanReinforcements }: Catalog,
+): YourPlan {
   const [first = "", second = "", third = ""] = text.split("_");
   const among = (known: string[], names: string) => {
     const said = new Set(names.split("."));
@@ -466,7 +496,7 @@ function readPlan(
   return {
     specialists: among(specialists, first).slice(0, MOST_SPECIALISTS),
     lineups: among(lineups, second),
-    cards: among(planCards, third),
+    reinforcements: among(yourPlanReinforcements, third),
   };
 }
 
@@ -541,13 +571,13 @@ function readSquad(part: string, { units, highest }: Catalog): Squad | [] {
   };
 }
 
-function readArmy(text: string, { units, upgrades }: Catalog): Army {
-  const army: Army = { upgrades: {}, kits: {} };
+function readArmy(text: string, { units, purchases }: Catalog): Army {
+  const army: Army = { purchases: {}, kits: {} };
 
   for (const part of text.split("_")) {
     const [name, ...rest] = part.split(".");
     const unit = units.get(name);
-    const upgrade = upgrades.find(({ id }) => id === name);
+    const purchase = purchases.find(({ id }) => id === name);
 
     if (unit) {
       const named = [...new Set(rest)];
@@ -556,14 +586,16 @@ function readArmy(text: string, { units, upgrades }: Catalog): Army {
         techs: named
           .filter((id) => unit.techs.some((tech) => tech.id === id))
           .slice(0, unit.techSlots),
-        cards: named.filter((id) => unit.cards.some((card) => card.id === id)),
+        reinforcements: named.filter((id) =>
+          unit.reinforcements.some((reinforcement) => reinforcement.id === id),
+        ),
       };
-    } else if (upgrade) {
+    } else if (purchase) {
       // Named with no number, it was taken once.
       const times = Math.floor(Number(rest[0] ?? 1)) || 1;
 
-      army.upgrades[upgrade.id] = Math.min(
-        timesOf(upgrade),
+      army.purchases[purchase.id] = Math.min(
+        timesOf(purchase),
         Math.max(1, times),
       );
     }
@@ -608,7 +640,10 @@ export function shifted(
     if (!unit || !keys.includes(squadKey(from))) return [];
 
     const to = { ...from, column: from.column + columns, row: from.row + rows };
-    const free = isFree(seat, taken, { ...to, ...footprintOf(unit, to.turned) });
+    const free = isFree(seat, taken, {
+      ...to,
+      ...footprintOf(unit, to.turned),
+    });
     return { from, to, free };
   });
 }

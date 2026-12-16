@@ -13,10 +13,10 @@ import { BoardArmies } from "@/components/board/board-armies";
 import { BoardBuildings } from "@/components/board/board-buildings";
 import { BoardLoadout } from "@/components/board/board-loadout";
 import { BoardPill, type PillSubject } from "@/components/board/board-pill";
-import { BoardPlan } from "@/components/board/board-plan";
 import { BoardRoster } from "@/components/board/board-roster";
 import { BoardStage } from "@/components/board/board-stage";
 import { EditingStrip, type Opened } from "@/components/board/editing-strip";
+import { YourPlanPanel } from "@/components/board/your-plan";
 import {
   SaveDialog,
   SignInToSave,
@@ -26,15 +26,15 @@ import { Frame, frameStyles } from "@/components/ui/frame";
 import { CostIcon } from "@/components/ui/icons";
 import { RunningNumber } from "@/components/ui/running-number";
 import { useSignedInHint } from "@/lib/accounts/signed-in-hint";
-import { withoutOrphans } from "@/lib/board/army-picks";
+import { withoutOrphans } from "@/lib/board/army-purchases";
 import type {
-  ArmyUpgrade,
+  ArmyPurchase,
   Board,
   BoardUnit,
   Building,
-  PlanCard,
-  PlanLineup,
-  PlanSpecialist,
+  YourPlanReinforcement,
+  YourPlanLineup,
+  YourPlanSpecialist,
   Seat,
   Square,
 } from "@/lib/board/boards";
@@ -49,7 +49,7 @@ import {
   nextFree,
   nextShift,
   NO_ARMIES,
-  NO_PLAN,
+  EMPTY_YOUR_PLAN,
   readLayout,
   rebuilt,
   settle,
@@ -75,7 +75,11 @@ import {
 import type { Level } from "@/lib/game/units";
 import { track } from "@/lib/site/analytics";
 import { supplyOf } from "@/lib/strategies/parts";
-import { isStrategyId, NO_SQUADS } from "@/lib/strategies/rules";
+import {
+  isStrategyId,
+  NO_SQUADS,
+  type TitleAndDescription,
+} from "@/lib/strategies/rules";
 
 /** How many changes can be taken back. */
 const UNDO_STEPS = 50;
@@ -264,23 +268,23 @@ type BoardPlannerProps = {
   boards: Board[];
   units: BoardUnit[];
   /** What can be bought for a whole army. */
-  upgrades: ArmyUpgrade[];
+  purchases: ArmyPurchase[];
   /** What a match can start a player with beyond the two towers. */
   buildings: Building[];
   /** In ascending order, starting from level 1. */
   levels: Level[];
-  /** The specialists a plan can name. */
-  specialists: PlanSpecialist[];
+  /** The specialists Your Plan can name. */
+  specialists: YourPlanSpecialist[];
   /** The starting lineups it can name. */
-  lineups: PlanLineup[];
-  /** The powers and the support cards it can name. */
-  planCards: PlanCard[];
+  lineups: YourPlanLineup[];
+  /** The reinforcements it can name: powers and support cards. */
+  yourPlanReinforcements: YourPlanReinforcement[];
   /** How many metres one side of a grid square is. */
   metres: number;
   /** The names a layout's code stands for. */
   tables: CodeTables;
   /** The game update a strategy saved from here is saved under. */
-  update: string;
+  gameUpdate: string;
 };
 
 /**
@@ -291,42 +295,42 @@ type BoardPlannerProps = {
 export function BoardPlanner({
   boards,
   units,
-  upgrades,
+  purchases,
   buildings,
   levels,
   specialists,
   lineups,
-  planCards,
+  yourPlanReinforcements,
   metres,
   tables,
-  update,
+  gameUpdate,
 }: BoardPlannerProps) {
   const unitsBySlug = useMemo(
     () => new Map(units.map((unit) => [unit.slug, unit])),
     [units],
   );
-  // The plan lays its lineups out by unit, in the order the units come in.
+  // Your Plan lays its lineups out by unit, in the order the units come in.
   const unitNames = useMemo(() => units.map(({ name }) => name), [units]);
   const catalog = useMemo(
     () => ({
       boards,
       units: unitsBySlug,
-      upgrades,
+      purchases,
       buildings,
       highest: levels.length,
       specialists: specialists.map(({ id }) => id),
       lineups: lineups.map(({ id }) => id),
-      planCards: planCards.map(({ id }) => id),
+      yourPlanReinforcements: yourPlanReinforcements.map(({ id }) => id),
     }),
     [
       boards,
       unitsBySlug,
-      upgrades,
+      purchases,
       buildings,
       levels,
       specialists,
       lineups,
-      planCards,
+      yourPlanReinforcements,
     ],
   );
   const text = useLayoutText(tables);
@@ -337,7 +341,7 @@ export function BoardPlanner({
     squads,
     armies,
     built,
-    plan,
+    yourPlan,
   } = useMemo(() => readLayout(text, catalog), [text, catalog]);
   const layout: Layout = {
     board: board.id,
@@ -345,7 +349,7 @@ export function BoardPlanner({
     squads,
     armies,
     built,
-    plan,
+    yourPlan,
   };
   // The buildings that stand, and the squares no squad can take for them.
   const stood = standing(seat, built, buildings);
@@ -353,7 +357,12 @@ export function BoardPlanner({
   const current = writeLayout(layout);
   const isBlank =
     current ===
-    writeLayout({ ...layout, squads: [], armies: NO_ARMIES, plan: NO_PLAN });
+    writeLayout({
+      ...layout,
+      squads: [],
+      armies: NO_ARMIES,
+      yourPlan: EMPTY_YOUR_PLAN,
+    });
   // The board a first visit opens on. Its address is the page's own, bare.
   const untouched = useMemo(
     () => writeLayout(readLayout("", catalog)),
@@ -385,13 +394,10 @@ export function BoardPlanner({
   // from the server: nothing while it asks, and null once it is known gone.
   const [saving, setSaving] = useState<"new" | "changes">();
   const [opened, setOpened] = useState<Opened | null>();
-  // The words typed into Save Changes that are not saved yet. They outlive
-  // the window, and name their strategy so they never show on another.
-  const [typed, setTyped] = useState<{
-    id: string;
-    title: string;
-    description: string;
-  }>();
+  // The title and description typed into Save Changes that are not saved yet.
+  // They outlive the window, and name their strategy so they never show on
+  // another.
+  const [typed, setTyped] = useState<TitleAndDescription & { id: string }>();
   const signedIn = useSignedInHint();
 
   // The board, and the controls of the squad that is picked, for the keyboard
@@ -414,7 +420,7 @@ export function BoardPlanner({
     side: Side,
   ): Reach | undefined {
     const unit = unitsBySlug.get(squad.unit);
-    return unit && squadReach(unit, squad, armies[side], upgrades, levels);
+    return unit && squadReach(unit, squad, armies[side], purchases, levels);
   }
 
   const pickedReach = picked && pickedSide && reachOf(picked, pickedSide);
@@ -424,8 +430,8 @@ export function BoardPlanner({
   const turns =
     subject !== undefined &&
     subject.formation.footprint.columns !== subject.formation.footprint.rows;
-  // What is in hand: the unit being set down, or else the squad that is
-  // picked, with the army its tech and its cards are bought for. A unit being
+  // What is in hand: the unit being set down, or else the squad that is picked,
+  // with the army its tech and its reinforcements are bought for. A unit being
   // set down is the player's own until a squad of it lands on the enemy's
   // ground.
   const held = armedUnit ? armed : picked;
@@ -468,7 +474,7 @@ export function BoardPlanner({
           onLevel={setLevel}
           onItem={toggleItem}
           onTech={toggleTech}
-          onCard={toggleCard}
+          onReinforcement={toggleReinforcement}
         />
       ),
     };
@@ -491,9 +497,9 @@ export function BoardPlanner({
     saveLayoutText(nextText, codeOf(nextText, next));
   }
 
-  /** The tech and the cards every squad of a unit has on one side. */
+  /** The tech and the reinforcements every squad of a unit has on one side. */
   function kitOf(side: Side, unit: BoardUnit): Kit {
-    return armies[side].kits[unit.slug] ?? { techs: [], cards: [] };
+    return armies[side].kits[unit.slug] ?? { techs: [], reinforcements: [] };
   }
 
   function setLevel(level: number) {
@@ -575,30 +581,33 @@ export function BoardPlanner({
     });
   }
 
-  function toggleCard(id: string) {
+  function toggleReinforcement(id: string) {
     if (!hand) return;
 
-    const { cards } = kitOf(hand.side, hand.unit);
-    setKit({ cards: toggled(cards, id) });
+    const { reinforcements } = kitOf(hand.side, hand.unit);
+    setKit({ reinforcements: toggled(reinforcements, id) });
     track("board_loadout_updated", {
       board_id: board.id,
       side: hand.side,
       category: "reinforcement",
       unit_slug: hand.unit.slug,
       option: id,
-      on: !cards.includes(id),
+      on: !reinforcements.includes(id),
     });
   }
 
-  function setUpgrade(side: Side, upgrade: ArmyUpgrade, times: number) {
+  function setPurchase(side: Side, purchase: ArmyPurchase, times: number) {
     const army = armies[side];
     commit({
       armies: {
         ...armies,
         [side]: {
           ...army,
-          // A II that was bought after the upgrade taken off goes with it.
-          upgrades: withoutOrphans({ ...army.upgrades, [upgrade.id]: times }),
+          // A II that was bought after the one taken off goes with it.
+          purchases: withoutOrphans({
+            ...army.purchases,
+            [purchase.id]: times,
+          }),
         },
       },
     });
@@ -606,7 +615,7 @@ export function BoardPlanner({
       board_id: board.id,
       side,
       category: "army_upgrade",
-      option: upgrade.id,
+      option: purchase.id,
       times,
     });
   }
@@ -679,7 +688,8 @@ export function BoardPlanner({
     const next = boards.find((other) => other.id === id);
     if (!next || next === board) return;
 
-    const nextSeat = next.seats.find((other) => other.id === seat.id) ?? next.seats[0];
+    const nextSeat =
+      next.seats.find((other) => other.id === seat.id) ?? next.seats[0];
     const nextBuilt = rebuilt(built, nextSeat);
     setSelected([]);
     commit({
@@ -730,7 +740,7 @@ export function BoardPlanner({
     commit({ squads: [...squads, squad] });
     // The next squad starts over, at the first level and with no item. One
     // that took them over unasked would reach further than its player thinks
-    // it should. The tech and the cards stay: they are the unit's.
+    // it should. The tech and the reinforcements stay: they are the unit's.
     setArmed({ unit: armed.unit, turned: armed.turned });
     track("board_squad_placed", {
       board_id: board.id,
@@ -769,7 +779,9 @@ export function BoardPlanner({
     if (!settle(seat, others, unitsBySlug, next, blocked)) return false;
 
     setSelected([squadKey(next)]);
-    commit({ squads: squads.map((squad) => (squad === picked ? next : squad)) });
+    commit({
+      squads: squads.map((squad) => (squad === picked ? next : squad)),
+    });
     return true;
   }
 
@@ -805,7 +817,8 @@ export function BoardPlanner({
    */
   function selectAll() {
     const side =
-      group.length > 0 && group.every((squad) => sideOf(seat, squad) === "enemy")
+      group.length > 0 &&
+      group.every((squad) => sideOf(seat, squad) === "enemy")
         ? "enemy"
         : "yours";
 
@@ -881,22 +894,23 @@ export function BoardPlanner({
     saveLayoutText(untouched, "");
   }
 
-  // The author's own strategy, as it is saved, and its words as they stand:
-  // the ones typed for it, or else the saved ones.
+  // The author's own strategy, as it is saved, and its title and description
+  // as they stand: the ones typed for it, or else the saved ones.
   const mine = opened?.saved
     ? {
         id: opened.id,
         title: opened.title,
         description: opened.saved.description ?? "",
         code: opened.saved.code,
-        patch: opened.saved.patch,
+        gameUpdate: opened.saved.gameUpdate,
       }
     : undefined;
-  const words = mine && typed?.id === mine.id ? typed : mine;
-  const wordsWait =
+  const titleAndDescription = mine && typed?.id === mine.id ? typed : mine;
+  const titleOrDescriptionChanged =
     mine !== undefined &&
-    words !== undefined &&
-    (words.title !== mine.title || words.description !== mine.description);
+    titleAndDescription !== undefined &&
+    (titleAndDescription.title !== mine.title ||
+      titleAndDescription.description !== mine.description);
 
   /** Opens the save dialog, or the ask to sign in that comes before it. */
   function saveStrategy() {
@@ -906,7 +920,10 @@ export function BoardPlanner({
     track("strategy_save_opened", { board_id: board.id, signed_in: signedIn });
   }
 
-  /** Opens the window that saves the board and the words to the strategy. */
+  /**
+   * Opens the window that saves the board, the title and the description to the
+   * strategy.
+   */
   function saveChanges() {
     if (squads.length === 0 || !mine) return;
 
@@ -924,28 +941,31 @@ export function BoardPlanner({
     }
   }
 
-  // Saving makes a new strategy, which starts with the words of the author's
-  // own. One saved from someone else's says so, and starts with none: their
-  // words are theirs. The changes to a strategy go back to it.
+  // Saving makes a new strategy, which starts with the title and description
+  // of the author's own. One saved from someone else's says so, and starts with
+  // none: those are theirs. The changes to a strategy go back to it.
   const saveMode: SaveMode | undefined =
     saving === undefined
       ? undefined
       : saving === "changes"
         ? mine &&
-          words && {
+          titleAndDescription && {
             kind: "changes",
             id: mine.id,
-            title: words.title,
-            description: words.description,
-            part: !wordsWait ? "board" : code === mine.code ? "words" : "both",
-            onWords: (next) => setTyped({ id: mine.id, ...next }),
+            title: titleAndDescription.title,
+            description: titleAndDescription.description,
+            changed: {
+              board: code !== mine.code,
+              titleAndDescription: titleOrDescriptionChanged,
+            },
+            onType: (next) => setTyped({ id: mine.id, ...next }),
           }
         : opened && !opened.isAuthor
           ? { kind: "copy", basedOnId: opened.id }
           : {
               kind: "new",
-              title: words?.title,
-              description: words?.description,
+              title: titleAndDescription?.title,
+              description: titleAndDescription?.description,
             };
   // Where signing in leads back to: this board, asking to be saved.
   const wayBack = `${boardAddress(code)}?save=1${opened ? `&strategy=${opened.id}` : ""}`;
@@ -962,7 +982,9 @@ export function BoardPlanner({
         undo();
       } else if (key === "a" && squads.length > 0) {
         // In a field to type in, it still selects what was typed.
-        if (document.activeElement?.closest("input, textarea, [contenteditable]")) {
+        if (
+          document.activeElement?.closest("input, textarea, [contenteditable]")
+        ) {
           return;
         }
         event.preventDefault();
@@ -999,7 +1021,14 @@ export function BoardPlanner({
       event.preventDefault();
 
       // The group goes as far as it takes for every squad of it to be clear.
-      const by = nextShift(seat, squads, groupKeys, unitsBySlug, steps[key], blocked);
+      const by = nextShift(
+        seat,
+        squads,
+        groupKeys,
+        unitsBySlug,
+        steps[key],
+        blocked,
+      );
       if (by) move(groupKeys, by);
     } else if (picked && pickedUnit && steps[key]) {
       event.preventDefault();
@@ -1036,7 +1065,7 @@ export function BoardPlanner({
         <EditingStrip
           boardId={board.id}
           empty={squads.length === 0}
-          wordsWait={wordsWait}
+          titleOrDescriptionChanged={titleOrDescriptionChanged}
           opened={opened}
           onOpened={strategyOpened}
           onSave={saveStrategy}
@@ -1120,9 +1149,13 @@ export function BoardPlanner({
                 if (isBlank) return;
 
                 // What the two armies have bought goes with the squads, and
-                // so does the plan. The buildings are the board's, and stay.
+                // so does Your Plan. The buildings are the board's, and stay.
                 setSelected([]);
-                commit({ squads: [], armies: NO_ARMIES, plan: NO_PLAN });
+                commit({
+                  squads: [],
+                  armies: NO_ARMIES,
+                  yourPlan: EMPTY_YOUR_PLAN,
+                });
                 track("board_cleared", {
                   board_id: board.id,
                   squad_count: squads.length,
@@ -1174,9 +1207,9 @@ export function BoardPlanner({
           </Frame>
           <Frame className="flex shrink-0 flex-col gap-3 p-3 pb-4">
             <BoardArmies
-              upgrades={upgrades}
+              purchases={purchases}
               armies={armies}
-              onChange={setUpgrade}
+              onChange={setPurchase}
             />
             <div className="border-t border-edge/50 pt-2.5">
               <BoardBuildings
@@ -1268,7 +1301,9 @@ export function BoardPlanner({
                 squads={squads}
                 unitsBySlug={unitsBySlug}
                 buildings={stood}
-                armed={armed && armedUnit ? { ...armed, unit: armedUnit } : undefined}
+                armed={
+                  armed && armedUnit ? { ...armed, unit: armedUnit } : undefined
+                }
                 selected={groupKeys}
                 reachOf={reachOf}
                 onPlace={place}
@@ -1279,13 +1314,13 @@ export function BoardPlanner({
             </div>
           </div>
 
-          <BoardPlan
-            plan={plan}
+          <YourPlanPanel
+            yourPlan={yourPlan}
             specialists={specialists}
             lineups={lineups}
             order={unitNames}
-            cards={planCards}
-            onChange={(next) => commit({ plan: next })}
+            reinforcements={yourPlanReinforcements}
+            onChange={(next) => commit({ yourPlan: next })}
           />
 
           {/* Fixed to the top of the screen, and after the board in the
@@ -1294,30 +1329,30 @@ export function BoardPlanner({
 
           <ul className="flex flex-col gap-1 text-base text-text-dim">
             <li>
-              One square is {metres} m, the same metres a range is given in.
-              The ring is a unit&apos;s range, drawn from the middle of its
-              squad. A unit that reaches further in the air than on the
-              ground, or the other way, has a ring for each, and the dashed
-              one is for aircraft.
+              One square is {metres} m, the same metres a range is given in. The
+              ring is a unit&apos;s range, drawn from the middle of its squad. A
+              unit that reaches further in the air than on the ground, or the
+              other way, has a ring for each, and the dashed one is for
+              aircraft.
             </li>
             <li>
-              The pointer names the squad it rests on. Pick a squad to set
-              its level and its item, and the tech and the cards of its unit,
-              which every squad of that unit on its side then has. A plus
-              opens all there is to add, and what changes how far a unit
-              reaches has a mark on it. What a whole army has bought is under
-              the unit list, for you and for the enemy. A unit you are
-              placing has the same controls: a level and an item set there go
-              to the next squad you set down and to that one only, and the
-              tech and the cards are your army&apos;s. From the keyboard,
-              Enter on a squad goes to its controls and Escape comes back.
+              The pointer names the squad it rests on. Pick a squad to set its
+              level and its item, and the tech and the cards of its unit, which
+              every squad of that unit on its side then has. A plus opens all
+              there is to add, and what changes how far a unit reaches has a
+              mark on it. What a whole army has bought is under the unit list,
+              for you and for the enemy. A unit you are placing has the same
+              controls: a level and an item set there go to the next squad you
+              set down and to that one only, and the tech and the cards are your
+              army&apos;s. From the keyboard, Enter on a squad goes to its
+              controls and Escape comes back.
             </li>
             <li>
               The board starts both players with a Defensive Wall and a
-              Rapid-Fire Cannon. A match can deal the Anti-Armor Cannon in
-              its place, or the wall alone: under the unit list, set the ones
-              your match has, for you and for the enemy, and take one down
-              once it is sold.
+              Rapid-Fire Cannon. A match can deal the Anti-Armor Cannon in its
+              place, or the wall alone: under the unit list, set the ones your
+              match has, for you and for the enemy, and take one down once it is
+              sold.
               {seat.sites.length > 1 &&
                 " The game deals them one way round or the other, and the arrows swap them over."}{" "}
               No squad can stand on a building, so a squad in the way of one
@@ -1325,17 +1360,16 @@ export function BoardPlanner({
             </li>
             <li>
               Drag over empty ground to pick every squad the box touches, or
-              hold Shift, Ctrl or ⌘ and click squads to add them or let them
-              go. Ctrl A or ⌘ A picks all your squads, or all the
-              enemy&apos;s when an enemy squad is picked. Squads picked
-              together move together, by dragging one of them or with the
-              arrow keys, and Delete takes them all off. As in the game, if
-              one of them cannot stand where they are going, none of them
-              moves.
+              hold Shift, Ctrl or ⌘ and click squads to add them or let them go.
+              Ctrl A or ⌘ A picks all your squads, or all the enemy&apos;s when
+              an enemy squad is picked. Squads picked together move together, by
+              dragging one of them or with the arrow keys, and Delete takes them
+              all off. As in the game, if one of them cannot stand where they
+              are going, none of them moves.
             </li>
             <li>
-              A squad you are placing shows green on your ground and red on
-              the enemy&apos;s, where it becomes an enemy squad and is counted
+              A squad you are placing shows green on your ground and red on the
+              enemy&apos;s, where it becomes an enemy squad and is counted
               apart. Yellow stripes mean it cannot stand there.
             </li>
             <li>
@@ -1347,8 +1381,8 @@ export function BoardPlanner({
             </li>
             {seat.ally && (
               <li>
-                Your teammate&apos;s field is on your {seat.ally.side}, past
-                the bright edge.{" "}
+                Your teammate&apos;s field is on your {seat.ally.side}, past the
+                bright edge.{" "}
                 {seat.ally.gap === 0
                   ? "It starts where yours ends."
                   : `It starts ${seat.ally.gap} squares from yours.`}
@@ -1360,7 +1394,7 @@ export function BoardPlanner({
 
       <SaveDialog
         code={code}
-        plan={plan}
+        yourPlan={yourPlan}
         mode={signedIn ? saveMode : undefined}
         board={{
           id: board.id,
@@ -1368,7 +1402,8 @@ export function BoardPlanner({
           squads: squads.length,
           enemySquads: tally.enemy.squads,
           // A strategy stays in the update it was first saved in.
-          update: saving === "changes" && mine ? mine.patch : update,
+          gameUpdate:
+            saving === "changes" && mine ? mine.gameUpdate : gameUpdate,
         }}
         specialists={specialists}
         onClose={() => setSaving(undefined)}

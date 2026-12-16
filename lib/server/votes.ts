@@ -6,7 +6,7 @@ import type { Vote } from "../strategies/rules.ts";
 import type { Database } from "./db/index.ts";
 
 /** How a player stands to a strategy they voted on, or that is their own. */
-export type Stand = 1 | -1 | "own";
+export type OwnVote = 1 | -1 | "own";
 
 /**
  * Casts a player's vote on a strategy: up, down, or taken back with 0. It
@@ -78,7 +78,7 @@ export async function votesOf(
   database: Database,
   userId: string,
   ids: string[],
-): Promise<Record<string, Stand>> {
+): Promise<Record<string, OwnVote>> {
   if (ids.length === 0) return {};
 
   const found = await database.execute<{
@@ -95,7 +95,7 @@ export async function votesOf(
   `);
 
   return Object.fromEntries(
-    found.map(({ id, own, value }): [string, Stand] => [
+    found.map(({ id, own, value }): [string, OwnVote] => [
       id,
       own ? "own" : value === 1 ? 1 : -1,
     ]),

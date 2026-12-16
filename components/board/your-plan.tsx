@@ -13,12 +13,16 @@ import { Artwork } from "@/components/ui/artwork";
 import { Frame } from "@/components/ui/frame";
 import { CheckIcon } from "@/components/ui/icons";
 import { Tooltip } from "@/components/ui/tooltip";
-import type { PlanCard, PlanLineup, PlanSpecialist } from "@/lib/board/boards";
+import type {
+  YourPlanReinforcement,
+  YourPlanLineup,
+  YourPlanSpecialist,
+} from "@/lib/board/boards";
 import { lineupTable } from "@/lib/board/lineup-table";
-import { MOST_SPECIALISTS, type Plan } from "@/lib/board/placement";
+import { MOST_SPECIALISTS, type YourPlan } from "@/lib/board/placement";
 
-/** The three lists of a plan, each with a list to pick from. */
-type Part = keyof Plan;
+/** The three lists of Your Plan, each with a list to pick from. */
+type Part = keyof YourPlan;
 
 /** Where a list opens: over the panel, which lies under the board. */
 const OVER = "bottom-[calc(100%+0.375rem)]";
@@ -34,7 +38,7 @@ function shortName(name: string): string {
 }
 
 /** A power is drawn as its sign, a support card as its picture. */
-function artOf({ glyph }: PlanCard) {
+function artOf({ glyph }: YourPlanReinforcement) {
   return glyph ? "glyph" : "picture";
 }
 
@@ -47,7 +51,7 @@ function Tick() {
   );
 }
 
-type SquadsProps = Pick<PlanLineup, "squads"> & {
+type SquadsProps = Pick<YourPlanLineup, "squads"> & {
   /** Set where the two share the room there is, up to their full size. */
   fit?: boolean;
 };
@@ -95,7 +99,7 @@ type PickedProps = {
 };
 
 /**
- * Something in the plan. Its tooltip says what it does. A click picks it,
+ * Something in Your Plan. Its tooltip says what it does. A click picks it,
  * and Delete then takes it off.
  */
 function Picked({
@@ -185,17 +189,17 @@ function Told({ room, children }: ToldProps) {
   );
 }
 
-type BoardPlanProps = {
-  plan: Plan;
-  /** Every specialist a plan can name. */
-  specialists: PlanSpecialist[];
+type YourPlanPanelProps = {
+  yourPlan: YourPlan;
+  /** Every specialist Your Plan can name. */
+  specialists: YourPlanSpecialist[];
   /** Every starting lineup. */
-  lineups: PlanLineup[];
+  lineups: YourPlanLineup[];
   /** The units' names in the game's order, which the list of lineups keeps. */
   order: string[];
   /** Every Battlefield Power and support card. */
-  cards: PlanCard[];
-  onChange: (plan: Plan) => void;
+  reinforcements: YourPlanReinforcement[];
+  onChange: (yourPlan: YourPlan) => void;
 };
 
 /**
@@ -204,14 +208,14 @@ type BoardPlanProps = {
  * cards to take. Each list shows what is in it, then a plus that opens all
  * there is. It goes with the board, in its link.
  */
-export function BoardPlan({
-  plan,
+export function YourPlanPanel({
+  yourPlan,
   specialists,
   lineups,
   order,
-  cards,
+  reinforcements,
   onChange,
-}: BoardPlanProps) {
+}: YourPlanPanelProps) {
   const [open, setOpen] = useState<Part>();
   // What the pointer is on in the list that is open, by its id.
   const [shown, setShown] = useState<string>();
@@ -229,12 +233,12 @@ export function BoardPlan({
     setOpen(undefined);
   }
 
-  /** Puts one thing in a list of the plan, or takes it out. */
+  /** Puts one thing in a list of Your Plan, or takes it out. */
   function pick(part: Part, id: string) {
-    const list = plan[part];
+    const list = yourPlan[part];
 
     onChange({
-      ...plan,
+      ...yourPlan,
       [part]: list.includes(id)
         ? list.filter((other) => other !== id)
         : [...list, id],
@@ -247,52 +251,52 @@ export function BoardPlan({
     onFocus: () => setShown(id),
   });
 
-  const isFull = plan.specialists.length >= MOST_SPECIALISTS;
-  const powers = cards.filter(({ category }) => category === "power");
-  const support = cards.filter(({ category }) => category !== "power");
+  const isFull = yourPlan.specialists.length >= MOST_SPECIALISTS;
+  const powers = reinforcements.filter(({ category }) => category === "power");
+  const support = reinforcements.filter(({ category }) => category !== "power");
 
   const table = useMemo(() => lineupTable(lineups, order), [lineups, order]);
 
   const shownSpecialist = specialists.find(({ id }) => id === shown);
   const shownLineup = lineups.find(({ id }) => id === shown);
-  const shownCard = cards.find(({ id }) => id === shown);
+  const shownReinforcement = reinforcements.find(({ id }) => id === shown);
 
-  const lineupTile = ({ id, name, hp, squads }: PlanLineup) => (
+  const lineupTile = ({ id, name, hp, squads }: YourPlanLineup) => (
     <li key={id}>
       <button
         type="button"
-        aria-pressed={plan.lineups.includes(id)}
+        aria-pressed={yourPlan.lineups.includes(id)}
         aria-label={`${name}, ${hpText(hp)}`}
         onClick={() => pick("lineups", id)}
         {...shows(id)}
         className="relative flex w-full justify-center border border-edge/70 bg-void p-1.5 hover:border-edge-bright aria-pressed:border-edge-bright aria-pressed:bg-signal-deep/50"
       >
         <Squads squads={squads} fit />
-        {plan.lineups.includes(id) && <Tick />}
+        {yourPlan.lineups.includes(id) && <Tick />}
       </button>
     </li>
   );
 
-  const cardRow = (card: PlanCard) => (
-    <li key={card.id}>
+  const reinforcementRow = (reinforcement: YourPlanReinforcement) => (
+    <li key={reinforcement.id}>
       <button
         type="button"
-        aria-pressed={plan.cards.includes(card.id)}
-        onClick={() => pick("cards", card.id)}
-        {...shows(card.id)}
+        aria-pressed={yourPlan.reinforcements.includes(reinforcement.id)}
+        onClick={() => pick("reinforcements", reinforcement.id)}
+        {...shows(reinforcement.id)}
         className="group/option flex w-full items-center gap-2.5 p-1 text-left hover:bg-panel aria-pressed:bg-panel"
       >
         <OptionSquare
-          icon={card.icon}
-          art={artOf(card)}
+          icon={reinforcement.icon}
+          art={artOf(reinforcement)}
           side="yours"
-          picked={plan.cards.includes(card.id)}
+          picked={yourPlan.reinforcements.includes(reinforcement.id)}
           asIs
         />
         <span className="min-w-0 flex-1 text-base leading-tight text-white">
-          {card.name}
+          {reinforcement.name}
         </span>
-        <Price cost={card.cost} />
+        <Price cost={reinforcement.cost} />
       </button>
     </li>
   );
@@ -314,7 +318,7 @@ export function BoardPlan({
         <div className="flex flex-wrap gap-x-10 gap-y-4">
           <Group label="Your Specialists" note={`up to ${MOST_SPECIALISTS}`}>
             {specialists
-              .filter(({ id }) => plan.specialists.includes(id))
+              .filter(({ id }) => yourPlan.specialists.includes(id))
               .map(({ id, name, description, icon, hp }) => (
                 <Picked
                   key={id}
@@ -354,7 +358,7 @@ export function BoardPlan({
 
           <Group label="Your Starting Lineups" note="as many as fit">
             {lineups
-              .filter(({ id }) => plan.lineups.includes(id))
+              .filter(({ id }) => yourPlan.lineups.includes(id))
               .map(({ id, name, hp, squads }) => (
                 <Picked
                   key={id}
@@ -381,21 +385,21 @@ export function BoardPlan({
           </Group>
 
           <Group label="Your Powers and Support Cards">
-            {cards
-              .filter(({ id }) => plan.cards.includes(id))
-              .map((card) => (
+            {reinforcements
+              .filter(({ id }) => yourPlan.reinforcements.includes(id))
+              .map((reinforcement) => (
                 <Picked
-                  key={card.id}
-                  name={card.name}
-                  description={card.description}
+                  key={reinforcement.id}
+                  name={reinforcement.name}
+                  description={reinforcement.description}
                   onTakeOff={() => {
-                    pick("cards", card.id);
+                    pick("reinforcements", reinforcement.id);
                     cardsOpener.current?.focus();
                   }}
                 >
                   <OptionSquare
-                    icon={card.icon}
-                    art={artOf(card)}
+                    icon={reinforcement.icon}
+                    art={artOf(reinforcement)}
                     side="yours"
                     picked={false}
                     asIs
@@ -406,8 +410,8 @@ export function BoardPlan({
             <Opener
               ref={cardsOpener}
               label="Add a power or support card"
-              open={open === "cards"}
-              onClick={() => toggle("cards")}
+              open={open === "reinforcements"}
+              onClick={() => toggle("reinforcements")}
               large
             />
           </Group>
@@ -446,7 +450,7 @@ export function BoardPlan({
       >
         <ul className="grid grid-cols-4 gap-1 sm:grid-cols-8">
           {specialists.map(({ id, name, icon }) => {
-            const picked = plan.specialists.includes(id);
+            const picked = yourPlan.specialists.includes(id);
             const unavailable = isFull && !picked;
 
             return (
@@ -573,17 +577,17 @@ export function BoardPlan({
       <BoardPicker
         label="Add a Power or Support Card"
         note="For your plan: the game offers them at random"
-        open={open === "cards"}
+        open={open === "reinforcements"}
         onClose={close}
         returnTo={cardsOpener}
         place={`${OVER} right-0`}
         className="w-[46rem]"
         footer={
           <Told room="min-h-[5lh] sm:min-h-[3lh] lg:min-h-[2lh]">
-            {shownCard ? (
+            {shownReinforcement ? (
               <>
-                <span className="text-white">{shownCard.name}</span> ·{" "}
-                {shownCard.description}
+                <span className="text-white">{shownReinforcement.name}</span> ·{" "}
+                {shownReinforcement.description}
               </>
             ) : (
               "Point at a card for what it does."
@@ -595,12 +599,12 @@ export function BoardPlan({
           <div role="group" aria-label="Battlefield Powers">
             <p className="mb-1 text-sm text-text-dim">Battlefield Powers</p>
             <ul className="grid gap-0.5 sm:grid-cols-2">
-              {powers.map(cardRow)}
+              {powers.map(reinforcementRow)}
             </ul>
           </div>
           <div role="group" aria-label="Supply and Support">
             <p className="mb-1 text-sm text-text-dim">Supply and Support</p>
-            <ul className="grid gap-0.5">{support.map(cardRow)}</ul>
+            <ul className="grid gap-0.5">{support.map(reinforcementRow)}</ul>
           </div>
         </div>
       </BoardPicker>

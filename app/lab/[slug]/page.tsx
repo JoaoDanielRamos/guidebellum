@@ -4,11 +4,14 @@ import { Suspense } from "react";
 import { LabUnitPicker } from "@/components/lab/lab-unit-picker";
 import { UnitLab } from "@/components/lab/unit-lab";
 import { JsonLd } from "@/components/site/json-ld";
-import { getCenterUpgrades } from "@/lib/game/centers";
 import { getUnitItems } from "@/lib/game/items";
 import { getUnitSpecialists } from "@/lib/game/openings";
+import {
+  getArmyReinforcements,
+  getUnitReinforcements,
+} from "@/lib/game/reinforcements";
+import { getTowerUpgrades } from "@/lib/game/tower-upgrades";
 import { getUnit, levels, units } from "@/lib/game/units";
-import { getArmyUpgrades, getUnitUpgrades } from "@/lib/game/upgrades";
 import { breadcrumbs } from "@/lib/site/site";
 
 type Props = PageProps<"/lab/[slug]">;
@@ -43,11 +46,12 @@ async function LabBySlug({ params }: Pick<Props, "params">) {
   const unit = getUnit(slug);
   if (!unit) notFound();
 
-  // A card that changes nothing the lab works out is left out: a recruit at a
-  // higher level, faster experience, ATK gained during a battle.
-  const cards = [...getUnitUpgrades(unit), ...getArmyUpgrades(unit)].filter(
-    (card) => card.effects,
-  );
+  // A reinforcement that changes nothing the lab works out is left out: a
+  // recruit at a higher level, faster experience, ATK gained during a battle.
+  const reinforcements = [
+    ...getUnitReinforcements(unit),
+    ...getArmyReinforcements(unit),
+  ].filter((reinforcement) => reinforcement.effects);
 
   return (
     <>
@@ -66,8 +70,8 @@ async function LabBySlug({ params }: Pick<Props, "params">) {
         unit={unit}
         levels={levels}
         items={getUnitItems(unit)}
-        cards={cards}
-        centers={getCenterUpgrades(unit)}
+        reinforcements={reinforcements}
+        towerUpgrades={getTowerUpgrades(unit)}
         specialists={getUnitSpecialists(unit)}
       />
     </>

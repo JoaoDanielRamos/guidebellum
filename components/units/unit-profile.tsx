@@ -6,7 +6,6 @@ import { SectionTab } from "@/components/ui/section-tab";
 import { Formation } from "@/components/units/formation";
 import { ItemGrid } from "@/components/units/item-grid";
 import { MatchupList } from "@/components/units/matchup-list";
-import { PatchMark } from "@/components/units/patch-mark";
 import {
   ReinforcementCard,
   ReinforcementCardTints,
@@ -15,8 +14,10 @@ import { TechList } from "@/components/units/tech-list";
 import { UnitArt } from "@/components/units/unit-art";
 import { UnitStats } from "@/components/units/unit-stats";
 import { UnitTags } from "@/components/units/unit-tags";
+import { UpdateMark } from "@/components/units/update-mark";
+import { getUnitChanges } from "@/lib/game/game-update";
 import { getUnitItems } from "@/lib/game/items";
-import { getUnitPatch } from "@/lib/game/patch";
+import { getUnitReinforcements } from "@/lib/game/reinforcements";
 import {
   getAdjacentUnits,
   getMatchups,
@@ -24,7 +25,6 @@ import {
   levels,
   type Unit,
 } from "@/lib/game/units";
-import { getUnitUpgrades } from "@/lib/game/upgrades";
 
 export function UnitProfile({ unit }: { unit: Unit }) {
   const { previous, next } = getAdjacentUnits(unit);
@@ -32,8 +32,10 @@ export function UnitProfile({ unit }: { unit: Unit }) {
     getMatchups(unit);
   const items = getUnitItems(unit);
   // The cheapest first, as on the page of every card.
-  const upgrades = getUnitUpgrades(unit).toSorted((a, b) => a.cost - b.cost);
-  const patched = getUnitPatch(unit);
+  const reinforcements = getUnitReinforcements(unit).toSorted(
+    (a, b) => a.cost - b.cost,
+  );
+  const changes = getUnitChanges(unit);
 
   return (
     <article>
@@ -90,10 +92,10 @@ export function UnitProfile({ unit }: { unit: Unit }) {
           alt={`${unit.name} artwork`}
           sizes="(min-width: 64rem) 14rem, (min-width: 40rem) 10rem, 7rem"
           preload
-          // Above what follows it, where the tooltip of its patch mark opens.
+          // Above what follows it, where the tooltip of its update mark opens.
           className="z-10 self-start lg:row-span-2"
         >
-          {patched && <PatchMark {...patched} placement="below" />}
+          {changes && <UpdateMark {...changes} placement="below" />}
         </UnitArt>
 
         <div className="flex flex-col gap-5">
@@ -127,7 +129,10 @@ export function UnitProfile({ unit }: { unit: Unit }) {
               levelExp={unit.levelExp}
               killExp={unit.killExp}
             />
-            <Formation count={unit.stats.unitCount} formation={unit.formation} />
+            <Formation
+              count={unit.stats.unitCount}
+              formation={unit.formation}
+            />
           </div>
         </section>
 
@@ -157,7 +162,7 @@ export function UnitProfile({ unit }: { unit: Unit }) {
         </section>
       </div>
 
-      {upgrades.length > 0 && (
+      {reinforcements.length > 0 && (
         <section aria-label="Reinforcements" className="mt-10">
           <SectionTab>Reinforcements</SectionTab>
           <ReinforcementCardTints />
@@ -175,9 +180,9 @@ export function UnitProfile({ unit }: { unit: Unit }) {
                 </Link>
               </>
             }
-            slides={upgrades.map((upgrade) => ({
-              id: upgrade.id,
-              content: <ReinforcementCard upgrade={upgrade} />,
+            slides={reinforcements.map((reinforcement) => ({
+              id: reinforcement.id,
+              content: <ReinforcementCard reinforcement={reinforcement} />,
             }))}
           />
         </section>

@@ -1,4 +1,4 @@
-import type { ArmyUpgrade, BoardUnit } from "@/lib/board/boards";
+import type { ArmyPurchase, BoardUnit } from "@/lib/board/boards";
 import type { Army, Squad } from "@/lib/board/placement";
 import type { Effects } from "@/lib/game/effects";
 import { applyLoadout, type Build } from "@/lib/game/loadout";
@@ -58,22 +58,22 @@ export function ringsOf({ ground, air }: Reach): Ring[] {
 }
 
 /**
- * How far a squad reaches with what its army has bought: the squad's own
- * level and item, the tech and the cards of its unit, and the upgrades of the
- * whole army that reach the unit. The arithmetic is the lab's.
+ * How far a squad reaches with what its army has bought: the squad's own level
+ * and item, the tech and the reinforcements of its unit, and the purchases of
+ * the whole army that reach the unit. The arithmetic is the lab's.
  */
 export function squadReach(
   unit: BoardUnit,
   squad: Pick<Squad, "level" | "item">,
   army: Army,
-  upgrades: ArmyUpgrade[],
+  purchases: ArmyPurchase[],
   levels: Level[],
 ): Reach | undefined {
   const kit = army.kits[unit.slug];
   // One taken twice is in the list twice.
-  const bought = upgrades.flatMap((upgrade) =>
-    unit.army.includes(upgrade.id)
-      ? Array<ArmyUpgrade>(army.upgrades[upgrade.id] ?? 0).fill(upgrade)
+  const bought = purchases.flatMap((purchase) =>
+    unit.army.includes(purchase.id)
+      ? Array<ArmyPurchase>(army.purchases[purchase.id] ?? 0).fill(purchase)
       : [],
   );
 
@@ -84,12 +84,16 @@ export function squadReach(
         level: squad.level ?? 1,
         techs: unit.techs.filter(({ id }) => kit?.techs.includes(id)),
         items: unit.items.filter(({ id }) => id === squad.item),
-        cards: [
-          ...unit.cards.filter(({ id }) => kit?.cards.includes(id)),
-          ...bought.flatMap((upgrade) => ("center" in upgrade ? [] : upgrade)),
+        reinforcements: [
+          ...unit.reinforcements.filter(({ id }) =>
+            kit?.reinforcements.includes(id),
+          ),
+          ...bought.flatMap((purchase) =>
+            "center" in purchase ? [] : purchase,
+          ),
         ],
-        centers: bought.flatMap((upgrade) =>
-          "center" in upgrade ? upgrade : [],
+        towerUpgrades: bought.flatMap((purchase) =>
+          "center" in purchase ? purchase : [],
         ),
       },
       levels,

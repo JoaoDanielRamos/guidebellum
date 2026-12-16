@@ -162,8 +162,7 @@ function controlAt(target: EventTarget | null): Element | null {
   if (!control) return null;
 
   const field = control instanceof HTMLLabelElement ? control.control : control;
-  const isOff =
-    field?.matches(":disabled") || control.ariaDisabled === "true";
+  const isOff = field?.matches(":disabled") || control.ariaDisabled === "true";
 
   return isOff ? null : control;
 }

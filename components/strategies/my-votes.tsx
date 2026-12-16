@@ -15,7 +15,7 @@ import { VoteControl } from "@/components/strategies/vote-control";
 import { FAILED } from "@/lib/accounts/auth-client";
 import { withNext } from "@/lib/accounts/rules";
 import { useSignedInHint } from "@/lib/accounts/signed-in-hint";
-import type { Stand } from "@/lib/server/votes";
+import type { OwnVote } from "@/lib/server/votes";
 import { track } from "@/lib/site/analytics";
 import { myVotes, vote } from "@/lib/strategies/actions";
 import { MY_VOTES_MAX, type Vote } from "@/lib/strategies/rules";
@@ -26,7 +26,7 @@ const OWN = "You cannot vote on your own strategy";
 /** What a page holds about the visitor's votes, each part by strategy. */
 type Held = {
   /** How the visitor stands to each strategy the server has answered about. */
-  stands: Record<string, Stand | 0>;
+  votes: Record<string, OwnVote | 0>;
   /** The scores the visitor's own votes ended on, which the page's are behind. */
   scores: Record<string, number>;
   /** Why the last vote on a strategy was not taken. */
@@ -41,7 +41,7 @@ type Votes = Held & {
   cast: (id: string, value: Vote, mine: Vote, shown?: number) => void;
 };
 
-const NOTHING: Held = { stands: {}, scores: {}, problems: {}, unanswered: {} };
+const NOTHING: Held = { votes: {}, scores: {}, problems: {}, unanswered: {} };
 
 const VotesContext = createContext<Votes>({
   ...NOTHING,
@@ -88,9 +88,9 @@ export function MyVotes({ ids, children }: MyVotesProps) {
         (answer) =>
           setHeld((now) => ({
             ...now,
-            stands: {
+            votes: {
               ...Object.fromEntries(some.map((id) => [id, answer[id] ?? 0])),
-              ...now.stands,
+              ...now.votes,
             },
             scores: { ...keptScores(), ...now.scores },
           })),
@@ -119,7 +119,7 @@ export function MyVotes({ ids, children }: MyVotesProps) {
       if (busy.current.has(id)) return;
       busy.current.add(id);
 
-      const put = (stand: Vote, score?: number, problem?: string) =>
+      const put = (ownVote: Vote, score?: number, problem?: string) =>
         setHeld((now) => {
           const problems = { ...now.problems };
           if (problem) problems[id] = problem;
@@ -127,7 +127,7 @@ export function MyVotes({ ids, children }: MyVotesProps) {
 
           return {
             ...now,
-            stands: { ...now.stands, [id]: stand },
+            votes: { ...now.votes, [id]: ownVote },
             scores:
               score === undefined ? now.scores : { ...now.scores, [id]: score },
             problems,
@@ -163,18 +163,18 @@ export function MyVotes({ ids, children }: MyVotesProps) {
 }
 
 /** How the visitor stands to a strategy, as far as the page knows. */
-export function useStand(id: string) {
-  const { signedIn, stands, problems, unanswered } = use(VotesContext);
-  const stand = stands[id];
+export function useOwnVote(id: string) {
+  const { signedIn, votes, problems, unanswered } = use(VotesContext);
+  const ownVote = votes[id];
 
   return {
     signedIn,
     /** Whether the server has answered about this strategy. */
-    known: stand !== undefined,
+    known: ownVote !== undefined,
     /** Whether its answer is still on the way, for a visitor it is asked for. */
-    waiting: signedIn && stand === undefined && !unanswered[id],
-    own: stand === "own",
-    mine: (stand === 1 || stand === -1 ? stand : 0) as Vote,
+    waiting: signedIn && ownVote === undefined && !unanswered[id],
+    own: ownVote === "own",
+    mine: (ownVote === 1 || ownVote === -1 ? ownVote : 0) as Vote,
     /** Why the visitor's last vote on it was not taken. */
     problem: problems[id],
   };
@@ -192,7 +192,7 @@ type VotingProps = {
 /** A strategy's score with the visitor's vote on it, inside `MyVotes`. */
 export function Voting({ id, score, size, across }: VotingProps) {
   const { scores, cast } = use(VotesContext);
-  const { own, mine } = useStand(id);
+  const { own, mine } = useOwnVote(id);
   const shown = scores[id] ?? score;
 
   return (
@@ -215,7 +215,7 @@ export function VoteProblem({
   id: string;
   className?: string;
 }) {
-  const { problem } = useStand(id);
+  const { problem } = useOwnVote(id);
 
   return (
     <p

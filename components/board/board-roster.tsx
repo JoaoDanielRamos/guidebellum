@@ -15,7 +15,12 @@ type BoardRosterProps = {
 };
 
 /** Every unit, to pick up and set down on the board. */
-export function BoardRoster({ units, armed, onToggle, onDrop }: BoardRosterProps) {
+export function BoardRoster({
+  units,
+  armed,
+  onToggle,
+  onDrop,
+}: BoardRosterProps) {
   // A mouse picks a unit up as it is pressed, so the unit can be dragged to
   // the board in one go. The click that ends such a press must not undo it.
   const pressed = useRef(false);

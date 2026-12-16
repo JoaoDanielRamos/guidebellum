@@ -25,7 +25,7 @@ import {
   scoresOf,
   strategyForEditingRow,
   updateBoard,
-  updateWords,
+  updateTitleAndDescription,
 } from "./strategies.ts";
 import { castVote, votesOf } from "./votes.ts";
 
@@ -55,7 +55,10 @@ const player = (
   ...more,
 });
 
-/** What a publish hands over, once its words and its board were checked. */
+/**
+ * What a publish hands over, once its title, description and board were
+ * checked.
+ */
 const wall = (
   authorId: string,
   more: { title?: string; basedOnId?: string } = {},
@@ -65,7 +68,7 @@ const wall = (
   description: null,
   code: "1AACKhUg",
   board: "1v1",
-  patch: "Update 2.1",
+  gameUpdate: "Update 2.1",
   basedOnId: null,
   ...more,
 });
@@ -203,17 +206,26 @@ describe(
       assert.equal((await all()).length, 2);
     });
 
-    it("lets the author change the words, and nobody else", async () => {
+    it("lets the author change the title and description, and nobody else", async () => {
       await db
         .insert(strategies)
         .values(row("s1", "a", { createdAt: LONG_AGO, updatedAt: LONG_AGO }));
-      const words = { title: "Hold the line", description: "Two walls." };
+      const checked = { title: "Hold the line", description: "Two walls." };
 
-      assert.equal(await updateWords(db, "s1", "b", words), false);
+      assert.equal(
+        await updateTitleAndDescription(db, "s1", "b", checked),
+        false,
+      );
       assert.equal((await stored("s1")).title, "Strategy s1");
-      assert.equal(await updateWords(db, "nobody", "a", words), false);
+      assert.equal(
+        await updateTitleAndDescription(db, "nobody", "a", checked),
+        false,
+      );
 
-      assert.equal(await updateWords(db, "s1", "a", words), true);
+      assert.equal(
+        await updateTitleAndDescription(db, "s1", "a", checked),
+        true,
+      );
       const changed = await stored("s1");
       assert.equal(changed.title, "Hold the line");
       assert.equal(changed.description, "Two walls.");
@@ -221,11 +233,14 @@ describe(
       assert.deepEqual(changed.createdAt, LONG_AGO);
 
       // An emptied description is none.
-      await updateWords(db, "s1", "a", { title: "Hold", description: null });
+      await updateTitleAndDescription(db, "s1", "a", {
+        title: "Hold",
+        description: null,
+      });
       assert.equal((await stored("s1")).description, null);
     });
 
-    it("saves the board and the words of a strategy together", async () => {
+    it("saves the board, the title and the description of a strategy together", async () => {
       await db
         .insert(strategies)
         .values(row("s1", "a", { createdAt: LONG_AGO, updatedAt: LONG_AGO }));
@@ -254,7 +269,7 @@ describe(
       assert.deepEqual(changed.createdAt, LONG_AGO);
     });
 
-    it("saves neither the board nor the words when one of them is refused", async () => {
+    it("saves none of the board, the title and the description when one is refused", async () => {
       await db
         .insert(strategies)
         .values(row("s1", "a", { createdAt: LONG_AGO, updatedAt: LONG_AGO }));
@@ -272,7 +287,7 @@ describe(
         assert.deepEqual(kept.updatedAt, LONG_AGO);
       };
 
-      // Words that will not do, with a board that would.
+      // A title or a description that will not do, with a board that would.
       assert.deepEqual(
         await saveWhole(db, "s1", "a", { ...good, title: "ab" }, tables),
         { message: "3 to 80 characters.", field: "title" },
@@ -290,7 +305,7 @@ describe(
       );
       await untouched();
 
-      // A board that will not do, with words that would.
+      // A board that will not do, with a title and a description that would.
       assert.deepEqual(
         await saveWhole(
           db,
@@ -402,7 +417,7 @@ describe(
         title: "Strategy s1",
         description: null,
         code: "1AACKhUg",
-        patch: "Update 2.1",
+        gameUpdate: "Update 2.1",
         authorId: "a",
         author: { username: "alpha", displayUsername: "Alpha", verified: true },
       });
@@ -432,7 +447,7 @@ describe(
         description: "Hold the middle.\n\nThen push.",
         author: { username: "alpha", displayUsername: "Alpha", verified: true },
         board: "1v1",
-        patch: "Update 2.1",
+        gameUpdate: "Update 2.1",
         score: 7,
         createdAt: "2026-12-01T10:00:00.250Z",
         updatedAt: "2026-12-03T08:30:00.000Z",
@@ -639,7 +654,7 @@ describe(
       ]);
     });
 
-    it("lists a strategy as a row shows it, without its plan", async () => {
+    it("lists a strategy as a row shows it, without its description", async () => {
       await db.insert(strategies).values([
         {
           ...row("s1", "a", {
@@ -659,7 +674,7 @@ describe(
         title: "Strategy s1",
         author: { username: "alpha", displayUsername: "Alpha", verified: true },
         board: "1v1",
-        patch: "Update 2.1",
+        gameUpdate: "Update 2.1",
         score: 7,
         createdAt: "2026-12-01T10:00:00.250Z",
         updatedAt: "2026-12-03T08:30:00.000Z",
@@ -779,7 +794,10 @@ describe(
       assert.equal(await castVote(db, ID, "b", 0), null);
       // Its author changes nothing in it either. It is gone for them too.
       assert.equal(
-        await updateWords(db, ID, "a", { title: "Other", description: "x" }),
+        await updateTitleAndDescription(db, ID, "a", {
+          title: "Other",
+          description: "x",
+        }),
         false,
       );
       assert.equal(await updateBoard(db, ID, "a", "1AACAKQA", "2v2"), false);
@@ -835,7 +853,7 @@ describe(
         title: "Fortress wall",
         author: { username: "alpha", displayUsername: "Alpha", verified: true },
         board: "1v1",
-        patch: "Update 2.1",
+        gameUpdate: "Update 2.1",
         score: -4,
         hidden: false,
       });

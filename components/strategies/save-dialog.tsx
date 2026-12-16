@@ -10,45 +10,59 @@ import { TextArea } from "@/components/ui/text-area";
 import { TextField } from "@/components/ui/text-field";
 import { FAILED } from "@/lib/accounts/auth-client";
 import { withNext } from "@/lib/accounts/rules";
-import type { PlanSpecialist } from "@/lib/board/boards";
-import type { Plan } from "@/lib/board/placement";
+import type { YourPlanSpecialist } from "@/lib/board/boards";
+import type { YourPlan } from "@/lib/board/placement";
 import { track } from "@/lib/site/analytics";
 import {
   publishStrategy,
   updateStrategy,
-  updateStrategyWords,
+  updateStrategyTitleAndDescription,
 } from "@/lib/strategies/actions";
 import {
-  checkWords,
+  checkTitleAndDescription,
   comesWithBoard,
   DESCRIPTION_MAX,
   lengthOf,
   TITLE,
+  type TitleAndDescription,
 } from "@/lib/strategies/rules";
 
-/** A strategy's title and description, as they stand in the form. */
-type Typed = { title: string; description: string };
-
 /**
- * What saving makes: a new strategy, a copy of someone's, new words for one,
- * or the changes to one, which are its board and its words together.
+ * What saving makes: a new strategy, a copy of someone's, another title and
+ * description for one, or the changes to one, which are its board and its
+ * title and description together.
  */
 export type SaveMode =
-  /** The words are what the form starts with, for a strategy made of one's own. */
+  /** With what the form starts with, for a strategy made of one's own. */
   | { kind: "new"; title?: string; description?: string }
   | { kind: "copy"; basedOnId: string }
-  | { kind: "words"; id: string; title: string; description: string | null }
+  | {
+      kind: "title-and-description";
+      id: string;
+      title: string;
+      description: string | null;
+    }
   | ({
       kind: "changes";
       id: string;
-      /** Which of the two differs from what is saved, for the count of it. */
-      part: "board" | "words" | "both";
+      /** What differs from what is saved, for the count of it. */
+      changed: Changed;
       /**
-       * The words are kept by whoever opened the form, and outlive it: this
-       * is told each one that is typed.
+       * The title and the description are kept by whoever opened the form, and
+       * outlive it: this is told them as they are typed.
        */
-      onWords: (words: Typed) => void;
-    } & Typed);
+      onType: (typed: TitleAndDescription) => void;
+    } & TitleAndDescription);
+
+/** Which parts of a strategy an author changed. */
+type Changed = { board: boolean; titleAndDescription: boolean };
+
+/** The same for the analytics, which call a title and a description "words". */
+function changedPart({ board, titleAndDescription }: Changed) {
+  if (board && titleAndDescription) return "both";
+
+  return titleAndDescription ? "words" : "board";
+}
 
 /** What the dialog says of the board, and what is counted of it. */
 export type SavedBoard = {
@@ -59,7 +73,7 @@ export type SavedBoard = {
   squads: number;
   enemySquads: number;
   /** The game update the strategy is saved under. */
-  update: string;
+  gameUpdate: string;
 };
 
 type Problem = { error: string; field?: "title" | "description" };
@@ -67,22 +81,22 @@ type Problem = { error: string; field?: "title" | "description" };
 type FormProps = {
   /** The board's code, as its address has it. */
   code: string;
-  plan: Plan;
+  yourPlan: YourPlan;
   mode: SaveMode;
   board: SavedBoard;
-  /** Every specialist a plan can name, for the portraits. */
-  specialists: PlanSpecialist[];
+  /** Every specialist Your Plan can name, for the portraits. */
+  specialists: YourPlanSpecialist[];
   onClose: () => void;
 };
 
-/** What the plan under the board adds to the strategy, in a line. */
+/** What Your Plan adds to the strategy, in a line. */
 function ComesWith({
-  plan,
+  yourPlan,
   specialists,
-}: Pick<FormProps, "plan" | "specialists">) {
-  const comes = comesWithBoard(plan);
+}: Pick<FormProps, "yourPlan" | "specialists">) {
+  const comes = comesWithBoard(yourPlan);
   const portraits = specialists.filter(({ id }) =>
-    plan.specialists.includes(id),
+    yourPlan.specialists.includes(id),
   );
 
   return (
@@ -123,46 +137,50 @@ function ComesWith({
 
 function SaveForm({
   code,
-  plan,
+  yourPlan,
   mode,
   board,
   specialists,
   onClose,
 }: FormProps) {
   const router = useRouter();
-  const [own, setOwn] = useState<Typed>({
+  const [own, setOwn] = useState<TitleAndDescription>({
     title: mode.kind === "copy" ? "" : (mode.title ?? ""),
     description: mode.kind === "copy" ? "" : (mode.description ?? ""),
   });
-  // The changes to a strategy keep their words outside the form.
+  // The changes to a strategy keep what is typed outside the form.
   const { title, description } = mode.kind === "changes" ? mode : own;
-  const type = mode.kind === "changes" ? mode.onWords : setOwn;
+  const type = mode.kind === "changes" ? mode.onType : setOwn;
   const [problem, setProblem] = useState<Problem>();
   const [busy, setBusy] = useState(false);
   // Whether a strategy that is published is being changed, not one made.
-  const changes = mode.kind === "words" || mode.kind === "changes";
+  const changes =
+    mode.kind === "title-and-description" || mode.kind === "changes";
 
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
 
     // The same rules the server goes by, so most slips never leave the page.
-    const words = checkWords({ title, description });
-    if (!words.ok) {
-      setProblem({ error: words.message, field: words.field });
+    const checked = checkTitleAndDescription({ title, description });
+    if (!checked.ok) {
+      setProblem({ error: checked.message, field: checked.field });
       return;
     }
 
     setProblem(undefined);
     setBusy(true);
     try {
-      if (mode.kind === "words") {
-        const refused = await updateStrategyWords(mode.id, {
+      if (mode.kind === "title-and-description") {
+        const refused = await updateStrategyTitleAndDescription(mode.id, {
           title,
           description,
         });
         if (!refused) {
-          track("strategy_updated", { board_id: board.id, part: "words" });
+          track("strategy_updated", {
+            board_id: board.id,
+            part: changedPart({ board: false, titleAndDescription: true }),
+          });
           onClose();
           return;
         }
@@ -174,7 +192,10 @@ function SaveForm({
           code,
         });
         if (!refused) {
-          track("strategy_updated", { board_id: board.id, part: mode.part });
+          track("strategy_updated", {
+            board_id: board.id,
+            part: changedPart(mode.changed),
+          });
           // The dialog stays as it is until the strategy's page takes over.
           router.push(`/strategies/${mode.id}`);
           return;
@@ -192,9 +213,9 @@ function SaveForm({
             board_id: board.id,
             squad_count: board.squads,
             copy: mode.kind === "copy",
-            specialist_count: plan.specialists.length,
-            lineup_count: plan.lineups.length,
-            card_count: plan.cards.length,
+            specialist_count: yourPlan.specialists.length,
+            lineup_count: yourPlan.lineups.length,
+            card_count: yourPlan.reinforcements.length,
             enemy_side: board.enemySquads > 0,
           });
           // The dialog stays as it is until the strategy's page takes over.
@@ -216,7 +237,7 @@ function SaveForm({
           The board and these words are saved together.
         </p>
       ) : (
-        mode.kind !== "words" && (
+        mode.kind !== "title-and-description" && (
           <p className="mt-1 text-lg text-text-dim">
             Strategies are public: anyone can open it, copy it and vote on it.
           </p>
@@ -252,7 +273,7 @@ function SaveForm({
         />
       </div>
 
-      {!changes && <ComesWith plan={plan} specialists={specialists} />}
+      {!changes && <ComesWith yourPlan={yourPlan} specialists={specialists} />}
 
       <p role="alert" className="mt-4 text-base text-red-300 empty:hidden">
         {problem && !problem.field ? problem.error : undefined}
@@ -261,7 +282,7 @@ function SaveForm({
       <div className="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <span className="text-base text-text-dim">
           {board.name} · {board.squads}{" "}
-          {board.squads === 1 ? "squad" : "squads"} · {board.update}
+          {board.squads === 1 ? "squad" : "squads"} · {board.gameUpdate}
         </span>
         <div className="ml-auto flex gap-2">
           <Button kind="secondary" onClick={onClose}>
@@ -290,13 +311,13 @@ type SaveDialogProps = Omit<FormProps, "mode"> & {
  * Asks for the two things a board lacks to be a strategy, a title and a
  * description, and publishes it. Everything else a strategy holds is on the
  * board already and travels in its code. The same form changes a strategy
- * that is published: its words alone, or its board and its words together.
+ * that is published: its title and description alone, or with its board.
  */
 export function SaveDialog({ mode, onClose, ...form }: SaveDialogProps) {
   return (
     <Dialog
       title={
-        mode?.kind === "words"
+        mode?.kind === "title-and-description"
           ? "Edit Title and Description"
           : mode?.kind === "changes"
             ? "Save Changes"

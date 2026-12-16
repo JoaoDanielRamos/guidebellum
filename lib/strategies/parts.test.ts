@@ -5,7 +5,7 @@ import { test } from "node:test";
 import type { Board, BoardUnit, Seat } from "../board/boards.ts";
 import {
   NO_ARMIES,
-  NO_PLAN,
+  EMPTY_YOUR_PLAN,
   STARTING,
   type Layout,
   type Squad,
@@ -36,7 +36,7 @@ const data: PartsData = {
     unit("fortress", 400),
     unit("vulcan", 400),
   ]),
-  centers: [
+  towerUpgrades: [
     { id: "field-recovery", center: "research" },
     { id: "elite-recruitment", center: "command" },
   ],
@@ -80,7 +80,7 @@ const layout = (change: Partial<Layout> = {}): Layout & { at: Seat } => ({
   squads: [],
   armies: NO_ARMIES,
   built: { yours: START, enemy: START },
-  plan: NO_PLAN,
+  yourPlan: EMPTY_YOUR_PLAN,
   ...change,
   at: seat,
 });
@@ -94,22 +94,29 @@ const FULL = layout({
   ],
   armies: {
     yours: {
-      upgrades: { "improved-armor": 2, "field-recovery": 1 },
-      kits: { fortress: { techs: ["barrier"], cards: ["extended-range"] } },
+      purchases: { "improved-armor": 2, "field-recovery": 1 },
+      kits: {
+        fortress: { techs: ["barrier"], reinforcements: ["extended-range"] },
+      },
     },
     enemy: {
-      upgrades: { "improved-armor": 1 },
-      kits: { vulcan: { techs: ["scorching-fire"], cards: ["mass-produced"] } },
+      purchases: { "improved-armor": 1 },
+      kits: {
+        vulcan: {
+          techs: ["scorching-fire"],
+          reinforcements: ["mass-produced"],
+        },
+      },
     },
   },
   built: {
     yours: START,
     enemy: { ids: ["defensive-wall", "anti-armor-cannon"], reversed: false },
   },
-  plan: {
+  yourPlan: {
     specialists: ["fortified-specialist"],
     lineups: ["hounds-and-mustangs"],
-    cards: ["missile-strike", "shield-generator"],
+    reinforcements: ["missile-strike", "shield-generator"],
   },
 });
 
@@ -130,8 +137,8 @@ test("a unit's line has its squads counted, their levels and its tech", () => {
       armies: {
         ...NO_ARMIES,
         yours: {
-          upgrades: {},
-          kits: { fortress: { techs: ["barrier"], cards: [] } },
+          purchases: {},
+          kits: { fortress: { techs: ["barrier"], reinforcements: [] } },
         },
       },
     }),
@@ -193,27 +200,31 @@ test("an item on two squads of one unit shows once", () => {
   );
 
   // A unit that gets nothing has no row.
-  assert.deepEqual(parts.cards.units, [
-    { unit: "marksman", cards: [], items: ["laser-sights"] },
+  assert.deepEqual(parts.recommended.units, [
+    { unit: "marksman", reinforcements: [], items: ["laser-sights"] },
   ]);
 });
 
-test("a unit's cards and items share its row", () => {
-  const { cards } = partsOf(FULL, data);
+test("a unit's reinforcements and items share its row", () => {
+  const { recommended } = partsOf(FULL, data);
 
-  assert.deepEqual(cards.units, [
-    { unit: "fortress", cards: ["extended-range"], items: ["armor-plating"] },
+  assert.deepEqual(recommended.units, [
+    {
+      unit: "fortress",
+      reinforcements: ["extended-range"],
+      items: ["armor-plating"],
+    },
   ]);
 });
 
-test("what the army bought is split into its cards and the two centers", () => {
-  const { cards } = partsOf(
+test("what the army bought is split into its reinforcements and its tower upgrades", () => {
+  const { recommended } = partsOf(
     layout({
       squads: [mine("marksman", 0)],
       armies: {
         ...NO_ARMIES,
         yours: {
-          upgrades: {
+          purchases: {
             "improved-armor": 2,
             "elite-recruitment": 1,
             "field-recovery": 1,
@@ -226,16 +237,16 @@ test("what the army bought is split into its cards and the two centers", () => {
     data,
   );
 
-  assert.deepEqual(cards.army, { "improved-armor": 2 });
-  assert.deepEqual(cards.research, ["field-recovery"]);
-  assert.deepEqual(cards.command, ["elite-recruitment"]);
+  assert.deepEqual(recommended.army, { "improved-armor": 2 });
+  assert.deepEqual(recommended.research, ["field-recovery"]);
+  assert.deepEqual(recommended.command, ["elite-recruitment"]);
 });
 
-test("a plan's cards are split into powers and support", () => {
+test("the reinforcements of Your Plan are split into powers and support", () => {
   const parts = partsOf(FULL, data);
 
-  assert.deepEqual(parts.cards.powers, ["missile-strike"]);
-  assert.deepEqual(parts.cards.support, ["shield-generator"]);
+  assert.deepEqual(parts.recommended.powers, ["missile-strike"]);
+  assert.deepEqual(parts.recommended.support, ["shield-generator"]);
   assert.deepEqual(parts.specialists, ["fortified-specialist"]);
   assert.deepEqual(parts.lineups, ["hounds-and-mustangs"]);
 });
@@ -253,7 +264,7 @@ test("an enemy squad, upgrade or changed building is an enemy side", () => {
     layout({
       armies: {
         ...NO_ARMIES,
-        enemy: { upgrades: { "improved-armor": 1 }, kits: {} },
+        enemy: { purchases: { "improved-armor": 1 }, kits: {} },
       },
     }),
     layout({
@@ -278,7 +289,7 @@ test("an enemy squad, upgrade or changed building is an enemy side", () => {
       layout({
         armies: {
           ...NO_ARMIES,
-          enemy: { upgrades: { "improved-armor": 0 }, kits: {} },
+          enemy: { purchases: { "improved-armor": 0 }, kits: {} },
         },
       }),
     ),
@@ -286,7 +297,7 @@ test("an enemy squad, upgrade or changed building is an enemy side", () => {
   );
 });
 
-test("the enemy's side lists its units, tech, cards, items and upgrades", () => {
+test("the enemy's side lists its units, tech, reinforcements, items and purchases", () => {
   const { enemy } = partsOf(FULL, data);
 
   assert.deepEqual(enemy, {
@@ -300,23 +311,25 @@ test("the enemy's side lists its units, tech, cards, items and upgrades", () => 
       },
     ],
     built: { ids: ["defensive-wall", "anti-armor-cannon"], reversed: false },
-    cards: ["mass-produced"],
+    reinforcements: ["mass-produced"],
     items: ["absorption-module"],
     army: { "improved-armor": 1 },
   });
 });
 
-test("tech and cards of a unit with no squad on the board are not shown", () => {
+test("tech and reinforcements of a unit with no squad on the board are not shown", () => {
   const leftover = layout({
     squads: [mine("marksman", 0)],
     armies: {
       yours: {
-        upgrades: {},
-        kits: { fortress: { techs: ["barrier"], cards: ["extended-range"] } },
+        purchases: {},
+        kits: {
+          fortress: { techs: ["barrier"], reinforcements: ["extended-range"] },
+        },
       },
       enemy: {
-        upgrades: {},
-        kits: { vulcan: { techs: ["scorching-fire"], cards: [] } },
+        purchases: {},
+        kits: { vulcan: { techs: ["scorching-fire"], reinforcements: [] } },
       },
     },
   });
@@ -326,7 +339,7 @@ test("tech and cards of a unit with no squad on the board are not shown", () => 
     parts.yours.units.map(({ unit: slug }) => slug),
     ["marksman"],
   );
-  assert.deepEqual(parts.cards.units, []);
+  assert.deepEqual(parts.recommended.units, []);
   // Nor does what is left of an enemy that was taken off make an enemy side.
   assert.equal(isEnemyUntouched(leftover), true);
   assert.equal(parts.enemy, null);
@@ -338,12 +351,12 @@ test("a squad counts for the side whose ground it stands on", () => {
       squads: [mine("marksman", 0), theirs("marksman", 0)],
       armies: {
         yours: {
-          upgrades: {},
-          kits: { marksman: { techs: ["range"], cards: [] } },
+          purchases: {},
+          kits: { marksman: { techs: ["range"], reinforcements: [] } },
         },
         enemy: {
-          upgrades: {},
-          kits: { marksman: { techs: ["shooting-squad"], cards: [] } },
+          purchases: {},
+          kits: { marksman: { techs: ["shooting-squad"], reinforcements: [] } },
         },
       },
     }),
@@ -363,18 +376,19 @@ test("each part that is empty is named", () => {
   const without = (change: Partial<Layout>) =>
     missingParts(partsOf({ ...FULL, ...change }, data));
 
-  assert.deepEqual(without({ plan: { ...FULL.plan, lineups: [] } }), [
-    "plan.lineups",
+  assert.deepEqual(without({ yourPlan: { ...FULL.yourPlan, lineups: [] } }), [
+    "yourPlan.lineups",
   ]);
-  assert.deepEqual(without({ plan: { ...FULL.plan, cards: [] } }), [
-    "plan.cards",
-  ]);
+  assert.deepEqual(
+    without({ yourPlan: { ...FULL.yourPlan, reinforcements: [] } }),
+    ["yourPlan.reinforcements"],
+  );
   assert.deepEqual(without({ built: { yours: START, enemy: START } }), [
     "built",
   ]);
   assert.deepEqual(
     without({ armies: { ...FULL.armies, enemy: NO_ARMIES.enemy } }),
-    ["enemy.techs", "enemy.cards", "enemy.army"],
+    ["enemy.techs", "enemy.reinforcements", "enemy.purchases"],
   );
   assert.deepEqual(
     without({
@@ -390,16 +404,16 @@ test("each part that is empty is named", () => {
     "levels",
     "items",
     "yours.techs",
-    "yours.cards",
-    "yours.army",
+    "yours.reinforcements",
+    "yours.purchases",
     "enemy.techs",
-    "enemy.cards",
+    "enemy.reinforcements",
     "enemy.items",
-    "enemy.army",
+    "enemy.purchases",
     "built",
-    "plan.specialists",
-    "plan.lineups",
-    "plan.cards",
+    "yourPlan.specialists",
+    "yourPlan.lineups",
+    "yourPlan.reinforcements",
   ]);
 });
 
@@ -416,7 +430,7 @@ test("a row shows the units most was spent on, and the specialists", () => {
         mine("sabertooth", 36),
         theirs("vulcan", 0),
       ],
-      plan: { ...NO_PLAN, specialists: ["giant-specialist"] },
+      yourPlan: { ...EMPTY_YOUR_PLAN, specialists: ["giant-specialist"] },
     }),
     {
       ...data,

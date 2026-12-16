@@ -146,7 +146,12 @@ export function BoardOption({
   const told = useId();
 
   return (
-    <Tooltip title={name} content={description} placement={tip} focusable={false}>
+    <Tooltip
+      title={name}
+      content={description}
+      placement={tip}
+      focusable={false}
+    >
       <button
         type="button"
         aria-label={name}

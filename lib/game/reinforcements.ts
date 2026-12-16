@@ -1,21 +1,17 @@
-import upgradesData from "@/data/upgrades.json";
+import reinforcementsData from "@/data/upgrades.json";
 import type { Effects } from "@/lib/game/effects";
 import { meets, type ItemRequirement } from "@/lib/game/items";
 import type { Unit } from "@/lib/game/units";
 
-export type UpgradeCategory =
-  | "power"
-  | "army"
-  | "unit"
-  | "support"
-  | "equipment";
+export type ReinforcementCategory =
+  "power" | "army" | "unit" | "support" | "equipment";
 
 /** A reinforcement: a card the game can offer between the rounds of a match. */
-export type Upgrade = {
+export type Reinforcement = {
   id: string;
   name: string;
   description: string;
-  category: UpgradeCategory;
+  category: ReinforcementCategory;
   /** In supply. Zero is free. */
   cost: number;
   /**
@@ -47,7 +43,7 @@ export type Upgrade = {
 
 /** The sections of the page, in order. */
 export const CATEGORIES: {
-  id: UpgradeCategory;
+  id: ReinforcementCategory;
   label: string;
   summary: string;
 }[] = [
@@ -82,22 +78,24 @@ export const CATEGORIES: {
  * Everything on offer in 1v1 and 2v2, grouped by category. Within a category
  * the cheapest come first, except unit upgrades, which follow the unit order.
  */
-export const upgrades = upgradesData as Upgrade[];
+export const reinforcements = reinforcementsData as Reinforcement[];
 
 /** The cards that change this unit and no other. */
-export function getUnitUpgrades(unit: Unit): Upgrade[] {
-  return upgrades.filter((upgrade) => upgrade.unit === unit.slug);
+export function getUnitReinforcements(unit: Unit): Reinforcement[] {
+  return reinforcements.filter(
+    (reinforcement) => reinforcement.unit === unit.slug,
+  );
 }
 
 /** The army upgrades that change this unit along with others. */
-export function getArmyUpgrades(unit: Unit): Upgrade[] {
-  return upgrades.filter((upgrade) => {
-    if (upgrade.category !== "army") return false;
+export function getArmyReinforcements(unit: Unit): Reinforcement[] {
+  return reinforcements.filter((reinforcement) => {
+    if (reinforcement.category !== "army") return false;
     // Room for a second item is no use to a unit that cannot carry a first.
-    if (upgrade.effects?.itemSlots && !unit.canEquipItems) return false;
-    if (upgrade.units) return upgrade.units.includes(unit.slug);
+    if (reinforcement.effects?.itemSlots && !unit.canEquipItems) return false;
+    if (reinforcement.units) return reinforcement.units.includes(unit.slug);
 
-    return (upgrade.requires ?? []).every((requirement) =>
+    return (reinforcement.requires ?? []).every((requirement) =>
       meets(unit, requirement),
     );
   });

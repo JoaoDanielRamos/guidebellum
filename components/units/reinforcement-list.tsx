@@ -6,12 +6,12 @@ import { FilterBar } from "@/components/ui/filter-bar";
 import { SectionTab } from "@/components/ui/section-tab";
 import { useFilters, type Filter } from "@/components/ui/use-filters";
 import { UNIT_TINTS } from "@/components/units/reinforcement-card";
-import type { Upgrade } from "@/lib/game/upgrades";
+import type { Reinforcement } from "@/lib/game/reinforcements";
 
 type Entry = {
   id: string;
   category: string;
-  tier: Upgrade["tier"];
+  tier: Reinforcement["tier"];
   card: ReactNode;
 };
 
@@ -34,7 +34,7 @@ type Section = {
  * in. A level sets the price of most of its cards, so it stands in for a
  * filter by price, which had ten options.
  */
-const TIERS: { tier: Upgrade["tier"]; label: string }[] = [
+const TIERS: { tier: Reinforcement["tier"]; label: string }[] = [
   { tier: 1, label: "Gray" },
   { tier: 2, label: "Blue" },
   { tier: 3, label: "Yellow" },
@@ -69,13 +69,13 @@ function buildFilters(sections: Section[]): Filter<Entry>[] {
   ];
 }
 
-type UpgradeListProps = {
+type ReinforcementListProps = {
   /** One per category, in the order they are shown. */
   sections: Section[];
 };
 
 /** The cards of every category under one filter menu, a row to each category. */
-export function UpgradeList({ sections }: UpgradeListProps) {
+export function ReinforcementList({ sections }: ReinforcementListProps) {
   const entries = sections.flatMap((section) =>
     section.groups.flatMap((group) => group.entries),
   );

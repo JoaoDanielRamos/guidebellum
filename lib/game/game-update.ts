@@ -1,25 +1,25 @@
-import patchData from "@/data/patch.json";
+import gameUpdateData from "@/data/patch.json";
 import { getUnit, type Unit } from "@/lib/game/units";
 
 /** Which way one change goes for the unit. `mixed` is one that cuts both ways. */
-export type PatchEffect = "buff" | "nerf" | "mixed";
+export type ChangeEffect = "buff" | "nerf" | "mixed";
 
-export type PatchChange = {
+export type UnitChange = {
   /** The tech that changed. Left out when it was the unit itself. */
   tech?: string;
   /** What changed, followed by the old and the new value where there are two. */
   what: string;
   was?: string;
   now?: string;
-  effect: PatchEffect;
+  effect: ChangeEffect;
 };
 
 /** What an update did to a unit, taking all of its changes together. */
-export type PatchVerdict = "buffed" | "nerfed" | "balanced";
+export type Verdict = "buffed" | "nerfed" | "balanced";
 
-export type UnitPatch = {
-  verdict: PatchVerdict;
-  changes: PatchChange[];
+export type UnitChanges = {
+  verdict: Verdict;
+  changes: UnitChange[];
 };
 
 /**
@@ -27,14 +27,14 @@ export type UnitPatch = {
  * numbers as they are now, so what changed is written down by hand from the
  * developers' notes, linked here. See `data/patch.json`.
  */
-export const patch = {
-  name: patchData.name,
-  notes: patchData.notes,
+export const gameUpdate = {
+  name: gameUpdateData.name,
+  notes: gameUpdateData.notes,
 };
 
-const changesBySlug = patchData.units as Record<
+const changesBySlug = gameUpdateData.units as Record<
   string,
-  PatchChange[] | undefined
+  UnitChange[] | undefined
 >;
 
 // A slug or a tech name typed wrong would leave a unit without its mark and
@@ -53,14 +53,14 @@ for (const [slug, changes = []] of Object.entries(changesBySlug)) {
 }
 
 /** Buffed if every change helps the unit, nerfed if every one hurts it, balanced otherwise. */
-function verdictOf(changes: PatchChange[]): PatchVerdict {
+function verdictOf(changes: UnitChange[]): Verdict {
   if (changes.every((change) => change.effect === "buff")) return "buffed";
   if (changes.every((change) => change.effect === "nerf")) return "nerfed";
   return "balanced";
 }
 
 /** What the last update changed on a unit, if it changed anything. */
-export function getUnitPatch(unit: Unit): UnitPatch | undefined {
+export function getUnitChanges(unit: Unit): UnitChanges | undefined {
   const changes = changesBySlug[unit.slug];
   if (!changes?.length) return undefined;
 

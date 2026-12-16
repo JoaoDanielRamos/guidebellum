@@ -28,7 +28,7 @@ type StrategyRowProps = {
 /**
  * A strategy in a list: its board as a match shows one, what it is called,
  * whose it is, the specialists and units it is played with, and its score
- * with the arrows to vote on it. Its plan is read on its own page.
+ * with the arrows to vote on it. Its description is read on its own page.
  *
  * A narrow card has the board across its top and the rest under it. One wide
  * enough is a row, with the board at its left edge, and then the strategy's
@@ -42,7 +42,7 @@ export function StrategyRow({
   art,
   first = false,
 }: StrategyRowProps) {
-  const { id, title, author, patch, score, createdAt } = strategy;
+  const { id, title, author, gameUpdate, score, createdAt } = strategy;
   const href = `/strategies/${id}`;
   const units = strategy.units.flatMap(({ unit, count, level }) => {
     const known = art.units[unit];
@@ -111,12 +111,12 @@ export function StrategyRow({
             <span className={`${TAG} border-edge text-text-dim`}>{board}</span>
             <span
               className={`${TAG} ${
-                patch === current
+                gameUpdate === current
                   ? "border-edge text-text-dim"
                   : "border-edge/50 text-text-dim/60"
               }`}
             >
-              {patch}
+              {gameUpdate}
             </span>
           </p>
           <h2 className="line-clamp-2 font-display text-lg leading-[1.15] font-bold @6xl/card:text-2xl">

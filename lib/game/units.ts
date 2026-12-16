@@ -200,7 +200,10 @@ export function getUnitTags(unit: Unit): UnitTag[] {
     return tag ? { ...tag, tech } : [];
   });
 
-  return [...tags.filter((tag) => !tag.tech), ...tags.filter((tag) => tag.tech)];
+  return [
+    ...tags.filter((tag) => !tag.tech),
+    ...tags.filter((tag) => tag.tech),
+  ];
 }
 
 /** Previous and next unit in roster order, wrapping around at both ends. */

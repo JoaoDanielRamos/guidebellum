@@ -1,6 +1,11 @@
 "use client";
 
-import { useId, type FocusEvent, type PointerEvent, type ReactNode } from "react";
+import {
+  useId,
+  type FocusEvent,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
 
 // Below `lg` the tooltip is pinned to the bottom of the screen, where it
 // cannot run off the edge of a narrow viewport.

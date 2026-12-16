@@ -11,8 +11,8 @@ import {
   type Service,
 } from "@/lib/accounts/rules";
 
-type ProviderButtonProps = {
-  provider: Service;
+type ServiceButtonProps = {
+  service: Service;
   /** Where the player goes once signed in. */
   next: string;
   /** "Continue with" where an account may exist, "Sign up with" where one is made. */
@@ -23,15 +23,15 @@ type ProviderButtonProps = {
 
 const PLATE = `${frameStyles({ shape: "button", tone: "raised" })} flex w-full items-center text-left transition duration-150 hover:brightness-125 active:brightness-95 disabled:opacity-50 disabled:hover:brightness-100`;
 
-function Face({ provider, verb }: { provider: Service; verb: string }) {
+function Face({ service, verb }: { service: Service; verb: string }) {
   return (
     <>
       <span className="grid w-14 shrink-0 place-items-center py-2.5">
-        <ServiceLogo service={provider} className="size-6" />
+        <ServiceLogo service={service} className="size-6" />
       </span>
       <span className="h-7 w-px bg-white/20" />
       <span className="px-4 text-lg font-semibold text-white">
-        {verb} {SERVICE_NAMES[provider]}
+        {verb} {SERVICE_NAMES[service]}
       </span>
     </>
   );
@@ -43,12 +43,12 @@ function Face({ provider, verb }: { provider: Service; verb: string }) {
  * for the service and comes back signed in. Whoever is new is sent on to pick
  * a username first.
  */
-export function ProviderButton({
-  provider,
+export function ServiceButton({
+  service,
   next,
   verb = "Continue with",
   onProblem,
-}: ProviderButtonProps) {
+}: ServiceButtonProps) {
   const [busy, setBusy] = useState(false);
 
   async function leave() {
@@ -56,15 +56,15 @@ export function ProviderButton({
     const here = (path: string) => window.location.origin + path;
     const back = new URLSearchParams();
     if (next !== "/") back.set("next", next);
-    back.set("tried", provider);
+    back.set("tried", service);
 
     setBusy(true);
     onProblem?.(undefined);
     try {
       const { error } = await authClient.signIn.social({
-        provider,
-        callbackURL: here(withVia(next, provider)),
-        newUserCallbackURL: here(withVia(withNext("/welcome", next), provider)),
+        provider: service,
+        callbackURL: here(withVia(next, service)),
+        newUserCallbackURL: here(withVia(withNext("/welcome", next), service)),
         errorCallbackURL: here(`/sign-in?${back}`),
       });
       // Without an error the browser is already on its way.
@@ -78,14 +78,14 @@ export function ProviderButton({
 
   return (
     <button type="button" onClick={leave} disabled={busy} className={PLATE}>
-      <Face provider={provider} verb={verb} />
+      <Face service={service} verb={verb} />
     </button>
   );
 }
 
-type ProviderButtonsProps = Omit<ProviderButtonProps, "provider"> & {
+type ServiceButtonsProps = Omit<ServiceButtonProps, "service"> & {
   /** The services this deployment is set up for. */
-  providers: readonly Service[];
+  services: readonly Service[];
   /** Why a trip to a service ended back here, when one did. */
   notice?: string;
   /** What follows the buttons: the form they stand before. */
@@ -96,13 +96,13 @@ type ProviderButtonsProps = Omit<ProviderButtonProps, "provider"> & {
  * The services first, then a line, then the form for an email and a
  * password. With no service set up there is only the form.
  */
-export function ProviderButtons({
-  providers,
+export function ServiceButtons({
+  services,
   notice,
   children,
   ...button
-}: ProviderButtonsProps) {
-  if (providers.length === 0) return <div className="mt-6">{children}</div>;
+}: ServiceButtonsProps) {
+  if (services.length === 0) return <div className="mt-6">{children}</div>;
 
   return (
     <>
@@ -112,8 +112,8 @@ export function ProviderButtons({
         </p>
       )}
       <div className={`${notice ? "mt-4" : "mt-6"} space-y-2`}>
-        {providers.map((provider) => (
-          <ProviderButton key={provider} provider={provider} {...button} />
+        {services.map((service) => (
+          <ServiceButton key={service} service={service} {...button} />
         ))}
       </div>
       <p className="my-5 flex items-center gap-3 text-sm text-text-dim">

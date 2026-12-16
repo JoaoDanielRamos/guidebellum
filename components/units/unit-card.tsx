@@ -2,9 +2,9 @@ import Link from "next/link";
 import { Artwork } from "@/components/ui/artwork";
 import { CostIcon } from "@/components/ui/icons";
 import { Tooltip } from "@/components/ui/tooltip";
-import { PatchMark } from "@/components/units/patch-mark";
 import { UnitArt } from "@/components/units/unit-art";
-import { getUnitPatch } from "@/lib/game/patch";
+import { UpdateMark } from "@/components/units/update-mark";
+import { getUnitChanges } from "@/lib/game/game-update";
 import type { Unit } from "@/lib/game/units";
 
 // Up to this many techs fit on one row; more are split over two even rows.
@@ -20,7 +20,7 @@ export function UnitCard({ unit, eager = false }: UnitCardProps) {
   const techCount = unit.techs.length;
   const techColumns =
     techCount <= TECHS_PER_ROW ? techCount : Math.ceil(techCount / 2);
-  const patched = getUnitPatch(unit);
+  const changes = getUnitChanges(unit);
 
   return (
     <UnitArt
@@ -29,7 +29,7 @@ export function UnitCard({ unit, eager = false }: UnitCardProps) {
       loading={eager ? "eager" : "lazy"}
       className="group/card flex flex-col justify-end p-px before:transition-colors hover:z-10 hover:before:bg-edge-bright focus-within:before:bg-edge-bright"
     >
-      {patched && <PatchMark {...patched} />}
+      {changes && <UpdateMark {...changes} />}
 
       <div className="bg-linear-to-t from-void from-60% to-transparent px-1.5 pb-2 pt-12 text-center">
         {/* The link's ::after covers the whole card. The techs sit above it so each can be hovered on its own. */}

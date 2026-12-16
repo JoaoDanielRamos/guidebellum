@@ -12,7 +12,7 @@ import {
 import { KNOWN } from "./guard.ts";
 import {
   NO_ARMIES,
-  NO_PLAN,
+  EMPTY_YOUR_PLAN,
   STARTING,
   writeLayout,
   type Army,
@@ -68,25 +68,28 @@ const everything: Layout = {
   ],
   armies: {
     yours: {
-      upgrades: { [tables.upgrades[0]]: 9, [tables.upgrades[136]]: 1 },
+      purchases: { [tables.upgrades[0]]: 9, [tables.upgrades[136]]: 1 },
       kits: {
         marksman: {
           techs: [tables.techs[119], tables.techs[0], tables.techs[57]],
-          cards: [tables.upgrades[40]],
+          reinforcements: [tables.upgrades[40]],
         },
-        crawler: { techs: [], cards: [tables.upgrades[41], tables.upgrades[42]] },
+        crawler: {
+          techs: [],
+          reinforcements: [tables.upgrades[41], tables.upgrades[42]],
+        },
       },
     },
     enemy: {
-      upgrades: { [tables.upgrades[77]]: 2 },
-      kits: { fang: { techs: [tables.techs[5]], cards: [] } },
+      purchases: { [tables.upgrades[77]]: 2 },
+      kits: { fang: { techs: [tables.techs[5]], reinforcements: [] } },
     },
   },
   built: {
     yours: { ids: [], reversed: false },
     enemy: { ids: ["defensive-wall", "anti-armor-cannon"], reversed: true },
   },
-  plan: NO_PLAN,
+  yourPlan: EMPTY_YOUR_PLAN,
 };
 
 test("a layout comes back from its code as it went in", () => {
@@ -102,7 +105,11 @@ function dice(seed: number) {
   };
 }
 
-function some<T>(roll: (below: number) => number, from: T[], most: number): T[] {
+function some<T>(
+  roll: (below: number) => number,
+  from: T[],
+  most: number,
+): T[] {
   const picked: T[] = [];
   for (let count = roll(most + 1); count > 0; count--) {
     const one = from[roll(from.length)];
@@ -115,17 +122,18 @@ function anyLayout(seed: number): Layout {
   const roll = dice(seed);
   const board = tables.boards[roll(tables.boards.length)];
   const army = (): Army => ({
-    upgrades: Object.fromEntries(
+    purchases: Object.fromEntries(
       some(roll, tables.upgrades, 3).map((id) => [id, 1 + roll(9)]),
     ),
     kits: Object.fromEntries(
       some(roll, tables.units, 4).map((unit) => [
         unit,
         {
-          techs: [tables.techs[roll(tables.techs.length)], ...some(roll, tables.techs, 5)].filter(
-            (id, index, all) => all.indexOf(id) === index,
-          ),
-          cards: some(roll, tables.upgrades, 2),
+          techs: [
+            tables.techs[roll(tables.techs.length)],
+            ...some(roll, tables.techs, 5),
+          ].filter((id, index, all) => all.indexOf(id) === index),
+          reinforcements: some(roll, tables.upgrades, 2),
         },
       ]),
     ),
@@ -144,11 +152,13 @@ function anyLayout(seed: number): Layout {
       row: roll(62),
       turned: roll(2) === 1,
       ...(roll(3) === 0 ? { level: 2 + roll(8) } : {}),
-      ...(roll(4) === 0 ? { item: tables.items[roll(tables.items.length)] } : {}),
+      ...(roll(4) === 0
+        ? { item: tables.items[roll(tables.items.length)] }
+        : {}),
     })),
     armies: { yours: army(), enemy: army() },
     built: { yours: built(), enemy: built() },
-    plan: NO_PLAN,
+    yourPlan: EMPTY_YOUR_PLAN,
   };
 }
 
@@ -185,8 +195,8 @@ test("what the layout's text leaves out, the code leaves out", () => {
     squads: [{ unit: "crawler", column: 10, row: 32, turned: false }],
     armies: {
       yours: {
-        upgrades: { [tables.upgrades[0]]: 0 },
-        kits: { crawler: { techs: [], cards: [] } },
+        purchases: { [tables.upgrades[0]]: 0 },
+        kits: { crawler: { techs: [], reinforcements: [] } },
       },
       enemy: NO_ARMIES.enemy,
     },
@@ -194,7 +204,7 @@ test("what the layout's text leaves out, the code leaves out", () => {
       yours: { ids: STARTING, reversed: false },
       enemy: { ids: STARTING, reversed: false },
     },
-    plan: NO_PLAN,
+    yourPlan: EMPTY_YOUR_PLAN,
   };
 
   assert.deepEqual(back(layout)?.armies, NO_ARMIES);
@@ -213,28 +223,36 @@ test("a board of forty squads is a code of under 220 characters", () => {
     squads: squadsOf(`${YOURS}_${ENEMY}`),
     armies: {
       yours: {
-        upgrades: { [tables.upgrades[3]]: 2, [tables.upgrades[9]]: 1 },
+        purchases: { [tables.upgrades[3]]: 2, [tables.upgrades[9]]: 1 },
         kits: {
-          marksman: { techs: tables.techs.slice(0, 4), cards: [tables.upgrades[50]] },
-          crawler: { techs: tables.techs.slice(10, 13), cards: [] },
+          marksman: {
+            techs: tables.techs.slice(0, 4),
+            reinforcements: [tables.upgrades[50]],
+          },
+          crawler: { techs: tables.techs.slice(10, 13), reinforcements: [] },
         },
       },
       enemy: {
-        upgrades: {},
-        kits: { fang: { techs: tables.techs.slice(20, 22), cards: [] } },
+        purchases: {},
+        kits: {
+          fang: { techs: tables.techs.slice(20, 22), reinforcements: [] },
+        },
       },
     },
     built: {
       yours: { ids: STARTING, reversed: false },
       enemy: { ids: STARTING, reversed: false },
     },
-    plan: NO_PLAN,
+    yourPlan: EMPTY_YOUR_PLAN,
   };
   const code = packLayout(layout, tables);
 
   assert.equal(layout.squads.length, 40);
   assert.ok(code.length < 220, `${code.length} characters`);
-  assert.ok(code.length * 4 < writeLayout(layout).length, "a quarter of the text");
+  assert.ok(
+    code.length * 4 < writeLayout(layout).length,
+    "a quarter of the text",
+  );
 });
 
 test("one squad on the first board is a code of under 16 characters", () => {
@@ -248,7 +266,7 @@ test("one squad on the first board is a code of under 16 characters", () => {
         yours: { ids: STARTING, reversed: false },
         enemy: { ids: STARTING, reversed: false },
       },
-      plan: NO_PLAN,
+      yourPlan: EMPTY_YOUR_PLAN,
     },
     tables,
   );
@@ -273,7 +291,10 @@ test("what is not a code reads as nothing", () => {
 });
 
 test("a code names no board the tables lack", () => {
-  const more = { ...tables, boards: [...tables.boards, { id: "new", seats: ["a"] }] };
+  const more = {
+    ...tables,
+    boards: [...tables.boards, { id: "new", seats: ["a"] }],
+  };
   const code = packLayout({ ...everything, board: "new", seat: "a" }, more);
 
   assert.equal(there(code), undefined);
@@ -303,70 +324,96 @@ test("a squad of a unit the tables lack is left out and the rest kept", () => {
 /** A board with squads, an army and kits. */
 const base = there(KNOWN[1][0])!;
 
-test("a board without a plan keeps its format-1 code", () => {
+test("a board with nothing in Your Plan keeps its format-1 code", () => {
   for (const [code] of KNOWN.filter(([known]) => known.startsWith("1"))) {
     assert.equal(packLayout(there(code)!, tables), code);
   }
 });
 
-test("a board with a plan is format 2 and comes back whole", () => {
-  const withPlan = {
+test("a board with Your Plan is format 2 and comes back whole", () => {
+  const withYourPlan = {
     ...there("1AACAKQA")!,
-    plan: {
+    yourPlan: {
       specialists: ["fortified-specialist", "training-specialist"],
       lineups: ["marksman-sledgehammer"],
-      cards: ["shield-airdrop", "supply-enhancement"],
+      reinforcements: ["shield-airdrop", "supply-enhancement"],
     },
   };
-  const code = packLayout(withPlan, tables);
+  const code = packLayout(withYourPlan, tables);
 
   assert.equal(code[0], "2");
-  assert.deepEqual(unpackLayout(code, tables), withPlan);
+  assert.deepEqual(unpackLayout(code, tables), withYourPlan);
 });
 
-test("a plan put together in any order, with a name twice, has one code", () => {
-  const plan = {
+test("Your Plan put together in any order, with a name twice, has one code", () => {
+  const yourPlan = {
     specialists: ["fortified-specialist", "training-specialist"],
     lineups: ["marksman-sledgehammer", "crawler-mustang"],
-    cards: ["shield-airdrop", "supply-enhancement"],
+    reinforcements: ["shield-airdrop", "supply-enhancement"],
   };
   const jumbled = {
-    specialists: ["training-specialist", "fortified-specialist", "training-specialist"],
+    specialists: [
+      "training-specialist",
+      "fortified-specialist",
+      "training-specialist",
+    ],
     lineups: ["crawler-mustang", "marksman-sledgehammer"],
-    cards: ["supply-enhancement", "shield-airdrop", "supply-enhancement"],
+    reinforcements: [
+      "supply-enhancement",
+      "shield-airdrop",
+      "supply-enhancement",
+    ],
   };
 
   assert.equal(
-    packLayout({ ...base, plan: jumbled }, tables),
-    packLayout({ ...base, plan }, tables),
+    packLayout({ ...base, yourPlan: jumbled }, tables),
+    packLayout({ ...base, yourPlan }, tables),
   );
-  assert.deepEqual(back({ ...base, plan: jumbled })?.plan, plan);
+  assert.deepEqual(back({ ...base, yourPlan: jumbled })?.yourPlan, yourPlan);
 });
 
-test("a plan of names the tables lack is no plan, and the code stays format 1", () => {
-  const plan = { specialists: ["future-specialist"], lineups: [], cards: [] };
+test("Your Plan of names the tables lack is empty, and the code stays format 1", () => {
+  const yourPlan = {
+    specialists: ["future-specialist"],
+    lineups: [],
+    reinforcements: [],
+  };
 
-  assert.equal(packLayout({ ...base, plan }, tables), KNOWN[1][0]);
+  assert.equal(packLayout({ ...base, yourPlan }, tables), KNOWN[1][0]);
 });
 
 test("a specialist the tables do not have yet is left out, the rest kept", () => {
-  const newer = { ...tables, specialists: [...tables.specialists, "future-specialist"] };
+  const newer = {
+    ...tables,
+    specialists: [...tables.specialists, "future-specialist"],
+  };
   const code = packLayout(
     {
       ...base,
-      plan: { specialists: ["future-specialist", "giant-specialist"], lineups: [], cards: [] },
+      yourPlan: {
+        specialists: ["future-specialist", "giant-specialist"],
+        lineups: [],
+        reinforcements: [],
+      },
     },
     newer,
   );
   const read = unpackLayout(code, tables)!;
 
-  assert.deepEqual(read.plan.specialists, ["giant-specialist"]);
+  assert.deepEqual(read.yourPlan.specialists, ["giant-specialist"]);
   assert.deepEqual(read.squads, base.squads);
 });
 
-test("a format-2 code cut inside its plan reads as nothing", () => {
+test("a format-2 code cut inside Your Plan reads as nothing", () => {
   const code = packLayout(
-    { ...base, plan: { specialists: [], lineups: tables.lineups.slice(0, 10), cards: [] } },
+    {
+      ...base,
+      yourPlan: {
+        specialists: [],
+        lineups: tables.lineups.slice(0, 10),
+        reinforcements: [],
+      },
+    },
     tables,
   );
 

@@ -1,9 +1,9 @@
-import type { CenterUpgrade } from "@/lib/game/centers";
 import type { Effects } from "@/lib/game/effects";
 import type { Item } from "@/lib/game/items";
 import type { Specialist } from "@/lib/game/openings";
+import type { Reinforcement } from "@/lib/game/reinforcements";
+import type { TowerUpgrade } from "@/lib/game/tower-upgrades";
 import type { Level, Tech, Unit, UnitStats } from "@/lib/game/units";
-import type { Upgrade } from "@/lib/game/upgrades";
 
 /** What has been put on a unit in the lab. */
 export type Loadout = {
@@ -12,10 +12,9 @@ export type Loadout = {
   /** In the order they were bought, which is what sets the price of each. */
   techs: Tech[];
   items: Item[];
-  /** Reinforcement cards. A card taken twice is in the list twice. */
-  cards: Upgrade[];
-  /** Bought at the Research Center or the Command Center. */
-  centers: CenterUpgrade[];
+  /** A reinforcement taken twice is in the list twice. */
+  reinforcements: Reinforcement[];
+  towerUpgrades: TowerUpgrade[];
   /** The one specialist the match was opened with. It costs no supply. */
   specialist?: Specialist;
 };
@@ -76,11 +75,15 @@ const whole = (value: number) => Math.floor(value + 1e-6);
 export const TECH_PRICE_STEP = 200;
 
 function effectsOf(loadout: Loadout): Effects[] {
-  const { techs, items, cards, centers, specialist } = loadout;
+  const { techs, items, reinforcements, towerUpgrades, specialist } = loadout;
 
-  return [...techs, ...items, ...cards, ...centers, specialist].flatMap(
-    (source) => source?.effects ?? [],
-  );
+  return [
+    ...techs,
+    ...items,
+    ...reinforcements,
+    ...towerUpgrades,
+    specialist,
+  ].flatMap((source) => source?.effects ?? []);
 }
 
 /** Every value the loadout has for one kind of change, at the unit's level. */
@@ -124,17 +127,27 @@ export function getDps(
   return attackInterval > 0 ? Math.round((attack / attackInterval) * units) : 0;
 }
 
-/** How many items the unit can carry with these cards. */
-export function getItemSlots(unit: Unit, cards: Upgrade[]): number {
+/** How many items the unit can carry with these reinforcements. */
+export function getItemSlots(
+  unit: Unit,
+  reinforcements: Reinforcement[],
+): number {
   if (!unit.canEquipItems) return 0;
 
-  return 1 + sum(cards.map((card) => card.effects?.itemSlots ?? 0));
+  return (
+    1 +
+    sum(
+      reinforcements.map(
+        (reinforcement) => reinforcement.effects?.itemSlots ?? 0,
+      ),
+    )
+  );
 }
 
 /**
  * What a tech costs: its listed price, the step for every tech bought before
- * it, and what the loadout's cards take off. A tech that is not on the unit
- * is priced as the next one to buy.
+ * it, and what the loadout's reinforcements take off. A tech that is not on the
+ * unit is priced as the next one to buy.
  */
 export function getTechPrice(tech: Tech, loadout: Loadout): number {
   const change = sum(collect(effectsOf(loadout), "techCost", loadout.level));
@@ -150,7 +163,7 @@ export function applyLoadout(
   loadout: Loadout,
   levels: Level[],
 ): Build {
-  const { level, techs, items, cards, centers } = loadout;
+  const { level, techs, items, reinforcements, towerUpgrades } = loadout;
   const effects = effectsOf(loadout);
   const all = (key: Amount) => collect(effects, key, level);
   const base = unit.stats;
@@ -209,9 +222,9 @@ export function applyLoadout(
   const techListed = sum(
     techs.map((tech) => getTechPrice(tech, { ...loadout, techs: [] })),
   );
-  const priceOf = (center: CenterUpgrade["center"]) =>
+  const priceOf = (center: TowerUpgrade["center"]) =>
     sum(
-      centers
+      towerUpgrades
         .filter((upgrade) => upgrade.center === center)
         .map((upgrade) => upgrade.cost),
     );
@@ -233,7 +246,10 @@ export function applyLoadout(
             : undefined,
         amount: techPrice,
       },
-      { label: "Reinforcements", amount: sum(cards.map((card) => card.cost)) },
+      {
+        label: "Reinforcements",
+        amount: sum(reinforcements.map((reinforcement) => reinforcement.cost)),
+      },
       { label: "Items", amount: sum(items.map((item) => item.cost ?? 0)) },
       { label: "Research Center", amount: priceOf("research") },
       {

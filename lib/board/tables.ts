@@ -4,11 +4,11 @@ import { unpackLayout, type CodeTables } from "@/lib/board/code";
 import { EVERY_PART, lostParts, PARTS } from "@/lib/board/every-part";
 import { faultIn, outgrown } from "@/lib/board/guard";
 import { readLayout, timesOf, writeLayout } from "@/lib/board/placement";
-import { centerUpgrades } from "@/lib/game/centers";
 import { items } from "@/lib/game/items";
 import { lineups, specialists } from "@/lib/game/openings";
+import { reinforcements } from "@/lib/game/reinforcements";
+import { towerUpgrades } from "@/lib/game/tower-upgrades";
 import { units } from "@/lib/game/units";
-import { upgrades } from "@/lib/game/upgrades";
 
 /** The names a board's code stands for, by their place. See `CodeTables`. */
 export const tables: CodeTables = codes;
@@ -27,7 +27,7 @@ const fault =
     units: units.map(({ slug }) => slug),
     items: items.map(({ id }) => id),
     techs: units.flatMap(({ techs }) => techs.map(({ id }) => id)),
-    upgrades: [...upgrades, ...centerUpgrades].map(({ id }) => id),
+    upgrades: [...reinforcements, ...towerUpgrades].map(({ id }) => id),
     buildings: buildings.map(({ id }) => id),
     specialists: specialists.map(({ id }) => id),
     lineups: lineups.map(({ id }) => id),
@@ -40,10 +40,12 @@ const fault =
       ),
     ),
     techs: Math.max(...boardUnits.map(({ techs }) => techs.length)),
-    cards: Math.max(...boardUnits.map(({ cards }) => cards.length)),
-    times: Math.max(...catalog.upgrades.map(timesOf)),
+    reinforcements: Math.max(
+      ...boardUnits.map(({ reinforcements }) => reinforcements.length),
+    ),
+    times: Math.max(...catalog.purchases.map(timesOf)),
     units: boardUnits.length,
-    upgrades: catalog.upgrades.length,
+    purchases: catalog.purchases.length,
     specialists: specialists.length,
     lineups: lineups.length,
   });

@@ -83,7 +83,10 @@ export function cleanDescription(description: string): string {
     .trim();
 }
 
-type Words =
+/** A strategy's title and description, as its author typed them. */
+export type TitleAndDescription = { title: string; description: string };
+
+type CheckedTitleAndDescription =
   | { ok: true; title: string; description: string | null }
   | { ok: false; field: "title" | "description"; message: string };
 
@@ -91,10 +94,9 @@ type Words =
  * A strategy's title and description as they are kept, or which of the two
  * is wrong and why, in words for the form. An empty description is none.
  */
-export function checkWords(input: {
-  title: string;
-  description: string;
-}): Words {
+export function checkTitleAndDescription(
+  input: TitleAndDescription,
+): CheckedTitleAndDescription {
   const tooLong = `Up to ${DESCRIPTION_MAX.toLocaleString("en-US")} characters.`;
 
   const title = typeof input?.title === "string" ? cleanTitle(input.title) : "";
@@ -152,24 +154,24 @@ export function readBoard(code: unknown, tables: CodeTables): Board {
 }
 
 /**
- * What a board's plan brings along when the board is saved, in words: "2
+ * What Your Plan brings along when the board is saved, in words: "2
  * specialists, 3 starting lineups and 3 powers and support cards". Nothing
- * for a plan with nothing in it. `one` says whether it is a single thing, for
+ * when there is nothing in it. `one` says whether it is a single thing, for
  * the words that follow.
  */
-export function comesWithBoard(plan: {
+export function comesWithBoard(yourPlan: {
   specialists: readonly unknown[];
   lineups: readonly unknown[];
-  cards: readonly unknown[];
+  reinforcements: readonly unknown[];
 }): { what: string; one: boolean } | undefined {
   const counted = (count: number, one: string, many: string) =>
     count === 0 ? [] : [`${count} ${count === 1 ? one : many}`];
 
   const parts = [
-    ...counted(plan.specialists.length, "specialist", "specialists"),
-    ...counted(plan.lineups.length, "starting lineup", "starting lineups"),
+    ...counted(yourPlan.specialists.length, "specialist", "specialists"),
+    ...counted(yourPlan.lineups.length, "starting lineup", "starting lineups"),
     ...counted(
-      plan.cards.length,
+      yourPlan.reinforcements.length,
       "power or support card",
       "powers and support cards",
     ),
@@ -178,7 +180,9 @@ export function comesWithBoard(plan: {
 
   const last = parts.pop()!;
   const total =
-    plan.specialists.length + plan.lineups.length + plan.cards.length;
+    yourPlan.specialists.length +
+    yourPlan.lineups.length +
+    yourPlan.reinforcements.length;
 
   return {
     what: parts.length > 0 ? `${parts.join(", ")} and ${last}` : last,
