@@ -27,6 +27,18 @@ const RELAY = analyticsHost({
 
 type SignInMethod = "email" | Service;
 
+/** What was put on a squad, its unit or its whole side in the planner, or taken off. */
+export type LoadoutChange =
+  | { category: "level"; unit_slug: string; level: number }
+  | {
+      category: "tech" | "reinforcement" | "item";
+      unit_slug: string;
+      option: string;
+      on: boolean;
+    }
+  | { category: "army_upgrade"; option: string; times: number }
+  | { category: "building"; option: string; on: boolean };
+
 /**
  * What a visitor did with the site's tools. The pages they open, the links
  * they follow and where they came from are recorded without being named here.
@@ -59,17 +71,7 @@ type Events = {
    * on its unit, a purchase for a whole army, or a building put up, taken down
    * or stood the other way round.
    */
-  board_loadout_updated: { board_id: string; side: string } & (
-    | { category: "level"; unit_slug: string; level: number }
-    | {
-        category: "tech" | "reinforcement" | "item";
-        unit_slug: string;
-        option: string;
-        on: boolean;
-      }
-    | { category: "army_upgrade"; option: string; times: number }
-    | { category: "building"; option: string; on: boolean }
-  );
+  board_loadout_updated: { board_id: string; side: string } & LoadoutChange;
   /** The link to a layout copied, to be sent to someone. */
   board_layout_shared: { board_id: string; squad_count: number };
   sound_toggled: { muted: boolean };
