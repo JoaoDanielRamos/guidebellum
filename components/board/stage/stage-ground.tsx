@@ -125,13 +125,8 @@ type StageGroundProps = {
 export function StageGround({ seat, readOnly }: StageGroundProps) {
   return (
     <>
-      {groundsOf(seat).map(({ name, side, area }) => (
-        <Ground
-          key={name}
-          area={area}
-          side={side}
-          flank={name.includes("flank")}
-        />
+      {groundsOf(seat).map(({ name, side, flank, area }) => (
+        <Ground key={name} area={area} side={side} flank={flank} />
       ))}
 
       {readOnly &&

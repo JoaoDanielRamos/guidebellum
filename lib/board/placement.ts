@@ -52,7 +52,7 @@ function within(outer: Area, inner: Area): boolean {
 }
 
 /** A field or a flank, with whoever deploys on it. */
-export type Ground = { name: string; side: Side; area: Area };
+export type Ground = { name: string; side: Side; flank: boolean; area: Area };
 
 /**
  * Every ground of a seat a squad can stand on, the enemy's half first. One
@@ -60,16 +60,18 @@ export type Ground = { name: string; side: Side; area: Area };
  */
 export function groundsOf(seat: Seat): Ground[] {
   return [
-    { name: "enemy-field", side: "enemy", area: seat.enemy },
+    { name: "enemy-field", side: "enemy", flank: false, area: seat.enemy },
     ...seat.flanks.map((area): Ground => ({
       name: `flank-${area.side}`,
       side: "yours",
+      flank: true,
       area,
     })),
-    { name: "field", side: "yours", area: seat.field },
+    { name: "field", side: "yours", flank: false, area: seat.field },
     ...seat.enemyFlanks.map((area): Ground => ({
       name: `enemy-flank-${area.side}`,
       side: "enemy",
+      flank: true,
       area,
     })),
   ];
