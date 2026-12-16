@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import type { FilterGroup } from "@/components/ui/filter-menu";
 import { track } from "@/lib/site/analytics";
+import { toggled } from "@/lib/site/toggled";
 
 type Option = {
   id: string;
@@ -103,16 +104,10 @@ export function useFilters<Item>(
       on: !chosen[filterId]?.includes(optionId),
     });
 
-    setChosen((current) => {
-      const ids = current[filterId] ?? [];
-
-      return {
-        ...current,
-        [filterId]: ids.includes(optionId)
-          ? ids.filter((id) => id !== optionId)
-          : [...ids, optionId],
-      };
-    });
+    setChosen((current) => ({
+      ...current,
+      [filterId]: toggled(current[filterId] ?? [], optionId),
+    }));
   }
 
   return { shown, active, groups, toggle, clear: () => setChosen({}) };

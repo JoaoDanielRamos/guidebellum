@@ -4,6 +4,7 @@ import { SpecialistPlate } from "@/components/openings/specialist-plate";
 import { SquadPicture } from "@/components/openings/squad-picture";
 import { frameStyles } from "@/components/ui/frame";
 import type { OpeningLineup, OpeningSpecialist } from "@/lib/game/openings";
+import { shortSpecialistName } from "@/lib/game/specialist-name";
 
 type TileProps = {
   picked: boolean;
@@ -72,7 +73,7 @@ export const SpecialistTile = memo(function SpecialistTile({
         // Every one of them is a specialist, and the tile is narrow.
         name={
           <>
-            {specialist.name.replace(/ Specialist$/, "")}
+            {shortSpecialistName(specialist.name)}
             <span className="sr-only"> Specialist, </span>
           </>
         }
