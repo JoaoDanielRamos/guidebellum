@@ -17,7 +17,7 @@ import { headline } from "@/lib/board/headline";
 import { SIDES, type OpenLayout, type Side } from "@/lib/board/layout";
 import { PICTURE } from "@/lib/board/picture-size";
 import { standing } from "@/lib/board/placement";
-import { VOID } from "@/lib/site/site";
+import { DOMAIN, NAME, VOID } from "@/lib/site/site";
 
 /** The site's mark and name, as the header has them. */
 function Brand({ icon, size }: { icon: string; size: number }) {
@@ -39,7 +39,7 @@ function Brand({ icon, size }: { icon: string; size: number }) {
           backgroundClip: "text",
         }}
       >
-        GUIDEBELLUM
+        {NAME.toUpperCase()}
       </div>
     </div>
   );
@@ -280,7 +280,7 @@ export async function sharePicture(layout: OpenLayout): Promise<ReactElement> {
               lineHeight: 1,
             }}
           >
-            guidebellum.com
+            {DOMAIN}
           </div>
         </div>
         <div style={FRAME}>

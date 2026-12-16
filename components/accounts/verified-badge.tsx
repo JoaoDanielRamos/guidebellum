@@ -1,7 +1,8 @@
 import { frameStyles } from "@/components/ui/frame";
 import { CheckIcon } from "@/components/ui/icons";
+import { NAME } from "@/lib/site/site";
 
-const TIP = "Verified by Guidebellum";
+const TIP = `Verified by ${NAME}`;
 
 /**
  * The mark beside the name of a player the site has verified: someone known

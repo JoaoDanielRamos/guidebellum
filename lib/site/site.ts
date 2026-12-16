@@ -1,4 +1,7 @@
-/** The site's name. */
+/**
+ * The site's name. The share picture makes room for it as wide as it is: see
+ * `ROW` in `lib/board/bar.ts`.
+ */
 export const NAME = "Guidebellum";
 
 /** What the site is, under its name and in search results. */
@@ -11,6 +14,9 @@ export function titled(page: string): string {
 
 /** The address the site is served at, with no slash at the end. */
 export const SITE_URL = "https://www.guidebellum.com";
+
+/** That address as it is written out for people. */
+export const DOMAIN = new URL(SITE_URL).hostname.replace("www.", "");
 
 /**
  * The site's darkest colour, where no class can say it: `--color-void` in

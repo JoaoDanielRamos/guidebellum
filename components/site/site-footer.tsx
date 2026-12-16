@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Frame } from "@/components/ui/frame";
 import { GAME } from "@/lib/site/links";
 import { SECTIONS } from "@/lib/site/sections";
-import { TAGLINE } from "@/lib/site/site";
+import { NAME, TAGLINE } from "@/lib/site/site";
 
 const OFFICIAL = [
   { href: GAME.site, label: "Official Site" },
@@ -50,7 +50,7 @@ export function SiteFooter() {
               href="/"
               className="bg-linear-to-b from-white to-sky bg-clip-text font-display text-2xl font-bold tracking-wide text-transparent uppercase drop-shadow-[0_0_1.5rem_rgb(56_105_177/0.75)] sm:text-3xl"
             >
-              Guidebellum
+              {NAME}
             </Link>
             <p className="mt-1 text-xl text-sky">{TAGLINE}</p>
             <p className="mt-4 max-w-sm text-text-dim">

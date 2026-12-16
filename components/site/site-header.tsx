@@ -10,7 +10,7 @@ import { SiteNav, SiteNavFallback } from "@/components/site/site-nav";
 import { SoundToggle } from "@/components/site/sound-toggle";
 import { UnitStrip, UnitStrips } from "@/components/units/unit-strips";
 import { units } from "@/lib/game/units";
-import { TAGLINE } from "@/lib/site/site";
+import { NAME, TAGLINE } from "@/lib/site/site";
 
 // The units lined up in the header, from cool colours to warm. The first ones
 // only come in where the screen is wide enough to leave the wordmark clear.
@@ -83,7 +83,7 @@ export function SiteHeader() {
               href="/"
               className="col-start-1 row-start-1 justify-self-start bg-linear-to-b from-white to-sky bg-clip-text font-display text-2xl font-bold tracking-wide whitespace-nowrap text-transparent uppercase drop-shadow-[0_0_1.5rem_rgb(56_105_177/0.75)] sm:text-4xl lg:text-5xl"
             >
-              Guidebellum
+              {NAME}
             </Link>
             <p className="col-start-1 row-start-2 pb-5 text-base text-sky sm:mt-1 sm:pb-0 sm:text-xl lg:mt-2 lg:text-2xl">
               {TAGLINE}

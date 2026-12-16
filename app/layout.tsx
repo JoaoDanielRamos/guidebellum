@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   alternates: { canonical: "./" },
   title: {
-    default: "Guidebellum | The Unofficial Field Manual for Mechabellum",
+    default: `${NAME} | The Unofficial Field Manual for Mechabellum`,
     template: titled("%s"),
   },
   description:
