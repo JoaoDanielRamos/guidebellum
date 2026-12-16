@@ -283,7 +283,7 @@ export function YourPlanPanel({
   return (
     // A list opens from here over the board, so while one is open this is
     // drawn over the board and what stands on it, though still under the pill.
-    <Frame className="p-4 has-[[role=dialog]]:z-45">
+    <Frame className="p-4 has-[[role=dialog]]:z-45!">
       <section aria-label="Your Plan" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4">
           <h2 className="font-display text-sm tracking-wide text-white uppercase">
