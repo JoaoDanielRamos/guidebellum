@@ -12,13 +12,14 @@ import {
   type ReactNode,
 } from "react";
 import { VoteControl } from "@/components/strategies/vote-control";
+import { FormProblem } from "@/components/ui/form-problem";
 import { withNext } from "@/lib/accounts/rules";
 import { useSignedInHint } from "@/lib/accounts/signed-in-hint";
 import type { OwnVote } from "@/lib/server/votes";
 import { track } from "@/lib/site/analytics";
 import { FAILED } from "@/lib/site/refused";
 import { myVotes, vote } from "@/lib/strategies/actions";
-import { MY_VOTES_MAX, type Vote } from "@/lib/strategies/rules";
+import { IDS_AT_ONCE, type Vote } from "@/lib/strategies/rules";
 import { keepScore, keptScores } from "@/lib/strategies/voted-scores";
 
 const OWN = "You cannot vote on your own strategy";
@@ -78,8 +79,8 @@ export function MyVotes({ ids, children }: MyVotesProps) {
 
     const missing = key.split(",").filter((id) => id && !asked.current.has(id));
 
-    for (let at = 0; at < missing.length; at += MY_VOTES_MAX) {
-      const some = missing.slice(at, at + MY_VOTES_MAX);
+    for (let at = 0; at < missing.length; at += IDS_AT_ONCE) {
+      const some = missing.slice(at, at + IDS_AT_ONCE);
       for (const id of some) asked.current.add(id);
 
       // An answer is about strategies, whatever the page shows by then, and
@@ -208,21 +209,8 @@ export function Voting({ id, score, size, across }: VotingProps) {
 }
 
 /** Why the visitor's last vote on a strategy was not taken, if it was not. */
-export function VoteProblem({
-  id,
-  className = "",
-}: {
-  id: string;
-  className?: string;
-}) {
+export function VoteProblem({ id }: { id: string }) {
   const { problem } = useOwnVote(id);
 
-  return (
-    <p
-      role="alert"
-      className={`text-base text-red-300 empty:hidden ${className}`}
-    >
-      {problem}
-    </p>
-  );
+  return <FormProblem problem={problem} always className="empty:hidden" />;
 }

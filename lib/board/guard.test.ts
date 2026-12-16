@@ -215,6 +215,8 @@ const TODAY = {
   purchases: 14,
   specialists: 16,
   lineups: 29,
+  planned: 3,
+  listed: 29,
 };
 
 test("the game as it is today fits in a code", () => {
@@ -233,6 +235,8 @@ test("the most a code has room for still fits", () => {
       purchases: 63,
       specialists: 32,
       lineups: 64,
+      planned: 3,
+      listed: 63,
     }),
     undefined,
   );
@@ -242,14 +246,20 @@ test("the build stops when the game outgrows a part of a code", () => {
   assert.match(outgrown({ ...TODAY, level: 16 })!, /level 16.*15/);
   assert.match(outgrown({ ...TODAY, squares: 129 })!, /129 squares.*128/);
   assert.match(outgrown({ ...TODAY, techs: 16 })!, /16 techs.*15/);
-  assert.match(outgrown({ ...TODAY, reinforcements: 16 })!, /16 cards.*15/);
+  assert.match(
+    outgrown({ ...TODAY, reinforcements: 16 })!,
+    /16 reinforcements.*15/,
+  );
   assert.match(outgrown({ ...TODAY, times: 17 })!, /17 times.*16/);
-  // A side's kits and its upgrades are each counted in a code, up to 63.
+  // A side's kits and its purchases are each counted in a code, up to 63.
   assert.match(outgrown({ ...TODAY, units: 64 })!, /64 units.*63/);
-  assert.match(outgrown({ ...TODAY, purchases: 64 })!, /64 upgrades.*63/);
+  assert.match(outgrown({ ...TODAY, purchases: 64 })!, /64 purchases.*63/);
   // Your Plan names a specialist and a lineup by its place in a list.
   assert.match(outgrown({ ...TODAY, specialists: 33 })!, /33 specialists.*32/);
   assert.match(outgrown({ ...TODAY, lineups: 65 })!, /65 starting lineups.*64/);
+  // It also says how many it names of each.
+  assert.match(outgrown({ ...TODAY, planned: 4 })!, /4 specialists.*3/);
+  assert.match(outgrown({ ...TODAY, listed: 64 })!, /64 lineups or.*63/);
 });
 
 test("what to do about it is in the message", () => {

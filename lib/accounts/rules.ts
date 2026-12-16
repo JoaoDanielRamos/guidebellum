@@ -191,10 +191,26 @@ export function withNext(path: string, next: string): string {
 /** Where the link in a confirmation email lands, having worked or not. */
 export const CONFIRM_LANDING = "/check-your-email?confirmed=1";
 
+/** Where an account made through a service picks its username. */
+export const WELCOME = "/welcome";
+
 /** The cookie that says a browser is signed in, and nothing more. */
 export const HINT_COOKIE = "gb_signed_in";
 
-/** The services a player can sign in through, besides an email and a password. */
+/** What it holds while the browser is. */
+export const HINT_SET = "1";
+
+/** Whether a browser's cookies say that someone signed in there. */
+export function isHinted(cookies: string): boolean {
+  return cookies.split("; ").includes(`${HINT_COOKIE}=${HINT_SET}`);
+}
+
+/**
+ * The services a player can sign in through, besides an email and a password.
+ * The type check asks for a new one's name, mark and keys. It does not ask for
+ * its place in `socialProviders` in `lib/server/auth.ts`, its settings in
+ * `lib/server/env-check.ts`, or what the privacy page and README.md say of it.
+ */
 export const SERVICES = ["discord", "google"] as const;
 
 export type Service = (typeof SERVICES)[number];

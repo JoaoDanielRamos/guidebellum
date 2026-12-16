@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type SubmitEvent } from "react";
-import { ServiceButtons } from "@/components/accounts/service-button";
+import { ServiceButtons } from "@/components/accounts/service-buttons";
 import { Button } from "@/components/ui/button";
 import { FormProblem } from "@/components/ui/form-problem";
 import { TextField } from "@/components/ui/text-field";

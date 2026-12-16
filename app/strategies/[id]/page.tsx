@@ -24,7 +24,7 @@ import { db } from "@/lib/server/db";
 import { getStrategyPage, type Author } from "@/lib/server/strategies";
 import { SHARED } from "@/lib/site/site";
 import { strategyTag } from "@/lib/strategies/cache-tags";
-import { strategyPartsOf } from "@/lib/strategies/data";
+import { strategyPartsOf } from "@/lib/strategies/parts-from-code";
 import { isStrategyId } from "@/lib/strategies/rules";
 
 type Props = PageProps<"/strategies/[id]">;

@@ -25,7 +25,7 @@ import {
   DAILY_CAP,
   isStrategyId,
   isVote,
-  MY_VOTES_MAX,
+  IDS_AT_ONCE,
   readBoard,
   type TitleAndDescription,
   type Vote,
@@ -286,7 +286,7 @@ export async function vote(
 export async function myVotes(ids: string[]): Promise<Record<string, OwnVote>> {
   if (
     !Array.isArray(ids) ||
-    ids.length > MY_VOTES_MAX ||
+    ids.length > IDS_AT_ONCE ||
     !ids.every(isStrategyId)
   ) {
     return {};

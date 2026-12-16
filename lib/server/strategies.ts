@@ -2,7 +2,6 @@ import "server-only";
 
 import { sql } from "drizzle-orm";
 
-import { usernameAsKept } from "../accounts/rules.ts";
 import type { CodeTables } from "../board/code.ts";
 import {
   DAILY_CAP,
@@ -50,22 +49,6 @@ export type StrategySummary = {
 /** A stretch of a list, and the place the next one goes on from, if any. */
 export type StrategyList = { items: StrategySummary[]; next?: string };
 
-/**
- * A player as their own page shows them. Nothing here says more than that
- * page does: no email, no account id.
- */
-export type Player = {
-  /** The username as its owner typed it. */
-  displayUsername: string;
-  verified: boolean;
-  /** When the account was made. */
-  joinedAt: string;
-  /** How many of their strategies can be seen. */
-  count: number;
-  /** What the scores of those add up to. */
-  total: number;
-};
-
 /** A strategy as its own page shows it. */
 export type StrategyPage = StrategySummary & {
   description: string | null;
@@ -108,20 +91,16 @@ function authorOf(row: AuthorRow): Author {
   };
 }
 
-async function recent(handle: Handle, authorId: string): Promise<number> {
+/** How many strategies a player has published in the last 24 hours. */
+export async function countRecent(
+  handle: Handle,
+  authorId: string,
+): Promise<number> {
   const [found] = await handle.execute<{ count: number }>(sql`
     select count(*)::int as count from strategies
     where author_id = ${authorId} and created_at > now() - interval '24 hours'
   `);
   return found?.count ?? 0;
-}
-
-/** How many strategies a player has published in the last 24 hours. */
-export function countRecent(
-  database: Database,
-  authorId: string,
-): Promise<number> {
-  return recent(database, authorId);
 }
 
 /**
@@ -142,7 +121,7 @@ export function insertStrategy(
     await tx.execute(sql`
       select 1 from users where id = ${strategy.authorId} for update
     `);
-    if ((await recent(tx, strategy.authorId)) >= cap) return undefined;
+    if ((await countRecent(tx, strategy.authorId)) >= cap) return undefined;
 
     return withNewId(makeId, (id) =>
       tx.execute(sql`
@@ -481,48 +460,6 @@ export async function scoresOf(
     where id in ${ids} and hidden_at is null
   `);
   return Object.fromEntries(found.map(({ id, score }) => [id, score]));
-}
-
-/**
- * A player as their page shows them, by a username in whatever capitals, or
- * nothing where nobody has that name. The count and the sum leave out the
- * strategies that are hidden, as the list under them does.
- */
-export async function getPlayer(
-  database: Database,
-  username: string,
-): Promise<Player | null> {
-  // What cannot be a username is nobody's, and the database is not asked.
-  const kept = usernameAsKept(username);
-  if (!kept) return null;
-
-  const [found] = await database.execute<{
-    display_username: string | null;
-    username: string;
-    verified: boolean;
-    joined_at: string;
-    count: number;
-    total: number;
-  }>(sql`
-    select u.username, u.display_username,
-           u.verified_at is not null as verified,
-           ${told(sql`u.created_at`)} as joined_at,
-           count(s.id)::int as count,
-           coalesce(sum(s.score), 0)::int as total
-    from users u
-    left join strategies s on s.author_id = u.id and s.hidden_at is null
-    where u.username = ${kept}
-    group by u.id
-  `);
-  if (!found) return null;
-
-  return {
-    displayUsername: found.display_username ?? found.username,
-    verified: found.verified,
-    joinedAt: found.joined_at,
-    count: found.count,
-    total: found.total,
-  };
 }
 
 /**

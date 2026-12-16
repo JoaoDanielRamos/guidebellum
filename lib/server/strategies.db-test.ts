@@ -15,7 +15,6 @@ import {
   deleteOwnStrategy,
   deleteStrategyRow,
   findStrategy,
-  getPlayer,
   getStrategyPage,
   hideStrategy,
   insertStrategy,
@@ -27,6 +26,7 @@ import {
   updateBoard,
   updateTitleAndDescription,
 } from "./strategies.ts";
+import { getPlayer } from "./users.ts";
 import { castVote, votesOf } from "./votes.ts";
 
 const test = testDb();

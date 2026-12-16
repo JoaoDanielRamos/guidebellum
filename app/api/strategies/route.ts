@@ -3,12 +3,13 @@ import { thumbAddress } from "@/lib/board/preview";
 import { gameUpdate } from "@/lib/game/game-update";
 import { db } from "@/lib/server/db";
 import { failed } from "@/lib/server/log";
-import { getPlayer, listStrategies } from "@/lib/server/strategies";
+import { listStrategies } from "@/lib/server/strategies";
+import { getPlayer } from "@/lib/server/users";
 import { KEPT, NOT_KEPT } from "@/lib/site/kept";
 import { FAILED } from "@/lib/site/refused";
-import { strategyPartsOf } from "@/lib/strategies/data";
 import type { ListAnswer } from "@/lib/strategies/list";
 import { rowPartsOf } from "@/lib/strategies/parts";
+import { strategyPartsOf } from "@/lib/strategies/parts-from-code";
 import { readListQuery } from "@/lib/strategies/rules";
 
 /** A board that cannot be read shows nothing of itself in its row. */

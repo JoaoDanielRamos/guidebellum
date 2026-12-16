@@ -1,7 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import {
+  NewStrategyLink,
+  PILL,
+} from "@/components/strategies/new-strategy-link";
 import { SortBy } from "@/components/strategies/sort-by";
 import {
   Notice,
@@ -11,7 +14,6 @@ import {
 } from "@/components/strategies/strategy-rows";
 import { frameStyles } from "@/components/ui/frame";
 import { CheckIcon } from "@/components/ui/icons";
-import { NEW_BOARD_LINK } from "@/lib/board/planner-links";
 import { track } from "@/lib/site/analytics";
 import type { RowArt } from "@/lib/strategies/list";
 import {
@@ -19,24 +21,6 @@ import {
   readListQuery,
   type ListQuery,
 } from "@/lib/strategies/rules";
-
-const PILL =
-  "px-4 py-1.5 font-display text-sm uppercase transition duration-150 hover:brightness-125";
-
-/**
- * The link to the planner, where a strategy starts. It asks for an empty
- * board: left to itself the planner brings back the last one that was on it.
- */
-export function NewStrategy({ className = "" }: { className?: string }) {
-  return (
-    <Link
-      href={NEW_BOARD_LINK}
-      className={`${frameStyles({ shape: "button", tone: "active" })} ${PILL} text-white ${className}`}
-    >
-      + New Strategy
-    </Link>
-  );
-}
 
 /** What the list is narrowed and sorted by. */
 type View = Pick<ListQuery, "board" | "sort" | "updates">;
@@ -92,7 +76,7 @@ function Toolbar({ query, current, boards, show }: ToolbarProps) {
 
       <div className="ml-auto flex flex-wrap items-center gap-3">
         <SortBy sort={query.sort} onChange={(sort) => show({ sort })} />
-        <NewStrategy />
+        <NewStrategyLink />
       </div>
     </div>
   );
@@ -174,7 +158,7 @@ export function StrategyList({ current, boards, art }: StrategyListProps) {
               {query.updates === "current" ? ` on ${current}` : " yet"}. Be the
               first.
             </p>
-            <NewStrategy className="mt-5 inline-block" />
+            <NewStrategyLink className="mt-5 inline-block" />
           </Notice>
         }
       />

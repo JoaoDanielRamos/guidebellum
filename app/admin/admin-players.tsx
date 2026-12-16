@@ -9,7 +9,7 @@ import {
   setVerified,
 } from "@/app/admin/actions";
 import { SaidLine, useOwnerAction } from "@/app/admin/admin-action";
-import { FindForm, NOT_FRESH, scored } from "@/app/admin/admin-parts";
+import { FindForm, WHY_NO_DELETE, scored } from "@/app/admin/admin-parts";
 import { VerifiedBadge } from "@/components/accounts/verified-badge";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { ConfirmDelete } from "@/components/ui/confirm-delete";
@@ -28,7 +28,7 @@ function taken(strategies: number): string {
 }
 
 /** A player as the page shows them to the owner. No email, no account id. */
-export type ShownPlayer = Omit<FoundPlayer, "id" | "ways"> & {
+type ShownPlayer = Omit<FoundPlayer, "id" | "ways"> & {
   /** How they sign in, in words. */
   ways: string[];
   /** Whether it is the owner's own account. */
@@ -80,14 +80,14 @@ type AdminPlayersProps = {
   /** Who has that name, or nobody. */
   player: ShownPlayer | null;
   /** Whether the owner signed in within the last day, which deleting needs. */
-  fresh: boolean;
+  recent: boolean;
 };
 
 /**
  * A player found by their username: give or take the badge, make their
  * pages anew, or delete the account.
  */
-export function AdminPlayers({ asked, player, fresh }: AdminPlayersProps) {
+export function AdminPlayers({ asked, player, recent }: AdminPlayersProps) {
   const router = useRouter();
   const { busy, said, run, forget } = useOwnerAction();
   const [deleting, setDeleting] = useState(false);
@@ -189,7 +189,7 @@ export function AdminPlayers({ asked, player, fresh }: AdminPlayersProps) {
             {!player.own && (
               <Button
                 kind="danger"
-                disabled={!fresh}
+                disabled={!recent}
                 onClick={() => setDeleting(true)}
               >
                 Delete Account
@@ -202,8 +202,8 @@ export function AdminPlayers({ asked, player, fresh }: AdminPlayersProps) {
               This is your own account. Delete it on the Account page.
             </p>
           ) : (
-            !fresh && (
-              <p className="mt-3 text-base text-text-dim">{NOT_FRESH}</p>
+            !recent && (
+              <p className="mt-3 text-base text-text-dim">{WHY_NO_DELETE}</p>
             )
           )}
 

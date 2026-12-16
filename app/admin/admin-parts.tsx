@@ -6,7 +6,7 @@ import { TextField } from "@/components/ui/text-field";
 export const scored = (score: number) => String(score).replace("-", "−");
 
 /** Why a delete is not offered: the sign-in is more than a day old. */
-export const NOT_FRESH =
+export const WHY_NO_DELETE =
   "Deleting needs a sign-in from the last day. Sign out and sign in again first.";
 
 type FindFormProps = {

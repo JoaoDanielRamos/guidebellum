@@ -2,12 +2,7 @@ import "server-only";
 
 import { eq } from "drizzle-orm";
 
-import {
-  isService,
-  SERVICE_NAMES,
-  SERVICES,
-  type Service,
-} from "../accounts/rules.ts";
+import { isService, SERVICE_NAMES, type Service } from "../accounts/rules.ts";
 import { db } from "./db/index.ts";
 import { accounts } from "./db/schema.ts";
 
@@ -37,7 +32,10 @@ export function waysHeld(
 ): Record<Service | "password", boolean> {
   const has = (provider: string) =>
     held.some(({ providerId }) => providerId === provider);
-  const services = SERVICES.map((service) => [service, has(service)]);
 
-  return { password: has(PASSWORD), ...Object.fromEntries(services) };
+  return {
+    password: has(PASSWORD),
+    discord: has("discord"),
+    google: has("google"),
+  };
 }

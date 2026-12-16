@@ -28,6 +28,7 @@ import type {
 import { MOST_SPECIALISTS, type YourPlan } from "@/lib/board/layout";
 import { lineupTable } from "@/lib/board/lineup-table";
 import { artOf } from "@/lib/game/icon-art";
+import { shortSpecialistName } from "@/lib/game/specialist-name";
 import { toggled } from "@/lib/site/toggled";
 
 /** The three lists of Your Plan, each with a list to pick from. */
@@ -35,11 +36,6 @@ type YourPlanPart = keyof YourPlan;
 
 /** Where a list opens: over the panel, which lies under the board. */
 const OVER = "bottom-[calc(100%+0.375rem)]";
-
-/** A specialist goes by its first name where every name ends the same. */
-function shortName(name: string): string {
-  return name.replace(/ Specialist$/, "");
-}
 
 type SquadsProps = Pick<YourPlanLineup, "squads"> & {
   /** Set where the two share the room there is, up to their full size. */
@@ -467,7 +463,7 @@ export function YourPlanPanel({
                     {picked && <Tick side="yours" large />}
                   </span>
                   <span className="text-[0.8rem] leading-tight text-text-dim group-aria-pressed/option:text-white">
-                    {shortName(name)}
+                    {shortSpecialistName(name)}
                     <span className="sr-only"> Specialist</span>
                   </span>
                 </button>

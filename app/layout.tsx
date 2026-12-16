@@ -6,7 +6,7 @@ import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { StoreCall } from "@/components/site/store-call";
 import { TestCopyStrip } from "@/components/site/test-copy-strip";
-import { SHARED, SITE_URL, VOID } from "@/lib/site/site";
+import { NAME, SHARED, SITE_URL, titled, VOID } from "@/lib/site/site";
 import { isTestCopy } from "@/lib/site/test-copy";
 import "./globals.css";
 
@@ -32,12 +32,12 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   alternates: { canonical: "./" },
   title: {
-    default: "Guidebellum | The Unofficial Field Manual for Mechabellum",
-    template: "%s | Guidebellum",
+    default: `${NAME} | The Unofficial Field Manual for Mechabellum`,
+    template: titled("%s"),
   },
   description:
     "Stats, tech and items for every Mechabellum unit, with the powers, upgrades and specialists, a unit calculator and a board planner. Read from the game's files.",
-  applicationName: "Guidebellum",
+  applicationName: NAME,
   // What a link to the site shows where it is shared. A page's own title and
   // description fill in the rest, and the picture is app/opengraph-image.jpg.
   openGraph: { ...SHARED, url: "./" },

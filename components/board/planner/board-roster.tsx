@@ -7,7 +7,7 @@ import type { BoardUnit } from "@/lib/board/types";
 type BoardRosterProps = {
   units: BoardUnit[];
   /** The slug of the unit being set down. */
-  armed?: string;
+  armedSlug?: string;
   /** Picks a unit up to set it down with the pointer, or puts it back. */
   onToggle: (slug: string) => void;
   /** Sets one squad of a unit down without a pointer. */
@@ -17,7 +17,7 @@ type BoardRosterProps = {
 /** Every unit, to pick up and set down on the board. */
 export function BoardRoster({
   units,
-  armed,
+  armedSlug,
   onToggle,
   onDrop,
 }: BoardRosterProps) {
@@ -31,7 +31,7 @@ export function BoardRoster({
         <li key={unit.slug}>
           <button
             type="button"
-            aria-pressed={unit.slug === armed}
+            aria-pressed={unit.slug === armedSlug}
             onPointerDown={(event) => {
               if (event.pointerType !== "mouse" || event.button !== 0) return;
               pressed.current = true;

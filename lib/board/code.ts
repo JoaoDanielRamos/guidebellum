@@ -30,7 +30,11 @@ export type CodeTables = {
   lineups: string[];
 };
 
-/** The longest code that is read. It is several times what a full board takes. */
+/**
+ * The longest code that is read. It is several times what a full board takes.
+ * The database checks it too, so a change here needs a migration: run
+ * `npm run db:generate`.
+ */
 export const MAX_CODE = 2048;
 
 /**
@@ -98,6 +102,10 @@ export const ROOM = {
   bought: most(BITS.bought),
   specialists: 2 ** BITS.specialist,
   lineups: 2 ** BITS.lineup,
+  /** The specialists Your Plan has. */
+  planned: most(BITS.specialists),
+  /** The lineups Your Plan has, and its reinforcements. */
+  listed: most(BITS.listed),
 };
 
 type Writer = {

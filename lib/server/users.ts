@@ -75,10 +75,8 @@ export function removeUser(
     // How fast they voted and edited is counted under their id, in a table
     // that knows nothing of accounts, so nothing else would take it away.
     const kinds = Object.keys(LIMITS) as Limited[];
-    const keys = kinds.map((kind) => sql`${limitKey(kind, userId)}`);
-    await tx.execute(sql`
-      delete from rate_limits where key in (${sql.join(keys, sql`, `)})
-    `);
+    const keys = kinds.map((kind) => limitKey(kind, userId));
+    await tx.execute(sql`delete from rate_limits where key in ${keys}`);
 
     // The same count a vote makes, for each strategy that lost one. The row
     // is held first, as a vote holds it, so that the count that follows sees
@@ -173,6 +171,64 @@ export async function claimUsername(
     if (isTaken(error)) return "taken";
     throw error;
   }
+}
+
+/**
+ * A player as their own page shows them. Nothing here says more than that
+ * page does: no email, no account id.
+ */
+export type Player = {
+  /** The username as its owner typed it. */
+  displayUsername: string;
+  verified: boolean;
+  /** When the account was made. */
+  joinedAt: string;
+  /** How many of their strategies can be seen. */
+  count: number;
+  /** What the scores of those add up to. */
+  total: number;
+};
+
+/**
+ * A player as their page shows them, by a username in whatever capitals, or
+ * nothing where nobody has that name. The count and the sum leave out the
+ * strategies that are hidden, as the list under them does.
+ */
+export async function getPlayer(
+  database: Database,
+  username: string,
+): Promise<Player | null> {
+  // What cannot be a username is nobody's, and the database is not asked.
+  const kept = usernameAsKept(username);
+  if (!kept) return null;
+
+  const [found] = await database.execute<{
+    display_username: string | null;
+    username: string;
+    verified: boolean;
+    joined_at: string;
+    count: number;
+    total: number;
+  }>(sql`
+    select u.username, u.display_username,
+           u.verified_at is not null as verified,
+           ${told(sql`u.created_at`)} as joined_at,
+           count(s.id)::int as count,
+           coalesce(sum(s.score), 0)::int as total
+    from users u
+    left join strategies s on s.author_id = u.id and s.hidden_at is null
+    where u.username = ${kept}
+    group by u.id
+  `);
+  if (!found) return null;
+
+  return {
+    displayUsername: found.display_username ?? found.username,
+    verified: found.verified,
+    joinedAt: found.joined_at,
+    count: found.count,
+    total: found.total,
+  };
 }
 
 /** A player as the site's owner finds them on the Admin page. No email. */

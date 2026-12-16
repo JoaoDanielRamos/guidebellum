@@ -14,11 +14,15 @@ import {
   unpackLayout,
   type CodeTables,
 } from "../board/code.ts";
+import { ASKS } from "../board/planner-links.ts";
 import { isId } from "../site/ids.ts";
 import { cleanLine, cleanText, lengthOf, upTo } from "../site/text.ts";
 
+/**
+ * How long a title and a description can be. The database checks both too, so
+ * a change here needs a migration: run `npm run db:generate`.
+ */
 export const TITLE = { min: 3, max: 80 };
-
 export const DESCRIPTION_MAX = 2000;
 
 /** How many new strategies one player may publish in 24 hours. */
@@ -27,8 +31,8 @@ export const DAILY_CAP = 20;
 /** How many strategies the list loads at a time. */
 export const PAGE_SIZE = 24;
 
-/** The most strategies a player's own votes are asked about at once. */
-export const MY_VOTES_MAX = 2 * PAGE_SIZE;
+/** The most strategies a page asks about at once, for votes or for scores. */
+export const IDS_AT_ONCE = 2 * PAGE_SIZE;
 
 /** A vote as it is cast: up, down, or taken back. */
 export type Vote = 1 | -1 | 0;
@@ -173,7 +177,7 @@ export function strategyIdIn(text: unknown): string | undefined {
 
   const named =
     /\/strategies\/([A-Za-z0-9]+)\/?(?:[?#]|$)/.exec(typed) ??
-    /[?&]strategy=([A-Za-z0-9]+)(?:[&#]|$)/.exec(typed);
+    new RegExp(`[?&]${ASKS.strategy}=([A-Za-z0-9]+)(?:[&#]|$)`).exec(typed);
 
   return named && isStrategyId(named[1]) ? named[1] : undefined;
 }
@@ -187,7 +191,7 @@ export function readIds(text: string | null): string[] | undefined {
   if (!text) return undefined;
 
   const ids = [...new Set(text.split(","))];
-  if (ids.length > MY_VOTES_MAX || !ids.every(isStrategyId)) return undefined;
+  if (ids.length > IDS_AT_ONCE || !ids.every(isStrategyId)) return undefined;
 
   return ids;
 }
@@ -195,7 +199,7 @@ export function readIds(text: string | null): string[] | undefined {
 /**
  * The boards the list can be narrowed to, or all of them. They are named here
  * so that a browser needs none of the game's data to read an address, and
- * `data.ts` holds them to the boards there are.
+ * `parts-from-code.ts` holds them to the boards there are.
  */
 export const LIST_BOARDS = ["all", "1v1", "2v2", "2v2-compact"] as const;
 
@@ -259,7 +263,7 @@ export function listQueryString(query: ListQuery): string {
 export type Cursor = { score: number; createdAt: string; id: string };
 
 const CURSOR =
-  /^(-?\d{1,10})\.([A-Za-z0-9]{10})\.(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z)$/;
+  /^(-?\d{1,10})\.([A-Za-z0-9]+)\.(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z)$/;
 
 /** The widest a score can be in the database. */
 const SCORE_MAX = 2 ** 31 - 1;
@@ -274,6 +278,8 @@ export function decodeCursor(text: string): Cursor | undefined {
   if (!found) return undefined;
 
   const [, digits, id, createdAt] = found;
+  if (!isStrategyId(id)) return undefined;
+
   // Zero is zero, whatever sign it was written with.
   const score = Number(digits) || 0;
   if (Math.abs(score) > SCORE_MAX) return undefined;

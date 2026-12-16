@@ -5,7 +5,7 @@
 const ID_LENGTH = 10;
 const ID_CHARACTERS =
   "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-const ID = /^[A-Za-z0-9]{10}$/;
+const ID = new RegExp(`^[A-Za-z0-9]{${ID_LENGTH}}$`);
 
 /**
  * A byte below this picks every character equally often: it is the largest

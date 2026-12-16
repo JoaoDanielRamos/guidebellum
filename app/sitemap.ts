@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { units } from "@/lib/game/units";
+import { SECTIONS } from "@/lib/site/sections";
 import { SITE_URL } from "@/lib/site/site";
 
 /**
@@ -10,11 +11,8 @@ import { SITE_URL } from "@/lib/site/site";
  */
 export default function sitemap(): MetadataRoute.Sitemap {
   const sections = [
-    "",
-    "/upgrades",
-    "/specialists",
-    "/lab",
-    "/strategies",
+    // The home page's address ends without a slash.
+    ...SECTIONS.map(({ href }) => (href === "/" ? "" : href)),
     "/board",
   ];
   const unitPages = units.flatMap(({ slug }) => [

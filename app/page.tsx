@@ -3,7 +3,7 @@ import { UnitCard } from "@/components/units/unit-card";
 import { UnitGrid } from "@/components/units/unit-grid";
 import { tags, units } from "@/lib/game/units";
 import { GAME } from "@/lib/site/links";
-import { SITE_URL } from "@/lib/site/site";
+import { NAME, SITE_URL, TAGLINE } from "@/lib/site/site";
 
 // The first two rows on a wide screen.
 const EAGER_CARDS = 12;
@@ -19,9 +19,9 @@ export default function HomePage() {
         data={{
           "@context": "https://schema.org",
           "@type": "WebSite",
-          name: "Guidebellum",
+          name: NAME,
           url: SITE_URL,
-          description: "The unofficial field manual for Mechabellum.",
+          description: TAGLINE,
           inLanguage: "en",
           about: { "@type": "VideoGame", name: "Mechabellum", url: GAME.site },
         }}

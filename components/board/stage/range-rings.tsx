@@ -1,14 +1,9 @@
-import { SIDE_LABEL } from "@/components/board/board-look";
+import { RING, SIDE_LABEL } from "@/components/board/board-look";
 import { at } from "@/components/board/stage/stage-area";
 import { RunningNumber } from "@/components/ui/running-number";
 import type { Side } from "@/lib/board/layout";
 import { AGAINST, ringsOf, type Reach } from "@/lib/board/reach";
 import type { Area } from "@/lib/board/types";
-
-const RING: Record<Side, string> = {
-  yours: "border-sky/80 bg-sky/5",
-  enemy: "border-red-400/80 bg-red-400/5",
-};
 
 type RangeRingsProps = {
   reach: Reach;

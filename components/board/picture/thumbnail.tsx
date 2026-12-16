@@ -42,13 +42,7 @@ export async function thumbnail(layout: OpenLayout): Promise<ReactElement> {
         backgroundColor: VOID,
       }}
     >
-      <PictureBoard
-        {...board}
-        cell={cell}
-        fine={false}
-        levels={false}
-        small={small}
-      />
+      <PictureBoard {...board} cell={cell} small={small} />
     </div>
   );
 }

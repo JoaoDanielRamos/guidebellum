@@ -2,14 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { Frame } from "@/components/ui/frame";
 import { GAME } from "@/lib/site/links";
-
-const MANUAL = [
-  { href: "/", label: "Units" },
-  { href: "/upgrades", label: "Powers & Upgrades" },
-  { href: "/specialists", label: "Specialists" },
-  { href: "/lab", label: "Unit Lab" },
-  { href: "/strategies", label: "Strategies" },
-];
+import { SECTIONS } from "@/lib/site/sections";
+import { NAME, TAGLINE } from "@/lib/site/site";
 
 const OFFICIAL = [
   { href: GAME.site, label: "Official Site" },
@@ -56,11 +50,9 @@ export function SiteFooter() {
               href="/"
               className="bg-linear-to-b from-white to-sky bg-clip-text font-display text-2xl font-bold tracking-wide text-transparent uppercase drop-shadow-[0_0_1.5rem_rgb(56_105_177/0.75)] sm:text-3xl"
             >
-              Guidebellum
+              {NAME}
             </Link>
-            <p className="mt-1 text-xl text-sky">
-              The unofficial field manual for Mechabellum.
-            </p>
+            <p className="mt-1 text-xl text-sky">{TAGLINE}</p>
             <p className="mt-4 max-w-sm text-text-dim">
               Every unit, tech, item, reinforcement card and specialist in the
               game, on pages you can read outside a match.
@@ -72,7 +64,7 @@ export function SiteFooter() {
               The Manual
             </h2>
             <ul className="mt-3 space-y-1.5">
-              {MANUAL.map(({ href, label }) => (
+              {SECTIONS.map(({ href, label }) => (
                 <li key={href}>
                   <Link href={href} className={LINK}>
                     {label}

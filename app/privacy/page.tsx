@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { HINT_COOKIE } from "@/lib/accounts/rules";
 
 export const metadata: Metadata = {
   title: "Privacy",
@@ -97,7 +98,7 @@ export default function PrivacyPage() {
         <p>
           Signing in sets cookies, and nothing else on the site does. Some keep
           you signed in, for a week at a time. One, named{" "}
-          <code className="text-[0.85em] text-ice">gb_signed_in</code>, says
+          <code className="text-[0.85em] text-ice">{HINT_COOKIE}</code>, says
           only that this browser is signed in, so that the site asks for an
           account where there is one and not on every visit. Signing in through
           Discord or Google sets one more for the few minutes of the trip there

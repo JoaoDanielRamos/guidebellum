@@ -1,6 +1,6 @@
 import { Artwork } from "@/components/ui/artwork";
 
-export type UnitChip = {
+type UnitChip = {
   slug: string;
   name: string;
   /** The unit's square portrait, at the size it is drawn here. */
@@ -11,7 +11,8 @@ export type UnitChip = {
   level: number;
 };
 
-const MARK = "absolute bg-void/85 px-1 font-display text-[0.6rem]";
+/** A count or a level in the corner of a portrait. */
+export const MARK = "absolute bg-void/85 px-1 font-display text-[0.6rem]";
 
 /**
  * An army's units as a row of small squares: each unit once, with how many

@@ -7,7 +7,8 @@ import type { Unit } from "@/lib/game/units";
 /**
  * A tower upgrade: something bought at the Research Center or the Command
  * Center that changes the stats of a commander's units. The powers, the
- * supply and the recruiting the two centers also sell are not here.
+ * supply and the recruiting the two centers also sell are not here. Which one
+ * has to be bought before another is in `centers.ts`.
  */
 export type TowerUpgrade = {
   id: string;
@@ -17,8 +18,6 @@ export type TowerUpgrade = {
   /** In supply. */
   cost: number;
   icon: string;
-  /** The id of the upgrade that has to be bought before this one. */
-  after?: string;
   /** What a unit must be for the upgrade to reach it. */
   requires?: ItemRequirement[];
   effects: Effects;

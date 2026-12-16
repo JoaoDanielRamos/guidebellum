@@ -17,6 +17,7 @@ import {
   CONFIRM_LINK,
   EMAILS_ASKED,
   HINT_COOKIE,
+  HINT_SET,
   NOT_RECENT,
   PASSWORD_MIN,
   RESET_LINK,
@@ -25,7 +26,7 @@ import {
   mayAutoLink,
   usernameProblem,
 } from "../accounts/rules.ts";
-import { SITE_URL } from "../site/site.ts";
+import { NAME, SITE_URL } from "../site/site.ts";
 import { db } from "./db/index.ts";
 import * as schema from "./db/schema.ts";
 import { confirmEmail, resetPassword, sendEmail } from "./email.ts";
@@ -129,7 +130,7 @@ const make = () => {
   const google = serviceKeys("google");
 
   return betterAuth({
-    appName: "Guidebellum",
+    appName: NAME,
     baseURL: address,
     secret: signingSecret(),
     trustedOrigins: trustedOrigins(address),
@@ -331,7 +332,7 @@ const make = () => {
         // Set wherever a session starts or is renewed, so the hint lasts as
         // long as the session does.
         if (ctx.context.newSession) {
-          hint("1", ctx.context.sessionConfig.expiresIn);
+          hint(HINT_SET, ctx.context.sessionConfig.expiresIn);
           return;
         }
 

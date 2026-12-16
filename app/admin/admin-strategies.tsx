@@ -9,7 +9,7 @@ import {
   setHidden,
 } from "@/app/admin/actions";
 import { SaidLine, useOwnerAction } from "@/app/admin/admin-action";
-import { FindForm, NOT_FRESH, scored } from "@/app/admin/admin-parts";
+import { FindForm, WHY_NO_DELETE, scored } from "@/app/admin/admin-parts";
 import { VerifiedBadge } from "@/components/accounts/verified-badge";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { ConfirmDelete } from "@/components/ui/confirm-delete";
@@ -18,7 +18,7 @@ import { Frame } from "@/components/ui/frame";
 import type { FoundStrategy } from "@/lib/server/strategies";
 
 /** A strategy as the page shows it to the owner, with its board by name. */
-export type ShownStrategy = FoundStrategy & { boardName: string };
+type ShownStrategy = FoundStrategy & { boardName: string };
 
 type DeleteStrategyFormProps = {
   strategy: ShownStrategy;
@@ -65,7 +65,7 @@ type AdminStrategiesProps = {
   /** The strategy it names, hidden or not, or none. */
   strategy: ShownStrategy | null;
   /** Whether the owner signed in within the last day, which deleting needs. */
-  fresh: boolean;
+  recent: boolean;
 };
 
 /**
@@ -75,7 +75,7 @@ type AdminStrategiesProps = {
 export function AdminStrategies({
   asked,
   strategy,
-  fresh,
+  recent,
 }: AdminStrategiesProps) {
   const router = useRouter();
   const { busy, said, run, forget } = useOwnerAction();
@@ -172,15 +172,15 @@ export function AdminStrategies({
             </Button>
             <Button
               kind="danger"
-              disabled={!fresh}
+              disabled={!recent}
               onClick={() => setDeleting(true)}
             >
               Delete Strategy
             </Button>
           </div>
           <SaidLine said={said} className="mt-3" />
-          {!fresh && (
-            <p className="mt-3 text-base text-text-dim">{NOT_FRESH}</p>
+          {!recent && (
+            <p className="mt-3 text-base text-text-dim">{WHY_NO_DELETE}</p>
           )}
 
           <Dialog

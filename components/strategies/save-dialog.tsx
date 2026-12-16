@@ -28,8 +28,8 @@ import {
   type TitleAndDescription,
 } from "@/lib/strategies/rules";
 
-/** What a new strategy is made of, beyond what is typed. */
-type NewStrategy = {
+/** The board a new strategy is made of, and what the form shows of it. */
+type BoardToSave = {
   /** The board's code, as its address has it. */
   code: string;
   yourPlan: YourPlan;
@@ -46,8 +46,8 @@ type NewStrategy = {
  */
 export type SaveMode =
   /** With what the form starts with, for a strategy made of one's own. */
-  | ({ kind: "new"; title?: string; description?: string } & NewStrategy)
-  | ({ kind: "copy"; basedOnId: string } & NewStrategy)
+  | ({ kind: "new"; title?: string; description?: string } & BoardToSave)
+  | ({ kind: "copy"; basedOnId: string } & BoardToSave)
   | {
       kind: "title-and-description";
       id: string;
@@ -99,7 +99,7 @@ type FormProps = {
 function ComesWith({
   yourPlan,
   specialists,
-}: Pick<NewStrategy, "yourPlan" | "specialists">) {
+}: Pick<BoardToSave, "yourPlan" | "specialists">) {
   const comes = comesWithBoard(yourPlan);
   const portraits = specialists.filter(({ id }) =>
     yourPlan.specialists.includes(id),

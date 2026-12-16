@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { isOwner } from "./owner-rule.ts";
-import { isRecentSignIn } from "./rules.ts";
+import { isRecentSignIn } from "../accounts/rules.ts";
 
 const owner = { email: "owner@example.com", emailVerified: true };
 
@@ -42,7 +42,7 @@ test("an email that only looks like the owner's is not the owner's", () => {
   }
 });
 
-test("a sign-in is fresh for 24 hours", () => {
+test("a sign-in is recent for 24 hours", () => {
   const now = Date.parse("2026-12-07T12:00:00Z");
 
   assert.equal(isRecentSignIn(new Date("2026-12-07T00:00:01Z"), now), true);

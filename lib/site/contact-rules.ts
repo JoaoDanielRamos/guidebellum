@@ -1,6 +1,10 @@
 import { cleanText, lengthOf, upTo } from "./text.ts";
 
-/** What a message to the site is about: the Verified badge, or anything else. */
+/**
+ * What a message to the site is about: the Verified badge, or anything else.
+ * The database checks this and the length below too, so a change to either
+ * needs a migration: run `npm run db:generate`.
+ */
 export const TOPICS = ["verified", "other"] as const;
 
 export type Topic = (typeof TOPICS)[number];

@@ -48,5 +48,7 @@ const unlisted = catalog.boards.find(
   ({ id }) => !LIST_BOARDS.some((known) => known === id),
 );
 if (unlisted) {
-  throw new Error(`The list of strategies does not know "${unlisted.id}"`);
+  throw new Error(
+    `The list of strategies does not know "${unlisted.id}". Add it to LIST_BOARDS in lib/strategies/rules.ts.`,
+  );
 }

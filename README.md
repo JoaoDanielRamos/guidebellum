@@ -226,7 +226,7 @@ That is enough for the guide, the lab and the planner. Accounts and Strategies n
 | `npm run lint` | Runs ESLint |
 | `npm test` | Runs the tests, which needs Node.js 22.18 or newer |
 | `npm run test:db` | Runs the tests that need a database, against the one `TEST_DATABASE_URL` names. They empty its tables, so give them a database of their own |
-| `npm run db:generate` | Writes a migration after a change to `lib/server/db/schema.ts` |
+| `npm run db:generate` | Writes a migration after a change to `lib/server/db/schema.ts`, or to a rule its checks are built from, such as the length of a title |
 
 The settings go in `.env.local`, which git ignores:
 
@@ -272,7 +272,7 @@ scripts/      makes the copies of the pictures that pages are sent
 | `game` | In `lib/` only: typed access to units, items, reinforcements, tower upgrades and openings, and the lab's arithmetic |
 | `units`, `lab`, `openings` | In `components/` only: the unit pages with their items and reinforcement cards, the Unit Lab, and the opening builder |
 | `site` | What every page shares: the header and footer, addresses, analytics, sounds and pictures |
-| `ui` | In `components/` only: plain controls that know nothing of the game |
+| `ui` | In `components/` only: the controls and small pieces the rest is put together from |
 | `server` | In `lib/` only: what reads and writes the database, signs players in and sends the emails. None of it reaches a browser |
 
 What a page asks the server to do is in `actions.ts`, in `lib/strategies/`, `lib/accounts/`, `app/contact/` and `app/admin/`.

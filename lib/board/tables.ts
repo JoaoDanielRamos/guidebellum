@@ -1,10 +1,16 @@
 import codes from "@/data/board-codes.json";
 import { timesOf } from "@/lib/board/army-purchases";
-import { boards, buildings, catalog } from "@/lib/board/boards";
+import {
+  boards,
+  boardUnits,
+  buildings,
+  catalog,
+  yourPlanReinforcements,
+} from "@/lib/board/boards";
 import { unpackLayout, type CodeTables } from "@/lib/board/code";
 import { EVERY_PART, lostParts, PARTS } from "@/lib/board/every-part";
 import { faultIn, outgrown } from "@/lib/board/guard";
-import type { OpenLayout } from "@/lib/board/layout";
+import { MOST_SPECIALISTS, type OpenLayout } from "@/lib/board/layout";
 import { readLayout, writeLayout } from "@/lib/board/layout-text";
 import { items } from "@/lib/game/items";
 import { lineups, specialists } from "@/lib/game/openings";
@@ -19,7 +25,6 @@ export const tables: CodeTables = codes;
 // The build stops when the game has something they do not name, or when they
 // no longer mean what they meant for the links already shared, or when the
 // game has grown past what a code can say.
-const boardUnits = [...catalog.units.values()];
 const fault =
   faultIn(tables, {
     boards: boards.map(({ id, seats }) => ({
@@ -50,6 +55,8 @@ const fault =
     purchases: catalog.purchases.length,
     specialists: specialists.length,
     lineups: lineups.length,
+    planned: MOST_SPECIALISTS,
+    listed: Math.max(lineups.length, yourPlanReinforcements.length),
   });
 if (fault) throw new Error(fault);
 

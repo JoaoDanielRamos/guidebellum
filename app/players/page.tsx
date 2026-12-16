@@ -4,8 +4,9 @@ import {
   PlayerStrategies,
   PlayerStrategiesWaiting,
 } from "@/components/strategies/player-strategies";
+import { boardNames } from "@/lib/board/boards";
 import { gameUpdate } from "@/lib/game/game-update";
-import { boardNames, rowArt } from "@/lib/strategies/row-art";
+import { rowArt } from "@/lib/strategies/row-art";
 
 /**
  * This one page is every player's: `/players/` with a username after it,

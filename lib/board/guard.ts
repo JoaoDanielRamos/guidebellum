@@ -180,6 +180,11 @@ export type Sizes = {
   /** How many specialists there are, and how many starting lineups. */
   specialists: number;
   lineups: number;
+  /**
+   * The most specialists Your Plan can name, and the most of its other lists.
+   */
+  planned: number;
+  listed: number;
 };
 
 /**
@@ -195,13 +200,19 @@ export function outgrown(sizes: Sizes): string | undefined {
     [
       sizes.reinforcements,
       ROOM.kit,
-      `a unit with ${sizes.reinforcements} cards`,
+      `a unit with ${sizes.reinforcements} reinforcements`,
     ],
-    [sizes.times, ROOM.times, `an upgrade taken ${sizes.times} times`],
+    [sizes.times, ROOM.times, `an army purchase taken ${sizes.times} times`],
     [sizes.units, ROOM.bought, `${sizes.units} units that can each have a kit`],
-    [sizes.purchases, ROOM.bought, `${sizes.purchases} upgrades for an army`],
+    [sizes.purchases, ROOM.bought, `${sizes.purchases} purchases for an army`],
     [sizes.specialists, ROOM.specialists, `${sizes.specialists} specialists`],
     [sizes.lineups, ROOM.lineups, `${sizes.lineups} starting lineups`],
+    [sizes.planned, ROOM.planned, `${sizes.planned} specialists for Your Plan`],
+    [
+      sizes.listed,
+      ROOM.listed,
+      `${sizes.listed} lineups or reinforcements for Your Plan`,
+    ],
   ];
   const over = parts.find(([has, room]) => has > room);
 

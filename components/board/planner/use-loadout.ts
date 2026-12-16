@@ -15,7 +15,7 @@ import type { Hand } from "./use-hand";
  */
 export function useLoadout(
   { layout, commit }: BoardLayout,
-  { held, outfit, armed, picked, keepOnly }: Hand,
+  { held, outfit, keepOnly }: Hand,
   catalog: Catalog,
 ) {
   const { armies, built } = layout;
@@ -41,7 +41,7 @@ export function useLoadout(
 
   /** A squad carries one item, so another takes its place. */
   function toggleItem(id: string) {
-    const on = (armed ?? picked)?.item !== id;
+    const on = held?.squad.item !== id;
     const changed = outfit({ item: on ? id : undefined });
     if (!changed) return;
 
@@ -174,5 +174,3 @@ export function useLoadout(
     reverseBuildings,
   };
 }
-
-export type BoardOutfitting = ReturnType<typeof useLoadout>;

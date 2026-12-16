@@ -8,11 +8,7 @@ import {
 import { PASSWORD_LEAKED } from "../accounts/rules.ts";
 
 /** The ways of setting a password that the library lets be checked. */
-export const CHECKED_PATHS = [
-  "/sign-up/email",
-  "/change-password",
-  "/reset-password",
-];
+const CHECKED_PATHS = ["/sign-up/email", "/change-password", "/reset-password"];
 
 /**
  * Refuses a password that is on the public list of leaked ones, since those

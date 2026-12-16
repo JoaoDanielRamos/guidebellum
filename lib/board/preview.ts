@@ -1,6 +1,6 @@
 import { described, headline } from "@/lib/board/headline";
 import type { OpenLayout } from "@/lib/board/layout";
-import { sideOf } from "@/lib/board/placement";
+import { squadsOn } from "@/lib/board/placement";
 import { openCode } from "@/lib/board/tables";
 
 /**
@@ -45,9 +45,7 @@ export function previewOf(code: string): Preview | undefined {
   const layout = openCode(code);
   if (!layout) return undefined;
 
-  const yours = layout.squads.filter(
-    (squad) => sideOf(layout.at, squad) === "yours",
-  ).length;
+  const yours = squadsOn(layout, "yours").length;
   const enemy = layout.squads.length - yours;
   if (yours + enemy === 0) return undefined;
 

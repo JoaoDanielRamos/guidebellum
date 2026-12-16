@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Side, Squad } from "@/lib/board/layout";
+import type { Layout, Side, Squad } from "@/lib/board/layout";
 import type { Catalog } from "@/lib/board/layout-text";
 import {
   areasOf,
@@ -10,12 +10,20 @@ import {
   settle,
   shifted,
   sideOf,
+  squadsOn,
   squadKey,
   type Shift,
 } from "@/lib/board/placement";
 import type { BoardUnit, Square } from "@/lib/board/types";
 import { track } from "@/lib/site/analytics";
 import type { BoardLayout } from "./use-board-layout";
+
+/** A unit in hand, whose it is, and what its squad has or will have. */
+type Held = {
+  unit: BoardUnit;
+  side: Side;
+  squad: Pick<Squad, "unit" | "level" | "item">;
+};
 
 /**
  * What the player has in hand: a unit being set down, or the squads of the
@@ -57,11 +65,12 @@ export function useHand(
   // The unit in hand, with the army its tech and its reinforcements are
   // bought for. One being set down is the player's own until a squad of it
   // lands on the enemy's ground.
-  const held: { unit: BoardUnit; side: Side } | undefined = armedUnit
-    ? { unit: armedUnit, side: "yours" }
-    : pickedUnit && pickedSide
-      ? { unit: pickedUnit, side: pickedSide }
-      : undefined;
+  const held: Held | undefined =
+    armed && armedUnit
+      ? { unit: armedUnit, side: "yours", squad: armed }
+      : picked && pickedUnit && pickedSide
+        ? { unit: pickedUnit, side: pickedSide, squad: picked }
+        : undefined;
 
   function letGo() {
     setArmed(undefined);
@@ -214,11 +223,7 @@ export function useHand(
         : "yours";
 
     setArmed(undefined);
-    setSelected(
-      squads.flatMap((squad) =>
-        sideOf(seat, squad) === side ? squadKey(squad) : [],
-      ),
-    );
+    setSelected(squadsOn(layout, side).map(squadKey));
   }
 
   function turn() {
@@ -289,6 +294,11 @@ export function useHand(
     clear() {
       setSelected([]);
       clear();
+    },
+    /** Goes on with the layout on another board or from another seat. */
+    carryOver(next: Partial<Layout>) {
+      setSelected([]);
+      commit(next);
     },
     startFresh() {
       letGo();

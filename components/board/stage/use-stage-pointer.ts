@@ -10,6 +10,7 @@ import {
   type Shift,
 } from "@/lib/board/placement";
 import type { Area, Seat, Square } from "@/lib/board/types";
+import { toggled } from "@/lib/site/toggled";
 
 /** How far, in squares, the pointer has to go before a press becomes a box. */
 const BOX_AFTER = 0.3;
@@ -44,7 +45,7 @@ export type Ghost = {
 };
 
 /** A unit in hand, with what its next squad is set down with. */
-export type Armed = {
+type Armed = {
   unit: StageUnit;
   turned: boolean;
   level?: number;
@@ -232,9 +233,7 @@ export function useStagePointer({
       const had = selected.includes(hit.key);
       let keys = selected;
       if (adding) {
-        keys = had
-          ? selected.filter((key) => key !== hit.key)
-          : [...selected, hit.key];
+        keys = toggled(selected, hit.key);
         onSelect(keys);
         // A squad taken out of the group is not dragged.
         if (had) return;

@@ -1,26 +1,23 @@
 import type { CSSProperties, ReactElement } from "react";
-import { betweenFields, SKY } from "@/components/board/board-look";
+import { betweenFields, ROSTER_TEXT, SKY } from "@/components/board/board-look";
 import { boardOf, fill, PictureBoard } from "@/components/board/picture/board";
 import { picture } from "@/components/board/picture/files";
-import {
-  Roster,
-  ROSTER_TEXT,
-  rowsFor,
-  type Entry,
-} from "@/components/board/picture/roster";
+import { Roster, rowsFor, type Entry } from "@/components/board/picture/roster";
 import { BODY, DISPLAY } from "@/components/board/picture/typefaces";
 import {
   barOf,
+  DISPLAY_SPACING,
   displayWidth,
   roomBeside,
   ROW,
   TILE_GAP,
 } from "@/lib/board/bar";
 import { boardUnits, buildings } from "@/lib/board/boards";
+import { headline } from "@/lib/board/headline";
 import { SIDES, type OpenLayout, type Side } from "@/lib/board/layout";
 import { PICTURE } from "@/lib/board/picture-size";
 import { standing } from "@/lib/board/placement";
-import { VOID } from "@/lib/site/site";
+import { DOMAIN, NAME, VOID } from "@/lib/site/site";
 
 /** The site's mark and name, as the header has them. */
 function Brand({ icon, size }: { icon: string; size: number }) {
@@ -42,7 +39,7 @@ function Brand({ icon, size }: { icon: string; size: number }) {
           backgroundClip: "text",
         }}
       >
-        GUIDEBELLUM
+        {NAME.toUpperCase()}
       </div>
     </div>
   );
@@ -57,7 +54,7 @@ function Label({ children, color, size }: LabelProps) {
         display: "flex",
         fontFamily: DISPLAY,
         fontSize: size,
-        letterSpacing: "0.1em",
+        letterSpacing: `${DISPLAY_SPACING}em`,
         color,
         lineHeight: 1,
       }}
@@ -130,9 +127,9 @@ export async function sharePicture(layout: OpenLayout): Promise<ReactElement> {
     );
     // The units have what the row has left between the site's name and the
     // board's, less the room kept clear on each side of them.
-    const title = `${on.name.toUpperCase()} BOARD`;
+    const title = headline(on.name).toUpperCase();
     const bar = barOf(
-      roomBeside(displayWidth(title, 24)),
+      roomBeside(displayWidth(title, ROW.titleSize)),
       sides.map((side) => rosters[side].length),
     );
 
@@ -156,7 +153,7 @@ export async function sharePicture(layout: OpenLayout): Promise<ReactElement> {
             height: head,
           }}
         >
-          <Brand icon={icon} size={52} />
+          <Brand icon={icon} size={ROW.brandSize} />
           <div style={{ display: "flex", alignItems: "center" }}>
             <div
               style={{
@@ -186,14 +183,14 @@ export async function sharePicture(layout: OpenLayout): Promise<ReactElement> {
               ))}
             </div>
             <div style={{ display: "flex", marginLeft: ROW.after }}>
-              <Label color="#ffffff" size={24}>
+              <Label color="#ffffff" size={ROW.titleSize}>
                 {title}
               </Label>
             </div>
           </div>
         </div>
         <div style={{ ...FRAME, marginTop: 18 }}>
-          <PictureBoard {...board} cell={cell} rows={half} fine levels />
+          <PictureBoard {...board} cell={cell} rows={half} />
         </div>
       </div>
     );
@@ -246,7 +243,7 @@ export async function sharePicture(layout: OpenLayout): Promise<ReactElement> {
                 lineHeight: 1,
               }}
             >
-              {`${on.name} Board`}
+              {headline(on.name)}
             </div>
             {sides.map((side, index) => (
               <div
@@ -283,11 +280,11 @@ export async function sharePicture(layout: OpenLayout): Promise<ReactElement> {
               lineHeight: 1,
             }}
           >
-            guidebellum.com
+            {DOMAIN}
           </div>
         </div>
         <div style={FRAME}>
-          <PictureBoard {...board} cell={cell} fine={false} levels={false} />
+          <PictureBoard {...board} cell={cell} />
         </div>
       </div>
     );

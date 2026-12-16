@@ -8,13 +8,15 @@
 import { PICTURE } from "./picture-size.ts";
 
 /**
- * The row in pixels: how wide it is, how wide the site's mark and name are
- * at the size it draws them, and the room kept clear before the units and
- * after them.
+ * The row in pixels: how wide it is, the size of the site's mark and name and
+ * how wide they are at that size, the size of the board's name, and the room
+ * kept clear before the units and after them.
  */
 export const ROW = {
   wide: PICTURE.width - 48,
+  brandSize: 52,
   brand: 402,
+  titleSize: 24,
   before: 24,
   after: 13,
 };
@@ -37,8 +39,11 @@ const SMALL = 36;
  */
 const DISPLAY_LETTER = 0.82;
 const WIDER: Record<string, number> = { M: 1.01, W: 1.16 };
-/** What the picture puts between two letters of the display type. */
-const DISPLAY_SPACING = 0.1;
+/**
+ * What the picture puts between two letters of the display type, as a share of
+ * its size.
+ */
+export const DISPLAY_SPACING = 0.1;
 
 /** The most pixels a line of capitals and digits takes in the display type. */
 export function displayWidth(text: string, size: number): number {

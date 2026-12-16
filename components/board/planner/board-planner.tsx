@@ -32,11 +32,11 @@ import { onOtherBoard, onOtherSeat } from "@/lib/board/changes";
 import type { CodeTables } from "@/lib/board/code";
 import type { Side, Squad } from "@/lib/board/layout";
 import { catalogOf } from "@/lib/board/layout-text";
-import { sideOf } from "@/lib/board/placement";
+import { squadsOn } from "@/lib/board/placement";
 import { squadReach, type Reach } from "@/lib/board/reach";
+import { supplyOf } from "@/lib/board/supply";
 import { track } from "@/lib/site/analytics";
 import { useIsLive } from "@/lib/site/use-is-live";
-import { supplyOf } from "@/lib/strategies/parts";
 
 type BoardPlannerProps = {
   /** What the game has to lay out and to buy. */
@@ -61,11 +61,11 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
   );
   const isLive = useIsLive();
 
-  const board = useBoardLayout(catalog, tables);
-  const hand = useHand(board, catalog.units);
-  const loadout = useLoadout(board, hand, catalog);
-  const saving = useSaving(board, data.specialists, gameUpdate);
-  const { layout, code } = board;
+  const boardLayout = useBoardLayout(catalog, tables);
+  const hand = useHand(boardLayout, catalog.units);
+  const loadout = useLoadout(boardLayout, hand, catalog);
+  const saving = useSaving(boardLayout, data.specialists, gameUpdate);
+  const { layout, code } = boardLayout;
   const { armed, armedUnit, picked, groupKeys, held } = hand;
 
   // The board, and the controls of the squad that is picked, for the keyboard
@@ -74,8 +74,8 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
   const tray = useRef<HTMLDivElement>(null);
   useShortcuts({
     hand,
-    canUndo: board.canUndo,
-    empty: saving.empty,
+    canUndo: boardLayout.canUndo,
+    empty: boardLayout.isEmpty,
     stage,
     tray,
   });
@@ -95,22 +95,21 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
   // are there from the moment a unit is taken from the list, so nobody has to
   // set a squad down and pick it again to find them.
   let inHand: PillSubject | undefined;
-  const outfit = armedUnit ? armed : picked;
-  if (held && outfit) {
-    const { unit, side } = held;
+  if (held) {
+    const { unit, side, squad } = held;
     inHand = {
       // Everything the pill shows is in the layout or in what is set down.
       key: `${
         armed
           ? `placing ${armed.unit} ${armed.level} ${armed.item}`
           : groupKeys[0]
-      } ${board.current}`,
+      } ${boardLayout.current}`,
       name: unit.name,
       thumbnail: unit.thumbnail,
       cost: unit.stats.cost,
       note: armed ? "Placing" : side === "enemy" ? "Enemy" : undefined,
       side,
-      reach: reachOf(outfit, side) ?? "melee",
+      reach: reachOf(squad, side) ?? "melee",
       tray: (
         <BoardLoadout
           // A list left open is not carried over to the next squad in hand.
@@ -118,9 +117,9 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
           ref={tray}
           unit={unit}
           side={side}
-          level={outfit.level ?? 1}
+          level={squad.level ?? 1}
           highest={data.levels.length}
-          item={outfit.item}
+          item={squad.item}
           kit={loadout.kitOf(side, unit)}
           onLevel={loadout.setLevel}
           onItem={loadout.toggleItem}
@@ -133,9 +132,7 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
 
   // Counted apart: a squad is the enemy's when it stands on the enemy's ground.
   function counted(side: Side): Tally {
-    const its = layout.squads.filter(
-      (squad) => sideOf(layout.at, squad) === side,
-    );
+    const its = squadsOn(layout, side);
 
     return { squads: its.length, supply: supplyOf(its, catalog.units) };
   }
@@ -145,8 +142,7 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
     const next = data.boards.find((other) => other.id === id);
     if (!next || next === layout.on) return;
 
-    hand.select([]);
-    board.commit(onOtherBoard(layout, next, catalog));
+    hand.carryOver(onOtherBoard(layout, next, catalog));
     track("board_changed", { board_id: next.id });
   }
 
@@ -154,12 +150,11 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
     const next = layout.on.seats.find((other) => other.id === id);
     if (!next || next === layout.at) return;
 
-    hand.select([]);
-    board.commit(onOtherSeat(layout, next, catalog));
+    hand.carryOver(onOtherSeat(layout, next, catalog));
   }
 
   function clear() {
-    if (board.isClear) return;
+    if (boardLayout.isClear) return;
 
     hand.clear();
     track("board_cleared", {
@@ -171,7 +166,7 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
   return (
     <div className="mt-6 flex flex-col gap-5">
       {isLive && (
-        <AddressKeeper text={board.text} code={code} tables={tables} />
+        <AddressKeeper text={boardLayout.text} code={code} tables={tables} />
       )}
       {isLive && (
         <SaveOnReturn
@@ -183,7 +178,7 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
       {isLive && (
         <EditingStrip
           boardId={layout.board}
-          empty={saving.empty}
+          empty={boardLayout.isEmpty}
           titleOrDescriptionChanged={saving.titleOrDescriptionChanged}
           opened={saving.opened}
           onOpened={saving.strategyOpened}
@@ -197,8 +192,9 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
         layout={layout}
         code={code}
         tally={tally}
-        canUndo={board.canUndo}
-        isClear={board.isClear}
+        canUndo={boardLayout.canUndo}
+        isEmpty={boardLayout.isEmpty}
+        isClear={boardLayout.isClear}
         isLive={isLive}
         strategyGone={saving.opened === null}
         onBoard={chooseBoard}
@@ -208,6 +204,8 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
         onSave={saving.saveNew}
       />
 
+      {/* `BESIDE` in app/board/page.tsx and the width of the Army Upgrades
+          list in board-armies.tsx count on this column and its gap. */}
       <div className="grid grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start">
         {/* The units and, under them, what the two armies have bought and
             the buildings they have. Both stay on screen beside the board,
@@ -222,7 +220,7 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
             <div className="p-3 pb-4 [scrollbar-color:var(--color-edge)_transparent] [scrollbar-width:thin] lg:min-h-0 lg:overflow-y-auto">
               <BoardRoster
                 units={data.units}
-                armed={armed?.unit}
+                armedSlug={armed?.unit}
                 onToggle={hand.toggleArmed}
                 onDrop={hand.drop}
               />
@@ -252,7 +250,7 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
             reach={
               picked && hand.pickedSide && reachOf(picked, hand.pickedSide)
             }
-            empty={saving.empty}
+            empty={boardLayout.isEmpty}
           />
 
           <div className="@container overflow-x-auto">
@@ -262,7 +260,7 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
                 metres={data.metres}
                 squads={layout.squads}
                 unitsBySlug={catalog.units}
-                buildings={board.stood}
+                buildings={boardLayout.stood}
                 armed={
                   armed && armedUnit ? { ...armed, unit: armedUnit } : undefined
                 }
@@ -282,7 +280,7 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
             lineups={data.lineups}
             order={unitNames}
             reinforcements={data.yourPlanReinforcements}
-            onChange={(next) => board.commit({ yourPlan: next })}
+            onChange={(next) => boardLayout.commit({ yourPlan: next })}
           />
 
           {/* Fixed to the top of the screen, and after the board in the

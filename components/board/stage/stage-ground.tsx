@@ -2,6 +2,8 @@ import type { CSSProperties } from "react";
 import {
   ARROWS,
   betweenFields,
+  FLANK_NAME,
+  HALF_EDGE,
   marksOf,
   PAD_LETTER,
   SIDE_LOOK,
@@ -10,7 +12,7 @@ import {
 import { at } from "@/components/board/stage/stage-area";
 import { ChevronDownIcon } from "@/components/ui/icons";
 import type { Side } from "@/lib/board/layout";
-import { groundsOf } from "@/lib/board/placement";
+import { groundsOf, halfOf } from "@/lib/board/placement";
 import type { Area, Seat } from "@/lib/board/types";
 
 /**
@@ -23,18 +25,6 @@ const GRID: CSSProperties = {
     "linear-gradient(to bottom, var(--line) 1px, transparent 1px)",
   ].join(","),
   backgroundSize: ["var(--cell) 100%", "100% var(--cell)"].join(","),
-};
-
-/** The name of a flank, written across it. */
-const FLANK: Record<Side, { name: string; tone: string }> = {
-  yours: { name: "Your flank", tone: "text-text-dim/80" },
-  enemy: { name: "Enemy flank", tone: "text-red-300/75" },
-};
-
-/** The edge around each half of a board that is only looked at. */
-const EDGE: Record<Side, string> = {
-  yours: "border-edge-bright/55",
-  enemy: "border-[rgb(248_113_113/0.5)]",
 };
 
 type GroundProps = {
@@ -65,9 +55,9 @@ function Ground({ area, side, flank }: GroundProps) {
       {flank && (
         <p
           style={{ textShadow: CLEAR_OF_LINES }}
-          className={`font-display text-sm tracking-widest uppercase [writing-mode:vertical-rl] sm:text-base ${FLANK[side].tone}`}
+          className={`font-display text-sm tracking-widest uppercase [writing-mode:vertical-rl] sm:text-base ${FLANK_NAME[side].tone}`}
         >
-          {FLANK[side].name}
+          {FLANK_NAME[side].name}
         </p>
       )}
     </div>
@@ -125,25 +115,20 @@ type StageGroundProps = {
 export function StageGround({ seat, readOnly }: StageGroundProps) {
   return (
     <>
-      {groundsOf(seat).map(({ name, side, area }) => (
-        <Ground
-          key={name}
-          area={area}
-          side={side}
-          flank={name.includes("flank")}
-        />
+      {groundsOf(seat).map(({ name, side, flank, area }) => (
+        <Ground key={name} area={area} side={side} flank={flank} />
       ))}
 
       {readOnly &&
         (["enemy", "yours"] as const).map((side) => {
-          const { row, rows } = side === "yours" ? seat.field : seat.enemy;
+          const { row, rows } = halfOf(seat, side).field;
 
           return (
             <div
               key={side}
               aria-hidden
               style={at({ column: 0, row, columns: seat.columns, rows })}
-              className={`pointer-events-none absolute border ${EDGE[side]}`}
+              className={`pointer-events-none absolute border ${HALF_EDGE[side]}`}
             />
           );
         })}

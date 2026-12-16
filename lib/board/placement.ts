@@ -3,7 +3,9 @@ import type {
   BoardUnit,
   Building,
   Seat,
+  Sites,
   Square,
+  Tower,
 } from "@/lib/board/types";
 import { SIDES, type Built, type Side, type Squad } from "./layout.ts";
 
@@ -52,7 +54,7 @@ function within(outer: Area, inner: Area): boolean {
 }
 
 /** A field or a flank, with whoever deploys on it. */
-export type Ground = { name: string; side: Side; area: Area };
+export type Ground = { name: string; side: Side; flank: boolean; area: Area };
 
 /**
  * Every ground of a seat a squad can stand on, the enemy's half first. One
@@ -60,16 +62,18 @@ export type Ground = { name: string; side: Side; area: Area };
  */
 export function groundsOf(seat: Seat): Ground[] {
   return [
-    { name: "enemy-field", side: "enemy", area: seat.enemy },
+    { name: "enemy-field", side: "enemy", flank: false, area: seat.enemy },
     ...seat.flanks.map((area): Ground => ({
       name: `flank-${area.side}`,
       side: "yours",
+      flank: true,
       area,
     })),
-    { name: "field", side: "yours", area: seat.field },
+    { name: "field", side: "yours", flank: false, area: seat.field },
     ...seat.enemyFlanks.map((area): Ground => ({
       name: `enemy-flank-${area.side}`,
       side: "enemy",
+      flank: true,
       area,
     })),
   ];
@@ -79,6 +83,27 @@ export function groundsOf(seat: Seat): Ground[] {
 export function sideOf(seat: Seat, square: Square): Side {
   const ground = groundsOf(seat).find(({ area }) => contains(area, square));
   return ground?.side ?? "yours";
+}
+
+/** The squads of one side, out of all that stand on a seat. */
+export function squadsOn(
+  { at, squads }: { at: Seat; squads: Squad[] },
+  side: Side,
+): Squad[] {
+  return squads.filter((squad) => sideOf(at, squad) === side);
+}
+
+/**
+ * One side's half of a seat: its field, its two towers, and the ways its
+ * buildings can stand.
+ */
+export function halfOf(
+  seat: Seat,
+  side: Side,
+): { field: Area; towers: Tower[]; sites: Sites[] } {
+  return side === "yours"
+    ? { field: seat.field, towers: seat.towers, sites: seat.sites }
+    : { field: seat.enemy, towers: seat.enemyTowers, sites: seat.enemySites };
 }
 
 /** A building where it stands on a seat. */
@@ -91,7 +116,7 @@ export function standing(
   buildings: Building[],
 ): Standing[] {
   return SIDES.flatMap((side) => {
-    const ways = side === "yours" ? seat.sites : seat.enemySites;
+    const { sites: ways } = halfOf(seat, side);
     const sites = (built[side].reversed && ways[1]) || ways[0];
 
     return built[side].ids.flatMap((id) => {
@@ -110,15 +135,13 @@ export function rebuilt(
   seat: Seat,
   { mirrored = false } = {},
 ): Record<Side, Built> {
-  const on = (side: Side, ways: unknown[]): Built => ({
+  const on = (side: Side): Built => ({
     ...built[side],
-    reversed: ways.length > 1 && built[side].reversed !== mirrored,
+    reversed:
+      halfOf(seat, side).sites.length > 1 && built[side].reversed !== mirrored,
   });
 
-  return {
-    yours: on("yours", seat.sites),
-    enemy: on("enemy", seat.enemySites),
-  };
+  return { yours: on("yours"), enemy: on("enemy") };
 }
 
 /**

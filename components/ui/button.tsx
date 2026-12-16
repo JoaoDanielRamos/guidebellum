@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 import { frameStyles } from "@/components/ui/frame";
 
-export type ButtonKind = "main" | "secondary" | "danger";
+type ButtonKind = "main" | "secondary" | "danger";
 
 const KINDS: Record<ButtonKind, string> = {
   /** The one thing a form or a dialog is there to do. */
