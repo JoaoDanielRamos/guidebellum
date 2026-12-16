@@ -33,7 +33,7 @@ type Taken = {
   kind: keyof typeof KINDS;
   /** In supply. Left out for what has no price. */
   cost?: number;
-  /** How many times it is taken, when more than once. */
+  /** How many times it is taken. Once where it is left out. */
   times?: number;
 };
 
@@ -41,45 +41,34 @@ type Taken = {
  * A reinforcement, by its id, as one of a kind. Nothing for an id the game no
  * longer has.
  */
-function reinforcement(id: string, kind: Taken["kind"], times = 1): Taken[] {
+function reinforcement(
+  id: string,
+  kind: Taken["kind"],
+  times?: number,
+): Taken[] {
   const found = reinforcements.find((one) => one.id === id);
   if (!found) return [];
 
-  const { name, description, icon, cost } = found;
-
-  return [
-    {
-      id,
-      name,
-      description,
-      icon,
-      cost,
-      art: kind === "power" ? "power" : artOf(found),
-      kind,
-      times: times > 1 ? times : undefined,
-    },
-  ];
+  const art = kind === "power" ? "power" : artOf(found);
+  return [{ ...found, art, kind, times }];
 }
 
 function towerUpgrade(id: string): Taken[] {
   const found = towerUpgrades.find((one) => one.id === id);
-  if (!found) return [];
-
-  const { name, description, icon, cost, center: kind } = found;
-  return [{ id, name, description, icon, cost, art: artOf(found), kind }];
+  return found ? [{ ...found, art: artOf(found), kind: found.center }] : [];
 }
 
 function item(id: string): Taken[] {
   const found = items.find((one) => one.id === id);
   if (!found) return [];
 
-  const { name, description, icon } = found;
-  return [{ id, name, description, icon, art: "item", kind: "equipment" }];
+  // The price some items have is of the card that gives them.
+  return [{ ...found, cost: undefined, art: "item", kind: "equipment" }];
 }
 
 /** One card: its picture, its name with its price beside it, and its kind under the name. */
 function Tile({ taken }: { taken: Taken }) {
-  const { name, description, icon, art, cost, times } = taken;
+  const { name, description, icon, art, cost, times = 1 } = taken;
   const kind = KINDS[taken.kind];
 
   return (
@@ -88,7 +77,7 @@ function Tile({ taken }: { taken: Taken }) {
         <div className="flex items-center gap-3">
           <span className="relative shrink-0">
             <PickSquare icon={icon} art={art} />
-            {times && (
+            {times > 1 && (
               <span className="absolute -top-1.5 -right-1.5 grid h-4 min-w-4 place-items-center bg-edge-bright px-0.5 font-display text-[0.6rem] text-void">
                 ×{times}
               </span>

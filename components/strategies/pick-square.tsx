@@ -43,8 +43,6 @@ type PickSquareProps = {
   label?: string;
   /** Set where many stand in a line, each named only as it is pointed at. */
   small?: boolean;
-  /** The colour of its border, where it is not the usual one. */
-  className?: string;
 };
 
 /**
@@ -56,7 +54,6 @@ export function PickSquare({
   art,
   label,
   small = false,
-  className = small ? "border-edge/70" : "border-edge",
 }: PickSquareProps) {
   const { tile, image } = ART[art];
 
@@ -64,8 +61,8 @@ export function PickSquare({
     <span
       title={label}
       className={`block shrink-0 border ${tile} ${
-        small ? "size-7 p-0.5" : "size-11"
-      } ${className}`}
+        small ? "size-7 border-edge/70 p-0.5" : "size-11 border-edge"
+      }`}
     >
       <Artwork
         src={icon}

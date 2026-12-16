@@ -111,15 +111,10 @@ type StrategyListProps = StrategyListWaitingProps & { art: RowArt };
  * come from the browser, a page of them at a time.
  */
 export function StrategyList({ current, boards, art }: StrategyListProps) {
-  const params = useSearchParams();
   // Where Show More goes on from is the list's own business: an address
   // that names a place is read without it.
-  const asked = readListQuery(new URLSearchParams(params.toString()));
-  const query: View = {
-    board: asked.board,
-    sort: asked.sort,
-    updates: asked.updates,
-  };
+  const { board, sort, updates } = readListQuery(useSearchParams());
+  const query: View = { board, sort, updates };
   const key = listQueryString(query);
   const rows = useStrategyRows(key);
 
@@ -141,7 +136,7 @@ export function StrategyList({ current, boards, art }: StrategyListProps) {
     });
   }
 
-  const board = boards.find(({ id }) => id === query.board)?.name;
+  const named = boards.find(({ id }) => id === board)?.name;
 
   return (
     <div aria-busy={!rows.shown && !rows.problem}>
@@ -154,9 +149,8 @@ export function StrategyList({ current, boards, art }: StrategyListProps) {
         empty={
           <Notice title="No strategies here yet">
             <p className="mt-2 text-lg">
-              Nobody has shared a {board ? `${board} ` : ""}board
-              {query.updates === "current" ? ` on ${current}` : " yet"}. Be the
-              first.
+              Nobody has shared a {named ? `${named} ` : ""}board
+              {updates === "current" ? ` on ${current}` : " yet"}. Be the first.
             </p>
             <NewStrategyLink className="mt-5 inline-block" />
           </Notice>
