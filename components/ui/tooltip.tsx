@@ -52,8 +52,8 @@ const PLACEMENTS = {
  */
 const LINGER = { near: 300, far: 1200 };
 
-/** The trigger whose tooltip is staying on after the pointer left it. */
-let lingering: { trigger: HTMLElement; timer: number } | undefined;
+/** The trigger whose tooltip is staying on after the pointer left it or a tap opened it. */
+let lingering: { trigger: HTMLElement; timer?: number } | undefined;
 let isWatchingKeys = false;
 
 function settle() {
@@ -90,7 +90,9 @@ function watchKeys() {
 
       for (const trigger of showing) {
         // One that was only staying on needs no mark: it is gone for good.
-        if (!("lingering" in trigger.dataset)) trigger.dataset.dismissed = "";
+        if (trigger.matches(":hover, :focus-within")) {
+          trigger.dataset.dismissed = "";
+        }
       }
       settle();
       // This Escape was for the tooltip. A menu behind it gets the next one.
@@ -100,9 +102,39 @@ function watchKeys() {
   );
 }
 
-function arrive() {
-  // One tooltip at a time: the one that was staying on makes way.
+/** The hover styles count only where this is so, which leaves out phones. */
+const canHover = () => window.matchMedia("(hover: hover)").matches;
+
+/**
+ * Where nothing hovers, a tap on a trigger shows its tooltip, and one on either
+ * of them puts it away. A link or a button keeps its taps.
+ */
+function tap(event: MouseEvent) {
+  const trigger = event.currentTarget as HTMLElement;
+  const isShowing = trigger === lingering?.trigger;
+
   settle();
+  if (isShowing || (event.target as Element).closest("a, button")) return;
+
+  trigger.dataset.lingering = "";
+  lingering = { trigger };
+}
+
+/** A tap anywhere else puts it away too. A scroll does not: it has no pointerup. */
+function tapElsewhere(event: Event) {
+  if (!lingering?.trigger.contains(event.target as Node)) settle();
+}
+
+function arrive(event: PointerEvent<HTMLElement>) {
+  if (canHover()) {
+    // One tooltip at a time: the one that was staying on makes way.
+    settle();
+  } else {
+    // Adding these again changes nothing. The click is listened for on the
+    // trigger itself, or a phone would give it to a link close by.
+    event.currentTarget.addEventListener("click", tap);
+    document.addEventListener("pointerup", tapElsewhere, true);
+  }
   watchKeys();
 }
 
@@ -114,7 +146,7 @@ function leave(event: PointerEvent<HTMLElement>) {
     return;
   }
   // A finger does not leave: its tooltip shows until it taps elsewhere.
-  if (event.pointerType === "touch") return;
+  if (event.pointerType === "touch" || !canHover()) return;
 
   const tip = trigger.querySelector(':scope > [role="tooltip"]');
   const isFar = tip !== null && getComputedStyle(tip).position === "fixed";
@@ -145,7 +177,7 @@ type TooltipProps = {
 };
 
 /**
- * Wraps its children in a trigger that shows a tooltip on hover and focus.
+ * Wraps its children in a trigger that shows a tooltip on hover, focus or a tap.
  * The pointer can move onto the tooltip, which stays for as long as it is
  * there, and Escape puts it away.
  */

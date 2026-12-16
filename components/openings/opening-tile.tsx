@@ -111,11 +111,10 @@ export const LineupTile = memo(function LineupTile({
   const pick = () => onPick({ lineup: lineup.id });
 
   return (
-    // Raised over the tiles beside it while a tooltip of its own is showing.
     // What is on the tile is one column as wide as the pictures, in the middle of it.
     <div
       onPointerEnter={entering(show)}
-      className={`${frameStyles({ tone: picked ? "picked" : "panel" })} grid h-full content-start justify-center gap-2.5 px-2.5 pt-3 pb-3.5 before:transition-colors hover:z-10 hover:before:bg-edge-bright has-[[data-lingering]]:z-10`}
+      className={`${frameStyles({ tone: picked ? "picked" : "panel" })} grid h-full content-start justify-center gap-2.5 px-2.5 pt-3 pb-3.5 before:transition-colors hover:before:bg-edge-bright`}
     >
       {/*
         The pictures lie over the button, so that each one can show its

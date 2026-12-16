@@ -27,7 +27,7 @@ export function UnitCard({ unit, eager = false }: UnitCardProps) {
       unit={unit}
       sizes="(min-width: 80rem) 12.5rem, (min-width: 64rem) 20vw, (min-width: 48rem) 25vw, (min-width: 40rem) 33vw, 50vw"
       loading={eager ? "eager" : "lazy"}
-      className="group/card flex flex-col justify-end p-px before:transition-colors hover:z-10 hover:before:bg-edge-bright focus-within:before:bg-edge-bright"
+      className="group/card flex flex-col justify-end p-px before:transition-colors hover:before:bg-edge-bright focus-within:before:bg-edge-bright"
     >
       {changes && <UpdateMark {...changes} />}
 
@@ -49,7 +49,7 @@ export function UnitCard({ unit, eager = false }: UnitCardProps) {
           style={{
             gridTemplateColumns: `repeat(${techColumns}, minmax(0, 1.75rem))`,
           }}
-          className="relative z-10 mt-2 grid justify-center gap-1"
+          className="relative mt-2 grid justify-center gap-1"
         >
           {unit.techs.map((tech) => (
             <li key={tech.id}>

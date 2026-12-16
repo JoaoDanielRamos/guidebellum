@@ -3,10 +3,11 @@ import type { ReactNode } from "react";
 /*
  * The game's angled panels. The outline and fill are drawn on pseudo-elements
  * behind the content rather than by clipping the element itself, so tooltips
- * and focus rings inside a frame are never cut off.
+ * and focus rings inside a frame are never cut off. A frame is raised while a
+ * tooltip of its own is showing, or the frames after it would cover that.
  */
 const BASE =
-  "relative isolate before:absolute before:inset-0 before:-z-10 before:[clip-path:var(--shape)] after:absolute after:inset-px after:-z-10 after:[clip-path:var(--shape)]";
+  "relative isolate has-[[data-tooltip]:is(:hover,:focus-within,[data-lingering])]:z-10 before:absolute before:inset-0 before:-z-10 before:[clip-path:var(--shape)] after:absolute after:inset-px after:-z-10 after:[clip-path:var(--shape)]";
 
 const SHAPES = {
   /** Bottom-right corner cut. */
