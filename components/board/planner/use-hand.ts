@@ -10,6 +10,7 @@ import {
   settle,
   shifted,
   sideOf,
+  squadsOn,
   squadKey,
   type Shift,
 } from "@/lib/board/placement";
@@ -214,11 +215,7 @@ export function useHand(
         : "yours";
 
     setArmed(undefined);
-    setSelected(
-      squads.flatMap((squad) =>
-        sideOf(seat, squad) === side ? squadKey(squad) : [],
-      ),
-    );
+    setSelected(squadsOn(layout, side).map(squadKey));
   }
 
   function turn() {

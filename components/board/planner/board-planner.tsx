@@ -32,11 +32,11 @@ import { onOtherBoard, onOtherSeat } from "@/lib/board/changes";
 import type { CodeTables } from "@/lib/board/code";
 import type { Side, Squad } from "@/lib/board/layout";
 import { catalogOf } from "@/lib/board/layout-text";
-import { sideOf } from "@/lib/board/placement";
+import { squadsOn } from "@/lib/board/placement";
 import { squadReach, type Reach } from "@/lib/board/reach";
+import { supplyOf } from "@/lib/board/supply";
 import { track } from "@/lib/site/analytics";
 import { useIsLive } from "@/lib/site/use-is-live";
-import { supplyOf } from "@/lib/strategies/parts";
 
 type BoardPlannerProps = {
   /** What the game has to lay out and to buy. */
@@ -133,9 +133,7 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
 
   // Counted apart: a squad is the enemy's when it stands on the enemy's ground.
   function counted(side: Side): Tally {
-    const its = layout.squads.filter(
-      (squad) => sideOf(layout.at, squad) === side,
-    );
+    const its = squadsOn(layout, side);
 
     return { squads: its.length, supply: supplyOf(its, catalog.units) };
   }

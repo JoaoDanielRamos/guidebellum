@@ -6,7 +6,8 @@ import {
   type Side,
   type Squad,
 } from "../board/layout.ts";
-import { sideOf } from "../board/placement.ts";
+import { squadsOn } from "../board/placement.ts";
+import { supplyOf } from "../board/supply.ts";
 import { isEnemyUntouched, type Seated } from "../board/untouched.ts";
 import type { Center } from "../game/centers.ts";
 
@@ -71,18 +72,6 @@ export type PartsData = {
   categories: Map<string, string>;
 };
 
-/** What squads cost together. A level and an item are not counted. */
-export function supplyOf(squads: Squad[], units: PartsData["units"]): number {
-  return squads.reduce(
-    (sum, squad) => sum + (units.get(squad.unit)?.stats.cost ?? 0),
-    0,
-  );
-}
-
-function squadsOf(layout: Seated, side: Side): Squad[] {
-  return layout.squads.filter((squad) => sideOf(layout.at, squad) === side);
-}
-
 /** What was bought at least once, with how many times. */
 function bought(purchases: Record<string, number>): [string, number][] {
   return Object.entries(purchases).filter(([, times]) => times > 0);
@@ -100,7 +89,7 @@ function once(ids: string[]): string[] {
  */
 function linesOf(layout: Seated, side: Side, data: PartsData) {
   const byUnit = new Map<string, Squad[]>();
-  for (const squad of squadsOf(layout, side)) {
+  for (const squad of squadsOn(layout, side)) {
     byUnit.set(squad.unit, [...(byUnit.get(squad.unit) ?? []), squad]);
   }
 

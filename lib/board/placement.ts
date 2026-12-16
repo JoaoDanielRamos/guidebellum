@@ -83,6 +83,14 @@ export function sideOf(seat: Seat, square: Square): Side {
   return ground?.side ?? "yours";
 }
 
+/** The squads of one side, out of all that stand on a seat. */
+export function squadsOn(
+  { at, squads }: { at: Seat; squads: Squad[] },
+  side: Side,
+): Squad[] {
+  return squads.filter((squad) => sideOf(at, squad) === side);
+}
+
 /** A building where it stands on a seat. */
 export type Standing = { building: Building; side: Side; area: Area };
 

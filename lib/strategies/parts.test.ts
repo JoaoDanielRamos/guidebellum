@@ -10,14 +10,9 @@ import {
   type Layout,
   type Squad,
 } from "../board/layout.ts";
+import { supplyOf } from "../board/supply.ts";
 import { isEnemyUntouched } from "../board/untouched.ts";
-import {
-  missingParts,
-  partsOf,
-  supplyOf,
-  type PartsData,
-  rowPartsOf,
-} from "./parts.ts";
+import { missingParts, partsOf, type PartsData, rowPartsOf } from "./parts.ts";
 
 // A real seat, for its grounds. Everything set down on it here is made up.
 const boards: Board[] = JSON.parse(

@@ -1,6 +1,6 @@
 import type { Building } from "@/lib/board/types";
 import { isAsStarted, type Layout, type OpenLayout } from "./layout.ts";
-import { sideOf, standing, type Standing } from "./placement.ts";
+import { squadsOn, standing, type Standing } from "./placement.ts";
 
 /** A layout with the seat it is seen from, which says whose each squad is. */
 export type Seated = Layout & Pick<OpenLayout, "at">;
@@ -11,7 +11,7 @@ export type Seated = Layout & Pick<OpenLayout, "at">;
  */
 export function isEnemyUntouched(layout: Seated): boolean {
   return (
-    layout.squads.every((squad) => sideOf(layout.at, squad) !== "enemy") &&
+    squadsOn(layout, "enemy").length === 0 &&
     Object.values(layout.armies.enemy.purchases).every((times) => times <= 0) &&
     isAsStarted(layout.built.enemy)
   );

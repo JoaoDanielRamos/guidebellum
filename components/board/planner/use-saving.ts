@@ -3,7 +3,7 @@ import type { Opened } from "@/components/board/planner/editing-strip";
 import type { SaveMode } from "@/components/strategies/save-dialog";
 import { useSignedInHint } from "@/lib/accounts/signed-in-hint";
 import type { YourPlanSpecialist } from "@/lib/board/boards";
-import { sideOf } from "@/lib/board/placement";
+import { squadsOn } from "@/lib/board/placement";
 import { saveBoardLink } from "@/lib/board/planner-links";
 import { track } from "@/lib/site/analytics";
 import type { TitleAndDescription } from "@/lib/strategies/rules";
@@ -109,9 +109,7 @@ export function useSaving(
       code,
       yourPlan: layout.yourPlan,
       specialists,
-      hasEnemy: layout.squads.some(
-        (squad) => sideOf(layout.at, squad) === "enemy",
-      ),
+      hasEnemy: squadsOn(layout, "enemy").length > 0,
     };
     if (opened && !opened.isAuthor) {
       return { kind: "copy", basedOnId: opened.id, ...made };
