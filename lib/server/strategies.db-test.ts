@@ -159,36 +159,13 @@ describe(
         ]);
 
       // The twentieth of the day goes in, the one after it does not.
-      const twentieth = await insertStrategy(db, wall("a"), { cap: 20 });
+      const twentieth = await insertStrategy(db, wall("a"), 20);
       assert.match(twentieth!, /^[A-Za-z0-9]{10}$/);
-      assert.equal(await insertStrategy(db, wall("a"), { cap: 20 }), undefined);
+      assert.equal(await insertStrategy(db, wall("a"), 20), undefined);
       assert.equal((await all()).length, 21);
 
       // Someone else's day is their own.
-      assert.notEqual(
-        await insertStrategy(db, wall("b"), { cap: 20 }),
-        undefined,
-      );
-    });
-
-    it("draws another id when one is taken", async () => {
-      await db.insert(strategies).values(row("TakenTaken", "b"));
-
-      const ids = ["TakenTaken", "TakenTaken", "FreshFresh"];
-      const id = await insertStrategy(db, wall("a"), {
-        makeId: () => ids.shift()!,
-      });
-
-      assert.equal(id, "FreshFresh");
-      assert.equal((await stored("TakenTaken")).authorId, "b");
-      assert.equal((await stored("TakenTaken")).title, "Strategy TakenTaken");
-      assert.equal((await stored("FreshFresh")).authorId, "a");
-
-      // A source of ids that only repeats itself is given up on.
-      await assert.rejects(
-        insertStrategy(db, wall("a"), { makeId: () => "TakenTaken" }),
-      );
-      assert.equal((await all()).length, 2);
+      assert.notEqual(await insertStrategy(db, wall("b"), 20), undefined);
     });
 
     it("lets the author change the title and description, and nobody else", async () => {

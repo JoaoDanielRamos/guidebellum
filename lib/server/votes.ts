@@ -3,8 +3,7 @@ import "server-only";
 import { sql } from "drizzle-orm";
 
 import type { Vote } from "../strategies/rules.ts";
-import type { Database } from "./db/index.ts";
-import type { Handle } from "./db/new-row.ts";
+import type { Database, Handle } from "./db/index.ts";
 
 /** How a player stands to a strategy they voted on, or that is their own. */
 export type OwnVote = 1 | -1 | "own";

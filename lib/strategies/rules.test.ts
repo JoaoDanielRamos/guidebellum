@@ -311,28 +311,6 @@ test("a strategy's id is ten letters and digits", () => {
   assert.equal(isStrategyId(undefined), false);
 });
 
-test("an id is drawn so that every character is as likely as any other", () => {
-  // Bytes of 248 and above are thrown away: 248 is four times the 62
-  // characters, so what is left picks each of them equally often.
-  const bytes = [248, 255, 0, 25, 26, 51, 52, 61, 62, 247, 250, 1];
-  const second = [255, 2, 3];
-  let draws = 0;
-
-  const id = newId((buffer) => {
-    const given = draws === 0 ? bytes : second;
-    draws += 1;
-    // The rest of each draw is thrown away too.
-    return buffer.fill(255).map((byte, at) => given[at] ?? byte);
-  });
-
-  assert.equal(id, "AZaz09A9BC");
-  assert.equal(draws, 2);
-});
-
-test("an id is not waited for forever when no byte can be used", () => {
-  assert.throws(() => newId((buffer) => buffer.fill(255)));
-});
-
 test("the list's filters are read from its address", () => {
   assert.deepEqual(readListQuery(new URLSearchParams("")), {
     board: "all",

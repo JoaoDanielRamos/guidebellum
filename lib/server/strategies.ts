@@ -16,8 +16,7 @@ import {
 } from "../strategies/rules.ts";
 import { newId } from "../site/ids.ts";
 import type { Refused } from "../site/refused.ts";
-import type { Database } from "./db/index.ts";
-import { withNewId, type Handle } from "./db/new-row.ts";
+import type { Database, Handle } from "./db/index.ts";
 import { told, toldExactly } from "./db/told.ts";
 
 /** A player as a page shows them beside a strategy. */
@@ -108,15 +107,12 @@ export async function countRecent(
  * Stores a new strategy and answers with its id, or with nothing when its
  * author has reached the cap for a day. The author's publishes go one at a
  * time, so that two sent in the same moment cannot both slip in under the
- * cap. An id that is taken, once in a very long while, is drawn again.
+ * cap.
  */
 export function insertStrategy(
   database: Database,
   strategy: NewStrategy,
-  {
-    cap = DAILY_CAP,
-    makeId = newId,
-  }: { cap?: number; makeId?: () => string } = {},
+  cap = DAILY_CAP,
 ): Promise<string | undefined> {
   return database.transaction(async (tx) => {
     await tx.execute(sql`
@@ -124,19 +120,17 @@ export function insertStrategy(
     `);
     if ((await countRecent(tx, strategy.authorId)) >= cap) return undefined;
 
-    return withNewId(makeId, (id) =>
-      tx.execute(sql`
-        insert into strategies
-          (id, author_id, title, description, code, board, patch, based_on_id)
-        values (
-          ${id}, ${strategy.authorId}, ${strategy.title},
-          ${strategy.description}, ${strategy.code}, ${strategy.board},
-          ${strategy.gameUpdate}, ${strategy.basedOnId}
-        )
-        on conflict (id) do nothing
-        returning id
-      `),
-    );
+    const id = newId();
+    await tx.execute(sql`
+      insert into strategies
+        (id, author_id, title, description, code, board, patch, based_on_id)
+      values (
+        ${id}, ${strategy.authorId}, ${strategy.title},
+        ${strategy.description}, ${strategy.code}, ${strategy.board},
+        ${strategy.gameUpdate}, ${strategy.basedOnId}
+      )
+    `);
+    return id;
   });
 }
 

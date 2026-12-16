@@ -10,8 +10,7 @@ import {
   type Topic,
 } from "../site/contact-rules.ts";
 import { newId } from "../site/ids.ts";
-import type { Database } from "./db/index.ts";
-import { withNewId, type Handle } from "./db/new-row.ts";
+import type { Database, Handle } from "./db/index.ts";
 import { told } from "./db/told.ts";
 
 /** What the contact box hands over, once its words were checked. */
@@ -55,7 +54,6 @@ type Limits = {
   signedOutCap?: number;
   /** The most messages in a day that a notice goes out for. */
   noticeCap?: number;
-  makeId?: () => string;
 };
 
 /** A message that was stored, or whose cap kept it out. */
@@ -79,7 +77,6 @@ export function insertMessage(
     cap = HOURLY_CAP,
     signedOutCap = SIGNED_OUT_HOURLY,
     noticeCap = NOTICES_DAILY,
-    makeId = newId,
   }: Limits = {},
 ): Promise<Stored> {
   return database.transaction(async (tx) => {
@@ -114,17 +111,14 @@ export function insertMessage(
       where created_at > now() - interval '24 hours'
     `);
 
-    const id = await withNewId(makeId, (drawn) =>
-      tx.execute(sql`
-        insert into messages (id, user_id, email, topic, body)
-        values (
-          ${drawn}, ${message.userId}, ${message.email}, ${message.topic},
-          ${message.body}
-        )
-        on conflict (id) do nothing
-        returning id
-      `),
-    );
+    const id = newId();
+    await tx.execute(sql`
+      insert into messages (id, user_id, email, topic, body)
+      values (
+        ${id}, ${message.userId}, ${message.email}, ${message.topic},
+        ${message.body}
+      )
+    `);
 
     return { id, notify: (day?.count ?? 0) < noticeCap };
   });

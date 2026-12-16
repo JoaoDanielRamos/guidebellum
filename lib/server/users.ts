@@ -7,7 +7,7 @@ import {
   usernameAsKept,
   usernameProblem,
 } from "../accounts/rules.ts";
-import type { Database } from "./db/index.ts";
+import type { Database, Handle } from "./db/index.ts";
 import { told } from "./db/told.ts";
 import { LIMITS, limitKey, type Limited } from "./limits.ts";
 import { countScore } from "./votes.ts";
@@ -348,7 +348,7 @@ export type PlayerPages = { name: string; strategyIds: string[] };
  * Nothing where nobody has that name.
  */
 export async function strategiesOf(
-  database: Pick<Database, "execute">,
+  database: Handle,
   username: string,
 ): Promise<PlayerPages | undefined> {
   const kept = usernameAsKept(username);
