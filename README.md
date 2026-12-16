@@ -31,13 +31,13 @@ It is written for people who are new to the game. It should be just as useful to
 
 ### Units
 
-The home page lists all 33 units as cards, in the order of the game's collection screen. Each card shows the unit's techs. Hover one to see what it does and what it costs.
+The home page lists all 33 units as cards, in the order of the game's collection screen. Each card shows the unit's techs. Hover one, or tap it on a phone, to see what it does and what it costs.
 
 Above the cards is a filter menu with the game's tags and the six unit costs. Tick Air and Anti-Aerial, say, and only the units with both tags stay. Tags a unit gains from a tech count too.
 
 The cards can also be sorted by any stat, highest first or lowest first: cost, HP, speed, ATK, splash range, attack interval, range or target. While a sort is on, each card shows its value for that stat.
 
-A unit the last balance update changed carries a mark in the top corner of its card, and of its artwork on its own page: two chevrons up for a buff, two down for a nerf, and one of each where the update did both. Hover the mark to see what changed.
+A unit the last balance update changed carries a mark in the top corner of its card, and of its artwork on its own page: two chevrons up for a buff, two down for a nerf, and one of each where the update did both. Hover or tap the mark to see what changed.
 
 Every unit has its own page with:
 
@@ -162,7 +162,7 @@ The footer below it lists the site's sections and the game's own places: its sit
 
 The site counts its visits with [PostHog](https://posthog.com): which pages are opened, which country and which site a visitor came from, and what is done with the filters, the lab and the planner. It sets no cookie and keeps nothing in the browser to do it, so there is no consent banner to click away, and a visitor who comes back the next day is counted as a new one. The screen is never recorded.
 
-The site is built to level AA of WCAG 2.2. Everything can be reached and used from the keyboard, and a link at the top of every page skips to its content. A tooltip stays while the pointer is on it, and Escape puts it away. Text and the outlines of controls keep the contrast the guideline asks for. Lighthouse and axe find nothing on any page, but no tool checks every rule, so a report of something that is hard to use is welcome.
+The site is built to level AA of WCAG 2.2. Everything can be reached and used from the keyboard, and a link at the top of every page skips to its content. A tooltip stays while the pointer is on it, and Escape puts it away. On a touch screen a tap opens it and the next tap closes it. Text and the outlines of controls keep the contrast the guideline asks for. Lighthouse and axe find nothing on any page, but no tool checks every rule, so a report of something that is hard to use is welcome.
 
 ## Where the data comes from
 
