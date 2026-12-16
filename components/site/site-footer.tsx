@@ -2,14 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Frame } from "@/components/ui/frame";
 import { GAME } from "@/lib/site/links";
-
-const MANUAL = [
-  { href: "/", label: "Units" },
-  { href: "/upgrades", label: "Powers & Upgrades" },
-  { href: "/specialists", label: "Specialists" },
-  { href: "/lab", label: "Unit Lab" },
-  { href: "/strategies", label: "Strategies" },
-];
+import { SECTIONS } from "@/lib/site/sections";
 
 const OFFICIAL = [
   { href: GAME.site, label: "Official Site" },
@@ -72,7 +65,7 @@ export function SiteFooter() {
               The Manual
             </h2>
             <ul className="mt-3 space-y-1.5">
-              {MANUAL.map(({ href, label }) => (
+              {SECTIONS.map(({ href, label }) => (
                 <li key={href}>
                   <Link href={href} className={LINK}>
                     {label}

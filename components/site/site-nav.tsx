@@ -3,37 +3,7 @@
 import Link from "next/link";
 import { useSelectedLayoutSegment } from "next/navigation";
 import { frameStyles } from "@/components/ui/frame";
-
-type NavLink = {
-  href: string;
-  label: string;
-  /** The label where there is no room for the full one. */
-  short?: string;
-  /** The first parts of the paths the link is the tab for. The home page has none. */
-  segments: (string | null)[];
-  /** Set on a section the site has only just got. The mark goes after a release or two. */
-  isNew?: boolean;
-};
-
-const LINKS: NavLink[] = [
-  { href: "/", label: "Units", segments: [null, "units"] },
-  {
-    href: "/upgrades",
-    label: "Powers & Upgrades",
-    short: "Upgrades",
-    segments: ["upgrades"],
-  },
-  { href: "/specialists", label: "Specialists", segments: ["specialists"] },
-  { href: "/lab", label: "Unit Lab", short: "Lab", segments: ["lab"] },
-  // A player's page lists strategies, and the Board Planner is where one is
-  // made: New Strategy on the list opens it. Both belong to this tab.
-  {
-    href: "/strategies",
-    label: "Strategies",
-    segments: ["strategies", "players", "board"],
-    isNew: true,
-  },
-];
+import { SECTIONS } from "@/lib/site/sections";
 
 /** `segment` is the first part of the path, and is left out when not known. */
 function NavTabs({ segment }: { segment?: string | null }) {
@@ -41,7 +11,7 @@ function NavTabs({ segment }: { segment?: string | null }) {
     <nav aria-label="Main">
       {/* On a phone the tabs can be wider than the screen, so the row scrolls. The padding keeps a focus ring from being cut off by that. */}
       <ul className="-mx-1 -mt-1 flex items-end gap-0.5 overflow-x-auto px-1 pt-1 [scrollbar-width:none] sm:gap-1.5">
-        {LINKS.map(({ href, label, short, segments, isNew }) => {
+        {SECTIONS.map(({ href, label, short, segments, isNew }) => {
           const isCurrent = segment !== undefined && segments.includes(segment);
 
           return (
