@@ -3,7 +3,9 @@ import type {
   BoardUnit,
   Building,
   Seat,
+  Sites,
   Square,
+  Tower,
 } from "@/lib/board/types";
 import { SIDES, type Built, type Side, type Squad } from "./layout.ts";
 
@@ -91,6 +93,19 @@ export function squadsOn(
   return squads.filter((squad) => sideOf(at, squad) === side);
 }
 
+/**
+ * One side's half of a seat: its field, its two towers, and the ways its
+ * buildings can stand.
+ */
+export function halfOf(
+  seat: Seat,
+  side: Side,
+): { field: Area; towers: Tower[]; sites: Sites[] } {
+  return side === "yours"
+    ? { field: seat.field, towers: seat.towers, sites: seat.sites }
+    : { field: seat.enemy, towers: seat.enemyTowers, sites: seat.enemySites };
+}
+
 /** A building where it stands on a seat. */
 export type Standing = { building: Building; side: Side; area: Area };
 
@@ -101,7 +116,7 @@ export function standing(
   buildings: Building[],
 ): Standing[] {
   return SIDES.flatMap((side) => {
-    const ways = side === "yours" ? seat.sites : seat.enemySites;
+    const { sites: ways } = halfOf(seat, side);
     const sites = (built[side].reversed && ways[1]) || ways[0];
 
     return built[side].ids.flatMap((id) => {
@@ -120,15 +135,13 @@ export function rebuilt(
   seat: Seat,
   { mirrored = false } = {},
 ): Record<Side, Built> {
-  const on = (side: Side, ways: unknown[]): Built => ({
+  const on = (side: Side): Built => ({
     ...built[side],
-    reversed: ways.length > 1 && built[side].reversed !== mirrored,
+    reversed:
+      halfOf(seat, side).sites.length > 1 && built[side].reversed !== mirrored,
   });
 
-  return {
-    yours: on("yours", seat.sites),
-    enemy: on("enemy", seat.enemySites),
-  };
+  return { yours: on("yours"), enemy: on("enemy") };
 }
 
 /**

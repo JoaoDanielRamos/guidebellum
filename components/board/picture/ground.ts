@@ -1,5 +1,5 @@
 import { ARROWS, marksOf, SIDE_LOOK } from "@/components/board/board-look";
-import { groundsOf } from "@/lib/board/placement";
+import { groundsOf, halfOf } from "@/lib/board/placement";
 import type { Area, Seat } from "@/lib/board/types";
 import { VOID } from "@/lib/site/site";
 
@@ -131,12 +131,9 @@ export function smallGround(
     lay({ ...area, column: area.column + shift }, fill, tone);
   }
 
-  const fields = [
-    { field: seat.enemy, side: "enemy" },
-    { field: seat.field, side: "yours" },
-  ] as const;
   const after = shift + seat.columns;
-  for (const { field, side } of fields) {
+  for (const side of ["enemy", "yours"] as const) {
+    const { field } = halfOf(seat, side);
     const { ground, line: tone } = BESIDE[side];
     if (shift > 0) lay({ ...field, column: 0, columns: shift }, ground, tone);
     if (after < columns) {

@@ -1,5 +1,6 @@
 import type { Side } from "@/lib/board/layout";
-import type { Area, Seat } from "@/lib/board/types";
+import { halfOf } from "@/lib/board/placement";
+import type { Area, Seat, Tower } from "@/lib/board/types";
 
 /*
  * How a board looks, for the page and for the pictures of it alike.
@@ -154,6 +155,11 @@ export const TOWER = {
   glow: 1.5,
 };
 
+/** Where the picture of a tower is. */
+export function towerImage(kind: Tower["kind"]): string {
+  return `/site/${kind}.png`;
+}
+
 /** The light around a tower, as the block it fills. */
 export function glowOf({ column, row, columns, rows }: Area): Area {
   return {
@@ -198,12 +204,11 @@ export type Marks = {
  * arrowheads towards the other side.
  */
 export function marksOf(seat: Seat): Marks[] {
-  const fields = [
-    { side: "enemy", field: seat.enemy, towers: seat.enemyTowers },
-    { side: "yours", field: seat.field, towers: seat.towers },
-  ] as const;
-
-  return fields.flatMap(({ side, field, towers: [left, right] }) => {
+  return (["enemy", "yours"] as const).flatMap((side) => {
+    const {
+      field,
+      towers: [left, right],
+    } = halfOf(seat, side);
     if (!left || !right) return [];
 
     // The middle the game marks is the one between the towers, which a field

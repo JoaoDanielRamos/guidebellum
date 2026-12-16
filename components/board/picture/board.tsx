@@ -7,6 +7,7 @@ import {
   PAD_LETTER,
   SIDE_LOOK,
   TOWER,
+  towerImage,
 } from "@/components/board/board-look";
 import { picture } from "@/components/board/picture/files";
 import {
@@ -23,7 +24,12 @@ import {
   type Side,
   type Squad,
 } from "@/lib/board/layout";
-import { footprintOf, sideOf, type Standing } from "@/lib/board/placement";
+import {
+  footprintOf,
+  halfOf,
+  sideOf,
+  type Standing,
+} from "@/lib/board/placement";
 import type { Area, BoardUnit, Seat } from "@/lib/board/types";
 import { VOID } from "@/lib/site/site";
 
@@ -486,13 +492,11 @@ export async function boardOf(
   );
   const towers = await Promise.all(
     SIDES.flatMap((side) =>
-      (side === "yours" ? seat.towers : seat.enemyTowers).map(
-        async (tower) => ({
-          area: tower,
-          side,
-          face: await picture(`/site/${tower.kind}.png`),
-        }),
-      ),
+      halfOf(seat, side).towers.map(async (tower) => ({
+        area: tower,
+        side,
+        face: await picture(towerImage(tower.kind)),
+      })),
     ),
   );
 

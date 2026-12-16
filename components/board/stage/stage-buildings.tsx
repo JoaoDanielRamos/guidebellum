@@ -1,21 +1,20 @@
 import Image from "next/image";
-import { glowOf, SIDE_LOOK, TOWER } from "@/components/board/board-look";
+import {
+  glowOf,
+  SIDE_LOOK,
+  TOWER,
+  towerImage,
+} from "@/components/board/board-look";
 import { at } from "@/components/board/stage/stage-area";
 import { SIDES } from "@/lib/board/layout";
-import type { Standing } from "@/lib/board/placement";
+import { halfOf, type Standing } from "@/lib/board/placement";
 import type { Seat } from "@/lib/board/types";
 import { CENTER_NAMES } from "@/lib/game/centers";
 
 /** The two core buildings, by the names the game gives them. */
 const TOWERS = {
-  "command-center": {
-    name: CENTER_NAMES.command,
-    image: "/site/command-center.png",
-  },
-  "research-center": {
-    name: CENTER_NAMES.research,
-    image: "/site/research-center.png",
-  },
+  "command-center": CENTER_NAMES.command,
+  "research-center": CENTER_NAMES.research,
 };
 
 type StageBuildingsProps = {
@@ -35,8 +34,8 @@ export function StageBuildings({
   return (
     <>
       {SIDES.map((side) =>
-        (side === "yours" ? seat.towers : seat.enemyTowers).map((tower) => {
-          const name = `${side === "yours" ? "Your" : "Enemy"} ${TOWERS[tower.kind].name}`;
+        halfOf(seat, side).towers.map((tower) => {
+          const name = `${side === "yours" ? "Your" : "Enemy"} ${TOWERS[tower.kind]}`;
 
           return (
             <div key={`${side} ${tower.kind}`}>
@@ -51,7 +50,7 @@ export function StageBuildings({
                 className={`absolute overflow-hidden border-2 shadow-[0_0_0_1px_var(--color-void)] ${TOWER.plate.page}`}
               >
                 <Image
-                  src={TOWERS[tower.kind].image}
+                  src={towerImage(tower.kind)}
                   alt={name}
                   width={256}
                   height={256}

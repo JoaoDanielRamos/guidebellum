@@ -10,7 +10,7 @@ import {
 import { at } from "@/components/board/stage/stage-area";
 import { ChevronDownIcon } from "@/components/ui/icons";
 import type { Side } from "@/lib/board/layout";
-import { groundsOf } from "@/lib/board/placement";
+import { groundsOf, halfOf } from "@/lib/board/placement";
 import type { Area, Seat } from "@/lib/board/types";
 
 /**
@@ -131,7 +131,7 @@ export function StageGround({ seat, readOnly }: StageGroundProps) {
 
       {readOnly &&
         (["enemy", "yours"] as const).map((side) => {
-          const { row, rows } = side === "yours" ? seat.field : seat.enemy;
+          const { row, rows } = halfOf(seat, side).field;
 
           return (
             <div
