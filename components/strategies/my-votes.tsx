@@ -12,6 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import { VoteControl } from "@/components/strategies/vote-control";
+import { FormProblem } from "@/components/ui/form-problem";
 import { withNext } from "@/lib/accounts/rules";
 import { useSignedInHint } from "@/lib/accounts/signed-in-hint";
 import type { OwnVote } from "@/lib/server/votes";
@@ -208,21 +209,8 @@ export function Voting({ id, score, size, across }: VotingProps) {
 }
 
 /** Why the visitor's last vote on a strategy was not taken, if it was not. */
-export function VoteProblem({
-  id,
-  className = "",
-}: {
-  id: string;
-  className?: string;
-}) {
+export function VoteProblem({ id }: { id: string }) {
   const { problem } = useOwnVote(id);
 
-  return (
-    <p
-      role="alert"
-      className={`text-base text-red-300 empty:hidden ${className}`}
-    >
-      {problem}
-    </p>
-  );
+  return <FormProblem problem={problem} always className="empty:hidden" />;
 }
