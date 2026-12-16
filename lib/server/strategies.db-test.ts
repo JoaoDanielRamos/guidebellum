@@ -791,7 +791,14 @@ describe(
           player("b", "Bravo"),
         ]);
       await db.insert(strategies).values([
-        { ...row("shown00001", "a"), title: "Fortress wall", score: -4 },
+        {
+          ...row("shown00001", "a", {
+            createdAt: LONG_AGO,
+            updatedAt: LONG_AGO,
+          }),
+          title: "Fortress wall",
+          score: -4,
+        },
         { ...row("hidden0001", "b", { hiddenAt: LONG_AGO }), score: 7 },
         { ...row("copy000001", "b"), basedOnId: "shown00001" },
       ]);
@@ -805,6 +812,9 @@ describe(
         board: "1v1",
         gameUpdate: "Update 2.1",
         score: -4,
+        createdAt: "2026-01-01T00:00:00.000Z",
+        updatedAt: "2026-01-01T00:00:00.000Z",
+        code: "1AACKhUg",
         hidden: false,
       });
 

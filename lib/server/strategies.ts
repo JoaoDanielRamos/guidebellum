@@ -17,7 +17,7 @@ import {
 import { newId } from "../site/ids.ts";
 import type { Refused } from "../site/refused.ts";
 import type { Database, Handle } from "./db/index.ts";
-import { told, toldExactly } from "./db/told.ts";
+import { told, toldAuthor, toldExactly } from "./db/told.ts";
 
 /** A player as a page shows them beside a strategy. */
 export type Author = {
@@ -74,22 +74,13 @@ export type NewStrategy = {
   basedOnId: string | null;
 };
 
-type AuthorRow = {
-  username: string | null;
-  display_username: string | null;
-  verified: boolean;
-};
-
-/** The author out of a row that was read with the three columns of one. */
-function authorOf(row: AuthorRow): Author {
-  const username = row.username ?? "";
-
-  return {
-    username,
-    displayUsername: row.display_username ?? username,
-    verified: row.verified,
-  };
-}
+/** The columns of a `StrategySummary`, of the strategy `s` by the user `u`. */
+const SUMMARY = sql`
+  s.id, s.title, ${toldAuthor(sql`u`)} as author, s.board,
+  s.patch as "gameUpdate", s.score,
+  ${told(sql`s.created_at`)} as "createdAt",
+  ${told(sql`s.updated_at`)} as "updatedAt", s.code
+`;
 
 /** How many strategies a player has published in the last 24 hours. */
 export async function countRecent(
@@ -188,15 +179,7 @@ export async function deleteOwnStrategy(
 }
 
 /** A strategy as the site's owner finds it on the Admin page, hidden or not. */
-export type FoundStrategy = {
-  id: string;
-  title: string;
-  author: Author;
-  board: string;
-  gameUpdate: string;
-  score: number;
-  hidden: boolean;
-};
+export type FoundStrategy = StrategySummary & { hidden: boolean };
 
 /** A strategy by its id, for the site's owner: a hidden one is found too. */
 export async function findStrategy(
@@ -205,35 +188,13 @@ export async function findStrategy(
 ): Promise<FoundStrategy | null> {
   if (!isStrategyId(id)) return null;
 
-  const [found] = await database.execute<
-    AuthorRow & {
-      id: string;
-      title: string;
-      board: string;
-      patch: string;
-      score: number;
-      hidden: boolean;
-    }
-  >(sql`
-    select s.id, s.title, s.board, s.patch, s.score,
-           s.hidden_at is not null as hidden,
-           u.username, u.display_username,
-           u.verified_at is not null as verified
+  const [found] = await database.execute<FoundStrategy>(sql`
+    select ${SUMMARY}, s.hidden_at is not null as hidden
     from strategies s
     join users u on u.id = s.author_id
     where s.id = ${id}
   `);
-  if (!found) return null;
-
-  return {
-    id: found.id,
-    title: found.title,
-    author: authorOf(found),
-    board: found.board,
-    gameUpdate: found.patch,
-    score: found.score,
-    hidden: found.hidden,
-  };
+  return found ?? null;
 }
 
 /**
@@ -281,48 +242,28 @@ export async function isLive(database: Database, id: string): Promise<boolean> {
   return found.length > 0;
 }
 
-/**
- * What the planner says of a strategy opened in it: its title and whose it
- * is. The author's id is for the server to compare with whoever is asking,
- * and goes no further. Nothing comes back for a hidden strategy.
- */
+/** What the planner needs of a strategy that is opened in it. */
+export type StrategyForEditing = Pick<
+  StrategyPage,
+  "title" | "description" | "code" | "gameUpdate" | "author"
+> & {
+  /** For the server to compare with whoever is asking. It goes no further. */
+  authorId: string;
+};
+
+/** A strategy for the planner. Nothing comes back for a hidden one. */
 export async function strategyForEditingRow(
   database: Database,
   id: string,
-): Promise<{
-  title: string;
-  description: string | null;
-  code: string;
-  gameUpdate: string;
-  author: Author;
-  authorId: string;
-} | null> {
-  const [found] = await database.execute<
-    AuthorRow & {
-      title: string;
-      description: string | null;
-      code: string;
-      patch: string;
-      author_id: string;
-    }
-  >(sql`
-    select s.title, s.description, s.code, s.patch, s.author_id,
-           u.username, u.display_username,
-           u.verified_at is not null as verified
+): Promise<StrategyForEditing | null> {
+  const [found] = await database.execute<StrategyForEditing>(sql`
+    select s.title, s.description, s.code, s.patch as "gameUpdate",
+           s.author_id as "authorId", ${toldAuthor(sql`u`)} as author
     from strategies s
     join users u on u.id = s.author_id
     where s.id = ${id} and s.hidden_at is null
   `);
-  if (!found) return null;
-
-  return {
-    title: found.title,
-    description: found.description,
-    code: found.code,
-    gameUpdate: found.patch,
-    authorId: found.author_id,
-    author: authorOf(found),
-  };
+  return found ?? null;
 }
 
 /**
@@ -334,65 +275,18 @@ export async function getStrategyPage(
   database: Database,
   id: string,
 ): Promise<StrategyPage | null> {
-  const [found] = await database.execute<
-    AuthorRow & {
-      id: string;
-      title: string;
-      description: string | null;
-      code: string;
-      board: string;
-      patch: string;
-      score: number;
-      created_at: string;
-      updated_at: string;
-      based_id: string | null;
-      based_title: string | null;
-      based_username: string | null;
-      based_display_username: string | null;
-      based_verified: boolean;
-    }
-  >(sql`
-    select s.id, s.title, s.description, s.code, s.board, s.patch, s.score,
-           ${told(sql`s.created_at`)} as created_at,
-           ${told(sql`s.updated_at`)} as updated_at,
-           u.username, u.display_username,
-           u.verified_at is not null as verified,
-           o.id as based_id, o.title as based_title,
-           ou.username as based_username,
-           ou.display_username as based_display_username,
-           ou.verified_at is not null as based_verified
+  const [found] = await database.execute<StrategyPage>(sql`
+    select ${SUMMARY}, s.description,
+           case when o.id is not null then json_build_object(
+             'id', o.id, 'title', o.title, 'author', ${toldAuthor(sql`ou`)}
+           ) end as "basedOn"
     from strategies s
     join users u on u.id = s.author_id
     left join strategies o on o.id = s.based_on_id and o.hidden_at is null
     left join users ou on ou.id = o.author_id
     where s.id = ${id} and s.hidden_at is null
   `);
-  if (!found) return null;
-
-  return {
-    id: found.id,
-    title: found.title,
-    description: found.description,
-    author: authorOf(found),
-    board: found.board,
-    gameUpdate: found.patch,
-    score: found.score,
-    createdAt: found.created_at,
-    updatedAt: found.updated_at,
-    code: found.code,
-    basedOn:
-      found.based_id === null || found.based_title === null
-        ? null
-        : {
-            id: found.based_id,
-            title: found.based_title,
-            author: authorOf({
-              username: found.based_username,
-              display_username: found.based_display_username,
-              verified: found.based_verified,
-            }),
-          },
-  };
+  return found ?? null;
 }
 
 /**
@@ -454,55 +348,26 @@ export async function listStrategies(
   }
 
   // One more than a stretch holds, to know whether another follows.
-  const found = await database.execute<
-    AuthorRow & {
-      id: string;
-      title: string;
-      code: string;
-      board: string;
-      patch: string;
-      score: number;
-      created_at: string;
-      updated_at: string;
-      place_at: string;
-    }
-  >(sql`
-    select s.id, s.title, s.code, s.board, s.patch, s.score,
-           ${told(sql`s.created_at`)} as created_at,
-           ${told(sql`s.updated_at`)} as updated_at,
-           ${toldExactly(sql`s.created_at`)} as place_at,
-           u.username, u.display_username,
-           u.verified_at is not null as verified
+  const found = await database.execute<StrategySummary & { place: string }>(sql`
+    select ${SUMMARY}, ${toldExactly(sql`s.created_at`)} as place
     from strategies s
     join users u on u.id = s.author_id
     where ${sql.join(asked, sql` and `)}
     order by ${top ? sql`s.score desc, ` : sql``}s.created_at desc, s.id desc
     limit ${PAGE_SIZE + 1}
   `);
-
   const shown = found.slice(0, PAGE_SIZE);
-  const last = shown.at(-1);
+  const last = found.length > PAGE_SIZE ? shown.at(-1) : undefined;
 
   return {
-    items: shown.map((row) => ({
-      id: row.id,
-      title: row.title,
-      author: authorOf(row),
-      board: row.board,
-      gameUpdate: row.patch,
-      score: row.score,
-      createdAt: row.created_at,
-      updatedAt: row.updated_at,
-      code: row.code,
-    })),
-    ...(last && found.length > PAGE_SIZE
-      ? {
-          next: encodeCursor({
-            score: last.score,
-            createdAt: last.place_at,
-            id: last.id,
-          }),
-        }
-      : {}),
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    items: shown.map(({ place, ...summary }) => summary),
+    ...(last && {
+      next: encodeCursor({
+        score: last.score,
+        createdAt: last.place,
+        id: last.id,
+      }),
+    }),
   };
 }
