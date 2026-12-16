@@ -10,7 +10,6 @@ const CARD = {
   open: "/board#2v2-compact/left/crawler.12.40_fang.20.44",
   picture: "https://www.guidebellum.com/board-picture/1/1QAYAGQAEYgA",
   alt: "A Mechabellum board on Guidebellum. 2v2 Compact Board: 12 squads.",
-  site: { siteName: "Guidebellum", locale: "en_US", type: "website" },
 };
 
 /** What the page has for a tag, by the name or property it goes by. */

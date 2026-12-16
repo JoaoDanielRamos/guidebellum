@@ -11,6 +11,15 @@ export function lengthOf(text: string): number {
   return Array.from(text).length;
 }
 
+/** Text as HTML holds it, between tags or in an attribute. */
+export function escaped(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
 /** Said of a text that is longer than it may be. */
 export function upTo(max: number): string {
   return `Up to ${max.toLocaleString("en-US")} characters.`;

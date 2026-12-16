@@ -1,4 +1,5 @@
-import { VOID } from "../site/site.ts";
+import { SHARED, VOID } from "../site/site.ts";
+import { escaped } from "../site/text.ts";
 import { PICTURE } from "./picture-size.ts";
 
 /** What a card says of one board. Addresses are whole, with the site's own in front. */
@@ -18,20 +19,7 @@ export type BoardCard = {
   /** The board's picture, and what it shows, in words. */
   picture: string;
   alt: string;
-  /** What every page says of the site. See `SHARED` in `lib/site/site.ts`. */
-  site: { siteName: string; locale: string; type: string };
 };
-
-const ESCAPES: Record<string, string> = {
-  "&": "&amp;",
-  "<": "&lt;",
-  ">": "&gt;",
-  '"': "&quot;",
-};
-
-function escaped(text: string): string {
-  return text.replace(/[&<>"]/g, (character) => ESCAPES[character]);
-}
 
 /**
  * The page an app is sent when it fetches a board's link to preview it:
@@ -57,13 +45,13 @@ export function boardCardPage(card: BoardCard): string {
     `<meta property="og:title" content="${title}">`,
     `<meta property="og:description" content="${description}">`,
     `<meta property="og:url" content="${address}">`,
-    `<meta property="og:site_name" content="${escaped(card.site.siteName)}">`,
-    `<meta property="og:locale" content="${escaped(card.site.locale)}">`,
+    `<meta property="og:site_name" content="${SHARED.siteName}">`,
+    `<meta property="og:locale" content="${SHARED.locale}">`,
     `<meta property="og:image" content="${picture}">`,
     `<meta property="og:image:width" content="${PICTURE.width}">`,
     `<meta property="og:image:height" content="${PICTURE.height}">`,
     `<meta property="og:image:alt" content="${alt}">`,
-    `<meta property="og:type" content="${escaped(card.site.type)}">`,
+    `<meta property="og:type" content="${SHARED.type}">`,
     '<meta name="twitter:card" content="summary_large_image">',
     `<meta name="twitter:title" content="${title}">`,
     `<meta name="twitter:description" content="${description}">`,
