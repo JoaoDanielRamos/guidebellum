@@ -75,10 +75,8 @@ export function removeUser(
     // How fast they voted and edited is counted under their id, in a table
     // that knows nothing of accounts, so nothing else would take it away.
     const kinds = Object.keys(LIMITS) as Limited[];
-    const keys = kinds.map((kind) => sql`${limitKey(kind, userId)}`);
-    await tx.execute(sql`
-      delete from rate_limits where key in (${sql.join(keys, sql`, `)})
-    `);
+    const keys = kinds.map((kind) => limitKey(kind, userId));
+    await tx.execute(sql`delete from rate_limits where key in ${keys}`);
 
     // The same count a vote makes, for each strategy that lost one. The row
     // is held first, as a vote holds it, so that the count that follows sees
