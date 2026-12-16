@@ -1,25 +1,12 @@
 import assert from "node:assert/strict";
 import { after, beforeEach, describe, it } from "node:test";
 
-import { drizzle } from "drizzle-orm/postgres-js";
-import postgres from "postgres";
-
-import * as schema from "./db/schema.ts";
 import { testDb } from "./db/test-db.ts";
 import { LIMITS, withinLimit } from "./limits.ts";
 
 const test = testDb();
 
-// The tests' own connection takes one statement at a time, and calls that
-// come at the same moment need one each.
-const wide = test
-  ? postgres(process.env.TEST_DATABASE_URL!, { max: 10, onnotice: () => {} })
-  : undefined;
-
-after(async () => {
-  await wide?.end();
-  await test?.close();
-});
+after(() => test?.close());
 
 const LIMIT = { windowMs: 60_000, max: 30 };
 const NOW = Date.parse("2026-12-12T12:00:00Z");
@@ -79,11 +66,9 @@ describe(
     });
 
     it("counts right when calls race", async () => {
-      const many = drizzle(wide!, { schema });
-
       const answers = await Promise.all(
         Array.from({ length: 40 }, () =>
-          withinLimit(many, "site|vote|ann", LIMIT, NOW),
+          withinLimit(db, "site|vote|ann", LIMIT, NOW),
         ),
       );
 

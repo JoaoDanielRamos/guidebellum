@@ -11,7 +11,7 @@ import {
   users,
   votes,
 } from "./db/schema.ts";
-import { testDb } from "./db/test-db.ts";
+import { player, testDb } from "./db/test-db.ts";
 import { limitKey, LIMITS, withinLimit } from "./limits.ts";
 import {
   claimUsername,
@@ -29,14 +29,6 @@ const test = testDb();
 
 // One connection for the file, let go of when all of it has run.
 after(() => test?.close());
-
-const player = (id: string, name: string) => ({
-  id,
-  name,
-  email: `${id}@example.test`,
-  username: name.toLowerCase(),
-  displayUsername: name,
-});
 
 const strategy = (
   id: string,

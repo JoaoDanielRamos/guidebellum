@@ -2,38 +2,18 @@ import assert from "node:assert/strict";
 import { after, beforeEach, describe, it } from "node:test";
 
 import { eq, sql } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/postgres-js";
-import postgres from "postgres";
 
-import * as schema from "./db/schema.ts";
 import { strategies, users, votes } from "./db/schema.ts";
-import { testDb } from "./db/test-db.ts";
+import { player, testDb } from "./db/test-db.ts";
 import { removeUser } from "./users.ts";
 import { castVote, votesOf } from "./votes.ts";
 
 const test = testDb();
 
-// The tests' own connection takes one statement at a time, and votes that
-// are cast at the same moment need one each.
-const wide = test
-  ? postgres(process.env.TEST_DATABASE_URL!, { max: 10, onnotice: () => {} })
-  : undefined;
-
-after(async () => {
-  await wide?.end();
-  await test?.close();
-});
+after(() => test?.close());
 
 const LONG_AGO = new Date("2026-01-01T00:00:00Z");
 const VOTERS = Array.from({ length: 10 }, (_, index) => `voter${index}`);
-
-const player = (id: string) => ({
-  id,
-  name: id,
-  email: `${id}@example.test`,
-  username: id,
-  displayUsername: id,
-});
 
 const row = (id: string, authorId: string, more: { hiddenAt?: Date } = {}) => ({
   id,
@@ -56,7 +36,6 @@ describe(
   { skip: test ? false : "TEST_DATABASE_URL is not set" },
   () => {
     const { db, reset } = test!;
-    const many = drizzle(wide!, { schema });
 
     const stored = async (id: string) =>
       (await db.select().from(strategies).where(eq(strategies.id, id)))[0];
@@ -76,7 +55,9 @@ describe(
 
     beforeEach(async () => {
       await reset();
-      await db.insert(users).values(["author", ...VOTERS].map(player));
+      await db
+        .insert(users)
+        .values(["author", ...VOTERS].map((id) => player(id, id)));
       await db
         .insert(strategies)
         .values([
@@ -88,7 +69,7 @@ describe(
 
     it("counts every vote of ten cast at the same moment", async () => {
       const scores = await Promise.all(
-        VOTERS.map((voter) => castVote(many, OPEN, voter, 1)),
+        VOTERS.map((voter) => castVote(db, OPEN, voter, 1)),
       );
 
       // Each was counted after the one before it, so each saw one more.
@@ -116,8 +97,8 @@ describe(
 
     it("keeps one vote of a player who presses twice at once", async () => {
       await Promise.all([
-        castVote(many, OPEN, "voter0", 1),
-        castVote(many, OPEN, "voter0", 1),
+        castVote(db, OPEN, "voter0", 1),
+        castVote(db, OPEN, "voter0", 1),
       ]);
 
       assert.equal((await stored(OPEN)).score, 1);
@@ -152,8 +133,8 @@ describe(
       // Whichever comes first, the other waits for it and neither fails.
       const answers = await Promise.all(
         VOTERS.flatMap((voter) => [
-          castVote(many, OPEN, voter, -1),
-          removeUser(many, voter),
+          castVote(db, OPEN, voter, -1),
+          removeUser(db, voter),
         ]),
       );
 

@@ -2,12 +2,9 @@ import assert from "node:assert/strict";
 import { after, beforeEach, describe, it } from "node:test";
 
 import { eq } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/postgres-js";
-import postgres from "postgres";
 
-import * as schema from "./db/schema.ts";
 import { messages, users } from "./db/schema.ts";
-import { testDb } from "./db/test-db.ts";
+import { player, testDb } from "./db/test-db.ts";
 import {
   deleteMessageRow,
   insertMessage,
@@ -19,27 +16,9 @@ import {
 
 const test = testDb();
 
-// The tests' own connection takes one statement at a time, and messages
-// sent at the same moment need one each.
-const wide = test
-  ? postgres(process.env.TEST_DATABASE_URL!, { max: 10, onnotice: () => {} })
-  : undefined;
-
-after(async () => {
-  await wide?.end();
-  await test?.close();
-});
+after(() => test?.close());
 
 const HOUR = 60 * 60 * 1000;
-
-const player = (id: string, name: string, more: object = {}) => ({
-  id,
-  name,
-  email: `${id}@example.test`,
-  username: name.toLowerCase(),
-  displayUsername: name,
-  ...more,
-});
 
 const from = (userId: string | null, more: object = {}) => ({
   userId,
@@ -54,7 +33,6 @@ describe(
   { skip: test ? false : "TEST_DATABASE_URL is not set" },
   () => {
     const { db, reset } = test!;
-    const many = drizzle(wide!, { schema });
 
     const all = () => db.select().from(messages);
     /** What came of sending a message: stored, or which cap refused it. */
@@ -150,8 +128,8 @@ describe(
 
     it("lets no more through when several come at the same moment", async () => {
       const sent = await Promise.all([
-        ...Array.from({ length: 6 }, () => insertMessage(many, from("a"))),
-        ...Array.from({ length: 6 }, () => insertMessage(many, from(null))),
+        ...Array.from({ length: 6 }, () => insertMessage(db, from("a"))),
+        ...Array.from({ length: 6 }, () => insertMessage(db, from(null))),
       ]);
 
       assert.equal(sent.filter((answer) => "id" in answer).length, 6);

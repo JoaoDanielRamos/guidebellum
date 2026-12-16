@@ -9,7 +9,7 @@ import type { CodeTables } from "../board/code.ts";
 import { EVERY_PART } from "../board/every-part.ts";
 import { PAGE_SIZE, type ListQuery } from "../strategies/rules.ts";
 import { strategies, users } from "./db/schema.ts";
-import { testDb } from "./db/test-db.ts";
+import { player, testDb } from "./db/test-db.ts";
 import {
   countRecent,
   deleteOwnStrategy,
@@ -41,19 +41,6 @@ const tables: CodeTables = JSON.parse(
 
 const HOUR = 60 * 60 * 1000;
 const LONG_AGO = new Date("2026-01-01T00:00:00Z");
-
-const player = (
-  id: string,
-  name: string,
-  more: { verifiedAt?: Date } = {},
-) => ({
-  id,
-  name,
-  email: `${id}@example.test`,
-  username: name.toLowerCase(),
-  displayUsername: name,
-  ...more,
-});
 
 /**
  * What a publish hands over, once its title, description and board were

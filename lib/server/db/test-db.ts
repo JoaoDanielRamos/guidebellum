@@ -20,7 +20,7 @@ function placeOf(address: string | undefined) {
  * The database the tests run on, or nothing when `TEST_DATABASE_URL` is not
  * set, so that they are skipped. `reset` empties every table, which is why
  * the address may not be that of the database the site itself uses. `close`
- * lets go of the connection, without which the test run would not end.
+ * lets go of the connections, without which the test run would not end.
  */
 export function testDb() {
   const address = process.env.TEST_DATABASE_URL;
@@ -34,7 +34,8 @@ export function testDb() {
     }
   }
 
-  const client = postgres(address, { max: 1, onnotice: () => {} });
+  // Votes cast at the same moment need a connection each.
+  const client = postgres(address, { max: 10, onnotice: () => {} });
   const db = drizzle(client, { schema });
   const tables = Object.values(schema).flatMap((value) =>
     is(value, PgTable) ? sql.identifier(getTableName(value)) : [],
@@ -50,3 +51,17 @@ export function testDb() {
     close: () => client.end(),
   };
 }
+
+/** A player to put in the database by hand. */
+export const player = (
+  id: string,
+  name: string,
+  more: Partial<typeof schema.users.$inferInsert> = {},
+) => ({
+  id,
+  name,
+  email: `${id}@example.test`,
+  username: name.toLowerCase(),
+  displayUsername: name,
+  ...more,
+});
