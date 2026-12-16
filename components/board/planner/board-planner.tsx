@@ -166,25 +166,23 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
   return (
     <div className="mt-6 flex flex-col gap-5">
       {isLive && (
-        <AddressKeeper text={boardLayout.text} code={code} tables={tables} />
-      )}
-      {isLive && (
-        <SaveOnReturn
-          known={saving.opened !== undefined}
-          onSave={saving.saveOnReturn}
-        />
-      )}
-      {isLive && <StartFresh onFresh={hand.startFresh} />}
-      {isLive && (
-        <EditingStrip
-          boardId={layout.board}
-          empty={boardLayout.isEmpty}
-          titleOrDescriptionChanged={saving.titleOrDescriptionChanged}
-          opened={saving.opened}
-          onOpened={saving.strategyOpened}
-          onSave={saving.saveNew}
-          onSaveChanges={saving.saveChanges}
-        />
+        <>
+          <AddressKeeper text={boardLayout.text} code={code} tables={tables} />
+          <SaveOnReturn
+            known={saving.opened !== undefined}
+            onSave={saving.saveOnReturn}
+          />
+          <StartFresh onFresh={hand.startFresh} />
+          <EditingStrip
+            boardId={layout.board}
+            empty={boardLayout.isEmpty}
+            titleOrDescriptionChanged={saving.titleOrDescriptionChanged}
+            opened={saving.opened}
+            onOpened={saving.strategyOpened}
+            onSave={saving.saveNew}
+            onSaveChanges={saving.saveChanges}
+          />
+        </>
       )}
 
       <Toolbar

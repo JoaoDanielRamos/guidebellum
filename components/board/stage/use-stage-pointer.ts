@@ -134,11 +134,9 @@ export function useStagePointer({
 
   // What a box takes in as it is drawn: the squads it touches, with the ones
   // it adds to. They show as picked before the button is let go.
+  const drawn = box && boxOf(box.from, box.to);
   const boxed =
-    box &&
-    boxOf(box.from, box.to).columns + boxOf(box.from, box.to).rows > BOX_AFTER
-      ? boxOf(box.from, box.to)
-      : undefined;
+    drawn && drawn.columns + drawn.rows > BOX_AFTER ? drawn : undefined;
   const shown = box
     ? [
         ...new Set([
@@ -304,8 +302,7 @@ export function useStagePointer({
     } else if (box) {
       // A press that drew no box is a click on empty ground, which lets go of
       // every squad, unless it was meant to add to them.
-      if (boxed || box.kept.length > 0) onSelect(shown);
-      else onSelect([]);
+      onSelect(shown);
     } else if (armed) {
       const area = around(square, armed.unit, armed.turned);
       if (free(area)) onPlace(area);
