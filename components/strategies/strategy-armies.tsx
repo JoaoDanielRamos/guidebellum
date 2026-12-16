@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { SIDE_HEADING } from "@/components/board/board-look";
 import { PickSquare } from "@/components/strategies/pick-square";
+import { MARK } from "@/components/strategies/unit-chips";
 import { Artwork } from "@/components/ui/artwork";
 import { CostIcon } from "@/components/ui/icons";
 import { LABEL } from "@/components/ui/labels";
@@ -106,7 +107,7 @@ function UnitRow({ line }: { line: UnitLine }) {
           boxed
           className="size-11 border border-edge object-cover"
         />
-        <span className="absolute right-0 bottom-0 bg-void/85 px-1 font-display text-[0.6rem] text-white">
+        <span className={`${MARK} right-0 bottom-0 text-white`}>
           ×{line.count}
         </span>
       </span>
@@ -150,7 +151,7 @@ function EnemyChip({ line }: { line: UnitLine }) {
       {line.count > 1 && (
         <span
           aria-hidden="true"
-          className="absolute right-0 bottom-0 bg-void/85 px-1 font-display text-[0.6rem] text-white"
+          className={`${MARK} right-0 bottom-0 text-white`}
         >
           ×{line.count}
         </span>
@@ -158,7 +159,7 @@ function EnemyChip({ line }: { line: UnitLine }) {
       {highest > 1 && (
         <span
           aria-hidden="true"
-          className="absolute top-0 left-0 bg-void/85 px-1 font-display text-[0.6rem] text-credit-soft"
+          className={`${MARK} top-0 left-0 text-credit-soft`}
         >
           L{highest}
         </span>
