@@ -1,3 +1,4 @@
+import { SIDE_HEADING } from "@/components/board/board-look";
 import { CostIcon } from "@/components/ui/icons";
 import { RunningNumber } from "@/components/ui/running-number";
 import { boardAddress } from "@/lib/board/code";
@@ -152,8 +153,10 @@ export function Toolbar({
               <RunningNumber value={tally.yours.supply} />
             </dd>
           </div>
-          <div className="flex items-center gap-2.5 text-red-300">
-            <dt>Enemy</dt>
+          <div
+            className={`flex items-center gap-2.5 ${SIDE_HEADING.enemy.tone}`}
+          >
+            <dt>{SIDE_HEADING.enemy.label}</dt>
             <dd>
               <RunningNumber value={tally.enemy.squads} />
             </dd>

@@ -1,13 +1,8 @@
 import type { CSSProperties, ReactElement } from "react";
-import { betweenFields, SKY } from "@/components/board/board-look";
+import { betweenFields, ROSTER_TEXT, SKY } from "@/components/board/board-look";
 import { boardOf, fill, PictureBoard } from "@/components/board/picture/board";
 import { picture } from "@/components/board/picture/files";
-import {
-  Roster,
-  ROSTER_TEXT,
-  rowsFor,
-  type Entry,
-} from "@/components/board/picture/roster";
+import { Roster, rowsFor, type Entry } from "@/components/board/picture/roster";
 import { BODY, DISPLAY } from "@/components/board/picture/typefaces";
 import {
   barOf,

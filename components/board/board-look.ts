@@ -41,10 +41,9 @@ type SideLook = {
 };
 
 /**
- * Blue is the player's and red is the enemy's: ground, towers, buildings,
- * squads and rings. What is built has a white frame, which no squad has. A
- * tower has a plate of its own, `TOWER`, and a faint light in its side's
- * colour around it.
+ * Blue is the player's and red is the enemy's. What is built has a white frame,
+ * which no squad has. A tower has a plate of its own, `TOWER`, and a faint
+ * light in its side's colour around it.
  */
 export const SIDE_LOOK: Record<Side, SideLook> = {
   yours: {
@@ -119,9 +118,13 @@ export const SIDE_HEADING: Record<Side, { label: string; tone: string }> = {
   enemy: { label: "Enemy", tone: "text-red-300" },
 };
 
-/**
- * The light around a side's half of a strategy's board. The page alone has it.
+/*
+ * What the page alone has in a side's colour. How the planner's controls show a
+ * side is beside each control: `PICKED` in `planner/board-option.tsx`,
+ * `planner/board-armies.tsx` and `planner/board-pill.tsx`.
  */
+
+/** The light around a side's half of a strategy's board. */
 export const HALO: Record<Side, string> = {
   yours: "shadow-[0_0_4rem_rgb(56_105_177/0.3)]",
   enemy: "shadow-[0_0_4rem_rgb(251_44_54/0.14)]",
@@ -129,11 +132,52 @@ export const HALO: Record<Side, string> = {
 
 /**
  * What is written over the board in a side's colour: a squad's name, and the
- * metres it reaches. The page alone has it.
+ * metres it reaches.
  */
 export const SIDE_LABEL: Record<Side, string> = {
   yours: "border-sky/70 text-sky",
   enemy: "border-red-400/70 text-red-200",
+};
+
+/** The circle of a squad's reach. */
+export const RING: Record<Side, string> = {
+  yours: "border-sky/80 bg-sky/5",
+  enemy: "border-red-400/80 bg-red-400/5",
+};
+
+/** The name of a flank, written across it. */
+export const FLANK_NAME: Record<Side, { name: string; tone: string }> = {
+  yours: { name: "Your flank", tone: "text-text-dim/80" },
+  enemy: { name: "Enemy flank", tone: "text-red-300/75" },
+};
+
+/** The edge around each half of a board that is only looked at. */
+export const HALF_EDGE: Record<Side, string> = {
+  yours: "border-edge-bright/55",
+  enemy: "border-[rgb(248_113_113/0.5)]",
+};
+
+/* What a picture alone has in a side's colour. */
+
+/** The lines a picture with no marks has every five squares. */
+export const FIFTH_LINE: Record<Side, string> = {
+  yours: "rgba(136,176,236,0.4)",
+  enemy: "rgba(248,113,113,0.3)",
+};
+
+/**
+ * The teammate's side, which lies beside a board narrower than the small
+ * picture: ground and lines at about half the strength of the board's own.
+ */
+export const ALLY_GROUND: Record<Side, { ground: string; line: string }> = {
+  yours: { ground: "rgba(23,32,58,0.32)", line: "rgba(77,92,128,0.2)" },
+  enemy: { ground: "rgba(251,44,54,0.045)", line: "rgba(248,113,113,0.07)" },
+};
+
+/** What a picture writes of a side beside its units. */
+export const ROSTER_TEXT: Record<Side, string> = {
+  yours: SKY,
+  enemy: SIDE_LOOK.enemy.fieldName.picture.color,
 };
 
 /**

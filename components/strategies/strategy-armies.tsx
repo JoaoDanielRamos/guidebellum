@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { SIDE_HEADING } from "@/components/board/board-look";
 import { PickSquare } from "@/components/strategies/pick-square";
 import { Artwork } from "@/components/ui/artwork";
 import { CostIcon } from "@/components/ui/icons";
@@ -252,7 +253,9 @@ export function StrategyArmies({ parts }: { parts: StrategyParts }) {
       {enemy && (
         <section className="border-t border-edge/60 pt-4">
           <div className="flex items-baseline justify-between">
-            <h2 className={`${LABEL} text-red-300`}>Enemy</h2>
+            <h2 className={`${LABEL} ${SIDE_HEADING.enemy.tone}`}>
+              {SIDE_HEADING.enemy.label}
+            </h2>
             <Total units={enemy.units} />
           </div>
           <ul className="mt-2 flex flex-wrap gap-1.5 empty:hidden">

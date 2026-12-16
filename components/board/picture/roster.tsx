@@ -1,15 +1,9 @@
 import type { CSSProperties } from "react";
-import { SIDE_LOOK, SKY } from "@/components/board/board-look";
+import { ROSTER_TEXT, SIDE_LOOK } from "@/components/board/board-look";
 import { PORTRAIT_GROUND } from "@/components/board/picture/board";
 import { BODY } from "@/components/board/picture/typefaces";
 import type { Side } from "@/lib/board/layout";
 import type { BoardUnit } from "@/lib/board/types";
-
-/** What is written of a side beside its units. */
-export const ROSTER_TEXT: Record<Side, string> = {
-  yours: SKY,
-  enemy: "#ffa2a2",
-};
 
 /** A unit one side has on the board, and how many squads of it. */
 export type Entry = { unit: BoardUnit; count: number; face: string };
