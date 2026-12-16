@@ -85,11 +85,12 @@ type BoardProps = {
   towers: { area: Area; side: Side; face: string }[];
   /** How many pixels a square is. */
   cell: number;
-  /** The rows to show, where it is not all of them. */
+  /**
+   * The rows to show, where it is not all of them. The board is then drawn
+   * close up, with a line for every square and the level of every squad above
+   * level 1.
+   */
   rows?: Rows;
-  fine?: boolean;
-  /** Whether a squad above level 1 shows its level. */
-  levels?: boolean;
   /** Set for the small picture. See `Small`. */
   small?: Small;
 };
@@ -102,11 +103,10 @@ export function PictureBoard({
   towers,
   cell,
   rows,
-  fine = false,
-  levels = false,
   small,
 }: BoardProps) {
   const shown = rows ?? { from: 0, count: seat.rows };
+  const isClose = rows !== undefined;
   // Nothing is cut off at the board's edge: cutting made every squad many
   // times slower to draw. So only what is on the rows shown is drawn at all.
   const isShown = (area: Area) =>
@@ -160,7 +160,7 @@ export function PictureBoard({
         src={
           small
             ? smallGround(seat, cell, small)
-            : groundOf(seat, cell, fine, shown)
+            : groundOf(seat, cell, isClose, shown)
         }
         width={width}
         height={height}
@@ -419,7 +419,7 @@ export function PictureBoard({
                 {face && side === "enemy" && (
                   <div style={{ ...fill, backgroundColor: look.wash }} />
                 )}
-                {levels && level > 1 && (
+                {isClose && level > 1 && (
                   <div
                     style={{
                       position: "absolute",

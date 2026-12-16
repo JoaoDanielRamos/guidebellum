@@ -18,6 +18,7 @@ import {
   TILE_GAP,
 } from "@/lib/board/bar";
 import { boardUnits, buildings } from "@/lib/board/boards";
+import { headline } from "@/lib/board/headline";
 import { SIDES, type OpenLayout, type Side } from "@/lib/board/layout";
 import { PICTURE } from "@/lib/board/picture-size";
 import { standing } from "@/lib/board/placement";
@@ -131,7 +132,7 @@ export async function sharePicture(layout: OpenLayout): Promise<ReactElement> {
     );
     // The units have what the row has left between the site's name and the
     // board's, less the room kept clear on each side of them.
-    const title = `${on.name.toUpperCase()} BOARD`;
+    const title = headline(on.name).toUpperCase();
     const bar = barOf(
       roomBeside(displayWidth(title, ROW.titleSize)),
       sides.map((side) => rosters[side].length),
@@ -194,7 +195,7 @@ export async function sharePicture(layout: OpenLayout): Promise<ReactElement> {
           </div>
         </div>
         <div style={{ ...FRAME, marginTop: 18 }}>
-          <PictureBoard {...board} cell={cell} rows={half} fine levels />
+          <PictureBoard {...board} cell={cell} rows={half} />
         </div>
       </div>
     );
@@ -247,7 +248,7 @@ export async function sharePicture(layout: OpenLayout): Promise<ReactElement> {
                 lineHeight: 1,
               }}
             >
-              {`${on.name} Board`}
+              {headline(on.name)}
             </div>
             {sides.map((side, index) => (
               <div
