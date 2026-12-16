@@ -1,6 +1,6 @@
 import reinforcementsData from "@/data/upgrades.json";
 import type { Effects } from "@/lib/game/effects";
-import { meets, type ItemRequirement } from "@/lib/game/items";
+import { reaches, type ItemRequirement } from "@/lib/game/items";
 import type { Unit } from "@/lib/game/units";
 
 export type ReinforcementCategory =
@@ -89,14 +89,11 @@ export function getUnitReinforcements(unit: Unit): Reinforcement[] {
 
 /** The army upgrades that change this unit along with others. */
 export function getArmyReinforcements(unit: Unit): Reinforcement[] {
-  return reinforcements.filter((reinforcement) => {
-    if (reinforcement.category !== "army") return false;
-    // Room for a second item is no use to a unit that cannot carry a first.
-    if (reinforcement.effects?.itemSlots && !unit.canEquipItems) return false;
-    if (reinforcement.units) return reinforcement.units.includes(unit.slug);
-
-    return (reinforcement.requires ?? []).every((requirement) =>
-      meets(unit, requirement),
-    );
-  });
+  return reinforcements.filter(
+    (reinforcement) =>
+      reinforcement.category === "army" &&
+      // Room for a second item is no use to a unit that cannot carry a first.
+      (unit.canEquipItems || !reinforcement.effects?.itemSlots) &&
+      reaches(unit, reinforcement),
+  );
 }

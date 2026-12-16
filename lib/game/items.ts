@@ -28,7 +28,7 @@ export type Item = {
 
 export const items = itemsData as Item[];
 
-export function meets(unit: Unit, requirement: ItemRequirement): boolean {
+function meets(unit: Unit, requirement: ItemRequirement): boolean {
   switch (requirement) {
     case "air":
       return unit.flying;
@@ -49,13 +49,16 @@ export function meets(unit: Unit, requirement: ItemRequirement): boolean {
   }
 }
 
-function canEquip(unit: Unit, item: Item): boolean {
-  return (
-    unit.canEquipItems &&
-    item.requires.every((requirement) => meets(unit, requirement))
-  );
+/** Whether what names its units, or says what a unit must be, reaches this one. */
+export function reaches(
+  unit: Unit,
+  { units, requires = [] }: { units?: string[]; requires?: ItemRequirement[] },
+): boolean {
+  return units
+    ? units.includes(unit.slug)
+    : requires.every((requirement) => meets(unit, requirement));
 }
 
 export function getUnitItems(unit: Unit): Item[] {
-  return items.filter((item) => canEquip(unit, item));
+  return unit.canEquipItems ? items.filter((item) => reaches(unit, item)) : [];
 }
