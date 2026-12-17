@@ -5,7 +5,6 @@ import {
   StrategyListWaiting,
 } from "@/components/strategies/strategy-list";
 import { boardNames } from "@/lib/board/boards";
-import { gameUpdate } from "@/lib/game/game-update";
 import { rowArt } from "@/lib/strategies/row-art";
 
 export const metadata: Metadata = {
@@ -26,16 +25,8 @@ export default function StrategiesPage() {
         everyone. Open one to read the plan, or take it into the Board Planner
         and make it your own.
       </p>
-      <Suspense
-        fallback={
-          <StrategyListWaiting current={gameUpdate.name} boards={boardNames} />
-        }
-      >
-        <StrategyList
-          current={gameUpdate.name}
-          boards={boardNames}
-          art={rowArt}
-        />
+      <Suspense fallback={<StrategyListWaiting boards={boardNames} />}>
+        <StrategyList boards={boardNames} art={rowArt} />
       </Suspense>
     </>
   );

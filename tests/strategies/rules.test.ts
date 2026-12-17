@@ -330,46 +330,43 @@ test("a strategy's id is ten letters and digits", () => {
 });
 
 test("the list's filters are read from its address", () => {
-  assert.deepEqual(readListQuery(new URLSearchParams("")), {
-    board: "all",
-    sort: "new",
-    updates: "current",
+  const plain = { board: "all", sort: "new" };
+
+  assert.deepEqual(readListQuery(new URLSearchParams("")), plain);
+  assert.deepEqual(readListQuery(new URLSearchParams("board=1v1&sort=top")), {
+    board: "1v1",
+    sort: "top",
   });
-  assert.deepEqual(
-    readListQuery(new URLSearchParams("board=1v1&sort=top&updates=all")),
-    { board: "1v1", sort: "top", updates: "all" },
-  );
   assert.deepEqual(readListQuery(new URLSearchParams("board=2v2-compact")), {
     board: "2v2-compact",
     sort: "new",
-    updates: "current",
   });
   // Unknown values fall back to what the list shows by default.
   assert.deepEqual(
-    readListQuery(new URLSearchParams("board=chess&sort=hot&updates=")),
-    { board: "all", sort: "new", updates: "current" },
+    readListQuery(new URLSearchParams("board=chess&sort=hot")),
+    plain,
   );
   assert.deepEqual(
     readListQuery(new URLSearchParams("board=1V1&board=2v2&sort=__proto__")),
-    { board: "all", sort: "new", updates: "current" },
+    plain,
   );
+  // Links from when the list could be kept to one update show all of it.
+  for (const updates of ["all", "current"]) {
+    const query = readListQuery(new URLSearchParams({ updates }));
+    assert.deepEqual(query, plain);
+    assert.equal(listQueryString(query), "");
+  }
 });
 
 test("the filters are written back with the defaults left out", () => {
   assert.equal(
-    listQueryString({ board: "1v1", sort: "top", updates: "all" }),
-    "board=1v1&sort=top&updates=all",
+    listQueryString({ board: "1v1", sort: "top" }),
+    "board=1v1&sort=top",
   );
-  assert.equal(
-    listQueryString({ board: "all", sort: "new", updates: "current" }),
-    "",
-  );
-  assert.equal(
-    listQueryString({ board: "2v2", sort: "new", updates: "current" }),
-    "board=2v2",
-  );
+  assert.equal(listQueryString({ board: "all", sort: "new" }), "");
+  assert.equal(listQueryString({ board: "2v2", sort: "new" }), "board=2v2");
 
-  for (const text of ["", "board=2v2-compact&sort=top", "updates=all"]) {
+  for (const text of ["", "board=2v2-compact&sort=top", "sort=top"]) {
     assert.equal(
       listQueryString(readListQuery(new URLSearchParams(text))),
       text,
@@ -396,7 +393,6 @@ test("a place in the list survives being carried in an address", () => {
   const query = {
     board: "1v1",
     sort: "top",
-    updates: "current",
     after: encodeCursor(low),
   } as const;
   const address = new URLSearchParams(listQueryString(query));
@@ -434,7 +430,6 @@ test("a place that is not one is no place", () => {
   assert.deepEqual(readListQuery(new URLSearchParams("after=nonsense")), {
     board: "all",
     sort: "new",
-    updates: "current",
   });
   assert.equal(decodeCursor(good.replace(/^3/, "-0"))?.score, 0);
 });

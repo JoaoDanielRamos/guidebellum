@@ -201,16 +201,13 @@ export const LIST_BOARDS = ["all", "1v1", "2v2", "2v2-compact"] as const;
 /** The orders the list can come in. */
 export const SORTS = ["new", "top"] as const;
 
-const UPDATES = ["current", "all"] as const;
-
 /**
  * What the list is asked for. The first of each is what it shows when its
- * address says nothing: every board, the newest first, the current update.
+ * address says nothing: every board, the newest first.
  */
 export type ListQuery = {
   board: (typeof LIST_BOARDS)[number];
   sort: (typeof SORTS)[number];
-  updates: (typeof UPDATES)[number];
   /** The place Show More goes on from. */
   after?: string;
 };
@@ -227,7 +224,6 @@ export function readListQuery(params: URLSearchParams): ListQuery {
   const query: ListQuery = {
     board: pick(LIST_BOARDS, params.get("board")),
     sort: pick(SORTS, params.get("sort")),
-    updates: pick(UPDATES, params.get("updates")),
   };
 
   const after = params.get("after");
@@ -244,7 +240,6 @@ export function listQueryString(query: ListQuery): string {
   const params = new URLSearchParams();
   if (query.board !== LIST_BOARDS[0]) params.set("board", query.board);
   if (query.sort !== SORTS[0]) params.set("sort", query.sort);
-  if (query.updates !== UPDATES[0]) params.set("updates", query.updates);
   if (query.after) params.set("after", query.after);
   return params.toString();
 }

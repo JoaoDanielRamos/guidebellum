@@ -150,7 +150,7 @@ export const strategies = pgTable(
     code: text("code").notNull(),
     /** The board the code is laid out on, kept beside it to list by. */
     board: text("board").notNull(),
-    /** The game update it was saved in. */
+    /** The game update it was created in, which never changes. */
     patch: text("patch").notNull(),
     /** The sum of its votes. Only a vote writes it. */
     score: integer("score").default(0).notNull(),

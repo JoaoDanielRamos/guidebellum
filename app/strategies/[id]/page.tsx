@@ -154,7 +154,7 @@ async function StrategyById({ params }: Pick<Props, "params">) {
                 <TimeAgo at={strategy.updatedAt} />
               </span>
               <span className={FACT}>{board.name}</span>
-              <span className={FACT}>Saved on {strategy.gameUpdate}</span>
+              <span className={FACT}>Created in {strategy.gameUpdate}</span>
             </div>
           </div>
           <StrategyActions
