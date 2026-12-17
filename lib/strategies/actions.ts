@@ -154,9 +154,10 @@ export type ForEditing = {
    * What its author can change from the planner, as it is saved: only its
    * author is sent it. The code is that of the board as the planner opens it,
    * without what the game no longer has, so a board from before an update does
-   * not count as changed before anyone touched it.
+   * not count as changed before anyone touched it. `hasGone` says whether
+   * something was left out that way, which saving the board makes final.
    */
-  saved?: { description: string | null; code: string };
+  saved?: { description: string | null; code: string; hasGone: boolean };
 };
 
 /**
@@ -185,6 +186,7 @@ export async function strategyForEditing(
         saved: {
           description: found.description,
           code: board.ok ? board.code : found.code,
+          hasGone: board.ok && board.hadGone,
         },
       }),
     };

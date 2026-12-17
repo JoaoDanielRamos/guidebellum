@@ -116,6 +116,13 @@ export function isAsStarted({ ids, reversed }: Built): boolean {
   return isStarting(ids) && !reversed;
 }
 
+/** Whether a layout has a building the game no longer has. */
+export function hasGone({ built }: Layout): boolean {
+  return [...built.yours.ids, ...built.enemy.ids].some((id) =>
+    GONE.includes(id),
+  );
+}
+
 /** The layout without the buildings the game no longer has. */
 export function withoutGone<Kept extends Layout>(layout: Kept): Kept {
   const left = ({ ids, reversed }: Built): Built => ({

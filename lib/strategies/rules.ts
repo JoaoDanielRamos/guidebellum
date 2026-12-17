@@ -14,7 +14,7 @@ import {
   unpackLayout,
   type CodeTables,
 } from "../board/code.ts";
-import { withoutGone } from "../board/layout.ts";
+import { hasGone, withoutGone } from "../board/layout.ts";
 import { ASKS } from "../board/planner-links.ts";
 import { isId } from "../site/ids.ts";
 import { cleanLine, lengthOf, upTo } from "../site/text.ts";
@@ -109,6 +109,31 @@ export function sameWords(
   );
 }
 
+/**
+ * What an author's changes to a strategy are, and what is sent to save them, or
+ * nothing when there are none. A board is saved without what the game no longer
+ * has, so it is only sent when it changed: a new title alone leaves an older
+ * board as it was. The analytics call a title and a description "words".
+ */
+export function changesTo(
+  saved: TitleAndDescription & { code: string },
+  { title, description, code }: TitleAndDescription & { code: string },
+):
+  | {
+      part: "board" | "words" | "both";
+      sent: TitleAndDescription & { code?: string };
+    }
+  | undefined {
+  const words = !sameWords(saved, { title, description });
+  if (code !== saved.code) {
+    return {
+      part: words ? "both" : "board",
+      sent: { title, description, code },
+    };
+  }
+  return words ? { part: "words", sent: { title, description } } : undefined;
+}
+
 /** What is wrong with the two, said away from the field it is about. */
 export function sayProblem({
   error,
@@ -120,7 +145,14 @@ export function sayProblem({
 }
 
 type CheckedBoard =
-  { ok: true; code: string; board: string } | { ok: false; message: string };
+  | {
+      ok: true;
+      code: string;
+      board: string;
+      /** Whether it had something the game no longer has, now left out. */
+      hadGone: boolean;
+    }
+  | { ok: false; message: string };
 
 const UNREADABLE = "That board could not be read.";
 
@@ -148,7 +180,12 @@ export function readBoard(code: unknown, tables: CodeTables): CheckedBoard {
     return { ok: false, message: UNREADABLE };
   }
 
-  return { ok: true, code: written, board: layout.board };
+  return {
+    ok: true,
+    code: written,
+    board: layout.board,
+    hadGone: hasGone(layout),
+  };
 }
 
 /**

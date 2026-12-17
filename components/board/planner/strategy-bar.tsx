@@ -3,10 +3,7 @@ import { useEffect, useEffectEvent, useState } from "react";
 import { VerifiedBadge } from "@/components/accounts/verified-badge";
 import { useStrategyInAddress } from "@/components/board/planner/address";
 import { BUTTON, DANGER, SAVE } from "@/components/board/planner/buttons";
-import {
-  changedPart,
-  type Saving,
-} from "@/components/board/planner/use-saving";
+import { changesOf, type Saving } from "@/components/board/planner/use-saving";
 import { useWords } from "@/components/board/planner/use-words";
 import { DeleteStrategy } from "@/components/strategies/delete-strategy";
 import { FormProblem } from "@/components/ui/form-problem";
@@ -91,7 +88,7 @@ function KnownBar({ boardId, code, empty, saving }: KnownBarProps) {
   if (strategy === undefined) return <Waiting line />;
 
   const nothing = empty ? NO_SQUADS : undefined;
-  const changed = strategy?.saved && changedPart(strategy, code, words);
+  const changed = strategy && changesOf(strategy, code, words);
   // What was wrong is no longer said of words that were changed since.
   const problem =
     saving.refused?.title === words.title &&
@@ -115,15 +112,23 @@ function KnownBar({ boardId, code, empty, saving }: KnownBarProps) {
           className="block h-8 w-full border-b border-transparent bg-transparent font-display text-xl text-ellipsis text-white outline-none placeholder:text-text-dim/60 hover:border-edge focus:border-sky aria-invalid:border-red-400 sm:text-2xl"
         />
         {strategy?.isAuthor ? (
-          <p className={LINE}>
-            <span className="text-sky">Editing your strategy</span>
-            {changed && (
-              <>
-                {" "}
-                · <span className="text-credit-soft">Not saved yet</span>
-              </>
+          <>
+            <p className={LINE}>
+              <span className="text-sky">Editing your strategy</span>
+              {changed && (
+                <>
+                  {" "}
+                  · <span className="text-credit-soft">Not saved yet</span>
+                </>
+              )}
+            </p>
+            {strategy.saved?.hasGone && (
+              <p className={LINE}>
+                Its cannons left the game in Update 2.2. They come off your
+                strategy when you save a changed board.
+              </p>
             )}
-          </p>
+          </>
         ) : (
           strategy && (
             <p className={`${LINE} wrap-anywhere`}>

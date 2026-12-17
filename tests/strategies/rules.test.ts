@@ -13,6 +13,7 @@ import { newId } from "../../lib/site/ids.ts";
 import { lengthOf } from "../../lib/site/text.ts";
 import {
   canTakePart,
+  changesTo,
   checkTitleAndDescription,
   comesWithBoard,
   DAILY_CAP,
@@ -224,6 +225,25 @@ test("a description too large to keep is not said to be too long to read", () =>
   assert.match(checked.message, /separate lines/);
 });
 
+test("a board is only sent when it changed", () => {
+  const saved = { title: "Opening", description: "Hold.", code: "1AACKhUg" };
+
+  assert.equal(changesTo(saved, { ...saved }), undefined);
+  assert.deepEqual(changesTo(saved, { ...saved, title: "Opener" }), {
+    part: "words",
+    sent: { title: "Opener", description: "Hold." },
+  });
+  assert.deepEqual(changesTo(saved, { ...saved, code: "1AACAeXA" }), {
+    part: "board",
+    sent: { ...saved, code: "1AACAeXA" },
+  });
+  assert.equal(
+    changesTo(saved, { title: "Opener", description: "", code: "1AACAeXA" })
+      ?.part,
+    "both",
+  );
+});
+
 test("a strategy's board is read from its code, not taken on trust", () => {
   for (const code of [EVERY_PART, "1AACKhUg"]) {
     const sent = unpackLayout(code, tables)!;
@@ -233,7 +253,11 @@ test("a strategy's board is read from its code, not taken on trust", () => {
     assert.equal(kept.board, sent.board);
     // All of it but the cannons, which the game no longer has.
     assert.deepEqual(unpackLayout(kept.code, tables), withoutGone(sent));
-    assert.deepEqual(readBoard(kept.code, tables), kept);
+    assert.equal(kept.hadGone, true);
+    assert.deepEqual(readBoard(kept.code, tables), {
+      ...kept,
+      hadGone: false,
+    });
   }
 });
 

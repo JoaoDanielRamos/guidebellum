@@ -12,25 +12,24 @@ import { FAILED, type Refused } from "@/lib/site/refused";
 import { updateStrategy } from "@/lib/strategies/actions";
 import { dropDraft } from "@/lib/strategies/draft";
 import {
+  changesTo,
   checkTitleAndDescription,
-  sameWords,
   type TitleAndDescription,
 } from "@/lib/strategies/rules";
 import type { BoardLayout } from "./use-board-layout";
 
-/**
- * Which parts of an author's strategy differ from what is saved, or nothing
- * when none does. The analytics call a title and a description "words".
- */
-export function changedPart(
+/** What an author changed of the strategy they opened. See `changesTo`. */
+export function changesOf(
   opened: Opened,
   code: string,
   words: TitleAndDescription,
-): "board" | "words" | "both" | undefined {
-  const board = code !== opened.saved?.code;
+) {
+  if (!opened.saved) return undefined;
 
-  if (sameWords(words, savedWords(opened))) return board ? "board" : undefined;
-  return board ? "both" : "words";
+  return changesTo(
+    { ...savedWords(opened), code: opened.saved.code },
+    { ...words, code },
+  );
 }
 
 /**
@@ -76,9 +75,9 @@ export function useSaving(
   async function saveChanges(words: TitleAndDescription) {
     if (isEmpty || busy || !opened?.saved) return;
 
-    const { id } = opened;
-    const part = changedPart(opened, code, words);
-    if (!part) return;
+    const { id, saved } = opened;
+    const changes = changesOf(opened, code, words);
+    if (!changes) return;
 
     if (!signedIn) {
       setAsked("changes");
@@ -96,20 +95,23 @@ export function useSaving(
     setBusy(true);
     try {
       const { title, description } = words;
-      // A board is saved without what the game no longer has, so it is only
-      // sent when it changed: a new title alone leaves an older board be.
-      const problem = await updateStrategy(id, {
-        title,
-        description,
-        ...(part !== "words" && { code }),
-      });
+      const { part, sent } = changes;
+      const problem = await updateStrategy(id, sent);
       if (problem) setRefused({ ...words, ...problem });
       else {
         track("strategy_updated", { board_id: layout.board, part });
         if (here.current === id) {
           // What was sent is what is saved by now, so it stays on screen until
           // the strategy's page takes over.
-          setOpened({ ...opened, title, saved: { description, code } });
+          setOpened({
+            ...opened,
+            title,
+            saved: {
+              description,
+              code,
+              hasGone: saved.hasGone && sent.code === undefined,
+            },
+          });
           router.push(`/strategies/${id}`);
         }
         dropDraft(id, words);
