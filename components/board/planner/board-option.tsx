@@ -123,8 +123,6 @@ type BoardOptionProps = Omit<
   name: string;
   description: string;
   pressed: boolean;
-  /** Where its tooltip opens: above the block it is in, or below it. */
-  tip: "over" | "under";
   onToggle: () => void;
 };
 
@@ -137,7 +135,6 @@ export function BoardOption({
   name,
   description,
   pressed,
-  tip,
   onToggle,
   ...square
 }: BoardOptionProps) {
@@ -148,7 +145,7 @@ export function BoardOption({
     <Tooltip
       title={name}
       content={description}
-      placement={tip}
+      placement="under"
       focusable={false}
     >
       <button

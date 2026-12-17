@@ -121,7 +121,7 @@ export const SIDE_HEADING: Record<Side, { label: string; tone: string }> = {
 /*
  * What the page alone has in a side's colour. How the planner's controls show a
  * side is beside each control: `PICKED` in `planner/board-option.tsx`,
- * `planner/your-plan.tsx` and `planner/board-pill.tsx`.
+ * `planner/your-plan.tsx`, `planner/board-walls.tsx` and `planner/board-pill.tsx`.
  */
 
 /** The light around a side's half of a strategy's board. */

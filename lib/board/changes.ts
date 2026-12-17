@@ -1,6 +1,6 @@
 import type { Built, Layout, OpenLayout, Side } from "@/lib/board/layout";
 import type { Catalog } from "@/lib/board/layout-text";
-import type { Board, Building, Seat } from "@/lib/board/types";
+import type { Board, Seat } from "@/lib/board/types";
 import { carried, fitted, mirrored, rebuilt, standing } from "./placement.ts";
 
 /*
@@ -81,22 +81,4 @@ export function withBuilt(
       blockedOn(at, nextBuilt, catalog),
     ),
   };
-}
-
-/**
- * The buildings of a side with one put up, or taken down if it stands. A spot
- * holds one building, so a cannon takes the place of the other. They come in
- * the order the game lists them, however they were put up.
- */
-export function withBuilding(
-  ids: string[],
-  building: Building,
-  { buildings }: Catalog,
-): string[] {
-  const next = ids.filter(
-    (id) => buildings.find((other) => other.id === id)?.site !== building.site,
-  );
-  if (!ids.includes(building.id)) next.push(building.id);
-
-  return buildings.flatMap(({ id }) => (next.includes(id) ? id : []));
 }

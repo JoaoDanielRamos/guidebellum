@@ -6,13 +6,13 @@ import {
   SaveOnReturn,
   StartFresh,
 } from "@/components/board/planner/address";
-import { BoardBuildings } from "@/components/board/planner/board-buildings";
 import { BoardLoadout } from "@/components/board/planner/board-loadout";
 import {
   BoardPill,
   type PillSubject,
 } from "@/components/board/planner/board-pill";
 import { BoardRoster } from "@/components/board/planner/board-roster";
+import { BoardWalls } from "@/components/board/planner/board-walls";
 import { DescriptionPanel } from "@/components/board/planner/description-panel";
 import { Help } from "@/components/board/planner/help";
 import { StatusLine } from "@/components/board/planner/status-line";
@@ -31,11 +31,12 @@ import { Frame } from "@/components/ui/frame";
 import type { BoardData } from "@/lib/board/boards";
 import { onOtherBoard, onOtherSeat } from "@/lib/board/changes";
 import type { CodeTables } from "@/lib/board/code";
-import { GONE, type Side, type Squad } from "@/lib/board/layout";
+import type { Side, Squad } from "@/lib/board/layout";
 import { catalogOf } from "@/lib/board/layout-text";
 import { squadsOn } from "@/lib/board/placement";
 import { squadReach, type Reach } from "@/lib/board/reach";
 import { supplyOf } from "@/lib/board/supply";
+import { WALL, wallOf } from "@/lib/board/walls";
 import { track } from "@/lib/site/analytics";
 import { useIsLive } from "@/lib/site/use-is-live";
 
@@ -132,6 +133,12 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
     };
   }
 
+  const wall = data.buildings.find(({ id }) => id === WALL)!;
+  const walls = {
+    yours: wallOf(layout.at, "yours", layout.built.yours),
+    enemy: wallOf(layout.at, "enemy", layout.built.enemy),
+  };
+
   // Counted apart: a squad is the enemy's when it stands on the enemy's ground.
   function counted(side: Side): Tally {
     const its = squadsOn(layout, side);
@@ -216,8 +223,8 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
         onClear={clear}
       />
 
-      {/* The units and, under them, the buildings of the two players. Both
-          stay on screen beside the board, the list giving up the height. */}
+      {/* The units and, under them, the two walls. Both stay on screen
+          beside the board, the list giving up the height. */}
       <div className="relative flex flex-col gap-3 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)]">
         {/* The list scrolls inside the frame. The frame draws its outline on
             itself, so if it were the one to scroll, the outline would scroll
@@ -233,12 +240,10 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
           </div>
         </Frame>
         <Frame className="shrink-0 p-3 pb-4">
-          <BoardBuildings
-            buildings={data.buildings.filter(({ id }) => !GONE.includes(id))}
-            built={layout.built}
-            reversible={layout.at.sites.length > 1}
-            onToggle={loadout.toggleBuilding}
-            onReverse={loadout.reverseBuildings}
+          <BoardWalls
+            building={wall}
+            walls={walls}
+            onChange={loadout.setWall}
           />
         </Frame>
       </div>
@@ -267,6 +272,9 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
               onMove={hand.move}
               onSelect={hand.select}
               onEdit={() => tray.current?.querySelector("button")?.focus()}
+              walls={walls}
+              wall={wall}
+              onWall={loadout.setWall}
             />
           </div>
         </div>

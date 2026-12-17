@@ -13,21 +13,24 @@ import {
 import { at, LARGEST_SQUARE } from "@/components/board/stage/stage-area";
 import { StageBuildings } from "@/components/board/stage/stage-buildings";
 import { StageGround } from "@/components/board/stage/stage-ground";
+import { StageWall } from "@/components/board/stage/stage-wall";
 import {
   useStagePointer,
   type Ghost,
   type PointerEdits,
 } from "@/components/board/stage/use-stage-pointer";
-import type { Side, Squad } from "@/lib/board/layout";
+import { SIDES, type Side, type Squad } from "@/lib/board/layout";
 import {
   contains,
   footprintOf,
+  overlaps,
   sideOf,
   squadKey,
   type Standing,
 } from "@/lib/board/placement";
 import type { Reach } from "@/lib/board/reach";
-import type { Area, Seat } from "@/lib/board/types";
+import type { Area, Building, Seat } from "@/lib/board/types";
+import { WALL, type Wall, type WallSpot } from "@/lib/board/walls";
 
 /**
  * The squad under the pointer, before it is set down: green on the player's
@@ -96,6 +99,12 @@ type Edited = Shown &
     ) => Reach | undefined;
     /** Goes to the controls of the squad that is picked. */
     onEdit: () => void;
+    /** Each player's wall, which is changed on the board itself. */
+    walls: Record<Side, Wall>;
+    /** The building a wall is. */
+    wall: Building;
+    /** Stands a wall on a spot, or takes it down where none is given. */
+    onWall: (side: Side, spot?: WallSpot) => void;
   };
 
 type BoardStageProps = Edited | Viewed;
@@ -204,7 +213,37 @@ export function BoardStage(props: BoardStageProps) {
       }`}
     >
       <StageGround seat={seat} readOnly={!editing} />
-      <StageBuildings seat={seat} buildings={buildings} readOnly={!editing} />
+      <StageBuildings
+        seat={seat}
+        buildings={
+          editing
+            ? buildings.filter(({ building }) => building.id !== WALL)
+            : buildings
+        }
+        readOnly={!editing}
+      />
+      {editing &&
+        SIDES.map((side) => {
+          const wall = editing.walls[side];
+          // A squad can stand where a wall was, and then that is all there is.
+          const isTaken =
+            !wall.isUp &&
+            placed.some(({ area }) => overlaps(area, wall.spot.area));
+
+          return (
+            !isTaken && (
+              <StageWall
+                key={side}
+                wall={wall}
+                side={side}
+                pieces={editing.wall.blocks}
+                columns={seat.columns}
+                inert={armed !== undefined}
+                onChange={(spot) => editing.onWall(side, spot)}
+              />
+            )
+          );
+        })}
 
       {editing && ringed && ringedSide && reach && (
         <RangeRings
