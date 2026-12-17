@@ -189,8 +189,13 @@ export function BoardStage(props: BoardStageProps) {
           "--largest": `${LARGEST_SQUARE}rem`,
         } as CSSProperties
       }
+      // A square is as large as the room allows, less the line around the board,
+      // in steps a screen draws sharply: half a pixel on one with two dots to
+      // the pixel, and a whole one on the rest. With 72 squares abreast, that
+      // half is up to 36 pixels more board.
+      //
       // Looked at, the two halves stand apart, with the page between them.
-      className={`relative ${editing ? "bg-void " : ""}h-[calc(var(--cell)*var(--rows))] w-[calc(var(--cell)*var(--columns))] overflow-hidden select-none [--cell:max(0.625rem,round(down,min(calc(100cqw/var(--columns)),var(--largest)),1px))] ${
+      className={`relative ${editing ? "bg-void " : ""}h-[calc(var(--cell)*var(--rows))] w-[calc(var(--cell)*var(--columns))] overflow-hidden select-none [--cell:max(0.625rem,round(down,min(calc((100cqw_-_2px)/var(--columns)),var(--largest)),var(--step)))] [--step:1px] [@media(min-resolution:2dppx)]:[--step:0.5px] ${
         ghosts.length > 0 && !allFree
           ? "cursor-not-allowed"
           : armed

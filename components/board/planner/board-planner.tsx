@@ -263,7 +263,7 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
         />
 
         <div className="@container overflow-x-auto">
-          <div ref={stage} className="w-fit border border-edge">
+          <div ref={stage} className="mx-auto w-fit border border-edge">
             <BoardStage
               seat={layout.at}
               metres={data.metres}
