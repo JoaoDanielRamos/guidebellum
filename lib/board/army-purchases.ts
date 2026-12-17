@@ -43,6 +43,19 @@ export function metresOf(
   );
 }
 
+/**
+ * What an army has bought, in the order the game lists it. A board's link keeps
+ * the order it is given, so without this one army would have several links.
+ */
+export function inListOrder(
+  purchases: Pick<ArmyPurchase, "id">[],
+  bought: Record<string, number>,
+): Record<string, number> {
+  return Object.fromEntries(
+    purchases.flatMap(({ id }) => (bought[id] > 0 ? [[id, bought[id]]] : [])),
+  );
+}
+
 /** How many times an army purchase can be taken. */
 export function timesOf(purchase: ArmyPurchase): number {
   return "repeatable" in purchase && purchase.repeatable ? MOST_TIMES : 1;

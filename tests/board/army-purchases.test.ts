@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { firstOf } from "../../lib/game/centers.ts";
-import { withoutOrphans } from "../../lib/board/army-purchases.ts";
+import { inListOrder, withoutOrphans } from "../../lib/board/army-purchases.ts";
 
 test("a II names the I it is bought after", () => {
   assert.equal(firstOf("attack-enhancement-ii"), "attack-enhancement");
@@ -37,4 +37,14 @@ test("what needs no other purchase is left as it is", () => {
 
   assert.deepEqual(withoutOrphans(bought), bought);
   assert.deepEqual(withoutOrphans({}), {});
+});
+
+test("an army has its purchases in one order, however they were picked", () => {
+  const list = [{ id: "one" }, { id: "two" }, { id: "three" }];
+
+  const bought = inListOrder(list, { three: 1, two: 0, one: 2 });
+  assert.deepEqual(Object.entries(bought), [
+    ["one", 2],
+    ["three", 1],
+  ]);
 });

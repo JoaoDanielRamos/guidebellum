@@ -1,3 +1,4 @@
+import { inListOrder } from "@/lib/board/army-purchases";
 import { withBuilt } from "@/lib/board/changes";
 import type { Army, Kit, Side } from "@/lib/board/layout";
 import type { Catalog } from "@/lib/board/layout-text";
@@ -97,16 +98,18 @@ export function useLoadout(
   /** Gives an army these purchases in place of the ones it had. */
   function setPurchases(side: Side, purchases: Army["purchases"]) {
     const had = armies[side].purchases;
+    const changed = catalog.purchases.filter(
+      ({ id }) => (purchases[id] ?? 0) !== (had[id] ?? 0),
+    );
+    if (changed.length === 0) return;
 
-    setArmy(side, { purchases });
-    for (const option of new Set([
-      ...Object.keys(had),
-      ...Object.keys(purchases),
-    ])) {
-      const times = purchases[option] ?? 0;
-      if (times !== (had[option] ?? 0)) {
-        trackChange(side, { category: "army_upgrade", option, times });
-      }
+    setArmy(side, { purchases: inListOrder(catalog.purchases, purchases) });
+    for (const { id } of changed) {
+      trackChange(side, {
+        category: "army_upgrade",
+        option: id,
+        times: purchases[id] ?? 0,
+      });
     }
   }
 
