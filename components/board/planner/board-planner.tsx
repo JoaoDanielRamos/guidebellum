@@ -295,7 +295,11 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
             page's order. */}
         <BoardPill subject={inHand} />
 
-        <Help seat={layout.at} metres={data.metres} />
+        <Help
+          openRound={layout.at.flanks[0].openRound}
+          metres={data.metres}
+          unit={data.units[0]}
+        />
       </div>
 
       <SaveDialog

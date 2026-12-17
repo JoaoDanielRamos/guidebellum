@@ -145,6 +145,10 @@ export const RING: Record<Side, string> = {
   enemy: "border-red-400/80 bg-red-400/5",
 };
 
+/** The stripes over a squad that cannot stand where it is held. */
+export const NO_ROOM =
+  "bg-[repeating-linear-gradient(135deg,rgb(253_224_71/0.95)_0_0.25rem,rgb(10_10_10/0.85)_0.25rem_0.5rem)]";
+
 /** The name of a flank, written across it. */
 export const FLANK_NAME: Record<Side, { name: string; tone: string }> = {
   yours: { name: "Your flank", tone: "text-text-dim/80" },

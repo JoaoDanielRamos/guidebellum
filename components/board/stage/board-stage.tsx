@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
-import { SIDE_LOOK } from "@/components/board/board-look";
+import { NO_ROOM, SIDE_LOOK } from "@/components/board/board-look";
 import { NameTag, type SquadNote } from "@/components/board/stage/name-tag";
 import { RangeRings } from "@/components/board/stage/range-rings";
 import {
@@ -57,7 +57,7 @@ const GHOSTS: Record<
   blocked: {
     frame: "outline-yellow-300",
     face: "brightness-50 grayscale",
-    wash: "bg-[repeating-linear-gradient(135deg,rgb(253_224_71/0.95)_0_0.25rem,rgb(10_10_10/0.85)_0.25rem_0.5rem)]",
+    wash: NO_ROOM,
   },
   held: {
     frame: "outline-yellow-300",
