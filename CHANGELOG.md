@@ -6,7 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
-The site is deployed whenever a change is merged, so what is merged after a release is live before it is written up here. Until the next release, it is in [the comparison with 1.6.0][unreleased].
+The site is deployed whenever a change is merged, so what is merged after a release is live before it is written up here. Until the next release, it is in [the comparison with 1.6.1][unreleased].
+
+## [1.6.1] - 2026-12-17
+
+Room for a longer plan, and a correction to Hacker's matchups.
+
+### Changed
+
+- **Strategies.** A strategy's description can be up to 4,000 characters long, twice as long as before.
+- **Units.** Hacker is strong against Sledgehammer and Steel Ball, and both show Hacker among the units they are weak against.
 
 ## [1.6.0] - 2026-12-17
 
@@ -175,7 +184,8 @@ The first release. The data is from version 2.1.0.3 of the game.
 - **Sounds.** The game's own two button sounds, with a switch that is remembered.
 - **Accessibility.** Every page is built to level AA of WCAG 2.2 and can be used from the keyboard.
 
-[unreleased]: https://github.com/JoaoDanielRamos/guidebellum/compare/v1.6.0...HEAD
+[unreleased]: https://github.com/JoaoDanielRamos/guidebellum/compare/v1.6.1...HEAD
+[1.6.1]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.6.1
 [1.6.0]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.6.0
 [1.5.5]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.5.5
 [1.5.4]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.5.4
