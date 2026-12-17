@@ -6,7 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
-The site is deployed whenever a change is merged, so what is merged after a release is live before it is written up here. Until the next release, it is in [the comparison with 1.6.1][unreleased].
+The site is deployed whenever a change is merged, so what is merged after a release is live before it is written up here. Until the next release, it is in [the comparison with 1.6.2][unreleased].
+
+## [1.6.2] - 2026-12-17
+
+The site says who it is for, and who the Verified badge is for.
+
+### Changed
+
+- **Site.** Guidebellum is the unofficial field manual for competitive Mechabellum, in the header, the footer, the page title and the picture a shared link shows.
+- **Accounts.** The Verified badge is for content creators and for players with a high MMR, preferably in the global top 200 for 1v1 or 2v2. The request on the contact page asks for your MMR too.
 
 ## [1.6.1] - 2026-12-17
 
@@ -184,7 +193,8 @@ The first release. The data is from version 2.1.0.3 of the game.
 - **Sounds.** The game's own two button sounds, with a switch that is remembered.
 - **Accessibility.** Every page is built to level AA of WCAG 2.2 and can be used from the keyboard.
 
-[unreleased]: https://github.com/JoaoDanielRamos/guidebellum/compare/v1.6.1...HEAD
+[unreleased]: https://github.com/JoaoDanielRamos/guidebellum/compare/v1.6.2...HEAD
+[1.6.2]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.6.2
 [1.6.1]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.6.1
 [1.6.0]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.6.0
 [1.5.5]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.5.5
