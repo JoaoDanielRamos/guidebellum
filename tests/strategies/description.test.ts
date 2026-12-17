@@ -126,8 +126,8 @@ test("the words of a description are counted, and not how they look", () => {
 
   const check = (description: string) =>
     checkTitleAndDescription({ title: "abc", description });
-  assert.equal(check(kept(line(text("x".repeat(2000), "bold")))).ok, true);
-  assert.equal(check(kept(line(text("x".repeat(2001))))).ok, false);
+  assert.equal(check(kept(line(text("x".repeat(4000), "bold")))).ok, true);
+  assert.equal(check(kept(line(text("x".repeat(4001))))).ok, false);
   // However few its words, what is kept has an end too.
   const item1 = item(line(text("x")));
   assert.equal(
@@ -182,8 +182,8 @@ test("a problem away from its field says which one it is about", () => {
 
   assert.equal(said("ab", ""), "Title: 3 to 80 characters.");
   assert.equal(
-    said("Wall", "x".repeat(2001)),
-    "Description: Up to 2,000 characters.",
+    said("Wall", "x".repeat(4001)),
+    "Description: Up to 4,000 characters.",
   );
   assert.equal(sayProblem({ error: "Slow down." }), "Slow down.");
 });

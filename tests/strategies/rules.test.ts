@@ -39,7 +39,7 @@ const tables: CodeTables = JSON.parse(
 
 test("the limits are the ones the design names", () => {
   assert.deepEqual([TITLE.min, TITLE.max], [3, 80]);
-  assert.equal(DESCRIPTION_MAX, 2000);
+  assert.equal(DESCRIPTION_MAX, 4000);
   assert.equal(DAILY_CAP, 20);
   assert.equal(PAGE_SIZE, 24);
   assert.equal(IDS_AT_ONCE, 2 * PAGE_SIZE);
@@ -83,22 +83,22 @@ test("a title is 3 to 80 characters", () => {
 
   const short = checkTitleAndDescription({
     title: "ab",
-    description: "x".repeat(2001),
+    description: "x".repeat(4001),
   });
   assert.equal(!short.ok && short.field, "title");
   assert.equal(!short.ok && short.message, "3 to 80 characters.");
 });
 
-test("a description is up to 2,000 characters, with its line breaks kept", () => {
+test("a description is up to 4,000 characters, with its line breaks kept", () => {
   const long = checkTitleAndDescription({
     title: "abc",
-    description: "x".repeat(2001),
+    description: "x".repeat(4001),
   });
   assert.equal(!long.ok && long.field, "description");
-  assert.equal(!long.ok && long.message, "Up to 2,000 characters.");
+  assert.equal(!long.ok && long.message, "Up to 4,000 characters.");
 
   assert.equal(
-    checkTitleAndDescription({ title: "abc", description: "x".repeat(2000) })
+    checkTitleAndDescription({ title: "abc", description: "x".repeat(4000) })
       .ok,
     true,
   );
@@ -137,7 +137,7 @@ test("characters are counted as the database counts them", () => {
   assert.equal(
     checkTitleAndDescription({
       title: "😀".repeat(80),
-      description: "😀".repeat(2000),
+      description: "😀".repeat(4000),
     }).ok,
     true,
   );
@@ -211,11 +211,11 @@ test("a title and a description sent as nothing at all are refused too", () => {
 test("a description too large to keep is not said to be too long to read", () => {
   const line = {
     type: "paragraph",
-    content: [{ type: "text", marks: [{ type: "bold" }], text: "short" }],
+    content: [{ type: "text", marks: [{ type: "bold" }], text: "x" }],
   };
   const description = JSON.stringify({
     type: "doc",
-    content: Array.from({ length: 300 }, () => line),
+    content: Array.from({ length: 600 }, () => line),
   });
   assert.ok(description.length > DESCRIPTION_KEPT_MAX);
 

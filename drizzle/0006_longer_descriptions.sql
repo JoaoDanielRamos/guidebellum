@@ -1,0 +1,2 @@
+ALTER TABLE "strategies" DROP CONSTRAINT "strategies_description_length";--> statement-breakpoint
+ALTER TABLE "strategies" ADD CONSTRAINT "strategies_description_length" CHECK (char_length("strategies"."description") <= 40000);
