@@ -6,49 +6,12 @@ import type { OpenLayout, Side } from "@/lib/board/layout";
 import type { Board } from "@/lib/board/types";
 import { track } from "@/lib/site/analytics";
 import { useCopyLink } from "@/lib/site/use-copy-link";
-import { NO_SQUADS } from "@/lib/strategies/rules";
-import { useStrategyInAddress } from "./address";
-import { BUTTON, choice, SAVE } from "./buttons";
+import { BUTTON, choice } from "./buttons";
 
 const SEAT_LABELS: Record<string, string> = { left: "Left", right: "Right" };
 
 /** What one side has on the board. */
 export type Tally = { squads: number; supply: number };
-
-/**
- * The toolbar's own way to save the board as a strategy. A board opened from
- * a strategy has the strip over it for that, which says what saving makes,
- * so this one stands aside from the first time it is drawn, and comes back
- * if the server says the strategy is gone.
- *
- * It is only rendered in the browser.
- */
-function ToolbarSave({
-  gone,
-  empty,
-  onSave,
-}: {
-  /** Whether the server said the strategy in the address is gone. */
-  gone: boolean;
-  /** Whether the board has no squads, and so nothing to save. */
-  empty: boolean;
-  onSave: () => void;
-}) {
-  const opened = useStrategyInAddress();
-  if (opened && !gone) return null;
-
-  return (
-    <button
-      type="button"
-      aria-disabled={empty}
-      title={empty ? NO_SQUADS : undefined}
-      onClick={onSave}
-      className={SAVE}
-    >
-      Save Strategy
-    </button>
-  );
-}
 
 type ToolbarProps = {
   boards: Board[];
@@ -59,21 +22,12 @@ type ToolbarProps = {
    */
   tally: Record<Side, Tally>;
   canUndo: boolean;
-  /** Whether no squad stands on the board. */
-  isEmpty: boolean;
   /** Whether there is nothing on the board to clear. */
   isClear: boolean;
-  /**
-   * Whether the page is the browser's own yet, which alone knows its address.
-   */
-  isLive: boolean;
-  /** Whether the server said the strategy in the address is gone. */
-  strategyGone: boolean;
   onBoard: (id: string) => void;
   onSeat: (id: string) => void;
   onUndo: () => void;
   onClear: () => void;
-  onSave: () => void;
 };
 
 /**
@@ -86,15 +40,11 @@ export function Toolbar({
   code,
   tally,
   canUndo,
-  isEmpty,
   isClear,
-  isLive,
-  strategyGone,
   onBoard,
   onSeat,
   onUndo,
   onClear,
-  onSave,
 }: ToolbarProps) {
   const { on: board, at: seat, squads } = layout;
   // A layout's link is the board's address with the layout's code.
@@ -106,7 +56,7 @@ export function Toolbar({
   );
 
   return (
-    <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+    <div className="col-span-full flex flex-wrap items-center gap-x-6 gap-y-3">
       <div role="group" aria-label="Board" className="flex flex-wrap gap-1.5">
         {boards.map(({ id, name }) => (
           <button
@@ -189,15 +139,6 @@ export function Toolbar({
           <button type="button" onClick={link.copy} className={BUTTON}>
             <span aria-live="polite">{link.label}</span>
           </button>
-          {isLive ? (
-            <ToolbarSave gone={strategyGone} empty={isEmpty} onSave={onSave} />
-          ) : (
-            // The address is not known yet, and it says whether this one
-            // shows. Its place is kept, so nothing moves when it does.
-            <span aria-hidden className={`${SAVE} invisible`}>
-              Save Strategy
-            </span>
-          )}
         </div>
       </div>
     </div>

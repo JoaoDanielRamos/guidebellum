@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PlayerName } from "@/components/accounts/player-name";
 import { BoardView } from "@/components/board/stage/board-view";
+import { Description } from "@/components/strategies/description";
 import { MyVotes } from "@/components/strategies/my-votes";
 import { RecommendedCards } from "@/components/strategies/recommended-cards";
 import { RecommendedLineups } from "@/components/strategies/recommended-lineups";
@@ -183,18 +184,8 @@ async function StrategyById({ params }: Pick<Props, "params">) {
           {strategy.description && (
             <section>
               <h2 className={HEADING}>The Plan</h2>
-              {/* As the author typed it: text, with its line breaks kept. */}
-              <div className="mt-3 max-w-3xl space-y-3">
-                {strategy.description
-                  .split(/(?:\r?\n){2,}/)
-                  .map((paragraph, index) => (
-                    <p
-                      key={index}
-                      className="text-xl leading-relaxed break-words whitespace-pre-line text-text"
-                    >
-                      {paragraph}
-                    </p>
-                  ))}
+              <div className="mt-3">
+                <Description text={strategy.description} />
               </div>
             </section>
           )}

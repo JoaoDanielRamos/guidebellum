@@ -10,9 +10,14 @@ import {
 import { readLayout, writeLayout, type Catalog } from "@/lib/board/layout-text";
 import { standing } from "@/lib/board/placement";
 import { saveLayoutText, useLayoutText } from "@/lib/board/saved-layout";
+import { putBack, takeAway } from "@/lib/strategies/draft";
+import type { TitleAndDescription } from "@/lib/strategies/rules";
 
 /** How many changes can be taken back. */
 const UNDO_STEPS = 50;
+
+/** A layout to go back to, with the words a new strategy took from it. */
+type Earlier = { text: string; words?: TitleAndDescription };
 
 /**
  * What Clear Board takes off: what the two armies have bought goes with the
@@ -39,7 +44,7 @@ function open(text: string, catalog: Catalog): OpenLayout {
 export function useBoardLayout(catalog: Catalog, tables: CodeTables) {
   const text = useLayoutText(tables);
   const layout = useMemo(() => open(text, catalog), [text, catalog]);
-  const [past, setPast] = useState<string[]>([]);
+  const [past, setPast] = useState<Earlier[]>([]);
 
   const current = writeLayout(layout);
   // The board a first visit opens on. Its address is the page's own, bare.
@@ -51,10 +56,14 @@ export function useBoardLayout(catalog: Catalog, tables: CodeTables) {
   }
 
   /** Keeps another layout, with the one on the board to go back to. */
-  function replace(nextText: string, code: string) {
+  function replace(
+    nextText: string,
+    code: string,
+    words?: TitleAndDescription,
+  ) {
     if (nextText === current) return;
 
-    setPast([...past, current].slice(-UNDO_STEPS));
+    setPast([...past, { text: current, words }].slice(-UNDO_STEPS));
     saveLayoutText(nextText, code);
   }
 
@@ -69,9 +78,10 @@ export function useBoardLayout(catalog: Catalog, tables: CodeTables) {
     const previous = past.at(-1);
     if (previous === undefined) return undefined;
 
-    const earlier = open(previous, catalog);
+    const earlier = open(previous.text, catalog);
     setPast(past.slice(0, -1));
-    saveLayoutText(previous, codeOf(previous, earlier));
+    saveLayoutText(previous.text, codeOf(previous.text, earlier));
+    if (previous.words) putBack(previous.words);
     return earlier;
   }
 
@@ -96,9 +106,12 @@ export function useBoardLayout(catalog: Catalog, tables: CodeTables) {
     clear: () => commit(CLEARED),
     /**
      * Leaves the board as a first visit finds it, for a new strategy to start
-     * on. Undo brings back the board that was there.
+     * on, and takes the words written for it. Undo brings both back. A board
+     * that is bare already has nothing to undo, so its words stay.
      */
-    startFresh: () => replace(untouched, ""),
+    startFresh() {
+      if (current !== untouched) replace(untouched, "", takeAway());
+    },
   };
 }
 

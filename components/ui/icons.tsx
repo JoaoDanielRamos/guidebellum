@@ -94,6 +94,45 @@ export function ChevronDownIcon(props: IconProps) {
   return <LineIcon {...props} strokeWidth={3} d="m5 9 7 7 7-7" />;
 }
 
+export function BoldIcon(props: IconProps) {
+  return (
+    <LineIcon
+      {...props}
+      strokeWidth={3}
+      d="M7 5h6.5a3.5 3.5 0 0 1 0 7H7zm0 7h7.5a3.5 3.5 0 0 1 0 7H7z"
+    />
+  );
+}
+
+export function ItalicIcon(props: IconProps) {
+  return (
+    <LineIcon {...props} strokeWidth={2} d="M10 5h9M5 19h9M14.5 5l-5 14" />
+  );
+}
+
+export function HeadingIcon(props: IconProps) {
+  return <LineIcon {...props} d="M6 4.5v15m12-15v15M6 12h12" />;
+}
+
+export function BulletsIcon(props: IconProps) {
+  return (
+    <LineIcon
+      {...props}
+      d="M3 6h2.5M9 6h12M3 12h2.5M9 12h12M3 18h2.5M9 18h12"
+    />
+  );
+}
+
+export function NumbersIcon(props: IconProps) {
+  return (
+    <LineIcon
+      {...props}
+      strokeWidth={2}
+      d="M10 6h11M10 12h11M10 18h11M3 5l2-1v6M3 14h3v2.5H3V19h3.5"
+    />
+  );
+}
+
 export function CheckIcon(props: IconProps) {
   return <LineIcon {...props} strokeWidth={4} d="m4 12.5 5.5 5.5L20 6.5" />;
 }

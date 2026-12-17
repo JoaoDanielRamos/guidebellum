@@ -20,6 +20,7 @@ import { withNext } from "@/lib/accounts/rules";
 import { strategyBoardLink } from "@/lib/board/planner-links";
 import { useCopyLink } from "@/lib/site/use-copy-link";
 import { useIsLive } from "@/lib/site/use-is-live";
+import { dropDraft } from "@/lib/strategies/draft";
 
 /**
  * A strategy's score with the arrows to vote on it, beside its title. The
@@ -211,6 +212,8 @@ export function StrategyActions({
         }
         board={board}
         onClose={() => setOpen(undefined)}
+        // What was typed for it in the planner before is older than this.
+        onSaved={() => dropDraft(id)}
       />
       <DeleteStrategy
         id={id}

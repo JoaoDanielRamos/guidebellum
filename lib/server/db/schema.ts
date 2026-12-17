@@ -18,7 +18,7 @@ import {
 
 import { MAX_CODE } from "../../board/code.ts";
 import { MESSAGE_MAX, TOPICS } from "../../site/contact-rules.ts";
-import { DESCRIPTION_MAX, TITLE } from "../../strategies/rules.ts";
+import { DESCRIPTION_KEPT_MAX, TITLE } from "../../strategies/rules.ts";
 
 /** A number of the site's rules, written into a check as the number it is. */
 const fixed = (rule: number) => sql.raw(String(rule));
@@ -169,7 +169,7 @@ export const strategies = pgTable(
     ),
     check(
       "strategies_description_length",
-      sql`char_length(${table.description}) <= ${fixed(DESCRIPTION_MAX)}`,
+      sql`char_length(${table.description}) <= ${fixed(DESCRIPTION_KEPT_MAX)}`,
     ),
     check(
       "strategies_code_length",

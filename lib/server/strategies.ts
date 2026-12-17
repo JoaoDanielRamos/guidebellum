@@ -245,7 +245,7 @@ export async function isLive(database: Database, id: string): Promise<boolean> {
 /** What the planner needs of a strategy that is opened in it. */
 export type StrategyForEditing = Pick<
   StrategyPage,
-  "title" | "description" | "code" | "gameUpdate" | "author"
+  "title" | "description" | "code" | "author"
 > & {
   /** For the server to compare with whoever is asking. It goes no further. */
   authorId: string;
@@ -257,8 +257,8 @@ export async function strategyForEditingRow(
   id: string,
 ): Promise<StrategyForEditing | null> {
   const [found] = await database.execute<StrategyForEditing>(sql`
-    select s.title, s.description, s.code, s.patch as "gameUpdate",
-           s.author_id as "authorId", ${toldAuthor(sql`u`)} as author
+    select s.title, s.description, s.code, s.author_id as "authorId",
+           ${toldAuthor(sql`u`)} as author
     from strategies s
     join users u on u.id = s.author_id
     where s.id = ${id} and s.hidden_at is null

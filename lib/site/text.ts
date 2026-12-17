@@ -46,10 +46,14 @@ export function cleanLine(text: string): string {
  * its tabs. Whatever else is no text is taken out: the database refuses some
  * of it.
  */
-export function cleanText(text: string): string {
+export function onlyText(text: string): string {
   return text
     .replace(/\r\n?/g, "\n")
     .replace(TURNS, "")
-    .replace(/[^\P{Cc}\n\t]/gu, "")
-    .trim();
+    .replace(/[^\P{Cc}\n\t]/gu, "");
+}
+
+/** The same with no blanks at its ends. */
+export function cleanText(text: string): string {
+  return onlyText(text).trim();
 }

@@ -17,14 +17,24 @@ import {
 import { withoutGone } from "../board/layout.ts";
 import { ASKS } from "../board/planner-links.ts";
 import { isId } from "../site/ids.ts";
-import { cleanLine, cleanText, lengthOf, upTo } from "../site/text.ts";
+import { cleanLine, lengthOf, upTo } from "../site/text.ts";
+import type { Refused } from "../site/refused.ts";
+import {
+  cleanDescription,
+  descriptionLength,
+  sameDescription,
+} from "./description.ts";
 
 /**
- * How long a title and a description can be. The database checks both too, so
- * a change here needs a migration: run `npm run db:generate`.
+ * How long a title and a description can be. The words of a description are
+ * counted as they are read, and what is kept says which are a heading, a list
+ * or bold as well, which takes more room. The database checks the title and
+ * what is kept, so a change to those needs a migration: run
+ * `npm run db:generate`.
  */
 export const TITLE = { min: 3, max: 80 };
 export const DESCRIPTION_MAX = 2000;
+export const DESCRIPTION_KEPT_MAX = 20_000;
 
 /** How many new strategies one player may publish in 24 hours. */
 export const DAILY_CAP = 20;
@@ -69,12 +79,38 @@ export function checkTitleAndDescription(
 
   // Nothing sent for a description is the same as an empty one.
   const sent: unknown = input?.description ?? "";
-  const description = typeof sent === "string" ? cleanText(sent) : undefined;
-  if (description === undefined || lengthOf(description) > DESCRIPTION_MAX) {
+  const description =
+    typeof sent === "string" ? cleanDescription(sent) : undefined;
+  if (
+    description === undefined ||
+    descriptionLength(description) > DESCRIPTION_MAX ||
+    lengthOf(description) > DESCRIPTION_KEPT_MAX
+  ) {
     return { ok: false, field: "description", message: upTo(DESCRIPTION_MAX) };
   }
 
   return { ok: true, title, description: description || null };
+}
+
+/** Whether two would be kept as the same title and the same description. */
+export function sameWords(
+  one: TitleAndDescription,
+  other: TitleAndDescription,
+): boolean {
+  return (
+    cleanLine(one.title) === cleanLine(other.title) &&
+    sameDescription(one.description, other.description)
+  );
+}
+
+/** What is wrong with the two, said away from the field it is about. */
+export function sayProblem({
+  error,
+  field,
+}: Refused<keyof TitleAndDescription>): string {
+  if (!field) return error;
+
+  return `${field === "title" ? "Title" : "Description"}: ${error}`;
 }
 
 type CheckedBoard =

@@ -380,7 +380,6 @@ describe(
         title: "Strategy s1",
         description: null,
         code: "1AACKhUg",
-        gameUpdate: "Update 2.1",
         authorId: "a",
         author: { username: "alpha", displayUsername: "Alpha", verified: true },
       });

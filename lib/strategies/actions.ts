@@ -152,9 +152,11 @@ export type ForEditing = {
   isAuthor: boolean;
   /**
    * What its author can change from the planner, as it is saved: only its
-   * author is sent it.
+   * author is sent it. The code is that of the board as the planner opens it,
+   * without what the game no longer has, so a board from before an update does
+   * not count as changed before anyone touched it.
    */
-  saved?: { description: string | null; code: string; gameUpdate: string };
+  saved?: { description: string | null; code: string };
 };
 
 /**
@@ -174,6 +176,7 @@ export async function strategyForEditing(
 
     const user = await currentUser();
     const isAuthor = user?.id === found.authorId;
+    const board = readBoard(found.code, tables);
     return {
       title: found.title,
       author: found.author,
@@ -181,8 +184,7 @@ export async function strategyForEditing(
       ...(isAuthor && {
         saved: {
           description: found.description,
-          code: found.code,
-          gameUpdate: found.gameUpdate,
+          code: board.ok ? board.code : found.code,
         },
       }),
     };
