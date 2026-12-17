@@ -175,13 +175,13 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
   return (
     // One grid for all of it, so that the description has its place between the
     // bar and the toolbar where it is narrow, and beside the board where it is
-    // wide. `BESIDE` in app/board/page.tsx counts on the columns at the sides
-    // and their gaps.
+    // wide. app/board/page.tsx sets how wide the units and the description are,
+    // and its `ROOM` counts on the gaps.
     <div
-      className={`grid grid-cols-1 gap-x-6 gap-y-4 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start ${
+      className={`grid grid-cols-1 gap-x-6 gap-y-4 lg:grid-cols-[var(--units)_minmax(0,1fr)] lg:items-start ${
         description === "hidden"
-          ? "min-[84rem]:grid-cols-[15rem_minmax(0,1fr)_2.5rem]"
-          : "min-[84rem]:grid-cols-[15rem_minmax(0,1fr)_16.5rem]"
+          ? "min-[84rem]:grid-cols-[var(--units)_minmax(0,1fr)_2.5rem]"
+          : "min-[84rem]:grid-cols-[var(--units)_minmax(0,1fr)_var(--description)]"
       }`}
     >
       {isLive && (
@@ -226,11 +226,14 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
       {/* The units and, under them, the two walls. Both stay on screen
           beside the board, the list giving up the height. */}
       <div className="relative flex flex-col gap-3 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)]">
-        {/* The list scrolls inside the frame. The frame draws its outline on
-            itself, so if it were the one to scroll, the outline would scroll
-            away with the list. */}
+        {/* The list scrolls inside the frame, under its title. The frame draws
+            its outline on itself, so if it were the one to scroll, the outline
+            would scroll away with the list. */}
         <Frame className="lg:flex lg:min-h-0 lg:flex-col">
-          <div className="p-3 pb-4 [scrollbar-color:var(--color-edge)_transparent] [scrollbar-width:thin] lg:min-h-0 lg:overflow-y-auto">
+          <h2 className="px-3 pt-3 pb-2 font-display text-sm text-ice uppercase">
+            Units
+          </h2>
+          <div className="px-3 pt-0.5 pb-4 [scrollbar-color:var(--color-edge)_transparent] [scrollbar-width:thin] lg:min-h-0 lg:overflow-y-auto">
             <BoardRoster
               units={data.units}
               armedSlug={armed?.unit}
