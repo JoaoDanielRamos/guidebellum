@@ -5,7 +5,8 @@
 export const NAME = "Guidebellum";
 
 /** What the site is, under its name and in search results. */
-export const TAGLINE = "The unofficial field manual for Mechabellum.";
+export const TAGLINE =
+  "The unofficial field manual for competitive Mechabellum.";
 
 /** A page's title, as a browser's tab and a search result show it. */
 export function titled(page: string): string {
