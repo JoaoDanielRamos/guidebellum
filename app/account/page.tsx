@@ -125,7 +125,7 @@ async function Body({
           )}
         </p>
         <p className="mt-4 text-base text-text-dim">
-          Known in the community?{" "}
+          Content creator or high MMR?{" "}
           <Link
             href="/contact?topic=verified"
             prefetch={false}
