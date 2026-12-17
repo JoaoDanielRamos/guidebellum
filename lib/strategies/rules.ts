@@ -60,6 +60,9 @@ type CheckedTitleAndDescription =
   | { ok: true; title: string; description: string | null }
   | { ok: false; field: "title" | "description"; message: string };
 
+const TOO_MANY_LINES =
+  "Too many separate lines, or too much bold and italic. Join some of them.";
+
 /**
  * A strategy's title and description as they are kept, or which of the two
  * is wrong and why, in words for the form. An empty description is none.
@@ -83,10 +86,13 @@ export function checkTitleAndDescription(
     typeof sent === "string" ? cleanDescription(sent) : undefined;
   if (
     description === undefined ||
-    descriptionLength(description) > DESCRIPTION_MAX ||
-    lengthOf(description) > DESCRIPTION_KEPT_MAX
+    descriptionLength(description) > DESCRIPTION_MAX
   ) {
     return { ok: false, field: "description", message: upTo(DESCRIPTION_MAX) };
+  }
+  // Short enough to read, and still too much to keep.
+  if (lengthOf(description) > DESCRIPTION_KEPT_MAX) {
+    return { ok: false, field: "description", message: TOO_MANY_LINES };
   }
 
   return { ok: true, title, description: description || null };

@@ -17,6 +17,7 @@ import {
   comesWithBoard,
   DAILY_CAP,
   decodeCursor,
+  DESCRIPTION_KEPT_MAX,
   DESCRIPTION_MAX,
   encodeCursor,
   isStrategyId,
@@ -204,6 +205,23 @@ test("a title or a description that is no text at all is refused, never thrown o
 test("a title and a description sent as nothing at all are refused too", () => {
   const nothing = null as unknown as { title: string; description: string };
   assert.equal(checkTitleAndDescription(nothing).ok, false);
+});
+
+test("a description too large to keep is not said to be too long to read", () => {
+  const line = {
+    type: "paragraph",
+    content: [{ type: "text", marks: [{ type: "bold" }], text: "short" }],
+  };
+  const description = JSON.stringify({
+    type: "doc",
+    content: Array.from({ length: 300 }, () => line),
+  });
+  assert.ok(description.length > DESCRIPTION_KEPT_MAX);
+
+  const checked = checkTitleAndDescription({ title: "Lines", description });
+  assert.ok(!checked.ok);
+  assert.equal(checked.field, "description");
+  assert.match(checked.message, /separate lines/);
 });
 
 test("a strategy's board is read from its code, not taken on trust", () => {
