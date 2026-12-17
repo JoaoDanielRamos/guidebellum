@@ -23,7 +23,7 @@ Mechabellum's Update 2.2 is in, on the day it came out, and the Board Planner ha
 
 - **Board Planner.** Your Plan is four cards: specialists, starting lineups, powers and support cards, and the army upgrades, which were under the unit list. Each opens a window to pick in, and nothing is kept until you confirm. Up to five starting lineups can be picked, and a board saved with more keeps them.
 - **Board Planner.** Each player's wall has a switch beside the board: left, right or off. 2v2 Compact has one place for a wall, so there it is on or off.
-- **Board Planner.** The help under the board is a short legend of what you see on it, with the keys that work there. It was seven paragraphs.
+- **Board Planner.** The help under the board is a short legend of what you see on it, with the keys that work there, in place of several paragraphs.
 - **Board Planner.** The board stands in the middle of its space. A wide screen has a wider description and four columns of units.
 - **Strategies.** Edit on your own strategy opens it in the planner right away, and Save Changes saves the board, the title and the description together.
 - **Strategies.** The list shows the strategies of every update together. The tag on each says which update it was created in, and keeps saying so when its author changes it.
