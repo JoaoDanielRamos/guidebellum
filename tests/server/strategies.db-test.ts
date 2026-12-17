@@ -273,10 +273,10 @@ describe(
           db,
           "s1",
           "a",
-          { ...good, description: "x".repeat(2001) },
+          { ...good, description: "x".repeat(4001) },
           tables,
         ),
-        { error: "Up to 2,000 characters.", field: "description" },
+        { error: "Up to 4,000 characters.", field: "description" },
       );
       await untouched();
 
