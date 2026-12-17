@@ -124,9 +124,11 @@ Under the plate are the squad's level and item, and the tech and reinforcement c
 
 Under the board is Your Plan, for what a match gives you that has no square to stand on: up to three specialists, up to five starting lineups, and the powers and support cards. Beside them is what a whole army has bought, for you and for the enemy: its reinforcement cards and the upgrades of the two centers, among them Advanced Targeting System and the Command Center's Enhanced Range, which add range. Each list opens over the page, and nothing in it is kept until you confirm. Your Plan travels in the board's link with everything on the board, and a strategy's page shows it as what its author recommends.
 
+![Your Plan as four cards: three specialists, three starting lineups, five powers and cards, and the army upgrades of both sides with the range they add](docs/screenshots/your-plan.webp)
+
 Two counters add up the squads and what they cost, yours and the enemy's. The layout is kept in the page address with everything set on it, packed into a short code after `/board/`, so copying the link shares the board, and the browser brings the last one back on the next visit. A late fight of some forty squads, with their levels, tech, cards and items, makes a link of about 400 characters, where spelled out it would take 2,700. Pasted into Discord or anywhere else that previews links, it shows a picture of the board with the units of both sides. Links copied before the code existed still open.
 
-![A whole 1v1 board with twenty squads on your field and flank and fifteen enemy squads in red across from them, each side with its two towers, a Defensive Wall and a Rapid-Fire Cannon. A Marksman is picked, with its level, tech and item under its plate, and its two range rings reach into the enemy's field: 225 m on the ground and 255 m in the air](docs/screenshots/board.webp)
+![The Board Planner with a title over the board and a description with headings and a list beside it. The 1v1 board has twenty squads on your field and flank and fifteen enemy squads in red across from them, each side with its two towers and a Defensive Wall. A Marksman is picked, with its level, tech and item under its plate, and its two range rings reach into the enemy's field: 225 m on the ground and 255 m in the air](docs/screenshots/board.webp)
 
 ### Counter lists
 
