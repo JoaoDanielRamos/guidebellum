@@ -65,15 +65,47 @@ export function LevelUpIcon(props: IconProps) {
   return <LineIcon {...props} d="m4 13 8-7 8 7M4 20l8-7 8 7" />;
 }
 
-/** A burst: a unit destroyed. */
-export function BurstIcon({ className }: IconProps) {
+/** An icon of one solid shape, in the current text colour. */
+function SolidIcon({ className, d }: IconProps & { d: string }) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
-      <path
-        fill="currentColor"
-        d="m12 2 2.2 6.1L20.5 5l-3.1 6.3L23 12l-5.6 1.7 3.1 6.3-6.3-3.1L12 22l-2.2-5.1-6.3 3.1 3.1-6.3L1 12l5.6-1.7L3.5 5l6.3 3.1z"
-      />
+      <path fill="currentColor" d={d} />
     </svg>
+  );
+}
+
+/** A person, head and shoulders: a specialist. */
+export function PersonIcon(props: IconProps) {
+  return (
+    <SolidIcon
+      {...props}
+      d="M12 3a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9M3.5 21c.6-4.7 3.8-7.2 8.5-7.2s7.9 2.5 8.5 7.2z"
+    />
+  );
+}
+
+/** Four blocks in formation: the squads of a starting lineup. */
+export function SquadsIcon(props: IconProps) {
+  return (
+    <SolidIcon
+      {...props}
+      d="M3 4h8v8H3zM13 4h8v8h-8zM3 14h8v6H3zM13 14h8v6h-8z"
+    />
+  );
+}
+
+/** A bolt: a Battlefield Power. */
+export function BoltIcon(props: IconProps) {
+  return <SolidIcon {...props} d="M13.5 2 4 14h6.5L9 22 20 9.5h-7z" />;
+}
+
+/** A burst: a unit destroyed. */
+export function BurstIcon(props: IconProps) {
+  return (
+    <SolidIcon
+      {...props}
+      d="m12 2 2.2 6.1L20.5 5l-3.1 6.3L23 12l-5.6 1.7 3.1 6.3-6.3-3.1L12 22l-2.2-5.1-6.3 3.1 3.1-6.3L1 12l5.6-1.7L3.5 5l6.3 3.1z"
+    />
   );
 }
 

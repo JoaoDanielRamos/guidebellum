@@ -75,7 +75,7 @@ export const boardUnits: BoardUnit[] = units.map((unit) => {
 /** What Your Plan shows of a specialist. */
 export type YourPlanSpecialist = Pick<
   Specialist,
-  "id" | "name" | "description" | "icon" | "hp"
+  "id" | "name" | "description" | "image" | "icon" | "hp"
 >;
 
 /** What Your Plan shows of a starting lineup. */
@@ -96,10 +96,11 @@ export type YourPlanReinforcement = Pick<
 
 /** The specialists Your Plan can name, the ones that leave the most HP first. */
 const yourPlanSpecialists: YourPlanSpecialist[] = specialists.map(
-  ({ id, name, description, icon, hp }) => ({
+  ({ id, name, description, image, icon, hp }) => ({
     id,
     name,
     description,
+    image,
     icon,
     hp,
   }),

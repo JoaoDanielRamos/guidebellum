@@ -40,7 +40,7 @@ export type Built = {
 export type YourPlan = {
   /** The ids of the specialists, `MOST_SPECIALISTS` at most. */
   specialists: string[];
-  /** The ids of the starting lineups. */
+  /** The ids of the starting lineups. See `MOST_LINEUPS`. */
   lineups: string[];
   /** The ids of its reinforcements: powers and support cards. */
   reinforcements: string[];
@@ -81,6 +81,12 @@ export const EMPTY_YOUR_PLAN: YourPlan = {
 
 /** The most specialists Your Plan can name. */
 export const MOST_SPECIALISTS = 3;
+
+/**
+ * The most starting lineups that can be picked for Your Plan. There was no
+ * such limit at first, so a board saved with more of them keeps them all.
+ */
+export const MOST_LINEUPS = 5;
 
 /**
  * The buildings a board started both players with before Update 2.2, by their

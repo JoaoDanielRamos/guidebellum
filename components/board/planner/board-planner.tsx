@@ -6,7 +6,6 @@ import {
   SaveOnReturn,
   StartFresh,
 } from "@/components/board/planner/address";
-import { BoardArmies } from "@/components/board/planner/board-armies";
 import { BoardBuildings } from "@/components/board/planner/board-buildings";
 import { BoardLoadout } from "@/components/board/planner/board-loadout";
 import {
@@ -170,8 +169,7 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
     // One grid for all of it, so that the description has its place between the
     // bar and the toolbar where it is narrow, and beside the board where it is
     // wide. `BESIDE` in app/board/page.tsx counts on the columns at the sides
-    // and their gaps, and the width of the Army Upgrades list in
-    // board-armies.tsx on the first.
+    // and their gaps.
     <div
       className={`grid grid-cols-1 gap-x-6 gap-y-4 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start ${
         description === "hidden"
@@ -218,12 +216,9 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
         onClear={clear}
       />
 
-      {/* The units and, under them, what the two armies have bought and
-          the buildings they have. Both stay on screen beside the board,
-          the list giving up the height. A list of upgrades opens from here
-          over the board, so while one is open this is drawn over the board
-          and what stands on it, though still under the pill. */}
-      <div className="relative flex flex-col gap-3 has-[[role=dialog]]:z-45 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)]">
+      {/* The units and, under them, the buildings of the two players. Both
+          stay on screen beside the board, the list giving up the height. */}
+      <div className="relative flex flex-col gap-3 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)]">
         {/* The list scrolls inside the frame. The frame draws its outline on
             itself, so if it were the one to scroll, the outline would scroll
             away with the list. */}
@@ -237,21 +232,14 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
             />
           </div>
         </Frame>
-        <Frame className="flex shrink-0 flex-col gap-3 p-3 pb-4">
-          <BoardArmies
-            purchases={data.purchases}
-            armies={layout.armies}
-            onChange={loadout.setPurchase}
+        <Frame className="shrink-0 p-3 pb-4">
+          <BoardBuildings
+            buildings={data.buildings.filter(({ id }) => !GONE.includes(id))}
+            built={layout.built}
+            reversible={layout.at.sites.length > 1}
+            onToggle={loadout.toggleBuilding}
+            onReverse={loadout.reverseBuildings}
           />
-          <div className="border-t border-edge/50 pt-2.5">
-            <BoardBuildings
-              buildings={data.buildings.filter(({ id }) => !GONE.includes(id))}
-              built={layout.built}
-              reversible={layout.at.sites.length > 1}
-              onToggle={loadout.toggleBuilding}
-              onReverse={loadout.reverseBuildings}
-            />
-          </div>
         </Frame>
       </div>
 
@@ -290,6 +278,9 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
           order={unitNames}
           reinforcements={data.yourPlanReinforcements}
           onChange={(next) => boardLayout.commit({ yourPlan: next })}
+          purchases={data.purchases}
+          armies={layout.armies}
+          onArmy={loadout.setPurchases}
         />
 
         {/* Fixed to the top of the screen, and after the board in the

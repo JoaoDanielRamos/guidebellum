@@ -16,8 +16,6 @@ type OpenerProps = {
   open: boolean;
   onClick: () => void;
   ref: Ref<HTMLButtonElement>;
-  /** Set where the squares beside the plus are the large ones. */
-  large?: boolean;
   /** What is in the place already. A plus where there is nothing. */
   children?: ReactNode;
 };
@@ -26,14 +24,7 @@ type OpenerProps = {
  * The square that opens the list of what can go in a place: a plus the size
  * of an option, or the option that is there, which the list can change.
  */
-export function Opener({
-  label,
-  open,
-  onClick,
-  ref,
-  large = false,
-  children,
-}: OpenerProps) {
+export function Opener({ label, open, onClick, ref, children }: OpenerProps) {
   return (
     <button
       ref={ref}
@@ -45,10 +36,10 @@ export function Opener({
       className={
         children
           ? "group/option block"
-          : `grid shrink-0 place-items-center border border-edge bg-panel/70 text-sky transition-colors hover:border-edge-bright hover:text-white aria-expanded:border-edge-bright aria-expanded:bg-signal-deep aria-expanded:text-white ${large ? "size-14" : "size-9"}`
+          : `grid shrink-0 place-items-center border border-edge bg-panel/70 text-sky transition-colors hover:border-edge-bright hover:text-white aria-expanded:border-edge-bright aria-expanded:bg-signal-deep aria-expanded:text-white size-9`
       }
     >
-      {children ?? <PlusIcon className={large ? "size-5" : "size-4"} />}
+      {children ?? <PlusIcon className="size-4" />}
     </button>
   );
 }
@@ -64,8 +55,6 @@ type BoardPickerProps = {
   returnTo: RefObject<HTMLElement | null>;
   /** How wide it is. */
   className?: string;
-  /** Where it hangs from the block it is in, where that is not under it. */
-  place?: string;
   /** What stays under the list however far the list is scrolled. */
   footer?: ReactNode;
   children: ReactNode;
@@ -83,7 +72,6 @@ export function BoardPicker({
   onClose,
   returnTo,
   className = "",
-  place = "top-[calc(100%+0.375rem)] right-0",
   footer,
   children,
 }: BoardPickerProps) {
@@ -140,7 +128,7 @@ export function BoardPicker({
       ref={panel}
       role="dialog"
       aria-label={label}
-      className={`absolute z-10 max-w-full border border-edge-bright bg-void p-3 shadow-[0_0_0_1px_rgb(0_0_0/0.5),0_0.75rem_2.5rem_0.25rem_rgb(0_0_0/0.8)] ${place} ${className}`}
+      className={`absolute top-[calc(100%+0.375rem)] right-0 z-10 max-w-full border border-edge-bright bg-void p-3 shadow-[0_0_0_1px_rgb(0_0_0/0.5),0_0.75rem_2.5rem_0.25rem_rgb(0_0_0/0.8)] ${className}`}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
         <p className="font-display text-sm tracking-wide text-white uppercase">

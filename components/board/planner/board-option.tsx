@@ -50,6 +50,8 @@ type OptionSquareProps = {
   /** Whose it is, which colours it once it is picked. */
   side: Side;
   picked: boolean;
+  /** Set to false where all there is to see is picked, as in Your Plan. */
+  ticked?: boolean;
   /** Set where the option cannot be added: no slot is free. */
   unavailable?: boolean;
   /** Set on an option that changes how far the unit reaches. */
@@ -70,6 +72,7 @@ export function OptionSquare({
   art,
   side,
   picked,
+  ticked = true,
   unavailable = false,
   reaches = false,
   asIs = false,
@@ -108,12 +111,15 @@ export function OptionSquare({
           <GameIcon src="/ui/range.png" className="size-3" />
         </span>
       )}
-      {picked && <Tick side={side} />}
+      {picked && ticked && <Tick side={side} />}
     </span>
   );
 }
 
-type BoardOptionProps = Omit<OptionSquareProps, "picked" | "className"> & {
+type BoardOptionProps = Omit<
+  OptionSquareProps,
+  "picked" | "ticked" | "className"
+> & {
   name: string;
   description: string;
   pressed: boolean;

@@ -7,7 +7,11 @@ import {
   writeLayout,
   type Catalog,
 } from "../../lib/board/layout-text.ts";
-import { EMPTY_YOUR_PLAN, type YourPlan } from "../../lib/board/layout.ts";
+import {
+  EMPTY_YOUR_PLAN,
+  MOST_LINEUPS,
+  type YourPlan,
+} from "../../lib/board/layout.ts";
 
 const { boards, buildings }: Pick<Catalog, "boards" | "buildings"> = JSON.parse(
   readFileSync(new URL("../../data/boards.json", import.meta.url), "utf8"),
@@ -67,6 +71,19 @@ test("reading keeps known names once, in the catalog's order, three specialists 
     lineups: ["x-y", "y-z"],
     reinforcements: ["shield-airdrop", "supply-enhancement"],
   });
+});
+
+test("a board saved with more lineups than can be picked today keeps them", () => {
+  const lineups = Array.from(
+    { length: MOST_LINEUPS + 2 },
+    (_, at) => `x-${at}`,
+  );
+  const read = readLayout(`1v1/solo/crawler.10.32///_${lineups.join(".")}_`, {
+    ...fake,
+    lineups,
+  });
+
+  assert.deepEqual(read.yourPlan.lineups, lineups);
 });
 
 test("text from before Your Plan reads with an empty one", () => {

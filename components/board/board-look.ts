@@ -111,7 +111,7 @@ export const SIDE_LOOK: Record<Side, SideLook> = {
 };
 
 /**
- * Whose a list beside the board is, in the words and the colour it begins with.
+ * Whose a wall or an army's list is, in the words and the colour it begins with.
  */
 export const SIDE_HEADING: Record<Side, { label: string; tone: string }> = {
   yours: { label: "Yours", tone: "text-white" },
@@ -121,7 +121,7 @@ export const SIDE_HEADING: Record<Side, { label: string; tone: string }> = {
 /*
  * What the page alone has in a side's colour. How the planner's controls show a
  * side is beside each control: `PICKED` in `planner/board-option.tsx`,
- * `planner/board-armies.tsx` and `planner/board-pill.tsx`.
+ * `planner/your-plan.tsx` and `planner/board-pill.tsx`.
  */
 
 /** The light around a side's half of a strategy's board. */

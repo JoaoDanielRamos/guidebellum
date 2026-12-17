@@ -1,8 +1,7 @@
-import { withoutOrphans } from "@/lib/board/army-purchases";
 import { withBuilding, withBuilt } from "@/lib/board/changes";
 import type { Army, Built, Kit, Side } from "@/lib/board/layout";
 import type { Catalog } from "@/lib/board/layout-text";
-import type { ArmyPurchase, BoardUnit, Building } from "@/lib/board/types";
+import type { BoardUnit, Building } from "@/lib/board/types";
 import { track, type LoadoutChange } from "@/lib/site/analytics";
 import { toggled } from "@/lib/site/toggled";
 import type { BoardLayout } from "./use-board-layout";
@@ -94,12 +93,20 @@ export function useLoadout(
     });
   }
 
-  function setPurchase(side: Side, purchase: ArmyPurchase, times: number) {
-    const purchases = { ...armies[side].purchases, [purchase.id]: times };
+  /** Gives an army these purchases in place of the ones it had. */
+  function setPurchases(side: Side, purchases: Army["purchases"]) {
+    const had = armies[side].purchases;
 
-    // A II that was bought after the one taken off goes with it.
-    setArmy(side, { purchases: withoutOrphans(purchases) });
-    trackChange(side, { category: "army_upgrade", option: purchase.id, times });
+    setArmy(side, { purchases });
+    for (const option of new Set([
+      ...Object.keys(had),
+      ...Object.keys(purchases),
+    ])) {
+      const times = purchases[option] ?? 0;
+      if (times !== (had[option] ?? 0)) {
+        trackChange(side, { category: "army_upgrade", option, times });
+      }
+    }
   }
 
   /**
@@ -140,7 +147,7 @@ export function useLoadout(
     toggleItem,
     toggleTech,
     toggleReinforcement,
-    setPurchase,
+    setPurchases,
     toggleBuilding,
     reverseBuildings,
   };
