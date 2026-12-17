@@ -74,7 +74,7 @@
       "image": "/specialists/rhino-specialist.png",
       "icon": "/specialists/small/rhino-specialist.png",
       "face": "/specialists/face/rhino-specialist.webp",
-      "hp": -300,
+      "hp": -400,
       "gives": [
         {
           "kind": "unit",
@@ -197,7 +197,7 @@
       "image": "/specialists/missile-specialist.png",
       "icon": "/specialists/small/missile-specialist.png",
       "face": "/specialists/face/missile-specialist.webp",
-      "hp": 100,
+      "hp": 200,
       "gives": [
         {
           "kind": "power",

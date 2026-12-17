@@ -40,6 +40,19 @@
     "cost": 0
   },
   {
+    "id": "vanguard-module",
+    "name": "Vanguard Module",
+    "description": "[Equipment] If you have no other squads of this unit type deployed, increases ATK by 35% and HP by 35%.",
+    "icon": "/items/vanguard-module.png",
+    "tier": 1,
+    "requires": [],
+    "cost": 0,
+    "effects": {
+      "hp": 0.35,
+      "attack": 0.35
+    }
+  },
+  {
     "id": "dominion-core",
     "name": "Dominion Core",
     "description": "[Equipment] Increases ATK by 50% and HP by 100%, and generates 50 Supplies at the start of each round. If this unit is destroyed in battle, all friendly units are destroyed immediately.",
@@ -175,6 +188,19 @@
     }
   },
   {
+    "id": "dominator-module",
+    "name": "Dominator Module",
+    "description": "[Equipment] Other friendly units on the battlefield lose 10% ATK and HP, while the equipped unit gains +100% ATK and +100% HP.",
+    "icon": "/items/dominator-module.png",
+    "tier": 3,
+    "requires": [],
+    "cost": 100,
+    "effects": {
+      "hp": 1,
+      "attack": 1
+    }
+  },
+  {
     "id": "explosive-ammo",
     "name": "Explosive Ammo",
     "description": "[Equipment] Increases attack splash radius by 5m.",
@@ -213,7 +239,7 @@
     "requires": [
       "ranged"
     ],
-    "cost": 300,
+    "cost": 200,
     "effects": {
       "target": "all"
     }
@@ -266,7 +292,7 @@
       "giant",
       "ground"
     ],
-    "cost": 450
+    "cost": 350
   },
   {
     "id": "steel-ball-production-line",

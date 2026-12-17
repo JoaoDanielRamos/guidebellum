@@ -166,11 +166,11 @@ The site is built to level AA of WCAG 2.2. Everything can be reached and used fr
 
 ## Where the data comes from
 
-Stats, techs, tags, items, powers, upgrades, specialists, lineups and all artwork are taken from the game's own files, version 2.1.0.3, instead of being typed in by hand. The game is patched often, so check that version against yours before trusting a number.
+Stats, techs, tags, items, powers, upgrades, specialists, lineups and all artwork are taken from the game's own files, version 2.2.0.0, instead of being typed in by hand. The game is patched often, so check that version against yours before trusting a number.
 
 Three pictures come from elsewhere. The Mechabellum logo above the footer is the copy the Steam client keeps for its library, which is larger than the one inside the game. The Steam and Epic Games logos on the two store buttons are those companies' own marks.
 
-Fifteen items in those files are left out. The game allows them in 1v1 and 2v2, yet nothing in such a match gives them, neither a card nor a specialist. They are most likely the items of the Experimental Equipment rule in Rift mode, a link the files do not spell out.
+Twenty-four items in those files are left out. The game allows them in 1v1 and 2v2, yet nothing in such a match gives them, neither a card nor a specialist. Some belong to other modes: the developers' notes for Update 2.2 keep HESH Ammo and High-Incendiary Ammo to 4-Player Brawl and Survival, and list the War-Forged items under Star Expedition. Others are most likely the items of the Experimental Equipment rule in Rift mode, a link the files do not spell out.
 
 Three numbers are worked out from those files instead of read off them. The EXP a squad gives when killed is the EXP of one of its units, which the files have, times the units in the squad. A reinforcement card with no price of its own is priced by its level, using the game's price table. The starting HP adds the specialist's change and the lineup's change to the base HP of the mode. In 2v2 the page also adds the two teammates' HP into a team total. The files give the base HP of each player and say nothing of a total for the team, so that sum is the page's own.
 
@@ -184,7 +184,7 @@ The two button sounds are the game's own clips, the ones its menus play on a hov
 
 Two things do not come from the game's files. The matchups are opinion, with and without tech, and they are kept in files of their own for that reason.
 
-The update marks are the other. The files hold the numbers as they are now and nothing of what they were, so what an update changed is written down by hand from [the developers' notes](https://store.steampowered.com/news/app/669330/view/667256037088166537). The marks show the last update that changed a unit, which is Update 2.1 of 13 November 2026. The updates since then fixed bugs only. Where the files hold a number the notes give, the two agree. Calling a change a buff or a nerf is my reading of it: a unit with only buffs is marked buffed, one with only nerfs is marked nerfed, and one with both is marked rebalanced. Only changes to a unit and its techs count. Powers, items, the reinforcement pool and bug fixes are left out.
+The update marks are the other. The files hold the numbers as they are now and nothing of what they were, so what an update changed is written down by hand from [the developers' notes](https://store.steampowered.com/news/app/669330/view/726931999235768413). The marks show the last update that changed a unit, which is Update 2.2 of 17 December 2026. Where the files hold a number the notes give, the two agree. Calling a change a buff or a nerf is my reading of it: a unit with only buffs is marked buffed, one with only nerfs is marked nerfed, and one with both is marked rebalanced. Only changes to a unit and its techs count. Powers, items, the reinforcement pool and bug fixes are left out.
 
 ## Built with
 

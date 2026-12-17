@@ -62,9 +62,9 @@ function markOf(names: string[]): string {
 export const SEALED: Record<string, [names: number, mark: string]> = {
   boards: [3, "57hxxg"],
   units: [33, "wukrw3"],
-  items: [26, "19temug"],
+  items: [28, "5rxar9"],
   techs: [120, "tc6o88"],
-  upgrades: [137, "1wi77v9"],
+  upgrades: [140, "1pfvscj"],
   buildings: [3, "cnczkg"],
   specialists: [16, "hxcmmo"],
   lineups: [29, "1veuqnm"],
