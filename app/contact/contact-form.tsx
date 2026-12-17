@@ -159,8 +159,9 @@ export function ContactForm({ asked }: ContactFormProps) {
       {topic === "verified" && (
         <p className="mt-4 text-lg text-text-dim">
           The Verified badge shows players that an account belongs to someone
-          known in the community: a pro, a caster, a content creator. Tell us
-          who you are and where players know you from.
+          known in the community. It is for content creators and for players
+          with a high MMR, preferably in the global top 200 for 1v1 or 2v2. Tell
+          us who you are, where players know you from, and your MMR.
         </p>
       )}
 

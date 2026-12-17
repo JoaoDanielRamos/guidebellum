@@ -100,7 +100,7 @@ A signed-in player votes a strategy up or down, once, and not on their own. The 
 
 Anyone can open a strategy in the planner. Edit This Board makes a copy to change, and saving the copy publishes it as a new strategy that names the one it is based on. For its author the button says Edit and opens the strategy itself. Save Changes then saves the board, the title and the plan together. A strategy can be deleted there and on its own page.
 
-Some accounts carry a Verified badge. It says the account belongs to someone known in the community, such as a pro, a caster or a content creator, and it is asked for through the contact box.
+Some accounts carry a Verified badge. It says the account belongs to someone known in the community: a content creator or a player with a high MMR, preferably in the global top 200 for 1v1 or 2v2. It is asked for through the contact box.
 
 ![The Strategies tab with two strategies as cards. Each card shows its board from the player's end, its title, its author, the specialists and units it is built on, and its score between the two vote buttons](docs/screenshots/strategies.webp)
 
