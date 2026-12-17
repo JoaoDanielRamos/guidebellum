@@ -6,7 +6,31 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
-The site is deployed whenever a change is merged, so what is merged after a release is live before it is written up here. Until the next release, it is in [the comparison with 1.5.5][unreleased].
+The site is deployed whenever a change is merged, so what is merged after a release is live before it is written up here. Until the next release, it is in [the comparison with 1.6.0][unreleased].
+
+## [1.6.0] - 2026-12-17
+
+Mechabellum's Update 2.2 is in, on the day it came out, and the Board Planner has room to write your plan beside the board.
+
+### Added
+
+- **Update 2.2.** The stats, techs, prices and cards are those of the new version. The marks on the unit cards say what it changed, on seven units: Centurion, Mountain, Phantom Ray, Raiden, Stormcaller, Tarantula and Vortex.
+- **Powers and Upgrades.** The three new cards: Mining Outpost, the Vanguard Module and the Dominator Module. The two modules can be tried in the Unit Lab and given to a squad on the Board Planner.
+- **Board Planner.** A strategy's title is typed over the board and its description beside it, where it can be hidden. The description can have headings, lists, and words in bold and italic, and looks as it will on the strategy's page. Both are kept in your browser until you save.
+- **Board Planner.** A wall can be changed on the board itself. Point at it or tap it to swap its side or remove it, and where it stood a button puts it back.
+
+### Changed
+
+- **Board Planner.** Your Plan is four cards: specialists, starting lineups, powers and support cards, and the army upgrades, which were under the unit list. Each opens a window to pick in, and nothing is kept until you confirm. Up to five starting lineups can be picked, and a board saved with more keeps them.
+- **Board Planner.** Each player's wall has a switch beside the board: left, right or off. 2v2 Compact has one place for a wall, so there it is on or off.
+- **Board Planner.** The help under the board is a short legend of what you see on it, with the keys that work there. It was seven paragraphs.
+- **Board Planner.** The board stands in the middle of its space. A wide screen has a wider description and four columns of units.
+- **Strategies.** Edit on your own strategy opens it in the planner right away, and Save Changes saves the board, the title and the description together.
+- **Strategies.** The list shows the strategies of every update together. The tag on each says which update it was created in, and keeps saying so when its author changes it.
+
+### Removed
+
+- **Board Planner.** The Anti-Armor Cannon and the Rapid-Fire Cannon, which Update 2.2 took out of the game. A board link from before opens without them. A strategy from before still shows its cannons on its own page until its author saves a changed board, and the planner tells them so.
 
 ## [1.5.5] - 2026-12-16
 
@@ -151,7 +175,8 @@ The first release. The data is from version 2.1.0.3 of the game.
 - **Sounds.** The game's own two button sounds, with a switch that is remembered.
 - **Accessibility.** Every page is built to level AA of WCAG 2.2 and can be used from the keyboard.
 
-[unreleased]: https://github.com/JoaoDanielRamos/guidebellum/compare/v1.5.5...HEAD
+[unreleased]: https://github.com/JoaoDanielRamos/guidebellum/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.6.0
 [1.5.5]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.5.5
 [1.5.4]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.5.4
 [1.5.3]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.5.3
