@@ -211,11 +211,11 @@ test("a title and a description sent as nothing at all are refused too", () => {
 test("a description too large to keep is not said to be too long to read", () => {
   const line = {
     type: "paragraph",
-    content: [{ type: "text", marks: [{ type: "bold" }], text: "short" }],
+    content: [{ type: "text", marks: [{ type: "bold" }], text: "x" }],
   };
   const description = JSON.stringify({
     type: "doc",
-    content: Array.from({ length: 300 }, () => line),
+    content: Array.from({ length: 600 }, () => line),
   });
   assert.ok(description.length > DESCRIPTION_KEPT_MAX);
 

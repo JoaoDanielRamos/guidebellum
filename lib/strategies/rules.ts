@@ -34,7 +34,7 @@ import {
  */
 export const TITLE = { min: 3, max: 80 };
 export const DESCRIPTION_MAX = 2000;
-export const DESCRIPTION_KEPT_MAX = 20_000;
+export const DESCRIPTION_KEPT_MAX = 40_000;
 
 /** How many new strategies one player may publish in 24 hours. */
 export const DAILY_CAP = 20;
