@@ -8,6 +8,7 @@ import {
   type CodeTables,
 } from "../../lib/board/code.ts";
 import { EVERY_PART } from "../../lib/board/every-part.ts";
+import { withoutGone } from "../../lib/board/layout.ts";
 import { newId } from "../../lib/site/ids.ts";
 import { lengthOf } from "../../lib/site/text.ts";
 import {
@@ -206,16 +207,29 @@ test("a title and a description sent as nothing at all are refused too", () => {
 });
 
 test("a strategy's board is read from its code, not taken on trust", () => {
-  assert.deepEqual(readBoard(EVERY_PART, tables), {
-    ok: true,
-    code: EVERY_PART,
-    board: unpackLayout(EVERY_PART, tables)!.board,
-  });
-  assert.deepEqual(readBoard("1AACKhUg", tables), {
-    ok: true,
-    code: "1AACKhUg",
-    board: "1v1",
-  });
+  for (const code of [EVERY_PART, "1AACKhUg"]) {
+    const sent = unpackLayout(code, tables)!;
+    const kept = readBoard(code, tables);
+
+    assert.ok(kept.ok);
+    assert.equal(kept.board, sent.board);
+    // All of it but the cannons, which the game no longer has.
+    assert.deepEqual(unpackLayout(kept.code, tables), withoutGone(sent));
+    assert.deepEqual(readBoard(kept.code, tables), kept);
+  }
+});
+
+test("a board is saved with its walls and without the cannons of before", () => {
+  const kept = readBoard("1AACKhUg", tables);
+  assert.ok(kept.ok);
+
+  const { built } = unpackLayout(kept.code, tables)!;
+  const wall = { ids: ["defensive-wall"], reversed: false };
+  assert.deepEqual(built, { yours: wall, enemy: wall });
+
+  // The code of before still opens as it was saved.
+  const before = unpackLayout("1AACKhUg", tables)!.built;
+  assert.deepEqual(before.yours.ids, ["defensive-wall", "rapid-fire-cannon"]);
 });
 
 test("one board is kept as one code, however it was sent", () => {

@@ -1,9 +1,26 @@
 import type { Building } from "@/lib/board/types";
-import { isAsStarted, type Layout, type OpenLayout } from "./layout.ts";
+import {
+  GONE,
+  isAsStarted,
+  STARTING,
+  type Built,
+  type Layout,
+  type OpenLayout,
+} from "./layout.ts";
 import { squadsOn, standing, type Standing } from "./placement.ts";
 
 /** A layout with the seat it is seen from, which says whose each squad is. */
 export type Seated = Layout & Pick<OpenLayout, "at">;
+
+/** What a board starts both players with today. */
+const TODAY = STARTING.filter((id) => !GONE.includes(id));
+
+/** Whether buildings are as a board starts them, today or before Update 2.2. */
+function isUnchanged(built: Built): boolean {
+  return (
+    isAsStarted(built) || (!built.reversed && built.ids.join() === TODAY.join())
+  );
+}
 
 /**
  * Whether the author left the enemy's side alone: no squad on it, nothing
@@ -13,7 +30,7 @@ export function isEnemyUntouched(layout: Seated): boolean {
   return (
     squadsOn(layout, "enemy").length === 0 &&
     Object.values(layout.armies.enemy.purchases).every((times) => times <= 0) &&
-    isAsStarted(layout.built.enemy)
+    isUnchanged(layout.built.enemy)
   );
 }
 

@@ -30,7 +30,7 @@ import { Frame } from "@/components/ui/frame";
 import type { BoardData } from "@/lib/board/boards";
 import { onOtherBoard, onOtherSeat } from "@/lib/board/changes";
 import type { CodeTables } from "@/lib/board/code";
-import type { Side, Squad } from "@/lib/board/layout";
+import { GONE, type Side, type Squad } from "@/lib/board/layout";
 import { catalogOf } from "@/lib/board/layout-text";
 import { squadsOn } from "@/lib/board/placement";
 import { squadReach, type Reach } from "@/lib/board/reach";
@@ -232,7 +232,9 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
             />
             <div className="border-t border-edge/50 pt-2.5">
               <BoardBuildings
-                buildings={data.buildings}
+                buildings={data.buildings.filter(
+                  ({ id }) => !GONE.includes(id),
+                )}
                 built={layout.built}
                 reversible={layout.at.sites.length > 1}
                 onToggle={loadout.toggleBuilding}

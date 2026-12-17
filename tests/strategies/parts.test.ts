@@ -7,6 +7,7 @@ import {
   NO_ARMIES,
   EMPTY_YOUR_PLAN,
   STARTING,
+  withoutGone,
   type Layout,
   type Squad,
 } from "../../lib/board/layout.ts";
@@ -252,10 +253,13 @@ test("the reinforcements of Your Plan are split into powers and support", () => 
 });
 
 test("an enemy side left as the board starts it shows nothing", () => {
-  const untouched = layout({ squads: [mine("marksman", 0)] });
+  const before = layout({ squads: [mine("marksman", 0)] });
 
-  assert.equal(isEnemyUntouched(untouched), true);
-  assert.equal(partsOf(untouched, data).enemy, null);
+  // With the wall and the cannon of before Update 2.2, and with the wall alone.
+  for (const untouched of [before, withoutGone(before)]) {
+    assert.equal(isEnemyUntouched(untouched), true);
+    assert.equal(partsOf(untouched, data).enemy, null);
+  }
 });
 
 test("an enemy squad, upgrade or changed building is an enemy side", () => {
@@ -270,11 +274,17 @@ test("an enemy squad, upgrade or changed building is an enemy side", () => {
     layout({
       built: {
         yours: START,
-        enemy: { ids: ["defensive-wall"], reversed: false },
+        enemy: { ids: [], reversed: false },
       },
     }),
     layout({
       built: { yours: START, enemy: { ids: STARTING, reversed: true } },
+    }),
+    layout({
+      built: {
+        yours: START,
+        enemy: { ids: ["defensive-wall"], reversed: true },
+      },
     }),
   ];
 

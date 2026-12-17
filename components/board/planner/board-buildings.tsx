@@ -20,7 +20,7 @@ function tell({ description, range, sells }: Building): string {
 }
 
 type BoardBuildingsProps = {
-  /** The wall, then the cannons. */
+  /** What the game still has: the wall. */
   buildings: Building[];
   built: Record<Side, Built>;
   /** Set on a board where the game can deal the buildings either way round. */

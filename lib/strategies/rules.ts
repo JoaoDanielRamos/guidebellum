@@ -14,6 +14,7 @@ import {
   unpackLayout,
   type CodeTables,
 } from "../board/code.ts";
+import { withoutGone } from "../board/layout.ts";
 import { ASKS } from "../board/planner-links.ts";
 import { isId } from "../site/ids.ts";
 import { cleanLine, cleanText, lengthOf, upTo } from "../site/text.ts";
@@ -88,8 +89,9 @@ export const NO_SQUADS = "Place a squad on the board first.";
  * A strategy's board, from the code a publish or an edit was sent with: the
  * board it is laid out on, read from the code and never taken on trust, and
  * the code as the site itself writes it. The same board can be sent as more
- * than one text, with something after its end say, and is kept as one. A
- * board with no squad on it is no strategy.
+ * than one text, with something after its end say, and is kept as one. What
+ * the game no longer has is left out, whatever an old page sent. A board with
+ * no squad on it is no strategy.
  */
 export function readBoard(code: unknown, tables: CodeTables): CheckedBoard {
   const layout =
@@ -99,7 +101,7 @@ export function readBoard(code: unknown, tables: CodeTables): CheckedBoard {
     return { ok: false, message: NO_SQUADS };
   }
 
-  const written = packLayout(layout, tables);
+  const written = packLayout(withoutGone(layout), tables);
   if (!written || written.length > MAX_CODE) {
     return { ok: false, message: UNREADABLE };
   }

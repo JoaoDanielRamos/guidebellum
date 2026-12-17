@@ -198,8 +198,9 @@ if (twice) {
   throw new Error(`Two things on a side of the board are called "${twice}"`);
 }
 
-// A board starts with buildings the code names. Each has to be one the game
-// has, and no two can be for the same spot.
+// A board saved before Update 2.2 starts with buildings the code names. Each has
+// to stay in data/boards.json, the cannon the game no longer has with them, and
+// no two can be for the same spot.
 const starting = STARTING.map((id) => {
   const building = buildings.find((other) => other.id === id);
   if (!building) throw new Error(`No building is called "${id}"`);

@@ -28,14 +28,13 @@ export function Help({ seat, metres }: HelpProps) {
         its controls and Escape comes back.
       </li>
       <li>
-        The board starts both players with a Defensive Wall and a Rapid-Fire
-        Cannon. A match can deal the Anti-Armor Cannon in its place, or the wall
-        alone: under the unit list, set the ones your match has, for you and for
-        the enemy, and take one down once it is sold.
+        The board starts both players with a Defensive Wall. Under the unit
+        list, take it down once it is sold, for you and for the enemy.
         {seat.sites.length > 1 &&
-          " The game deals them one way round or the other, and the arrows swap them over."}{" "}
-        No squad can stand on a building, so a squad in the way of one comes off
-        the board.
+          " The game deals it on one side or the other, and the arrows swap it over."}{" "}
+        No squad can stand on a wall, so a squad in the way of one comes off the
+        board. Update 2.2 took the cannons out of the game, so a board from
+        before it opens here without them.
       </li>
       <li>
         Drag over empty ground to pick every squad the box touches, or hold

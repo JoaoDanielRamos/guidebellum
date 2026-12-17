@@ -3,6 +3,7 @@ import { packLayout, type CodeTables } from "@/lib/board/code";
 import {
   EMPTY_YOUR_PLAN,
   NO_ARMIES,
+  withoutGone,
   type Layout,
   type OpenLayout,
 } from "@/lib/board/layout";
@@ -23,22 +24,26 @@ const CLEARED: Partial<Layout> = {
   yourPlan: EMPTY_YOUR_PLAN,
 };
 
+function open(text: string, catalog: Catalog): OpenLayout {
+  return withoutGone(readLayout(text, catalog));
+}
+
 /**
  * The layout on the board, and every way it changes. It is one piece of text,
  * kept in the page address as a short code, so nothing here is its own to
  * save. The earlier layouts are text as well.
+ *
+ * Everything laid out here is for the game as it is today: a board from before
+ * an update opens without the buildings that update took out.
  */
 export function useBoardLayout(catalog: Catalog, tables: CodeTables) {
   const text = useLayoutText(tables);
-  const layout = useMemo(() => readLayout(text, catalog), [text, catalog]);
+  const layout = useMemo(() => open(text, catalog), [text, catalog]);
   const [past, setPast] = useState<string[]>([]);
 
   const current = writeLayout(layout);
   // The board a first visit opens on. Its address is the page's own, bare.
-  const untouched = useMemo(
-    () => writeLayout(readLayout("", catalog)),
-    [catalog],
-  );
+  const untouched = useMemo(() => writeLayout(open("", catalog)), [catalog]);
 
   /** The code a layout has in the address. */
   function codeOf(layoutText: string, written: Layout): string {
@@ -64,7 +69,7 @@ export function useBoardLayout(catalog: Catalog, tables: CodeTables) {
     const previous = past.at(-1);
     if (previous === undefined) return undefined;
 
-    const earlier = readLayout(previous, catalog);
+    const earlier = open(previous, catalog);
     setPast(past.slice(0, -1));
     saveLayoutText(previous, codeOf(previous, earlier));
     return earlier;

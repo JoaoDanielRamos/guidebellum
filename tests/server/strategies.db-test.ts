@@ -7,7 +7,11 @@ import { readFileSync } from "node:fs";
 
 import type { CodeTables } from "../../lib/board/code.ts";
 import { EVERY_PART } from "../../lib/board/every-part.ts";
-import { PAGE_SIZE, type ListQuery } from "../../lib/strategies/rules.ts";
+import {
+  PAGE_SIZE,
+  readBoard,
+  type ListQuery,
+} from "../../lib/strategies/rules.ts";
 import { strategies, users } from "../../lib/server/db/schema.ts";
 import { player, testDb } from "./db/test-db.ts";
 import {
@@ -224,7 +228,8 @@ describe(
       const changed = await stored("s1");
       assert.equal(changed.title, "Hold the line");
       assert.equal(changed.description, "Two walls.\nThen the giants.");
-      assert.equal(changed.code, EVERY_PART);
+      const board = readBoard(EVERY_PART, tables);
+      assert.equal(changed.code, board.ok && board.code);
       assert.notEqual(changed.board, "");
       assert.equal(changed.patch, "Update 2.1");
       assert.ok(changed.updatedAt > LONG_AGO);
