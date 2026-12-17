@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type SubmitEvent } from "react";
-import { DescriptionField } from "@/components/strategies/description-field";
 import { Artwork } from "@/components/ui/artwork";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -15,7 +14,7 @@ import type { YourPlan } from "@/lib/board/layout";
 import { track } from "@/lib/site/analytics";
 import { FAILED, type Refused } from "@/lib/site/refused";
 import { lengthOf } from "@/lib/site/text";
-import { publishStrategy, updateStrategy } from "@/lib/strategies/actions";
+import { publishStrategy } from "@/lib/strategies/actions";
 import { useDraft } from "@/lib/strategies/draft";
 import {
   checkTitleAndDescription,
@@ -36,31 +35,22 @@ type BoardToSave = {
   hasEnemy: boolean;
 };
 
-/**
- * What saving makes: a new strategy, a copy of someone's, or another title
- * and description for one.
- */
-export type SaveMode =
-  /** With the strategy of one's own it is made of, if it is. */
-  | ({ kind: "new"; from?: TitleAndDescription & { id: string } } & BoardToSave)
-  | ({ kind: "copy"; basedOnId: string } & BoardToSave)
-  | {
-      kind: "title-and-description";
-      id: string;
-      title: string;
-      description: string | null;
-    };
+/** What saving makes: a new strategy, or a copy of someone's. */
+export type SaveMode = BoardToSave &
+  (
+    | {
+        kind: "new";
+        /** The strategy of one's own it is made of, if it is. */
+        from?: TitleAndDescription & { id: string };
+      }
+    | { kind: "copy"; basedOnId: string }
+  );
 
-/** What the form starts from where nothing was typed before: what is saved. */
+/** What the form starts from where nothing was typed before. */
 function savedIn(mode: SaveMode): TitleAndDescription & { id?: string } {
-  switch (mode.kind) {
-    case "new":
-      return mode.from ?? { title: "", description: "" };
-    case "copy":
-      return { id: mode.basedOnId, title: "", description: "" };
-    default:
-      return { ...mode, description: mode.description ?? "" };
-  }
+  return mode.kind === "copy"
+    ? { id: mode.basedOnId, title: "", description: "" }
+    : (mode.from ?? { title: "", description: "" });
 }
 
 /** What the dialog says of the board, and what is counted of it. */
@@ -132,26 +122,16 @@ function SaveForm({ mode, board, onClose, onSaved }: FormProps) {
   const router = useRouter();
   const saved = savedIn(mode);
   const [draft, keep] = useDraft(saved.id, saved);
-  // Whether a strategy that is published is being changed, not one made.
-  const changes = mode.kind === "title-and-description";
-  // What is typed in the planner outlives the form. Two forms keep it to
-  // themselves: the one on a strategy's page, and the one that makes another
-  // strategy of one's own, which leaves the first as it was.
-  const apart = changes || (mode.kind === "new" && mode.from !== undefined);
-  const [own, setOwn] = useState<TitleAndDescription>(changes ? saved : draft);
+  // What is typed in the planner outlives the form. One that makes another
+  // strategy of one's own keeps it to itself, and leaves the first as it was.
+  const apart = mode.kind === "new" && mode.from !== undefined;
+  const [own, setOwn] = useState<TitleAndDescription>(draft);
   // What was sent stays on screen until the strategy's page takes over.
   const [sent, setSent] = useState<TitleAndDescription>();
   const { title, description } = sent ?? (apart ? own : draft);
   const type = apart ? setOwn : keep;
   const [problem, setProblem] = useState<Refused<keyof TitleAndDescription>>();
   const [busy, setBusy] = useState(false);
-
-  const inDescription = problem?.field === "description";
-
-  function done() {
-    setSent({ title, description });
-    onSaved();
-  }
 
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -167,39 +147,28 @@ function SaveForm({ mode, board, onClose, onSaved }: FormProps) {
     setProblem(undefined);
     setBusy(true);
     try {
-      if (mode.kind === "title-and-description") {
-        const refused = await updateStrategy(mode.id, { title, description });
-        if (!refused) {
-          track("strategy_updated", { board_id: board.id, part: "words" });
-          done();
-          onClose();
-          return;
-        }
-        setProblem(refused);
-      } else {
-        const answer = await publishStrategy({
-          title,
-          description,
-          code: mode.code,
-          basedOnId: mode.kind === "copy" ? mode.basedOnId : undefined,
+      const answer = await publishStrategy({
+        title,
+        description,
+        code: mode.code,
+        basedOnId: mode.kind === "copy" ? mode.basedOnId : undefined,
+      });
+      if ("id" in answer) {
+        track("strategy_published", {
+          board_id: board.id,
+          squad_count: board.squads,
+          copy: mode.kind === "copy",
+          specialist_count: mode.yourPlan.specialists.length,
+          lineup_count: mode.yourPlan.lineups.length,
+          card_count: mode.yourPlan.reinforcements.length,
+          enemy_side: mode.hasEnemy,
         });
-        if ("id" in answer) {
-          track("strategy_published", {
-            board_id: board.id,
-            squad_count: board.squads,
-            copy: mode.kind === "copy",
-            specialist_count: mode.yourPlan.specialists.length,
-            lineup_count: mode.yourPlan.lineups.length,
-            card_count: mode.yourPlan.reinforcements.length,
-            enemy_side: mode.hasEnemy,
-          });
-          done();
-          // The dialog stays as it is until the strategy's page takes over.
-          router.push(`/strategies/${answer.id}`);
-          return;
-        }
-        setProblem(answer);
+        setSent({ title, description });
+        onSaved();
+        router.push(`/strategies/${answer.id}`);
+        return;
       }
+      setProblem(answer);
     } catch {
       setProblem({ error: FAILED });
     }
@@ -208,13 +177,11 @@ function SaveForm({ mode, board, onClose, onSaved }: FormProps) {
 
   return (
     <form method="post" onSubmit={submit} noValidate>
-      {!changes && (
-        <p className="mt-1 text-lg text-text-dim">
-          Strategies are public: anyone can open it, copy it and vote on it.
-        </p>
-      )}
+      <p className="mt-1 text-lg text-text-dim">
+        Strategies are public: anyone can open it, copy it and vote on it.
+      </p>
 
-      <div className="mt-5 space-y-4">
+      <div className="mt-5">
         <TextField
           label="Title"
           name="title"
@@ -228,28 +195,14 @@ function SaveForm({ mode, board, onClose, onSaved }: FormProps) {
           counter={{ value: lengthOf(title), max: TITLE.max }}
           error={problem?.field === "title" ? problem.error : undefined}
         />
-        {/* In the planner it is written beside the board. */}
-        {changes && (
-          <DescriptionField
-            value={description}
-            onChange={(next) => {
-              type({ title, description: next });
-              if (inDescription) setProblem(undefined);
-            }}
-            error={inDescription ? problem?.error : undefined}
-          />
-        )}
       </div>
 
-      {mode.kind !== "title-and-description" && (
-        <ComesWith yourPlan={mode.yourPlan} specialists={mode.specialists} />
-      )}
+      <ComesWith yourPlan={mode.yourPlan} specialists={mode.specialists} />
 
       <FormProblem
         problem={
-          problem && (!problem.field || (inDescription && !changes))
-            ? sayProblem(problem)
-            : undefined
+          // The description is written beside the board, out of reach here.
+          problem && problem.field !== "title" ? sayProblem(problem) : undefined
         }
         always
         className="mt-4 empty:hidden"
@@ -264,13 +217,8 @@ function SaveForm({ mode, board, onClose, onSaved }: FormProps) {
           <Button kind="secondary" onClick={onClose}>
             Cancel
           </Button>
-          <Button
-            kind="main"
-            type="submit"
-            disabled={busy}
-            className={changes ? "" : "px-8"}
-          >
-            {changes ? "Save Changes" : "Publish"}
+          <Button kind="main" type="submit" disabled={busy} className="px-8">
+            Publish
           </Button>
         </div>
       </div>
@@ -286,17 +234,12 @@ type SaveDialogProps = Omit<FormProps, "mode"> & {
 /**
  * Asks for the title a board needs to be a strategy, and publishes it with
  * the description that is written beside the board. Everything else a strategy
- * holds is on the board already and travels in its code. The same form changes
- * the title and the description of a strategy that is published.
+ * holds is on the board already and travels in its code.
  */
 export function SaveDialog({ mode, onClose, ...form }: SaveDialogProps) {
   return (
     <Dialog
-      title={
-        mode?.kind === "title-and-description"
-          ? "Edit Title and Description"
-          : "Save as Strategy"
-      }
+      title="Save as Strategy"
       open={mode !== undefined}
       onClose={onClose}
     >

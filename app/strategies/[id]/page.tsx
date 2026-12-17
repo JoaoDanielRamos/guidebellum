@@ -163,14 +163,7 @@ async function StrategyById({ params }: Pick<Props, "params">) {
             key={strategy.id}
             id={strategy.id}
             code={strategy.code}
-            title={strategy.title}
-            description={strategy.description}
-            board={{
-              id: board.id,
-              name: board.name,
-              squads: layout.squads.length,
-              gameUpdate: strategy.gameUpdate,
-            }}
+            boardId={board.id}
           />
         </MyVotes>
       </header>

@@ -1,26 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { DeleteStrategy } from "@/components/strategies/delete-strategy";
 import { useOwnVote, Voting } from "@/components/strategies/my-votes";
-import {
-  SaveDialog,
-  type SavedBoard,
-} from "@/components/strategies/save-dialog";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { Frame } from "@/components/ui/frame";
-import { ChevronDownIcon } from "@/components/ui/icons";
-import {
-  MENU_ITEM,
-  MENU_PANEL,
-  usePopoverMenu,
-} from "@/components/ui/popover-menu";
 import { withNext } from "@/lib/accounts/rules";
 import { strategyBoardLink } from "@/lib/board/planner-links";
 import { useCopyLink } from "@/lib/site/use-copy-link";
 import { useIsLive } from "@/lib/site/use-is-live";
-import { dropDraft } from "@/lib/strategies/draft";
 
 /**
  * A strategy's score with the arrows to vote on it, beside its title. The
@@ -62,25 +51,18 @@ type StrategyActionsProps = {
   id: string;
   /** The code of the strategy's board, as the planner's address has it. */
   code: string;
-  title: string;
-  description: string | null;
-  board: SavedBoard;
+  /** The board it is laid out on, by its id. */
+  boardId: string;
 };
 
 /**
  * What can be done with a strategy from its page: copy its link, and open its
- * board in the planner. Its author gets one Edit in that place, with a menu for
- * the board and for the title and description, and can delete it. Whether the
- * visitor is its author, and how they voted, comes from the `MyVotes` around
- * it, and the line under the buttons says which.
+ * board in the planner. For its author that is the strategy itself, with its
+ * title and its description, and they can delete it. Whether the visitor is its
+ * author, and how they voted, comes from the `MyVotes` around it, and the line
+ * under the buttons says which.
  */
-export function StrategyActions({
-  id,
-  code,
-  title,
-  description,
-  board,
-}: StrategyActionsProps) {
+export function StrategyActions({ id, code, boardId }: StrategyActionsProps) {
   const {
     signedIn,
     known,
@@ -92,23 +74,7 @@ export function StrategyActions({
   // The page is built as for a visitor who is not signed in, and stays so
   // until it is live.
   const live = useIsLive();
-  const menu = usePopoverMenu();
-  const edit = menu.button.ref;
-  const [open, setOpen] = useState<"title-and-description" | "delete">();
-
-  // The window for the title and description gives the keyboard back to Edit as
-  // it closes.
-  const wasEditing = useRef(false);
-  useEffect(() => {
-    if (open === "title-and-description") {
-      wasEditing.current = true;
-      return;
-    }
-    if (!wasEditing.current) return;
-
-    wasEditing.current = false;
-    edit.current?.focus();
-  }, [open, edit]);
+  const [deleting, setDeleting] = useState(false);
 
   const address = `/strategies/${id}`;
   const link = useCopyLink(address);
@@ -124,46 +90,14 @@ export function StrategyActions({
     <div className="flex flex-col items-end gap-2">
       <div className="flex flex-wrap justify-end gap-2">
         {own && (
-          <Button kind="danger" onClick={() => setOpen("delete")}>
+          <Button kind="danger" onClick={() => setDeleting(true)}>
             Delete
           </Button>
         )}
         <Button kind="secondary" onClick={link.copy}>
           <span aria-live="polite">{link.label}</span>
         </Button>
-        {own ? (
-          <>
-            <Button {...menu.button} kind="main" className="gap-2">
-              Edit
-              <ChevronDownIcon className="size-3.5 shrink-0" />
-            </Button>
-            <div
-              {...menu.panel}
-              className={`${MENU_PANEL} w-max max-w-[calc(100vw-1rem)]`}
-            >
-              <Frame tone="lit" className="py-2">
-                <Link
-                  href={planner}
-                  prefetch={false}
-                  onClick={menu.close}
-                  className={MENU_ITEM}
-                >
-                  Edit Board
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => {
-                    menu.close();
-                    setOpen("title-and-description");
-                  }}
-                  className={MENU_ITEM}
-                >
-                  Edit Title and Description
-                </button>
-              </Frame>
-            </div>
-          </>
-        ) : waiting ? (
+        {waiting ? (
           // Whose strategy it is decides what this one says. Its place is
           // kept until then, so no label shows that is about to change.
           <span aria-hidden className={`${buttonStyles("main")} invisible`}>
@@ -177,7 +111,7 @@ export function StrategyActions({
             // is live and asks whose strategy it is.
             className={`${buttonStyles("main")} ${live ? "" : "in-data-signed-in:invisible"}`}
           >
-            Edit This Board
+            {own ? "Edit" : "Edit This Board"}
           </Link>
         )}
       </div>
@@ -204,22 +138,11 @@ export function StrategyActions({
         )}
       </p>
 
-      <SaveDialog
-        mode={
-          open === "title-and-description"
-            ? { kind: "title-and-description", id, title, description }
-            : undefined
-        }
-        board={board}
-        onClose={() => setOpen(undefined)}
-        // What was typed for it in the planner before is older than this.
-        onSaved={() => dropDraft(id)}
-      />
       <DeleteStrategy
         id={id}
-        boardId={board.id}
-        open={open === "delete"}
-        onClose={() => setOpen(undefined)}
+        boardId={boardId}
+        open={deleting}
+        onClose={() => setDeleting(false)}
       />
     </div>
   );

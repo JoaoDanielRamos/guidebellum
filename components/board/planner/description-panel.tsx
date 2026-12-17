@@ -11,7 +11,6 @@ import { SMALL } from "@/components/board/planner/buttons";
 import type { Opened } from "@/components/board/planner/strategy-bar";
 import type { DescriptionChoice } from "@/components/board/planner/use-description-choice";
 import { useWords } from "@/components/board/planner/use-words";
-import { DESCRIPTION_ASKS } from "@/components/strategies/description-field";
 import { frameStyles } from "@/components/ui/frame";
 import {
   descriptionLength,
@@ -19,6 +18,9 @@ import {
   wordsOf,
 } from "@/lib/strategies/description";
 import { DESCRIPTION_MAX } from "@/lib/strategies/rules";
+
+/** What an empty description asks for. */
+const ASKS = "What is the plan? What does it beat, and what beats it?";
 
 /** Its name, small enough to leave room for the counter in a narrow column. */
 const NAME = "font-display text-xs tracking-wide text-ice uppercase";
@@ -116,7 +118,7 @@ function Panel({
         <span className={NAME}>Description</span>
         <span className="ph-no-capture min-w-0 flex-1 truncate text-base text-text-dim">
           {description === ""
-            ? DESCRIPTION_ASKS
+            ? ASKS
             : description && wordsOf(readDescription(description))}
         </span>
         <button {...opens} ref={row} className={SMALL}>
@@ -207,14 +209,13 @@ function LivePanel({ opened, choice, onChoose }: LivePanelProps) {
       {isKnown && isNeeded && (
         <DescriptionEditor
           key={whose}
-          look="panel"
-          field={{ id, className: "" }}
+          id={id}
           label="Description"
           value={words.description}
           onChange={(description) => keep({ ...words, description })}
           autoFocus={askedFor === whose}
           invalid={descriptionLength(words.description) > DESCRIPTION_MAX}
-          placeholder={DESCRIPTION_ASKS}
+          placeholder={ASKS}
         />
       )}
     </Panel>
