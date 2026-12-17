@@ -6,19 +6,20 @@ import {
   SaveOnReturn,
   StartFresh,
 } from "@/components/board/planner/address";
-import { BoardArmies } from "@/components/board/planner/board-armies";
-import { BoardBuildings } from "@/components/board/planner/board-buildings";
 import { BoardLoadout } from "@/components/board/planner/board-loadout";
 import {
   BoardPill,
   type PillSubject,
 } from "@/components/board/planner/board-pill";
 import { BoardRoster } from "@/components/board/planner/board-roster";
-import { EditingStrip } from "@/components/board/planner/editing-strip";
+import { BoardWalls } from "@/components/board/planner/board-walls";
+import { DescriptionPanel } from "@/components/board/planner/description-panel";
 import { Help } from "@/components/board/planner/help";
 import { StatusLine } from "@/components/board/planner/status-line";
+import { StrategyBar } from "@/components/board/planner/strategy-bar";
 import { Toolbar, type Tally } from "@/components/board/planner/toolbar";
 import { useBoardLayout } from "@/components/board/planner/use-board-layout";
+import { useDescriptionChoice } from "@/components/board/planner/use-description-choice";
 import { useHand } from "@/components/board/planner/use-hand";
 import { useLoadout } from "@/components/board/planner/use-loadout";
 import { useSaving } from "@/components/board/planner/use-saving";
@@ -35,6 +36,7 @@ import { catalogOf } from "@/lib/board/layout-text";
 import { squadsOn } from "@/lib/board/placement";
 import { squadReach, type Reach } from "@/lib/board/reach";
 import { supplyOf } from "@/lib/board/supply";
+import { WALL, wallOf } from "@/lib/board/walls";
 import { track } from "@/lib/site/analytics";
 import { useIsLive } from "@/lib/site/use-is-live";
 
@@ -64,7 +66,8 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
   const boardLayout = useBoardLayout(catalog, tables);
   const hand = useHand(boardLayout, catalog.units);
   const loadout = useLoadout(boardLayout, hand, catalog);
-  const saving = useSaving(boardLayout, data.specialists, gameUpdate);
+  const saving = useSaving(boardLayout, data.specialists);
+  const [description, chooseDescription] = useDescriptionChoice();
   const { layout, code } = boardLayout;
   const { armed, armedUnit, picked, groupKeys, held } = hand;
 
@@ -130,6 +133,12 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
     };
   }
 
+  const wall = data.buildings.find(({ id }) => id === WALL)!;
+  const walls = {
+    yours: wallOf(layout.at, "yours", layout.built.yours),
+    enemy: wallOf(layout.at, "enemy", layout.built.enemy),
+  };
+
   // Counted apart: a squad is the enemy's when it stands on the enemy's ground.
   function counted(side: Side): Tally {
     const its = squadsOn(layout, side);
@@ -164,7 +173,17 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
   }
 
   return (
-    <div className="mt-6 flex flex-col gap-5">
+    // One grid for all of it, so that the description has its place between the
+    // bar and the toolbar where it is narrow, and beside the board where it is
+    // wide. app/board/page.tsx sets how wide the units and the description are,
+    // and its `ROOM` counts on the gaps.
+    <div
+      className={`grid grid-cols-1 gap-x-6 gap-y-4 lg:grid-cols-[var(--units)_minmax(0,1fr)] lg:items-start ${
+        description === "hidden"
+          ? "min-[84rem]:grid-cols-[var(--units)_minmax(0,1fr)_2.5rem]"
+          : "min-[84rem]:grid-cols-[var(--units)_minmax(0,1fr)_var(--description)]"
+      }`}
+    >
       {isLive && (
         <>
           <AddressKeeper text={boardLayout.text} code={code} tables={tables} />
@@ -173,17 +192,23 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
             onSave={saving.saveOnReturn}
           />
           <StartFresh onFresh={hand.startFresh} />
-          <EditingStrip
-            boardId={layout.board}
-            empty={boardLayout.isEmpty}
-            titleOrDescriptionChanged={saving.titleOrDescriptionChanged}
-            opened={saving.opened}
-            onOpened={saving.strategyOpened}
-            onSave={saving.saveNew}
-            onSaveChanges={saving.saveChanges}
-          />
         </>
       )}
+
+      <StrategyBar
+        isLive={isLive}
+        boardId={layout.board}
+        code={code}
+        empty={boardLayout.isEmpty}
+        saving={saving}
+      />
+
+      <DescriptionPanel
+        isLive={isLive}
+        opened={saving.opened}
+        choice={description}
+        onChoose={chooseDescription}
+      />
 
       <Toolbar
         boards={data.boards}
@@ -191,102 +216,93 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
         code={code}
         tally={tally}
         canUndo={boardLayout.canUndo}
-        isEmpty={boardLayout.isEmpty}
         isClear={boardLayout.isClear}
-        isLive={isLive}
-        strategyGone={saving.opened === null}
         onBoard={chooseBoard}
         onSeat={chooseSeat}
         onUndo={hand.undo}
         onClear={clear}
-        onSave={saving.saveNew}
       />
 
-      {/* `BESIDE` in app/board/page.tsx and the width of the Army Upgrades
-          list in board-armies.tsx count on this column and its gap. */}
-      <div className="grid grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start">
-        {/* The units and, under them, what the two armies have bought and
-            the buildings they have. Both stay on screen beside the board,
-            the list giving up the height. A list of upgrades opens from here
-            over the board, so while one is open this is drawn over the board
-            and what stands on it, though still under the pill. */}
-        <div className="relative flex flex-col gap-3 has-[[role=dialog]]:z-45 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)]">
-          {/* The list scrolls inside the frame. The frame draws its outline on
-              itself, so if it were the one to scroll, the outline would scroll
-              away with the list. */}
-          <Frame className="lg:flex lg:min-h-0 lg:flex-col">
-            <div className="p-3 pb-4 [scrollbar-color:var(--color-edge)_transparent] [scrollbar-width:thin] lg:min-h-0 lg:overflow-y-auto">
-              <BoardRoster
-                units={data.units}
-                armedSlug={armed?.unit}
-                onToggle={hand.toggleArmed}
-                onDrop={hand.drop}
-              />
-            </div>
-          </Frame>
-          <Frame className="flex shrink-0 flex-col gap-3 p-3 pb-4">
-            <BoardArmies
-              purchases={data.purchases}
-              armies={layout.armies}
-              onChange={loadout.setPurchase}
+      {/* The units and, under them, the two walls. Both stay on screen
+          beside the board, the list giving up the height. */}
+      <div className="relative flex flex-col gap-3 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)]">
+        {/* The list scrolls inside the frame, under its title. The frame draws
+            its outline on itself, so if it were the one to scroll, the outline
+            would scroll away with the list. */}
+        <Frame className="lg:flex lg:min-h-0 lg:flex-col">
+          <h2 className="px-3 pt-3 pb-2 font-display text-sm text-ice uppercase">
+            Units
+          </h2>
+          <div className="px-3 pt-0.5 pb-4 [scrollbar-color:var(--color-edge)_transparent] [scrollbar-width:thin] lg:min-h-0 lg:overflow-y-auto">
+            <BoardRoster
+              units={data.units}
+              armedSlug={armed?.unit}
+              onToggle={hand.toggleArmed}
+              onDrop={hand.drop}
             />
-            <div className="border-t border-edge/50 pt-2.5">
-              <BoardBuildings
-                buildings={data.buildings}
-                built={layout.built}
-                reversible={layout.at.sites.length > 1}
-                onToggle={loadout.toggleBuilding}
-                onReverse={loadout.reverseBuildings}
-              />
-            </div>
-          </Frame>
-        </div>
-
-        <div className="flex min-w-0 flex-col gap-3">
-          <StatusLine
-            hand={hand}
-            reach={
-              picked && hand.pickedSide && reachOf(picked, hand.pickedSide)
-            }
-            empty={boardLayout.isEmpty}
-          />
-
-          <div className="@container overflow-x-auto">
-            <div ref={stage} className="w-fit border border-edge">
-              <BoardStage
-                seat={layout.at}
-                metres={data.metres}
-                squads={layout.squads}
-                unitsBySlug={catalog.units}
-                buildings={boardLayout.stood}
-                armed={
-                  armed && armedUnit ? { ...armed, unit: armedUnit } : undefined
-                }
-                selected={groupKeys}
-                reachOf={reachOf}
-                onPlace={hand.place}
-                onMove={hand.move}
-                onSelect={hand.select}
-                onEdit={() => tray.current?.querySelector("button")?.focus()}
-              />
-            </div>
           </div>
-
-          <YourPlanPanel
-            yourPlan={layout.yourPlan}
-            specialists={data.specialists}
-            lineups={data.lineups}
-            order={unitNames}
-            reinforcements={data.yourPlanReinforcements}
-            onChange={(next) => boardLayout.commit({ yourPlan: next })}
+        </Frame>
+        <Frame className="shrink-0 p-3 pb-4">
+          <BoardWalls
+            building={wall}
+            walls={walls}
+            onChange={loadout.setWall}
           />
+        </Frame>
+      </div>
 
-          {/* Fixed to the top of the screen, and after the board in the
-              page's order. */}
-          <BoardPill subject={inHand} />
+      <div className="flex min-w-0 flex-col gap-3">
+        <StatusLine
+          hand={hand}
+          reach={picked && hand.pickedSide && reachOf(picked, hand.pickedSide)}
+          empty={boardLayout.isEmpty}
+        />
 
-          <Help seat={layout.at} metres={data.metres} />
+        <div className="@container overflow-x-auto">
+          <div ref={stage} className="mx-auto w-fit border border-edge">
+            <BoardStage
+              seat={layout.at}
+              metres={data.metres}
+              squads={layout.squads}
+              unitsBySlug={catalog.units}
+              buildings={boardLayout.stood}
+              armed={
+                armed && armedUnit ? { ...armed, unit: armedUnit } : undefined
+              }
+              selected={groupKeys}
+              reachOf={reachOf}
+              onPlace={hand.place}
+              onMove={hand.move}
+              onSelect={hand.select}
+              onEdit={() => tray.current?.querySelector("button")?.focus()}
+              walls={walls}
+              wall={wall}
+              onWall={loadout.setWall}
+            />
+          </div>
         </div>
+
+        <YourPlanPanel
+          yourPlan={layout.yourPlan}
+          specialists={data.specialists}
+          lineups={data.lineups}
+          order={unitNames}
+          reinforcements={data.yourPlanReinforcements}
+          onChange={(next) => boardLayout.commit({ yourPlan: next })}
+          purchases={data.purchases}
+          armies={layout.armies}
+          onArmy={loadout.setPurchases}
+        />
+
+        {/* Fixed to the top of the screen, and after the board in the
+            page's order. */}
+        <BoardPill subject={inHand} />
+
+        <Help
+          openRound={layout.at.flanks[0].openRound}
+          metres={data.metres}
+          unit={data.units[0]}
+        />
       </div>
 
       <SaveDialog
@@ -295,9 +311,10 @@ export function BoardPlanner({ data, tables, gameUpdate }: BoardPlannerProps) {
           id: layout.board,
           name: layout.on.name,
           squads: layout.squads.length,
-          gameUpdate: saving.gameUpdate,
+          gameUpdate,
         }}
         onClose={saving.close}
+        onSaved={saving.saved}
       />
       <SignInToSave
         open={saving.asksToSignIn}

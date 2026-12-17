@@ -20,29 +20,40 @@ export const metadata: Metadata = {
   alternates: { canonical: "/board" },
 };
 
-/** The room the list beside the board takes, its gap and the lines around, in rem. */
-const BESIDE = 16.75;
+/**
+ * What is left free at either side of the planner. On a small desktop the
+ * board and the description need it more, so it is next to nothing there.
+ */
+const SIDE = "clamp(0.75rem, 10vw - 9rem, 3rem)";
 
-/** How wide the planner is with a board of the largest squares, in rem. */
-const ROOM = WIDEST * LARGEST_SQUARE + BESIDE;
+/** How wide the description is beside the board: wider on a wider screen. */
+const DESCRIPTION = "clamp(18rem, 10vw + 7.9rem, 22rem)";
+
+/**
+ * The room a board of the largest squares takes, in rem, with the gaps at its
+ * sides and the lines around. The units and the description come on top.
+ */
+const ROOM = WIDEST * LARGEST_SQUARE + 3.25;
 
 export default function BoardPage() {
   return (
     // The board is worth all the room a wide screen has, so this page runs
     // past the site's column, as far as a board of the largest squares needs.
     <div
-      style={{ "--half": `${ROOM / 2}rem` } as CSSProperties}
-      className="xl:mx-[calc(50%_-_min(50vw_-_1.5rem,var(--half)))]"
+      style={
+        {
+          "--side": SIDE,
+          "--description": DESCRIPTION,
+          "--room": `calc(${ROOM}rem + var(--units) + var(--description))`,
+        } as CSSProperties
+      }
+      // The units have room for a fourth column on a screen 1920 wide, in a
+      // window that does not quite fill it as well.
+      className="[--units:15rem] min-[115rem]:[--units:18.5rem] lg:mx-[calc(50%_-_min(50vw_-_var(--side),var(--room)/2))]"
     >
       {/* The header's lit tab is the title people see. */}
       <h1 className="sr-only">Board Planner</h1>
 
-      <p className="max-w-prose text-xl text-text">
-        Your field and the enemy&apos;s, square for square, with the flanks. Set
-        squads down on your side to practice spacing and work out a layout, and
-        on the enemy&apos;s side to plan against theirs. Pick a squad to give it
-        a level, tech and an item, and its ring shows how far it then reaches.
-      </p>
       <BoardPlanner
         data={boardData}
         tables={tables}

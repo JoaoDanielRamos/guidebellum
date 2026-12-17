@@ -77,8 +77,6 @@ export function PlayerStrategiesWaiting() {
 }
 
 type PlayerStrategiesProps = {
-  /** The name of the game's update of the day. */
-  current: string;
   /** The boards a strategy can be on, for their names. */
   boards: { id: string; name: string }[];
   art: RowArt;
@@ -90,20 +88,16 @@ type PlayerStrategiesProps = {
  * whatever capitals, and the address then takes the capitals the player
  * typed. Whoever the page belongs to is told so.
  */
-export function PlayerStrategies({
-  current,
-  boards,
-  art,
-}: PlayerStrategiesProps) {
+export function PlayerStrategies({ boards, art }: PlayerStrategiesProps) {
   const named = namedIn(usePathname());
   const username = named.toLowerCase();
   // Of what a list can be asked for, a player's page takes the order alone.
   const asked = readListQuery(
     new URLSearchParams({ sort: useSearchParams().get("sort") ?? "" }),
   );
-  // Every board and every update: a player's page narrows by nothing.
+  const order = listQueryString(asked);
   const rows = useStrategyRows(
-    `${listQueryString({ ...asked, board: "all", updates: "all" })}&author=${encodeURIComponent(username)}`,
+    `author=${encodeURIComponent(username)}${order && `&${order}`}`,
   );
   const player = rows.shown?.player;
   const name = player?.displayUsername;
@@ -193,7 +187,6 @@ export function PlayerStrategies({
 
       <StrategyRows
         rows={rows}
-        current={current}
         boards={boards}
         art={art}
         empty={

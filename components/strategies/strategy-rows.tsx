@@ -168,8 +168,6 @@ export function Notice({
 
 type StrategyRowsProps = {
   rows: Rows;
-  /** The name of the game's update of the day. */
-  current: string;
   /** The boards a strategy can be on, for their names. */
   boards: { id: string; name: string }[];
   art: RowArt;
@@ -183,13 +181,7 @@ type StrategyRowsProps = {
  * are none or they did not come. The rows carry the visitor's own votes. A page whose list can be one the server
  * does not know says so itself, in place of all this.
  */
-export function StrategyRows({
-  rows,
-  current,
-  boards,
-  art,
-  empty,
-}: StrategyRowsProps) {
+export function StrategyRows({ rows, boards, art, empty }: StrategyRowsProps) {
   const { shown, problem, more } = rows;
 
   if (problem) {
@@ -219,7 +211,6 @@ export function StrategyRows({
                 boards.find(({ id }) => id === strategy.board)?.name ??
                 strategy.board
               }
-              current={current}
               art={art}
               first={at < FIRST_ROWS}
             />

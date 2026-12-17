@@ -7,7 +7,11 @@ import { readFileSync } from "node:fs";
 
 import type { CodeTables } from "../../lib/board/code.ts";
 import { EVERY_PART } from "../../lib/board/every-part.ts";
-import { PAGE_SIZE, type ListQuery } from "../../lib/strategies/rules.ts";
+import {
+  PAGE_SIZE,
+  readBoard,
+  type ListQuery,
+} from "../../lib/strategies/rules.ts";
 import { strategies, users } from "../../lib/server/db/schema.ts";
 import { player, testDb } from "./db/test-db.ts";
 import {
@@ -187,9 +191,10 @@ describe(
       assert.equal(changed.description, "Two walls.");
       assert.ok(changed.updatedAt > LONG_AGO);
       assert.deepEqual(changed.createdAt, LONG_AGO);
-      // The board stays, with none sent.
+      // The board stays, with none sent, and so does the update it is from.
       assert.equal(changed.code, "1AACKhUg");
       assert.equal(changed.board, "1v1");
+      assert.equal(changed.patch, "Update 2.1");
 
       // An emptied description is none.
       await updateOwnStrategy(
@@ -224,8 +229,10 @@ describe(
       const changed = await stored("s1");
       assert.equal(changed.title, "Hold the line");
       assert.equal(changed.description, "Two walls.\nThen the giants.");
-      assert.equal(changed.code, EVERY_PART);
+      const board = readBoard(EVERY_PART, tables);
+      assert.equal(changed.code, board.ok && board.code);
       assert.notEqual(changed.board, "");
+      // Whatever is changed in it, it stays one of the update it is from.
       assert.equal(changed.patch, "Update 2.1");
       assert.ok(changed.updatedAt > LONG_AGO);
       assert.deepEqual(changed.createdAt, LONG_AGO);
@@ -373,7 +380,6 @@ describe(
         title: "Strategy s1",
         description: null,
         code: "1AACKhUg",
-        gameUpdate: "Update 2.1",
         authorId: "a",
         author: { username: "alpha", displayUsername: "Alpha", verified: true },
       });
@@ -462,19 +468,14 @@ describe(
     });
 
     const NOON = Date.parse("2026-12-05T12:00:00Z");
-    const everything: ListQuery = { board: "all", sort: "top", updates: "all" };
-    const now = { current: "Update 2.1" };
+    const everything: ListQuery = { board: "all", sort: "top" };
 
     /** Every page of a list, one after the other, until none is left. */
-    async function pages(query: ListQuery, more: { author?: string } = {}) {
+    async function pages(query: ListQuery, author?: string) {
       const ids: string[][] = [];
 
       for (let after = query.after, turns = 0; turns < 10; turns += 1) {
-        const page = await listStrategies(
-          db,
-          { ...query, after },
-          { ...now, ...more },
-        );
+        const page = await listStrategies(db, { ...query, after }, author);
         ids.push(page.items.map(({ id }) => id));
         if (!page.next) return ids;
 
@@ -568,7 +569,7 @@ describe(
       );
     });
 
-    it("lists the strategies of one board, of one update and of one player", async () => {
+    it("lists the strategies of every update, of one board and of one player", async () => {
       await db.insert(strategies).values([
         { ...row("plain", "a"), score: 4 },
         { ...row("teams", "a"), board: "2v2", score: 3 },
@@ -582,17 +583,12 @@ describe(
       ]);
 
       const ids = async (query: Partial<ListQuery>, author?: string) =>
-        (await pages({ ...everything, ...query }, { author })).flat();
+        (await pages({ ...everything, ...query }, author)).flat();
 
       assert.deepEqual(await ids({}), ["plain", "teams", "old", "oldteams"]);
       assert.deepEqual(await ids({ board: "2v2" }), ["teams", "oldteams"]);
-      assert.deepEqual(await ids({ updates: "current" }), ["plain", "teams"]);
-      assert.deepEqual(await ids({ board: "2v2", updates: "current" }), [
-        "teams",
-      ]);
       assert.deepEqual(await ids({ board: "2v2-compact" }), []);
       assert.deepEqual(await ids({}, "bravo"), ["old", "oldteams"]);
-      assert.deepEqual(await ids({ updates: "current" }, "bravo"), []);
       assert.deepEqual(await ids({}, "nobody"), []);
     });
 
@@ -605,9 +601,7 @@ describe(
       for (const sort of ["top", "new"] as const) {
         assert.deepEqual(await pages({ ...everything, sort }), [["shown"]]);
       }
-      assert.deepEqual(await pages(everything, { author: "alpha" }), [
-        ["shown"],
-      ]);
+      assert.deepEqual(await pages(everything, "alpha"), [["shown"]]);
     });
 
     it("lists a strategy as a row shows it, without its description", async () => {
@@ -622,7 +616,7 @@ describe(
         },
       ]);
 
-      const { items, next } = await listStrategies(db, everything, now);
+      const { items, next } = await listStrategies(db, everything);
 
       assert.equal(next, undefined);
       assert.deepEqual(items[0], {
@@ -705,7 +699,7 @@ describe(
         live: await isLive(db, ID),
         copyNames: (await getStrategyPage(db, COPY))?.basedOn?.id ?? null,
         listed: (await pages(everything)).flat().toSorted(),
-        ofAuthor: (await pages(everything, { author: "alpha" })).flat(),
+        ofAuthor: (await pages(everything, "alpha")).flat(),
         scores: await scoresOf(db, [ID, COPY]),
         player: await getPlayer(db, "alpha").then((alpha) => [
           alpha?.count,

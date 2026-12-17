@@ -40,7 +40,7 @@ export type Built = {
 export type YourPlan = {
   /** The ids of the specialists, `MOST_SPECIALISTS` at most. */
   specialists: string[];
-  /** The ids of the starting lineups. */
+  /** The ids of the starting lineups. See `MOST_LINEUPS`. */
   lineups: string[];
   /** The ids of its reinforcements: powers and support cards. */
   reinforcements: string[];
@@ -83,12 +83,25 @@ export const EMPTY_YOUR_PLAN: YourPlan = {
 export const MOST_SPECIALISTS = 3;
 
 /**
- * The buildings a board starts both players with, by their ids: a Defensive
- * Wall and a Rapid-Fire Cannon. A layout's text leaves them unsaid.
+ * The most starting lineups that can be picked for Your Plan. There was no
+ * such limit at first, so a board saved with more of them keeps them all.
+ */
+export const MOST_LINEUPS = 5;
+
+/**
+ * The buildings a board started both players with before Update 2.2, by their
+ * ids: a Defensive Wall and a Rapid-Fire Cannon. A layout's text and its code
+ * leave them unsaid, so they stay these for as long as there are links.
  */
 export const STARTING = ["defensive-wall", "rapid-fire-cannon"];
 
-/** Whether a player has the buildings a board starts with, and no other. */
+/**
+ * The buildings Update 2.2 took out of the game. A board saved before it still
+ * shows them, and the planner opens every board without them.
+ */
+export const GONE = ["anti-armor-cannon", "rapid-fire-cannon"];
+
+/** Whether a player has the buildings a board started with, and no other. */
 export function isStarting(ids: string[]): boolean {
   return (
     ids.length === STARTING.length && STARTING.every((id) => ids.includes(id))
@@ -96,9 +109,27 @@ export function isStarting(ids: string[]): boolean {
 }
 
 /**
- * Whether a player's buildings are as a board starts them, the way they stand
- * too.
+ * Whether a player's buildings are as a layout leaves them unsaid, the way
+ * they stand too.
  */
 export function isAsStarted({ ids, reversed }: Built): boolean {
   return isStarting(ids) && !reversed;
+}
+
+/** Whether a layout has a building the game no longer has. */
+export function hasGone({ built }: Layout): boolean {
+  return [...built.yours.ids, ...built.enemy.ids].some((id) =>
+    GONE.includes(id),
+  );
+}
+
+/** The layout without the buildings the game no longer has. */
+export function withoutGone<Kept extends Layout>(layout: Kept): Kept {
+  const left = ({ ids, reversed }: Built): Built => ({
+    ids: ids.filter((id) => !GONE.includes(id)),
+    reversed,
+  });
+  const { yours, enemy } = layout.built;
+
+  return { ...layout, built: { yours: left(yours), enemy: left(enemy) } };
 }

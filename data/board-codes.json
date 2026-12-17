@@ -82,7 +82,9 @@
     "regeneration-barrier",
     "steel-ball-production-line",
     "super-heavy-armor",
-    "tank-production-line"
+    "tank-production-line",
+    "vanguard-module",
+    "dominator-module"
   ],
   "techs": [
     "mechanical-rage",
@@ -343,7 +345,10 @@
     "defense-enhancement",
     "defense-enhancement-ii",
     "enhanced-range",
-    "high-mobility"
+    "high-mobility",
+    "mining-outpost",
+    "vanguard-module",
+    "dominator-module"
   ],
   "buildings": [
     "defensive-wall",

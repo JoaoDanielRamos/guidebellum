@@ -181,7 +181,6 @@ export function BoardLoadout({
               pressed={pressed}
               unavailable={techsFull && !pressed}
               reaches={changesReach(tech.effects)}
-              tip="under"
               onToggle={() => onTech(tech.id)}
             />
           );
@@ -221,7 +220,6 @@ export function BoardLoadout({
               pressed
               reaches={changesReach(reinforcement.effects)}
               asIs
-              tip="under"
               onToggle={() => onReinforcement(reinforcement.id)}
             />
           ))}

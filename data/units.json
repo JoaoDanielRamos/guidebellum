@@ -1015,7 +1015,7 @@
         "id": "mobile-power-station",
         "name": "Mobile Power Station",
         "cost": 200,
-        "description": "Increases Vortex's range by 10. Increases ATK of ground friendly units within 100m by 30% (Does not stack).",
+        "description": "Increases Vortex's range by 10m. Increases ATK of friendly ground units within 100m by 25% (does not stack or affect Vortex).",
         "icon": "/tech/mobile-power-station.png",
         "default": true,
         "effects": {
@@ -1042,15 +1042,15 @@
         "id": "accumulator-shield",
         "name": "Accumulator Shield",
         "cost": 250,
-        "description": "Accumulates energy while attacking. Every 5 attacks, deploys a shield with a radius of 40 at the current location , and increases the required attacks for the next shield by 5. The shield has a base HP of 2500, increasing by an additional 2500 HP per Vortex level.",
+        "description": "Accumulates energy while attacking. Every 3 attacks, deploys a shield with a radius of 40 at the current location , and increases the required attacks for the next shield by 5. The shield has a base HP of 2500, increasing by an additional 2500 HP per Vortex level.",
         "icon": "/tech/accumulator-shield.png",
         "default": false
       },
       {
         "id": "grid-integration",
         "name": "Grid Integration",
-        "cost": 300,
-        "description": "Links with other Vortex within 35m. Increases ATK by 35% for each additional linked unit, up to a maximum of 105%.",
+        "cost": 250,
+        "description": "Links with other Vortex within 35m. Increases ATK by 80% for each additional linked unit, up to a maximum of 80%.",
         "icon": "/tech/grid-integration.png",
         "default": false
       },
@@ -1456,7 +1456,7 @@
       {
         "id": "incendiary-bomb",
         "name": "Incendiary Bomb",
-        "cost": 300,
+        "cost": 250,
         "description": "Decreases range by 15, the unit's attacks will ignite an area of 5.5m for 15s, dealing 270 damage per second. Allied forces are vulnerable to this damage.",
         "icon": "/tech/incendiary-bomb--fire.png",
         "default": true,
@@ -2065,7 +2065,7 @@
       {
         "id": "field-maintenance",
         "name": "Field Maintenance",
-        "cost": 150,
+        "cost": 200,
         "description": "Increases HP by 30% and automatically restores 4.5% of Max HP per second upon taking damage",
         "icon": "/tech/field-maintenance.png",
         "default": false,
@@ -2832,14 +2832,14 @@
     },
     "levelCost": 100,
     "levelExp": [
-      1000,
-      2253,
-      3562,
-      4490,
-      5210,
-      5799,
-      6296,
-      6727
+      1100,
+      2479,
+      3918,
+      4939,
+      5732,
+      6379,
+      6926,
+      7400
     ],
     "killExp": [
       67,
@@ -3570,7 +3570,7 @@
       "cost": 300,
       "hp": 16500,
       "speed": 10,
-      "attack": 1743,
+      "attack": 1813,
       "splashRange": 0,
       "attackInterval": 1,
       "range": 110,
@@ -3616,7 +3616,7 @@
         "id": "melee-mode",
         "name": "Melee Mode",
         "cost": 100,
-        "description": "Equips powerful melee weaponry, but cannot carry spare ammo. The rifle magazine holds 20 rounds. Upon ammo depletion, the Centurion switches to melee mode and charges at the enemy: Movement Speed increases by 18, HP increase by 300%,  ATK increases by 300%, Attack Interval increases by 0.8 seconds, and attacks deal 9m Splash Damage.",
+        "description": "Equips powerful melee weaponry, but cannot carry spare ammo. The rifle magazine holds 13 rounds. Upon ammo depletion, the Centurion switches to melee mode and charges at the enemy: Movement Speed increases by 18, HP increase by 300%,  ATK increases by 300%, Attack Interval increases by 0.8 seconds, and attacks deal 9m Splash Damage.",
         "icon": "/tech/melee-mode.png",
         "default": true
       },
@@ -4391,7 +4391,7 @@
         "id": "chain",
         "name": "Chain",
         "cost": 200,
-        "description": "Decreases Raiden's range by 20, the lightning bolts it fires will jump to other enemies within 60 radius after hitting the enemy, dealing 25% damage.",
+        "description": "Decreases Raiden's range by 20, the lightning bolts it fires will jump to other enemies within 60 radius after hitting the enemy, dealing 35% damage.",
         "icon": "/tech/chain.png",
         "default": true,
         "effects": {
@@ -4970,7 +4970,7 @@
       "cost": 800,
       "hp": 136657,
       "speed": 6,
-      "attack": 5899,
+      "attack": 6194,
       "splashRange": 5,
       "attackInterval": 2,
       "range": 100,

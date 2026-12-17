@@ -101,11 +101,7 @@ type Events = {
   /** A strategy opened in the planner, by its author or by someone else. */
   strategy_opened_in_planner: { own: boolean };
   /** The list of strategies narrowed or sorted another way: what it shows now. */
-  strategies_filtered: {
-    board: string;
-    sort: "top" | "new";
-    current_update_only: boolean;
-  };
+  strategies_filtered: { board: string; sort: "top" | "new" };
   /** A vote on a strategy: up, down, or taken back with 0. */
   strategy_voted: { value: 1 | -1 | 0 };
   /** A message sent through the contact box. */

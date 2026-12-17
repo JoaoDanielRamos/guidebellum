@@ -1,8 +1,9 @@
-import { withoutOrphans } from "@/lib/board/army-purchases";
-import { withBuilding, withBuilt } from "@/lib/board/changes";
-import type { Army, Built, Kit, Side } from "@/lib/board/layout";
+import { inListOrder } from "@/lib/board/army-purchases";
+import { withBuilt } from "@/lib/board/changes";
+import type { Army, Kit, Side } from "@/lib/board/layout";
 import type { Catalog } from "@/lib/board/layout-text";
-import type { ArmyPurchase, BoardUnit, Building } from "@/lib/board/types";
+import type { BoardUnit } from "@/lib/board/types";
+import { WALL, type WallSpot } from "@/lib/board/walls";
 import { track, type LoadoutChange } from "@/lib/site/analytics";
 import { toggled } from "@/lib/site/toggled";
 import type { BoardLayout } from "./use-board-layout";
@@ -11,7 +12,7 @@ import type { Hand } from "./use-hand";
 /**
  * What the squads, their units and the two armies are given: a level, an
  * item, tech and reinforcements for what is in hand, and the purchases and
- * the buildings of a whole side. Each change is counted.
+ * the wall of a whole side. Each change is counted.
  */
 export function useLoadout(
   { layout, commit }: BoardLayout,
@@ -94,44 +95,54 @@ export function useLoadout(
     });
   }
 
-  function setPurchase(side: Side, purchase: ArmyPurchase, times: number) {
-    const purchases = { ...armies[side].purchases, [purchase.id]: times };
+  /** Gives an army these purchases in place of the ones it had. */
+  function setPurchases(side: Side, purchases: Army["purchases"]) {
+    const had = armies[side].purchases;
+    const changed = catalog.purchases.filter(
+      ({ id }) => (purchases[id] ?? 0) !== (had[id] ?? 0),
+    );
+    if (changed.length === 0) return;
 
-    // A II that was bought after the one taken off goes with it.
-    setArmy(side, { purchases: withoutOrphans(purchases) });
-    trackChange(side, { category: "army_upgrade", option: purchase.id, times });
+    setArmy(side, { purchases: inListOrder(catalog.purchases, purchases) });
+    for (const { id } of changed) {
+      trackChange(side, {
+        category: "army_upgrade",
+        option: id,
+        times: purchases[id] ?? 0,
+      });
+    }
   }
 
   /**
-   * A squad cannot stand on a building, so one in the way goes off the board.
+   * Stands a side's wall on a spot, or takes it down where none is given. A
+   * squad cannot stand on a wall, so one in the way goes off the board.
    */
-  function setBuilt(side: Side, change: Partial<Built>) {
-    const next = withBuilt(layout, side, change, catalog);
+  function setWall(side: Side, spot?: WallSpot) {
+    const { ids, reversed } = built[side];
+    const wasUp = ids.includes(WALL);
+    const isUp = spot !== undefined;
+    const turns = isUp && spot.reversed !== reversed;
+    if (isUp === wasUp && !turns) return;
 
+    const next = withBuilt(
+      layout,
+      side,
+      { ids: isUp ? [WALL] : [], reversed: spot?.reversed ?? reversed },
+      catalog,
+    );
     keepOnly(next.squads);
     commit(next);
-  }
 
-  function toggleBuilding(side: Side, building: Building) {
-    const { ids } = built[side];
-
-    setBuilt(side, { ids: withBuilding(ids, building, catalog) });
-    trackChange(side, {
-      category: "building",
-      option: building.id,
-      on: !ids.includes(building.id),
-    });
-  }
-
-  function reverseBuildings(side: Side) {
-    const reversed = !built[side].reversed;
-
-    setBuilt(side, { reversed });
-    trackChange(side, {
-      category: "building",
-      option: "reversed",
-      on: reversed,
-    });
+    if (isUp !== wasUp) {
+      trackChange(side, { category: "building", option: WALL, on: isUp });
+    }
+    if (turns) {
+      trackChange(side, {
+        category: "building",
+        option: "reversed",
+        on: spot.reversed,
+      });
+    }
   }
 
   return {
@@ -140,8 +151,7 @@ export function useLoadout(
     toggleItem,
     toggleTech,
     toggleReinforcement,
-    setPurchase,
-    toggleBuilding,
-    reverseBuildings,
+    setPurchases,
+    setWall,
   };
 }

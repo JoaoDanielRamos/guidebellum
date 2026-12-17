@@ -68,7 +68,7 @@ export type NewStrategy = {
   code: string;
   /** The board the code is laid out on. */
   board: string;
-  /** The game update it is saved in. */
+  /** The game update it is created in. */
   gameUpdate: string;
   /** The strategy it is a copy of, when it is one. */
   basedOnId: string | null;
@@ -129,7 +129,7 @@ export function insertStrategy(
  * Changes the title and the description of a strategy of its author, and its
  * board where one is sent. All are checked before anything is written, and
  * they are written in one statement, so a strategy is never half saved. The
- * update it was first saved in stays.
+ * update it was created in stays.
  *
  * Answers with what is wrong with what was sent, or else with whether the
  * strategy was there to change and theirs. A hidden one is gone for its author
@@ -245,7 +245,7 @@ export async function isLive(database: Database, id: string): Promise<boolean> {
 /** What the planner needs of a strategy that is opened in it. */
 export type StrategyForEditing = Pick<
   StrategyPage,
-  "title" | "description" | "code" | "gameUpdate" | "author"
+  "title" | "description" | "code" | "author"
 > & {
   /** For the server to compare with whoever is asking. It goes no further. */
   authorId: string;
@@ -257,8 +257,8 @@ export async function strategyForEditingRow(
   id: string,
 ): Promise<StrategyForEditing | null> {
   const [found] = await database.execute<StrategyForEditing>(sql`
-    select s.title, s.description, s.code, s.patch as "gameUpdate",
-           s.author_id as "authorId", ${toldAuthor(sql`u`)} as author
+    select s.title, s.description, s.code, s.author_id as "authorId",
+           ${toldAuthor(sql`u`)} as author
     from strategies s
     join users u on u.id = s.author_id
     where s.id = ${id} and s.hidden_at is null
@@ -308,30 +308,22 @@ export async function scoresOf(
 
 /**
  * A stretch of the list: the strategies that can be seen, the best first or
- * the newest first, of the board and the update that were asked for, and of
- * one player where a username is given. It goes on from the place the
- * stretch before it ended on, which holds whatever is voted on or published
- * in between: nothing is shown twice, and nothing is skipped.
+ * the newest first, of the board that was asked for, and of one player where
+ * a username is given. It goes on from the place the stretch before it ended
+ * on, which holds whatever is voted on or published in between: nothing is
+ * shown twice, and nothing is skipped.
  */
 export async function listStrategies(
   database: Database,
   query: ListQuery,
-  {
-    current,
-    author,
-  }: {
-    /** The game's update of the day, which "current" keeps the list to. */
-    current: string;
-    /** The username of the one player whose strategies are listed. */
-    author?: string;
-  },
+  /** The username of the one player whose strategies are listed. */
+  author?: string,
 ): Promise<StrategyList> {
   const top = query.sort === "top";
   const place = query.after ? decodeCursor(query.after) : undefined;
 
   const asked = [sql`s.hidden_at is null`];
   if (query.board !== "all") asked.push(sql`s.board = ${query.board}`);
-  if (query.updates === "current") asked.push(sql`s.patch = ${current}`);
   if (author !== undefined) {
     asked.push(sql`s.author_id = (
       select id from users where username = ${author.toLowerCase()}

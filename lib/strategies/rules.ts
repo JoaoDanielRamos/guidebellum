@@ -14,16 +14,27 @@ import {
   unpackLayout,
   type CodeTables,
 } from "../board/code.ts";
+import { hasGone, withoutGone } from "../board/layout.ts";
 import { ASKS } from "../board/planner-links.ts";
 import { isId } from "../site/ids.ts";
-import { cleanLine, cleanText, lengthOf, upTo } from "../site/text.ts";
+import { cleanLine, lengthOf, upTo } from "../site/text.ts";
+import type { Refused } from "../site/refused.ts";
+import {
+  cleanDescription,
+  descriptionLength,
+  sameDescription,
+} from "./description.ts";
 
 /**
- * How long a title and a description can be. The database checks both too, so
- * a change here needs a migration: run `npm run db:generate`.
+ * How long a title and a description can be. The words of a description are
+ * counted as they are read, and what is kept says which are a heading, a list
+ * or bold as well, which takes more room. The database checks the title and
+ * what is kept, so a change to those needs a migration: run
+ * `npm run db:generate`.
  */
 export const TITLE = { min: 3, max: 80 };
 export const DESCRIPTION_MAX = 2000;
+export const DESCRIPTION_KEPT_MAX = 20_000;
 
 /** How many new strategies one player may publish in 24 hours. */
 export const DAILY_CAP = 20;
@@ -49,6 +60,9 @@ type CheckedTitleAndDescription =
   | { ok: true; title: string; description: string | null }
   | { ok: false; field: "title" | "description"; message: string };
 
+const TOO_MANY_LINES =
+  "Too many separate lines, or too much bold and italic. Join some of them.";
+
 /**
  * A strategy's title and description as they are kept, or which of the two
  * is wrong and why, in words for the form. An empty description is none.
@@ -68,16 +82,77 @@ export function checkTitleAndDescription(
 
   // Nothing sent for a description is the same as an empty one.
   const sent: unknown = input?.description ?? "";
-  const description = typeof sent === "string" ? cleanText(sent) : undefined;
-  if (description === undefined || lengthOf(description) > DESCRIPTION_MAX) {
+  const description =
+    typeof sent === "string" ? cleanDescription(sent) : undefined;
+  if (
+    description === undefined ||
+    descriptionLength(description) > DESCRIPTION_MAX
+  ) {
     return { ok: false, field: "description", message: upTo(DESCRIPTION_MAX) };
+  }
+  // Short enough to read, and still too much to keep.
+  if (lengthOf(description) > DESCRIPTION_KEPT_MAX) {
+    return { ok: false, field: "description", message: TOO_MANY_LINES };
   }
 
   return { ok: true, title, description: description || null };
 }
 
+/** Whether two would be kept as the same title and the same description. */
+export function sameWords(
+  one: TitleAndDescription,
+  other: TitleAndDescription,
+): boolean {
+  return (
+    cleanLine(one.title) === cleanLine(other.title) &&
+    sameDescription(one.description, other.description)
+  );
+}
+
+/**
+ * What an author's changes to a strategy are, and what is sent to save them, or
+ * nothing when there are none. A board is saved without what the game no longer
+ * has, so it is only sent when it changed: a new title alone leaves an older
+ * board as it was. The analytics call a title and a description "words".
+ */
+export function changesTo(
+  saved: TitleAndDescription & { code: string },
+  { title, description, code }: TitleAndDescription & { code: string },
+):
+  | {
+      part: "board" | "words" | "both";
+      sent: TitleAndDescription & { code?: string };
+    }
+  | undefined {
+  const words = !sameWords(saved, { title, description });
+  if (code !== saved.code) {
+    return {
+      part: words ? "both" : "board",
+      sent: { title, description, code },
+    };
+  }
+  return words ? { part: "words", sent: { title, description } } : undefined;
+}
+
+/** What is wrong with the two, said away from the field it is about. */
+export function sayProblem({
+  error,
+  field,
+}: Refused<keyof TitleAndDescription>): string {
+  if (!field) return error;
+
+  return `${field === "title" ? "Title" : "Description"}: ${error}`;
+}
+
 type CheckedBoard =
-  { ok: true; code: string; board: string } | { ok: false; message: string };
+  | {
+      ok: true;
+      code: string;
+      board: string;
+      /** Whether it had something the game no longer has, now left out. */
+      hadGone: boolean;
+    }
+  | { ok: false; message: string };
 
 const UNREADABLE = "That board could not be read.";
 
@@ -88,8 +163,9 @@ export const NO_SQUADS = "Place a squad on the board first.";
  * A strategy's board, from the code a publish or an edit was sent with: the
  * board it is laid out on, read from the code and never taken on trust, and
  * the code as the site itself writes it. The same board can be sent as more
- * than one text, with something after its end say, and is kept as one. A
- * board with no squad on it is no strategy.
+ * than one text, with something after its end say, and is kept as one. What
+ * the game no longer has is left out, whatever an old page sent. A board with
+ * no squad on it is no strategy.
  */
 export function readBoard(code: unknown, tables: CodeTables): CheckedBoard {
   const layout =
@@ -99,12 +175,17 @@ export function readBoard(code: unknown, tables: CodeTables): CheckedBoard {
     return { ok: false, message: NO_SQUADS };
   }
 
-  const written = packLayout(layout, tables);
+  const written = packLayout(withoutGone(layout), tables);
   if (!written || written.length > MAX_CODE) {
     return { ok: false, message: UNREADABLE };
   }
 
-  return { ok: true, code: written, board: layout.board };
+  return {
+    ok: true,
+    code: written,
+    board: layout.board,
+    hadGone: hasGone(layout),
+  };
 }
 
 /**
@@ -199,16 +280,13 @@ export const LIST_BOARDS = ["all", "1v1", "2v2", "2v2-compact"] as const;
 /** The orders the list can come in. */
 export const SORTS = ["new", "top"] as const;
 
-const UPDATES = ["current", "all"] as const;
-
 /**
  * What the list is asked for. The first of each is what it shows when its
- * address says nothing: every board, the newest first, the current update.
+ * address says nothing: every board, the newest first.
  */
 export type ListQuery = {
   board: (typeof LIST_BOARDS)[number];
   sort: (typeof SORTS)[number];
-  updates: (typeof UPDATES)[number];
   /** The place Show More goes on from. */
   after?: string;
 };
@@ -225,7 +303,6 @@ export function readListQuery(params: URLSearchParams): ListQuery {
   const query: ListQuery = {
     board: pick(LIST_BOARDS, params.get("board")),
     sort: pick(SORTS, params.get("sort")),
-    updates: pick(UPDATES, params.get("updates")),
   };
 
   const after = params.get("after");
@@ -242,7 +319,6 @@ export function listQueryString(query: ListQuery): string {
   const params = new URLSearchParams();
   if (query.board !== LIST_BOARDS[0]) params.set("board", query.board);
   if (query.sort !== SORTS[0]) params.set("sort", query.sort);
-  if (query.updates !== UPDATES[0]) params.set("updates", query.updates);
   if (query.after) params.set("after", query.after);
   return params.toString();
 }

@@ -13,7 +13,6 @@ import {
   WaitingRows,
 } from "@/components/strategies/strategy-rows";
 import { frameStyles } from "@/components/ui/frame";
-import { CheckIcon } from "@/components/ui/icons";
 import { track } from "@/lib/site/analytics";
 import type { RowArt } from "@/lib/strategies/list";
 import {
@@ -23,22 +22,20 @@ import {
 } from "@/lib/strategies/rules";
 
 /** What the list is narrowed and sorted by. */
-type View = Pick<ListQuery, "board" | "sort" | "updates">;
+type View = Pick<ListQuery, "board" | "sort">;
 
 /** A change to that, as a control hands it over: not yet checked. */
 type Change = Partial<Record<keyof View, string>>;
 
 type ToolbarProps = {
   query: View;
-  /** The name of the game's update of the day. */
-  current: string;
   /** The boards a strategy can be on, in the order they are offered. */
   boards: { id: string; name: string }[];
   show: (change: Change) => void;
 };
 
-/** The controls over the list: which board, which update, which order. */
-function Toolbar({ query, current, boards, show }: ToolbarProps) {
+/** The controls over the list: which board, which order. */
+function Toolbar({ query, boards, show }: ToolbarProps) {
   return (
     <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3">
       <div role="group" aria-label="Board" className="flex flex-wrap gap-1.5">
@@ -59,21 +56,6 @@ function Toolbar({ query, current, boards, show }: ToolbarProps) {
         ))}
       </div>
 
-      <label className="flex cursor-pointer items-center gap-2 text-base text-text-dim hover:text-white">
-        <input
-          type="checkbox"
-          checked={query.updates === "current"}
-          onChange={(event) =>
-            show({ updates: event.target.checked ? "current" : "all" })
-          }
-          className="peer sr-only"
-        />
-        <span className="grid size-5 shrink-0 place-items-center border border-edge-bright/60 text-transparent peer-checked:border-edge-bright peer-checked:bg-signal peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sky">
-          <CheckIcon className="size-3.5" />
-        </span>
-        {current} only
-      </label>
-
       <div className="ml-auto flex flex-wrap items-center gap-3">
         <SortBy sort={query.sort} onChange={(sort) => show({ sort })} />
         <NewStrategyLink />
@@ -82,7 +64,7 @@ function Toolbar({ query, current, boards, show }: ToolbarProps) {
   );
 }
 
-type StrategyListWaitingProps = Pick<ToolbarProps, "current" | "boards">;
+type StrategyListWaitingProps = Pick<ToolbarProps, "boards">;
 
 /**
  * What stands where the list will be, in the page as it is first sent: the
@@ -105,16 +87,16 @@ export function StrategyListWaiting(props: StrategyListWaitingProps) {
 type StrategyListProps = StrategyListWaitingProps & { art: RowArt };
 
 /**
- * The list of strategies, with the board, the update and the order it is
- * narrowed and sorted by. Those are in the address, so a view of the list
- * can be linked to and the back button walks through the views. The rows
- * come from the browser, a page of them at a time.
+ * The list of strategies, of every update, with the board and the order it is
+ * narrowed and sorted by. Those are in the address, so a view of the list can
+ * be linked to and the back button walks through the views. The rows come from
+ * the browser, a page of them at a time.
  */
-export function StrategyList({ current, boards, art }: StrategyListProps) {
+export function StrategyList({ boards, art }: StrategyListProps) {
   // Where Show More goes on from is the list's own business: an address
   // that names a place is read without it.
-  const { board, sort, updates } = readListQuery(useSearchParams());
-  const query: View = { board, sort, updates };
+  const { board, sort } = readListQuery(useSearchParams());
+  const query: View = { board, sort };
   const key = listQueryString(query);
   const rows = useStrategyRows(key);
 
@@ -129,28 +111,23 @@ export function StrategyList({ current, boards, art }: StrategyListProps) {
       "",
       text ? `?${text}` : window.location.pathname,
     );
-    track("strategies_filtered", {
-      board: next.board,
-      sort: next.sort,
-      current_update_only: next.updates === "current",
-    });
+    track("strategies_filtered", { board: next.board, sort: next.sort });
   }
 
   const named = boards.find(({ id }) => id === board)?.name;
 
   return (
     <div aria-busy={!rows.shown && !rows.problem}>
-      <Toolbar query={query} current={current} boards={boards} show={show} />
+      <Toolbar query={query} boards={boards} show={show} />
       <StrategyRows
         rows={rows}
-        current={current}
         boards={boards}
         art={art}
         empty={
           <Notice title="No strategies here yet">
             <p className="mt-2 text-lg">
-              Nobody has shared a {named ? `${named} ` : ""}board
-              {updates === "current" ? ` on ${current}` : " yet"}. Be the first.
+              Nobody has shared a {named ? `${named} ` : ""}board yet. Be the
+              first.
             </p>
             <NewStrategyLink className="mt-5 inline-block" />
           </Notice>

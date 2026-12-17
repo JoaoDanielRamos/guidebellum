@@ -19,6 +19,14 @@ const PLACEMENTS = {
     trigger: "relative",
     tip: `${SHEET} lg:bottom-[calc(100%+0.5rem)] lg:left-0 lg:before:absolute lg:before:inset-x-0 lg:before:top-full lg:before:h-2.5`,
   },
+  /**
+   * As `above`, but reaching to the left, for one towards the right edge. It is
+   * a little narrower, to clear the left edge as well.
+   */
+  aboveEnd: {
+    trigger: "relative",
+    tip: `${SHEET} lg:right-0 lg:max-w-80! lg:bottom-[calc(100%+0.5rem)] lg:before:absolute lg:before:inset-x-0 lg:before:top-full lg:before:h-2.5`,
+  },
   /** Under the trigger, for one near the top of its page. */
   below: {
     trigger: "relative",

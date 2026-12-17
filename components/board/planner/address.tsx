@@ -60,8 +60,8 @@ export function AddressKeeper({
  * every later visit to that address would ask for the dialog again.
  *
  * A board opened from a strategy waits for the server to say whose it is:
- * its author, who was signed out and took it for someone else's, is then
- * asked for the changes to it and not for a second strategy.
+ * its author, who was signed out and took it for someone else's, is not asked
+ * for a second strategy. See `saveOnReturn` in use-saving.ts.
  *
  * Like the one above, it is only rendered in the browser.
  */
@@ -103,7 +103,9 @@ export function StartFresh({ onFresh }: { onFresh: () => void }) {
   const fresh = useEffectEvent(onFresh);
 
   useLayoutEffect(() => {
-    if (!asked) return;
+    // The address is read again, so a second run finds nothing left to wipe.
+    if (!asked || !new URL(window.location.href).searchParams.has(ASKS.fresh))
+      return;
 
     leaveOut(ASKS.fresh);
     fresh();

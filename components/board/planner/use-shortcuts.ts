@@ -27,8 +27,11 @@ export function useShortcuts({
   tray,
 }: ShortcutOptions) {
   const onKey = useEffectEvent((event: KeyboardEvent) => {
-    // A dialog over the page takes every key.
+    // A dialog over the page takes every key, and so does a field being typed
+    // in: there, R is a letter and Ctrl Z takes back words.
     if (document.querySelector("dialog:modal")) return;
+    if (document.activeElement?.closest("input, textarea, [contenteditable]"))
+      return;
 
     const key = event.key.toLowerCase();
 
@@ -37,12 +40,6 @@ export function useShortcuts({
         event.preventDefault();
         hand.undo();
       } else if (key === "a" && !empty) {
-        // In a field to type in, it still selects what was typed.
-        if (
-          document.activeElement?.closest("input, textarea, [contenteditable]")
-        ) {
-          return;
-        }
         event.preventDefault();
         hand.selectAll();
       }

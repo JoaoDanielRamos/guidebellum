@@ -57,9 +57,10 @@ export default function PrivacyPage() {
           never told who you are.
         </p>
         <p>
-          Two things are kept in your own browser: the board you are working on
-          in the planner, so that it is still there when you come back, and
-          whether you turned the sound on.
+          Four things are kept in your own browser: the board you are working on
+          in the planner and the title and description you are writing for it,
+          so that they are still there when you come back, whether you hid the
+          description, and whether you turned the sound on.
         </p>
       </Section>
 

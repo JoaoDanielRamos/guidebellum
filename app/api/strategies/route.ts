@@ -1,6 +1,5 @@
 import type { NextRequest } from "next/server";
 import { thumbAddress } from "@/lib/board/preview";
-import { gameUpdate } from "@/lib/game/game-update";
 import { db } from "@/lib/server/db";
 import { failed } from "@/lib/server/log";
 import { listStrategies } from "@/lib/server/strategies";
@@ -16,13 +15,13 @@ import { readListQuery } from "@/lib/strategies/rules";
 const NO_PARTS = { units: [], specialists: [] };
 
 /**
- * A stretch of the list of strategies: `?board=`, `?updates=` and `?sort=`
- * as the list's own address has them, `?after=` to go on from where the
- * stretch before ended, and `?author=` for one player's, which also says who
- * the player is, or answers 404 where nobody has that name. The list asks
- * here from the browser, so that its page can be kept as it is while
- * strategies are published and voted on. What each row draws of its board is
- * read from the board's code here, and the browser is spared the game's data.
+ * A stretch of the list of strategies: `?board=` and `?sort=` as the list's
+ * own address has them, `?after=` to go on from where the stretch before
+ * ended, and `?author=` for one player's, which also says who the player is,
+ * or answers 404 where nobody has that name. The list asks here from the
+ * browser, so that its page can be kept as it is while strategies are
+ * published and voted on. What each row draws of its board is read from the
+ * board's code here, and the browser is spared the game's data.
  */
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
@@ -39,10 +38,11 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const { items, next } = await listStrategies(db, readListQuery(params), {
-      current: gameUpdate.name,
+    const { items, next } = await listStrategies(
+      db,
+      readListQuery(params),
       author,
-    });
+    );
     const answer: ListAnswer = {
       items: items.map(({ code, ...item }) => {
         const parts = strategyPartsOf(code);

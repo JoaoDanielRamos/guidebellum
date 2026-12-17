@@ -26,7 +26,7 @@ export function BoardRoster({
   const pressed = useRef(false);
 
   return (
-    <ul className="grid auto-cols-[4.25rem] grid-flow-col gap-x-3 overflow-x-auto pb-2 lg:auto-cols-auto lg:grid-flow-row lg:grid-cols-3 lg:gap-y-3 lg:overflow-visible lg:pb-0">
+    <ul className="grid auto-cols-[4.25rem] grid-flow-col gap-x-3 overflow-x-auto pb-2 lg:auto-cols-auto lg:grid-flow-row lg:grid-cols-3 lg:gap-y-3 min-[115rem]:grid-cols-4 min-[115rem]:gap-x-2.5 lg:overflow-visible lg:pb-0">
       {units.map((unit, index) => (
         <li key={unit.slug}>
           <button
@@ -59,11 +59,12 @@ export function BoardRoster({
               height={174}
               sizes="5rem"
               // The first rows are on screen as the page opens.
-              loading={index < 9 ? "eager" : "lazy"}
+              loading={index < 12 ? "eager" : "lazy"}
               draggable={false}
               className="aspect-square h-auto w-full border border-edge bg-void object-cover transition-colors group-hover/unit:border-edge-bright group-aria-pressed/unit:border-edge-bright group-aria-pressed/unit:outline-2 group-aria-pressed/unit:outline-edge-bright"
             />
-            <span className="text-base leading-tight text-text group-aria-pressed/unit:text-white">
+            {/* Smaller in four columns, where long names would touch. */}
+            <span className="text-base leading-tight text-text group-aria-pressed/unit:text-white min-[115rem]:text-sm">
               {unit.name}
             </span>
           </button>

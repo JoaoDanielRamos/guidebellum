@@ -16,8 +16,6 @@ type StrategyRowProps = {
   strategy: ListedStrategy;
   /** The name of its board. */
   board: string;
-  /** The game's update of the day. One saved in an older update says so quietly. */
-  current: string;
   art: RowArt;
   /** Set on the rows a visitor sees first: their pictures are not waited with. */
   first?: boolean;
@@ -36,7 +34,6 @@ type StrategyRowProps = {
 export function StrategyRow({
   strategy,
   board,
-  current,
   art,
   first = false,
 }: StrategyRowProps) {
@@ -107,13 +104,7 @@ export function StrategyRow({
         <div className="flex min-w-0 flex-1 flex-col gap-2.5 px-3 pt-2.5 pb-3 @6xl/card:max-w-[25.875rem] @6xl/card:py-0 @6xl/card:pr-0 @6xl/card:pl-6">
           <p className="flex flex-wrap gap-1.5">
             <span className={`${TAG} border-edge text-text-dim`}>{board}</span>
-            <span
-              className={`${TAG} ${
-                gameUpdate === current
-                  ? "border-edge text-text-dim"
-                  : "border-edge/50 text-text-dim/60"
-              }`}
-            >
+            <span className={`${TAG} border-edge text-text-dim`}>
               {gameUpdate}
             </span>
           </p>

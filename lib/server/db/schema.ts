@@ -18,7 +18,7 @@ import {
 
 import { MAX_CODE } from "../../board/code.ts";
 import { MESSAGE_MAX, TOPICS } from "../../site/contact-rules.ts";
-import { DESCRIPTION_MAX, TITLE } from "../../strategies/rules.ts";
+import { DESCRIPTION_KEPT_MAX, TITLE } from "../../strategies/rules.ts";
 
 /** A number of the site's rules, written into a check as the number it is. */
 const fixed = (rule: number) => sql.raw(String(rule));
@@ -150,7 +150,7 @@ export const strategies = pgTable(
     code: text("code").notNull(),
     /** The board the code is laid out on, kept beside it to list by. */
     board: text("board").notNull(),
-    /** The game update it was saved in. */
+    /** The game update it was created in, which never changes. */
     patch: text("patch").notNull(),
     /** The sum of its votes. Only a vote writes it. */
     score: integer("score").default(0).notNull(),
@@ -169,31 +169,19 @@ export const strategies = pgTable(
     ),
     check(
       "strategies_description_length",
-      sql`char_length(${table.description}) <= ${fixed(DESCRIPTION_MAX)}`,
+      sql`char_length(${table.description}) <= ${fixed(DESCRIPTION_KEPT_MAX)}`,
     ),
     check(
       "strategies_code_length",
       sql`char_length(${table.code}) <= ${fixed(MAX_CODE)}`,
     ),
     // One index for each way the list is asked for, so that it stays a walk
-    // along an index as it grows: top or new, of every board or of one, of
-    // every update or of one. A hidden strategy is in none of them.
+    // along an index as it grows: top or new, of every board or of one. A
+    // hidden strategy is in none of them.
     index("strategies_top_idx")
       .on(down(table.score), down(table.createdAt))
       .where(shown),
     index("strategies_new_idx").on(down(table.createdAt)).where(shown),
-    index("strategies_patch_top_idx")
-      .on(table.patch, down(table.score), down(table.createdAt))
-      .where(shown),
-    index("strategies_patch_new_idx")
-      .on(table.patch, down(table.createdAt))
-      .where(shown),
-    index("strategies_board_patch_top_idx")
-      .on(table.board, table.patch, down(table.score), down(table.createdAt))
-      .where(shown),
-    index("strategies_board_patch_new_idx")
-      .on(table.board, table.patch, down(table.createdAt))
-      .where(shown),
     index("strategies_board_top_idx")
       .on(table.board, down(table.score), down(table.createdAt))
       .where(shown),

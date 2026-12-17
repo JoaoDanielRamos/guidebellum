@@ -6,6 +6,7 @@ import {
   towerImage,
 } from "@/components/board/board-look";
 import { at } from "@/components/board/stage/stage-area";
+import { Pieces } from "@/components/board/stage/stage-wall";
 import { SIDES } from "@/lib/board/layout";
 import { halfOf, type Standing } from "@/lib/board/placement";
 import type { Seat } from "@/lib/board/types";
@@ -19,7 +20,7 @@ const TOWERS = {
 
 type StageBuildingsProps = {
   seat: Seat;
-  /** The buildings that stand, beyond the towers. */
+  /** The buildings to draw beyond the towers. See `StageWall` for the rest. */
   buildings: Standing[];
   /** Looked at, the pictures are sent as the files they are. */
   readOnly: boolean;
@@ -68,7 +69,6 @@ export function StageBuildings({
       {buildings.map(({ building, side, area }) => {
         const name = `${side === "yours" ? "Your" : "Enemy"} ${building.name}`;
 
-        // One of several pieces is drawn as them, side by side on its squares.
         return building.blocks > 1 ? (
           <div
             key={`${side} ${building.site}`}
@@ -78,12 +78,7 @@ export function StageBuildings({
             style={at(area)}
             className="absolute flex"
           >
-            {Array.from({ length: building.blocks }, (_, block) => (
-              <span
-                key={block}
-                className={`flex-1 border ${SIDE_LOOK[side].wall.page}`}
-              />
-            ))}
+            <Pieces count={building.blocks} side={side} />
           </div>
         ) : (
           <div

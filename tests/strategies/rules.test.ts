@@ -8,14 +8,17 @@ import {
   type CodeTables,
 } from "../../lib/board/code.ts";
 import { EVERY_PART } from "../../lib/board/every-part.ts";
+import { withoutGone } from "../../lib/board/layout.ts";
 import { newId } from "../../lib/site/ids.ts";
 import { lengthOf } from "../../lib/site/text.ts";
 import {
   canTakePart,
+  changesTo,
   checkTitleAndDescription,
   comesWithBoard,
   DAILY_CAP,
   decodeCursor,
+  DESCRIPTION_KEPT_MAX,
   DESCRIPTION_MAX,
   encodeCursor,
   isStrategyId,
@@ -205,17 +208,70 @@ test("a title and a description sent as nothing at all are refused too", () => {
   assert.equal(checkTitleAndDescription(nothing).ok, false);
 });
 
+test("a description too large to keep is not said to be too long to read", () => {
+  const line = {
+    type: "paragraph",
+    content: [{ type: "text", marks: [{ type: "bold" }], text: "short" }],
+  };
+  const description = JSON.stringify({
+    type: "doc",
+    content: Array.from({ length: 300 }, () => line),
+  });
+  assert.ok(description.length > DESCRIPTION_KEPT_MAX);
+
+  const checked = checkTitleAndDescription({ title: "Lines", description });
+  assert.ok(!checked.ok);
+  assert.equal(checked.field, "description");
+  assert.match(checked.message, /separate lines/);
+});
+
+test("a board is only sent when it changed", () => {
+  const saved = { title: "Opening", description: "Hold.", code: "1AACKhUg" };
+
+  assert.equal(changesTo(saved, { ...saved }), undefined);
+  assert.deepEqual(changesTo(saved, { ...saved, title: "Opener" }), {
+    part: "words",
+    sent: { title: "Opener", description: "Hold." },
+  });
+  assert.deepEqual(changesTo(saved, { ...saved, code: "1AACAeXA" }), {
+    part: "board",
+    sent: { ...saved, code: "1AACAeXA" },
+  });
+  assert.equal(
+    changesTo(saved, { title: "Opener", description: "", code: "1AACAeXA" })
+      ?.part,
+    "both",
+  );
+});
+
 test("a strategy's board is read from its code, not taken on trust", () => {
-  assert.deepEqual(readBoard(EVERY_PART, tables), {
-    ok: true,
-    code: EVERY_PART,
-    board: unpackLayout(EVERY_PART, tables)!.board,
-  });
-  assert.deepEqual(readBoard("1AACKhUg", tables), {
-    ok: true,
-    code: "1AACKhUg",
-    board: "1v1",
-  });
+  for (const code of [EVERY_PART, "1AACKhUg"]) {
+    const sent = unpackLayout(code, tables)!;
+    const kept = readBoard(code, tables);
+
+    assert.ok(kept.ok);
+    assert.equal(kept.board, sent.board);
+    // All of it but the cannons, which the game no longer has.
+    assert.deepEqual(unpackLayout(kept.code, tables), withoutGone(sent));
+    assert.equal(kept.hadGone, true);
+    assert.deepEqual(readBoard(kept.code, tables), {
+      ...kept,
+      hadGone: false,
+    });
+  }
+});
+
+test("a board is saved with its walls and without the cannons of before", () => {
+  const kept = readBoard("1AACKhUg", tables);
+  assert.ok(kept.ok);
+
+  const { built } = unpackLayout(kept.code, tables)!;
+  const wall = { ids: ["defensive-wall"], reversed: false };
+  assert.deepEqual(built, { yours: wall, enemy: wall });
+
+  // The code of before still opens as it was saved.
+  const before = unpackLayout("1AACKhUg", tables)!.built;
+  assert.deepEqual(before.yours.ids, ["defensive-wall", "rapid-fire-cannon"]);
 });
 
 test("one board is kept as one code, however it was sent", () => {
@@ -316,46 +372,43 @@ test("a strategy's id is ten letters and digits", () => {
 });
 
 test("the list's filters are read from its address", () => {
-  assert.deepEqual(readListQuery(new URLSearchParams("")), {
-    board: "all",
-    sort: "new",
-    updates: "current",
+  const plain = { board: "all", sort: "new" };
+
+  assert.deepEqual(readListQuery(new URLSearchParams("")), plain);
+  assert.deepEqual(readListQuery(new URLSearchParams("board=1v1&sort=top")), {
+    board: "1v1",
+    sort: "top",
   });
-  assert.deepEqual(
-    readListQuery(new URLSearchParams("board=1v1&sort=top&updates=all")),
-    { board: "1v1", sort: "top", updates: "all" },
-  );
   assert.deepEqual(readListQuery(new URLSearchParams("board=2v2-compact")), {
     board: "2v2-compact",
     sort: "new",
-    updates: "current",
   });
   // Unknown values fall back to what the list shows by default.
   assert.deepEqual(
-    readListQuery(new URLSearchParams("board=chess&sort=hot&updates=")),
-    { board: "all", sort: "new", updates: "current" },
+    readListQuery(new URLSearchParams("board=chess&sort=hot")),
+    plain,
   );
   assert.deepEqual(
     readListQuery(new URLSearchParams("board=1V1&board=2v2&sort=__proto__")),
-    { board: "all", sort: "new", updates: "current" },
+    plain,
   );
+  // Links from when the list could be kept to one update show all of it.
+  for (const updates of ["all", "current"]) {
+    const query = readListQuery(new URLSearchParams({ updates }));
+    assert.deepEqual(query, plain);
+    assert.equal(listQueryString(query), "");
+  }
 });
 
 test("the filters are written back with the defaults left out", () => {
   assert.equal(
-    listQueryString({ board: "1v1", sort: "top", updates: "all" }),
-    "board=1v1&sort=top&updates=all",
+    listQueryString({ board: "1v1", sort: "top" }),
+    "board=1v1&sort=top",
   );
-  assert.equal(
-    listQueryString({ board: "all", sort: "new", updates: "current" }),
-    "",
-  );
-  assert.equal(
-    listQueryString({ board: "2v2", sort: "new", updates: "current" }),
-    "board=2v2",
-  );
+  assert.equal(listQueryString({ board: "all", sort: "new" }), "");
+  assert.equal(listQueryString({ board: "2v2", sort: "new" }), "board=2v2");
 
-  for (const text of ["", "board=2v2-compact&sort=top", "updates=all"]) {
+  for (const text of ["", "board=2v2-compact&sort=top", "sort=top"]) {
     assert.equal(
       listQueryString(readListQuery(new URLSearchParams(text))),
       text,
@@ -382,7 +435,6 @@ test("a place in the list survives being carried in an address", () => {
   const query = {
     board: "1v1",
     sort: "top",
-    updates: "current",
     after: encodeCursor(low),
   } as const;
   const address = new URLSearchParams(listQueryString(query));
@@ -420,7 +472,6 @@ test("a place that is not one is no place", () => {
   assert.deepEqual(readListQuery(new URLSearchParams("after=nonsense")), {
     board: "all",
     sort: "new",
-    updates: "current",
   });
   assert.equal(decodeCursor(good.replace(/^3/, "-0"))?.score, 0);
 });

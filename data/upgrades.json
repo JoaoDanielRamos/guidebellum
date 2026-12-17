@@ -68,19 +68,10 @@
     "icon": "/upgrades/powers/rhino-assault.png",
     "glyph": true,
     "art": "/upgrades/powers/rhino-assault.png",
-    "cooldown": 3
-  },
-  {
-    "id": "shield-airdrop",
-    "name": "Shield Airdrop",
-    "description": "Airdrops an Energy Shield with 50,000 HP to protect allied units within it.",
-    "category": "power",
-    "cost": 50,
-    "tier": 2,
-    "icon": "/upgrades/powers/shield-airdrop.png",
-    "glyph": true,
-    "art": "/upgrades/powers/shield-airdrop.png",
-    "cooldown": 2
+    "cooldown": 3,
+    "rounds": {
+      "from": 3
+    }
   },
   {
     "id": "underground-threat",
@@ -107,7 +98,10 @@
     "icon": "/upgrades/powers/wasp-swarm.png",
     "glyph": true,
     "art": "/upgrades/powers/wasp-swarm.png",
-    "cooldown": 3
+    "cooldown": 3,
+    "rounds": {
+      "from": 3
+    }
   },
   {
     "id": "acid-blast",
@@ -144,6 +138,18 @@
     "glyph": true,
     "art": "/upgrades/powers/photon-emission.png",
     "cooldown": 3
+  },
+  {
+    "id": "shield-airdrop",
+    "name": "Shield Airdrop",
+    "description": "Airdrops an Energy Shield with 50,000 HP to protect allied units within it.",
+    "category": "power",
+    "cost": 100,
+    "tier": 3,
+    "icon": "/upgrades/powers/shield-airdrop.png",
+    "glyph": true,
+    "art": "/upgrades/powers/shield-airdrop.png",
+    "cooldown": 2
   },
   {
     "id": "smoke-bomb",
@@ -254,6 +260,21 @@
     "cooldown": 3
   },
   {
+    "id": "equipment-expansion",
+    "name": "Equipment Expansion",
+    "description": "Max Equipment per unit +1.",
+    "category": "army",
+    "cost": 0,
+    "tier": 1,
+    "icon": "/upgrades/cards/equipment-expansion.png",
+    "glyph": false,
+    "art": "/upgrades/art/equipment-expansion.png",
+    "painted": true,
+    "effects": {
+      "itemSlots": 1
+    }
+  },
+  {
     "id": "advanced-power-system",
     "name": "Advanced Power System",
     "description": "Increases the movement speed of all units by 3",
@@ -309,21 +330,6 @@
     "repeatable": true,
     "effects": {
       "techCost": -50
-    }
-  },
-  {
-    "id": "equipment-expansion",
-    "name": "Equipment Expansion",
-    "description": "Increases the maximum Equipment per unit to 2.",
-    "category": "army",
-    "cost": 100,
-    "tier": 3,
-    "icon": "/upgrades/cards/equipment-expansion.png",
-    "glyph": false,
-    "art": "/upgrades/art/equipment-expansion.png",
-    "painted": true,
-    "effects": {
-      "itemSlots": 1
     }
   },
   {
@@ -1618,6 +1624,21 @@
     "painted": true
   },
   {
+    "id": "mining-outpost",
+    "name": "Mining Outpost",
+    "description": "Grants 100 additional Supplies each round, but decreases the number of units you can deploy each round by 1.",
+    "category": "support",
+    "cost": 50,
+    "tier": 2,
+    "icon": "/upgrades/cards/mining-outpost.png",
+    "glyph": false,
+    "art": "/upgrades/art/mining-outpost.png",
+    "painted": true,
+    "rounds": {
+      "until": 6
+    }
+  },
+  {
     "id": "additional-deployment-slot",
     "name": "Additional Deployment Slot",
     "description": "The number of units that can be deployed increases by 1 each round.",
@@ -1707,6 +1728,17 @@
     "art": "/upgrades/items/photon-coating.png"
   },
   {
+    "id": "vanguard-module",
+    "name": "Vanguard Module",
+    "description": "[Equipment] If you have no other squads of this unit type deployed, increases ATK by 35% and HP by 35%.",
+    "category": "equipment",
+    "cost": 0,
+    "tier": 1,
+    "icon": "/items/vanguard-module.png",
+    "glyph": true,
+    "art": "/upgrades/items/vanguard-module.png"
+  },
+  {
     "id": "dominion-core",
     "name": "Dominion Core",
     "description": "[Equipment] Increases ATK by 50% and HP by 100%, and generates 50 Supplies at the start of each round. If this unit is destroyed in battle, all friendly units are destroyed immediately.",
@@ -1780,6 +1812,17 @@
     "icon": "/items/barrier.png",
     "glyph": true,
     "art": "/upgrades/items/barrier.png"
+  },
+  {
+    "id": "dominator-module",
+    "name": "Dominator Module",
+    "description": "[Equipment] Other friendly units on the battlefield lose 10% ATK and HP, while the equipped unit gains +100% ATK and +100% HP.",
+    "category": "equipment",
+    "cost": 100,
+    "tier": 3,
+    "icon": "/items/dominator-module.png",
+    "glyph": true,
+    "art": "/upgrades/items/dominator-module.png"
   },
   {
     "id": "explosive-ammo",
@@ -1862,6 +1905,17 @@
     "art": "/upgrades/items/portable-shield.png"
   },
   {
+    "id": "anti-air-radar",
+    "name": "Anti-Air Radar",
+    "description": "[Equipment - Ranged Units Only] Allows the unit to attack aerial targets.",
+    "category": "equipment",
+    "cost": 200,
+    "tier": 4,
+    "icon": "/items/anti-air-radar.png",
+    "glyph": true,
+    "art": "/upgrades/items/anti-air-radar.png"
+  },
+  {
     "id": "enhancement-module",
     "name": "Enhancement Module",
     "description": "[Equipment] Increases ATK by 25% and HP by 25%, and reduces unit upgrade cost by 100 Supplies.",
@@ -1917,17 +1971,6 @@
     "art": "/upgrades/items/tank-production-line.png"
   },
   {
-    "id": "anti-air-radar",
-    "name": "Anti-Air Radar",
-    "description": "[Equipment - Ranged Units Only] Allows the unit to attack aerial targets.",
-    "category": "equipment",
-    "cost": 300,
-    "tier": 4,
-    "icon": "/items/anti-air-radar.png",
-    "glyph": true,
-    "art": "/upgrades/items/anti-air-radar.png"
-  },
-  {
     "id": "nullifier-armor",
     "name": "Nullifier Armor",
     "description": "[Equipment] Increases ATK by 50% and HP by 50%, and grants immunity to all negative effects.",
@@ -1943,7 +1986,7 @@
     "name": "Regeneration Barrier",
     "description": "[Equipment - Ground Giant Units Only] Deploys a barrier with 80,000 HP to protect nearby allies. Reactivates 20s after being destroyed.",
     "category": "equipment",
-    "cost": 450,
+    "cost": 350,
     "tier": 4,
     "icon": "/items/regeneration-barrier.png",
     "glyph": true,
