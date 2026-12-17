@@ -176,24 +176,12 @@ export const strategies = pgTable(
       sql`char_length(${table.code}) <= ${fixed(MAX_CODE)}`,
     ),
     // One index for each way the list is asked for, so that it stays a walk
-    // along an index as it grows: top or new, of every board or of one, of
-    // every update or of one. A hidden strategy is in none of them.
+    // along an index as it grows: top or new, of every board or of one. A
+    // hidden strategy is in none of them.
     index("strategies_top_idx")
       .on(down(table.score), down(table.createdAt))
       .where(shown),
     index("strategies_new_idx").on(down(table.createdAt)).where(shown),
-    index("strategies_patch_top_idx")
-      .on(table.patch, down(table.score), down(table.createdAt))
-      .where(shown),
-    index("strategies_patch_new_idx")
-      .on(table.patch, down(table.createdAt))
-      .where(shown),
-    index("strategies_board_patch_top_idx")
-      .on(table.board, table.patch, down(table.score), down(table.createdAt))
-      .where(shown),
-    index("strategies_board_patch_new_idx")
-      .on(table.board, table.patch, down(table.createdAt))
-      .where(shown),
     index("strategies_board_top_idx")
       .on(table.board, down(table.score), down(table.createdAt))
       .where(shown),
