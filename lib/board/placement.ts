@@ -14,6 +14,16 @@ export function squadKey({ column, row }: Square): string {
   return `${column}.${row}`;
 }
 
+/**
+ * Whether the square right above a squad's first column is free, out of what
+ * stands on the board, so a tab can sit there.
+ */
+export function roomAbove({ column, row }: Square, taken: Area[]): boolean {
+  return (
+    row > 0 && !taken.some((area) => contains(area, { column, row: row - 1 }))
+  );
+}
+
 /** As much of a unit as says what ground a squad of it takes up. */
 export type Shaped = Pick<BoardUnit, "formation">;
 
