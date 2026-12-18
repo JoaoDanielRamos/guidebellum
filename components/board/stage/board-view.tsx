@@ -16,7 +16,14 @@ function unitsOn(layout: OpenLayout): Map<string, StageUnit> {
       if (!unit) return [];
 
       const { name, thumbnail, formation } = unit;
-      return [[slug, { slug, name, thumbnail, formation }] as const];
+      // Only the items its squads carry go to the browser, and of each only
+      // what a badge needs.
+      const carried = unit.items
+        .filter(({ id }) => layout.squads.some((squad) => squad.item === id))
+        .map((item) => ({ id: item.id, name: item.name, icon: item.icon }));
+      return [
+        [slug, { slug, name, thumbnail, formation, items: carried }] as const,
+      ];
     }),
   );
 }

@@ -1,13 +1,23 @@
 import Image from "next/image";
 import { LARGEST_SQUARE } from "@/components/board/stage/stage-area";
+import { ICON_GROUND } from "@/components/ui/icon-ground";
 import type { Side, Squad } from "@/lib/board/layout";
 import type { BoardUnit } from "@/lib/board/types";
+import type { Item } from "@/lib/game/items";
 
-/** What the stage draws of a unit: its name, its picture and its shape. */
+/**
+ * What the stage draws of a unit: its name, its picture, its shape and the
+ * items it can carry.
+ */
 export type StageUnit = Pick<
   BoardUnit,
   "slug" | "name" | "thumbnail" | "formation"
->;
+> & { items: Pick<Item, "id" | "name" | "icon">[] };
+
+/** The item a squad carries, if its unit can carry it. */
+export function itemOf(unit: StageUnit, { item }: Pick<Squad, "item">) {
+  return unit.items.find(({ id }) => id === item);
+}
 
 /**
  * A squad as it shows on the board: the unit's portrait, the one the roster
@@ -32,8 +42,9 @@ export function SquadFace({ unit, asIs }: { unit: StageUnit; asIs?: boolean }) {
     draggable: false,
   };
 
+  // The face keeps to the squad, so a tab can stand out of the squad's edge.
   return (
-    <>
+    <span className="absolute inset-0 overflow-hidden">
       {columns !== rows && (
         <Image
           {...portrait}
@@ -49,7 +60,7 @@ export function SquadFace({ unit, asIs }: { unit: StageUnit; asIs?: boolean }) {
           columns !== rows ? "shadow-[0_0_0_1px_rgb(0_0_0/0.55)]" : ""
         }`}
       />
-    </>
+    </span>
   );
 }
 
@@ -62,6 +73,37 @@ export function LevelBadge({ level = 1 }: { level?: number }) {
   return (
     <span className="absolute right-0 bottom-0 z-10 grid min-w-(--cell) place-items-center bg-void/85 px-px text-[length:calc(var(--cell)*0.85)] leading-none font-semibold text-credit-soft tabular-nums">
       {level}
+    </span>
+  );
+}
+
+/**
+ * The item a squad carries, on a gold-edged tab over the squad's first column,
+ * so which squads carry one shows at a glance and nothing covers the portrait.
+ * Where something stands right above, or the squad is on the board's top row,
+ * the tab is tucked into the squad's corner instead.
+ */
+export function ItemMark({ icon, tucked }: { icon?: string; tucked: boolean }) {
+  if (!icon) return null;
+
+  return (
+    <span
+      // The tab lines up with the squad's outer edge, so it keeps to one square.
+      className={`pointer-events-none absolute z-10 w-(--cell) border border-credit-soft p-px ${ICON_GROUND.item.ground} ${
+        tucked
+          ? "top-0 left-px h-(--cell) border-t-0"
+          : "bottom-[calc(100%+1px)] -left-px h-[calc(var(--cell)*0.95)] border-b-0"
+      }`}
+    >
+      <Image
+        src={icon}
+        alt=""
+        width={128}
+        height={128}
+        unoptimized
+        draggable={false}
+        className={`size-full ${ICON_GROUND.item.image}`}
+      />
     </span>
   );
 }
