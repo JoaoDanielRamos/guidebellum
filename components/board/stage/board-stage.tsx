@@ -5,6 +5,8 @@ import { NO_ROOM, SIDE_LOOK } from "@/components/board/board-look";
 import { NameTag, type SquadNote } from "@/components/board/stage/name-tag";
 import { RangeRings } from "@/components/board/stage/range-rings";
 import {
+  itemOf,
+  ItemMark,
   LevelBadge,
   nameOf,
   SquadFace,
@@ -24,6 +26,7 @@ import {
   contains,
   footprintOf,
   overlaps,
+  roomAbove,
   sideOf,
   squadKey,
   type Standing,
@@ -136,6 +139,27 @@ export function BoardStage(props: BoardStageProps) {
     return { key: squadKey(squad), squad, unit, area };
   });
 
+  // The walls to change on the board itself. A squad can stand where a wall
+  // was, and then that is all there is.
+  const walls = editing
+    ? SIDES.flatMap((side) => {
+        const wall = editing.walls[side];
+        const isTaken =
+          !wall.isUp &&
+          placed.some(({ area }) => overlaps(area, wall.spot.area));
+
+        return isTaken ? [] : [{ side, wall }];
+      })
+    : [];
+  // What stands on the board besides the squads, which an item's tab keeps off.
+  const standing = [
+    ...buildings.map(({ area }) => area),
+    ...seat.towers,
+    ...seat.enemyTowers,
+    ...walls.map(({ wall }) => wall.spot.area),
+  ];
+  const taken = [...placed.map(({ area }) => area), ...standing];
+
   const {
     handlers,
     resting,
@@ -178,6 +202,14 @@ export function BoardStage(props: BoardStageProps) {
   const ringedSide = ringed && sideOf(seat, ringed.area);
   const reach =
     ringed && ringedSide && editing?.reachOf(ringed.squad, ringedSide);
+
+  // What the squads in hand stand among: the ones being moved leave their
+  // ground to them.
+  const around = [
+    ...placed.filter(({ key }) => !isDragged(key)).map(({ area }) => area),
+    ...ghosts.map(({ area }) => area),
+    ...standing,
+  ];
 
   function lookOf({ free, area }: Ghost) {
     if (!free) return GHOSTS.blocked;
@@ -223,27 +255,17 @@ export function BoardStage(props: BoardStageProps) {
         readOnly={!editing}
       />
       {editing &&
-        SIDES.map((side) => {
-          const wall = editing.walls[side];
-          // A squad can stand where a wall was, and then that is all there is.
-          const isTaken =
-            !wall.isUp &&
-            placed.some(({ area }) => overlaps(area, wall.spot.area));
-
-          return (
-            !isTaken && (
-              <StageWall
-                key={side}
-                wall={wall}
-                side={side}
-                pieces={editing.wall.blocks}
-                columns={seat.columns}
-                inert={armed !== undefined}
-                onChange={(spot) => editing.onWall(side, spot)}
-              />
-            )
-          );
-        })}
+        walls.map(({ side, wall }) => (
+          <StageWall
+            key={side}
+            wall={wall}
+            side={side}
+            pieces={editing.wall.blocks}
+            columns={seat.columns}
+            inert={armed !== undefined}
+            onChange={(spot) => editing.onWall(side, spot)}
+          />
+        ))}
 
       {editing && ringed && ringedSide && reach && (
         <RangeRings
@@ -287,21 +309,26 @@ export function BoardStage(props: BoardStageProps) {
               }}
               onBlur={() => setFocused(undefined)}
               style={at(area)}
-              className={`absolute z-10 overflow-hidden border shadow-[0_0_0_1px_var(--color-void)] outline-offset-2 outline-white focus-visible:z-30 focus-visible:outline-2 ${SIDE_LOOK[side].squad.page}`}
+              className={`absolute z-10 border shadow-[0_0_0_1px_var(--color-void)] outline-offset-2 outline-white focus-visible:z-30 focus-visible:outline-2 ${SIDE_LOOK[side].squad.page}`}
             >
               <SquadFace unit={unit} asIs />
+              <ItemMark
+                icon={itemOf(unit, squad)?.icon}
+                tucked={!roomAbove(area, taken)}
+              />
               <LevelBadge level={level} />
             </div>
           );
         }
 
         const { onEdit, onSelect } = editing;
+        const item = itemOf(unit, squad);
 
         return (
           <button
             key={key}
             type="button"
-            aria-label={`${nameOf(unit, squad, side)}, column ${area.column + 1}, row ${area.row + 1}`}
+            aria-label={`${nameOf(unit, squad, side)}${item ? `, item ${item.name}` : ""}, column ${area.column + 1}, row ${area.row + 1}`}
             aria-pressed={shown.includes(key)}
             // From the keyboard, coming to a squad picks it. A press picks
             // for itself, and a squad already picked keeps its group.
@@ -317,11 +344,12 @@ export function BoardStage(props: BoardStageProps) {
             // A picked squad has a white ring a little way out from it, with
             // dark between the two and a light around it, so one picked or
             // ten stand out from the rest without anything over a portrait.
-            className={`absolute z-10 touch-none overflow-hidden border shadow-[0_0_0_1px_var(--color-void)] outline-offset-0 aria-pressed:z-30 aria-pressed:shadow-[0_0_0_2px_var(--color-void),0_0_0.75rem_0.3rem_rgb(255_255_255/0.55)] aria-pressed:outline-2 aria-pressed:outline-offset-2 aria-pressed:outline-white ${SIDE_LOOK[side].squad.page} ${
+            className={`absolute z-10 touch-none border shadow-[0_0_0_1px_var(--color-void)] outline-offset-0 aria-pressed:z-30 aria-pressed:shadow-[0_0_0_2px_var(--color-void),0_0_0.75rem_0.3rem_rgb(255_255_255/0.55)] aria-pressed:outline-2 aria-pressed:outline-offset-2 aria-pressed:outline-white ${SIDE_LOOK[side].squad.page} ${
               armed ? "pointer-events-none" : "cursor-grab"
             } ${isDragged(key) ? "opacity-30" : ""}`}
           >
             <SquadFace unit={unit} />
+            <ItemMark icon={item?.icon} tucked={!roomAbove(area, taken)} />
             <LevelBadge level={level} />
           </button>
         );
@@ -344,12 +372,16 @@ export function BoardStage(props: BoardStageProps) {
           <div
             key={squadKey(ghost.area)}
             style={at(ghost.area)}
-            className={`pointer-events-none absolute z-40 overflow-hidden bg-ice outline-2 ${look.frame}`}
+            className={`pointer-events-none absolute z-40 bg-ice outline-2 ${look.frame}`}
           >
             <div className={`absolute inset-0 ${look.face}`}>
               <SquadFace unit={ghost.unit} />
             </div>
             <div className={`absolute inset-0 ${look.wash}`} />
+            <ItemMark
+              icon={itemOf(ghost.unit, ghost.squad)?.icon}
+              tucked={!roomAbove(ghost.area, around)}
+            />
             <LevelBadge level={ghost.squad.level} />
           </div>
         );
