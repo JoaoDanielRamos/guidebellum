@@ -6,7 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
-The site is deployed whenever a change is merged, so what is merged after a release is live before it is written up here. Until the next release, it is in [the comparison with 1.6.2][unreleased].
+The site is deployed whenever a change is merged, so what is merged after a release is live before it is written up here. Until the next release, it is in [the comparison with 1.7.0][unreleased].
+
+## [1.7.0] - 2026-12-17
+
+Boards show which squads carry an item, and players can link their socials.
+
+### Added
+
+- **Board Planner and Strategies.** A squad that carries an item has a small gold-edged tab with the item's picture on top of it, so a board shows at a glance which squads carry one. Where something stands right above the squad, the tab sits in its corner instead.
+- **Accounts.** The account page has Socials, for your X, Instagram, Twitch and YouTube. They show under your name on your player page and on each of your strategies, as links with the handle, or as the networks' marks alone on a phone.
 
 ## [1.6.2] - 2026-12-17
 
@@ -193,7 +202,8 @@ The first release. The data is from version 2.1.0.3 of the game.
 - **Sounds.** The game's own two button sounds, with a switch that is remembered.
 - **Accessibility.** Every page is built to level AA of WCAG 2.2 and can be used from the keyboard.
 
-[unreleased]: https://github.com/JoaoDanielRamos/guidebellum/compare/v1.6.2...HEAD
+[unreleased]: https://github.com/JoaoDanielRamos/guidebellum/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.7.0
 [1.6.2]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.6.2
 [1.6.1]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.6.1
 [1.6.0]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.6.0
