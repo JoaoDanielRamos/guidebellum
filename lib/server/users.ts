@@ -7,6 +7,7 @@ import {
   usernameAsKept,
   usernameProblem,
 } from "../accounts/rules.ts";
+import type { Socials } from "../accounts/socials.ts";
 import type { Database, Handle } from "./db/index.ts";
 import { told } from "./db/told.ts";
 import { LIMITS, limitKey, type Limited } from "./limits.ts";
@@ -177,6 +178,7 @@ export type Player = {
   count: number;
   /** What the scores of those add up to. */
   total: number;
+  socials: Socials;
 };
 
 /**
@@ -197,13 +199,48 @@ export async function getPlayer(
            u.verified_at is not null as verified,
            ${told(sql`u.created_at`)} as "joinedAt",
            count(s.id)::int as count,
-           coalesce(sum(s.score), 0)::int as total
+           coalesce(sum(s.score), 0)::int as total,
+           u.socials
     from users u
     left join strategies s on s.author_id = u.id and s.hidden_at is null
     where u.username = ${kept}
     group by u.id
   `);
   return found ?? null;
+}
+
+/** A player's socials, for their own account page. */
+export async function socialsOf(
+  database: Handle,
+  userId: string,
+): Promise<Socials> {
+  const [found] = await database.execute<{ socials: Socials }>(sql`
+    select socials from users where id = ${userId}
+  `);
+  return found?.socials ?? {};
+}
+
+/**
+ * Keeps a player's socials. When that changed them, the ids of the player's
+ * strategies, whose pages show them; nothing when they were as they are.
+ */
+export async function setSocials(
+  database: Handle,
+  userId: string,
+  socials: Socials,
+): Promise<string[] | undefined> {
+  const kept = JSON.stringify(socials);
+  const changed = await database.execute(sql`
+    update users set socials = ${kept}::jsonb, updated_at = now()
+    where id = ${userId} and socials is distinct from ${kept}::jsonb
+    returning id
+  `);
+  if (changed.length === 0) return undefined;
+
+  const own = await database.execute<{ id: string }>(sql`
+    select id from strategies where author_id = ${userId} order by id
+  `);
+  return ids(own);
 }
 
 /** A player as the site's owner finds them on the Admin page. No email. */

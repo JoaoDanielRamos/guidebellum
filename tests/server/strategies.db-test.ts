@@ -402,6 +402,10 @@ describe(
         description: "Hold the middle.\n\nThen push.",
         score: 7,
       });
+      await db
+        .update(users)
+        .set({ socials: { x: "Alpha" } })
+        .where(eq(users.id, "a"));
 
       assert.deepEqual(await getStrategyPage(db, "s1"), {
         id: "s1",
@@ -414,6 +418,7 @@ describe(
         createdAt: "2026-12-01T10:00:00.250Z",
         updatedAt: "2026-12-03T08:30:00.000Z",
         code: "1AACKhUg",
+        authorSocials: { x: "Alpha" },
         basedOn: null,
       });
     });
@@ -641,7 +646,10 @@ describe(
       ]);
       await db
         .update(users)
-        .set({ createdAt: new Date("2026-11-30T23:30:00Z") })
+        .set({
+          createdAt: new Date("2026-11-30T23:30:00Z"),
+          socials: { youtube: "Alpha" },
+        })
         .where(eq(users.id, "a"));
 
       const alpha = {
@@ -650,6 +658,7 @@ describe(
         joinedAt: "2026-11-30T23:30:00.000Z",
         count: 2,
         total: 10,
+        socials: { youtube: "Alpha" },
       };
       assert.deepEqual(await getPlayer(db, "alpha"), alpha);
       assert.deepEqual(await getPlayer(db, "ALPHA"), alpha);
@@ -663,6 +672,7 @@ describe(
           joinedAt: "",
           count: 1,
           total: 5,
+          socials: {},
         },
       );
     });
