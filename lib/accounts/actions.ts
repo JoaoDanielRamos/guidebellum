@@ -26,6 +26,7 @@ import {
 import { auth } from "@/lib/server/auth";
 import { db } from "@/lib/server/db";
 import { accountDeleted, sendEmail } from "@/lib/server/email";
+import { mayAct } from "@/lib/server/limits";
 import { isOwnerAsking } from "@/lib/server/owner";
 import { currentUser } from "@/lib/server/session";
 import {
@@ -148,6 +149,9 @@ export async function saveSocials(
 
   const read = readSocials(sent);
   if ("problem" in read) return { error: read.problem, field: read.field };
+  if (!(await mayAct(db, "socials", user.id))) {
+    return { error: "That's a lot of saving. Try again in an hour." };
+  }
 
   // Every kept page that shows them, when they changed.
   const stale = await setSocials(db, user.id, read.socials);

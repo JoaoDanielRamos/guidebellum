@@ -199,6 +199,7 @@ describe(
       const address = "203.0.113.7|/sign-in/email";
       await withinLimit(db, limitKey("vote", "a"), LIMITS.vote);
       await withinLimit(db, limitKey("edit", "a"), LIMITS.edit);
+      await withinLimit(db, limitKey("socials", "a"), LIMITS.socials);
       await withinLimit(db, limitKey("vote", "b"), LIMITS.vote);
       await db
         .insert(rateLimits)
