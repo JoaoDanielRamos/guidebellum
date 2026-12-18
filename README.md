@@ -96,7 +96,7 @@ A strategy is a board from the planner with a title and, if its author wants one
 
 The Strategies tab lists them all. The list can be narrowed to one board, 1v1, 2v2 or 2v2 Compact. It shows the strategies of every update, newest first, and Top Rated sorts them by score. Each strategy is a card with its board seen the way a match shows it, from the player's end and from above, beside the title, the author and the update it was created in. Every card looks at its board from the same place, and a 2v2 Compact board has the teammate's side beside it, dimmed.
 
-A signed-in player votes a strategy up or down, once, and not on their own. The score is the votes added up. A player's page, at `/players/` and their username, has everything they published and what its scores come to.
+A signed-in player votes a strategy up or down, once, and not on their own. The score is the votes added up. A player's page, at `/players/` and their username, has everything they published and what its scores come to. Under the name are the player's X, Instagram, Twitch and YouTube, where they added them, and the same links are under the author's name on each of their strategies.
 
 Anyone can open a strategy in the planner. Edit This Board makes a copy to change, and saving the copy publishes it as a new strategy that names the one it is based on. For its author the button says Edit and opens the strategy itself. Save Changes then saves the board, the title and the plan together. A strategy can be deleted there and on its own page.
 
@@ -138,11 +138,11 @@ Some matchups only hold with a tech, and each list names those apart, under a li
 
 ### Accounts
 
-Everything on the site can be read without an account. An account is for publishing strategies and voting on them, and for nothing else.
+Everything on the site can be read without an account. An account is for publishing strategies, voting on them and linking your socials beside them, and for nothing else.
 
 An account is made with a username, an email address and a password, or by signing in with Google or Discord and picking a username. A username is 3 to 20 letters, digits, hyphens and underscores. It counts as the same name whatever its capitals. A player can change it 15 days after picking it, and a verified player's stays as it is. Publishing and voting wait until the email address is confirmed through the link the site sends. A forgotten password is reset through an emailed link.
 
-The account page lists the ways the account can be signed in to. It connects and disconnects the services, adds a password, and deletes the account, which takes its strategies and its votes with it. An email address is shown to its owner alone.
+The account page lists the ways the account can be signed in to. It connects and disconnects the services, adds a password, and deletes the account, which takes its strategies and its votes with it. Under Socials it takes a handle, or the address of a profile, for X, Instagram, Twitch and YouTube. Each is checked against that network's rules for a name, and the site writes the link itself, so a link can only lead to that network. A player can save them ten times an hour. An email address is shown to its owner alone.
 
 Signing in sets two cookies: one holds the session, and one tells the pages that somebody is signed in. A visitor who never signs in gets none. The [privacy page](https://www.guidebellum.com/privacy) says what is kept and how to have it deleted.
 
