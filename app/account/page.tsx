@@ -21,12 +21,14 @@ import {
 import { db } from "@/lib/server/db";
 import { servicesSetUp } from "@/lib/server/env";
 import { currentUser } from "@/lib/server/session";
-import { strategyCount } from "@/lib/server/users";
+import { socialsOf, strategyCount } from "@/lib/server/users";
 import { monthOf } from "@/lib/site/dates";
 import { ChangeUsername } from "./change-username";
+import { MARK, ROW } from "./look";
 import { DeleteAccount } from "./delete-account";
 import { PasswordButton } from "./password-button";
 import { ConnectService, DisconnectService, TripNoted } from "./sign-in-ways";
+import { SocialsForm } from "./socials-form";
 
 export const metadata: Metadata = {
   title: "Account",
@@ -56,10 +58,6 @@ function taken(strategies: number): string[] {
 
 const LIST = new Intl.ListFormat("en-GB");
 
-const ROW = "flex flex-wrap items-center gap-x-4 gap-y-3 py-3";
-const MARK =
-  "grid size-10 shrink-0 place-items-center border border-edge bg-panel";
-
 /** The account of whoever is signed in. Nobody else is shown any of it. */
 async function Body({
   searchParams,
@@ -71,7 +69,11 @@ async function Body({
   // Someone who came in through another service and has yet to pick a name.
   if (!name) redirect(WELCOME);
 
-  const takes = taken(await strategyCount(db, user.id));
+  const [strategies, socials] = await Promise.all([
+    strategyCount(db, user.id),
+    socialsOf(db, user.id),
+  ]);
+  const takes = taken(strategies);
   // A username stays for a while from when it was picked.
   const heldUntil = usernameHeldUntil(user.usernameChangedAt ?? user.joinedAt);
 
@@ -134,6 +136,15 @@ async function Body({
             Ask for the Verified badge
           </Link>
         </p>
+      </Frame>
+
+      <Frame className="p-6">
+        <Label>Socials</Label>
+        <p className="mt-2 text-base text-text-dim">
+          Shown under your name on your player page and your strategies. Leave
+          one empty and it is not shown.
+        </p>
+        <SocialsForm kept={socials} />
       </Frame>
 
       <Frame className="p-6">

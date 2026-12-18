@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
+import { SocialLinks } from "@/components/accounts/social-links";
 import { VerifiedBadge } from "@/components/accounts/verified-badge";
 import { NewStrategyLink } from "@/components/strategies/new-strategy-link";
 import { SortBy } from "@/components/strategies/sort-by";
@@ -139,6 +140,7 @@ export function PlayerStrategies({ boards, art }: PlayerStrategiesProps) {
             {name ?? named}
             {player?.verified && <VerifiedBadge />}
           </h1>
+          {player && <SocialLinks socials={player.socials} />}
           <p className={FACTS}>
             {player ? (
               <>
