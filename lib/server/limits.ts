@@ -19,6 +19,11 @@ export const LIMITS = {
   vote: { windowMs: 60_000, max: 30 },
   /** Changes to a player's own strategies, deleting included. */
   edit: { windowMs: 60_000, max: 30 },
+  /**
+   * Saves of a player's socials. Each one that changes them has every page
+   * of the player's strategies made anew, and a person saves them seldom.
+   */
+  socials: { windowMs: 60 * 60_000, max: 10 },
 } satisfies Record<string, Limit>;
 
 export type Limited = keyof typeof LIMITS;

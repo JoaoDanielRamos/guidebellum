@@ -83,6 +83,10 @@ export default function PrivacyPage() {
             address and your name there, the name only to suggest a username,
             and it keeps no picture.
           </li>
+          <li>
+            The handles you add under Socials, if any. Everyone sees them under
+            your name, with links to those sites.
+          </li>
           <li>The strategies you publish and the votes you cast.</li>
           <li>
             A record of each sign-in: when it was, and the IP address and the

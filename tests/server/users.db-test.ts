@@ -19,6 +19,8 @@ import {
   removeUser,
   renameUser,
   setBadge,
+  setSocials,
+  socialsOf,
   strategiesOf,
   strategyCount,
   suggestedUsername,
@@ -197,6 +199,7 @@ describe(
       const address = "203.0.113.7|/sign-in/email";
       await withinLimit(db, limitKey("vote", "a"), LIMITS.vote);
       await withinLimit(db, limitKey("edit", "a"), LIMITS.edit);
+      await withinLimit(db, limitKey("socials", "a"), LIMITS.socials);
       await withinLimit(db, limitKey("vote", "b"), LIMITS.vote);
       await db
         .insert(rateLimits)
@@ -581,6 +584,48 @@ describe(
         outcomes.filter((one) => "refused" in one),
         [{ refused: "taken" }],
       );
+    });
+  },
+);
+
+describe(
+  "keeping socials",
+  { skip: test ? false : "TEST_DATABASE_URL is not set" },
+  () => {
+    const { db, reset } = test!;
+
+    // Alpha owns s1 and s2. Bravo owns s3.
+    beforeEach(async () => {
+      await reset();
+      await db
+        .insert(users)
+        .values([player("a", "Alpha"), player("b", "Bravo")]);
+      await db
+        .insert(strategies)
+        .values([
+          strategy("s1", "a"),
+          strategy("s2", "a"),
+          strategy("s3", "b"),
+        ]);
+    });
+
+    it("keeps them for the player alone and names the pages that show them", async () => {
+      assert.deepEqual(await socialsOf(db, "a"), {});
+
+      const stale = await setSocials(db, "a", { x: "Alpha", twitch: "alpha" });
+      assert.deepEqual(stale, ["s1", "s2"]);
+      assert.deepEqual(await socialsOf(db, "a"), {
+        x: "Alpha",
+        twitch: "alpha",
+      });
+      assert.deepEqual(await socialsOf(db, "b"), {});
+    });
+
+    it("names no page when nothing changed", async () => {
+      await setSocials(db, "a", { x: "Alpha" });
+      assert.equal(await setSocials(db, "a", { x: "Alpha" }), undefined);
+      assert.deepEqual(await setSocials(db, "a", {}), ["s1", "s2"]);
+      assert.deepEqual(await socialsOf(db, "a"), {});
     });
   },
 );

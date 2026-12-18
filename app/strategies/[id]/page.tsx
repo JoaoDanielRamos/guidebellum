@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PlayerName } from "@/components/accounts/player-name";
+import { SocialLinks } from "@/components/accounts/social-links";
 import { BoardView } from "@/components/board/stage/board-view";
 import { Description } from "@/components/strategies/description";
 import { MyVotes } from "@/components/strategies/my-votes";
@@ -157,6 +158,7 @@ async function StrategyById({ params }: Pick<Props, "params">) {
               <span className={FACT}>{board.name}</span>
               <span className={FACT}>Created in {strategy.gameUpdate}</span>
             </div>
+            <SocialLinks socials={strategy.authorSocials} />
           </div>
           <StrategyActions
             // Whatever it had open belongs to the strategy it was opened on.

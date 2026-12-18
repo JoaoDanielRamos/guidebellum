@@ -7,6 +7,7 @@ import {
   check,
   index,
   integer,
+  jsonb,
   pgTable,
   primaryKey,
   smallint,
@@ -16,6 +17,7 @@ import {
   type ExtraConfigColumn,
 } from "drizzle-orm/pg-core";
 
+import type { Socials } from "../../accounts/socials.ts";
 import { MAX_CODE } from "../../board/code.ts";
 import { MESSAGE_MAX, TOPICS } from "../../site/contact-rules.ts";
 import { DESCRIPTION_KEPT_MAX, TITLE } from "../../strategies/rules.ts";
@@ -59,6 +61,8 @@ export const users = pgTable(
     usernameChangedAt: moment("username_changed_at"),
     /** When the Verified badge was given. */
     verifiedAt: moment("verified_at"),
+    /** The player's handles on other networks, shown on their pages. */
+    socials: jsonb("socials").$type<Socials>().default({}).notNull(),
   },
   (table) => [
     check(

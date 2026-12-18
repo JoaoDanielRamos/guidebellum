@@ -2,6 +2,7 @@ import "server-only";
 
 import { sql } from "drizzle-orm";
 
+import type { Socials } from "../accounts/socials.ts";
 import type { CodeTables } from "../board/code.ts";
 import {
   DAILY_CAP,
@@ -52,6 +53,8 @@ export type StrategyList = { items: StrategySummary[]; next?: string };
 /** A strategy as its own page shows it. */
 export type StrategyPage = StrategySummary & {
   description: string | null;
+  /** The author's handles on other networks. */
+  authorSocials: Socials;
   /** The strategy it was copied from, while that one is there to be seen. */
   basedOn: { id: string; title: string; author: Author } | null;
 };
@@ -276,7 +279,7 @@ export async function getStrategyPage(
   id: string,
 ): Promise<StrategyPage | null> {
   const [found] = await database.execute<StrategyPage>(sql`
-    select ${SUMMARY}, s.description,
+    select ${SUMMARY}, s.description, u.socials as "authorSocials",
            case when o.id is not null then json_build_object(
              'id', o.id, 'title', o.title, 'author', ${toldAuthor(sql`ou`)}
            ) end as "basedOn"
