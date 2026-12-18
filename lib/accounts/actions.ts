@@ -18,6 +18,11 @@ import {
   usernameProblem,
   type Service,
 } from "@/lib/accounts/rules";
+import {
+  readSocials,
+  type NetworkId,
+  type Socials,
+} from "@/lib/accounts/socials";
 import { auth } from "@/lib/server/auth";
 import { db } from "@/lib/server/db";
 import { accountDeleted, sendEmail } from "@/lib/server/email";
@@ -27,6 +32,7 @@ import {
   claimUsername,
   removeUser,
   renameUser,
+  setSocials,
   staleAfter,
 } from "@/lib/server/users";
 import { waysIn } from "@/lib/server/ways-in";
@@ -127,6 +133,27 @@ export async function changeUsername(name: string): Promise<Refused | void> {
   // The copy of the session kept in a cookie has the old name. Asking the
   // database again writes a new one.
   await currentUser();
+}
+
+/**
+ * Keeps the handles a player gave for their socials, each checked against
+ * its network's rules. The handles come back as they are kept, so a pasted
+ * address shows as the handle it held.
+ */
+export async function saveSocials(
+  sent: unknown,
+): Promise<Refused<NetworkId> | { saved: Socials }> {
+  const user = await currentUser();
+  if (!user) return { error: SIGNED_OUT };
+
+  const read = readSocials(sent);
+  if ("problem" in read) return { error: read.problem, field: read.field };
+
+  // Every kept page that shows them, when they changed.
+  const stale = await setSocials(db, user.id, read.socials);
+  if (stale) refreshStrategyPages(stale);
+
+  return { saved: read.socials };
 }
 
 /**
