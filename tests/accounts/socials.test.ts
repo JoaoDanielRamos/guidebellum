@@ -48,6 +48,12 @@ test("a handle a network does not allow is refused, naming the network", () => {
   assert.match(refused("twitch", "abc"), /Twitch/);
   assert.match(refused("twitch", "_jaydee"), /Twitch/);
   assert.match(refused("youtube", "youtube.com/channel/UC123"), /YouTube/);
+  // A video's address, or an old one without the @, names no handle.
+  assert.match(
+    refused("youtube", "https://www.youtube.com/watch?v=dQw4w9WgXcQ"),
+    /YouTube/,
+  );
+  assert.match(refused("youtube", "youtube.com/JayDee"), /YouTube/);
   assert.match(refused("x", "x.com/JayDee/status/1"), /\bX\b/);
   assert.match(refused("x", "evil.com/JayDee"), /\bX\b/);
 });

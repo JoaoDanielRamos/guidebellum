@@ -7,7 +7,7 @@ export const NETWORKS = [
   {
     id: "x",
     name: "X",
-    hosts: ["x.com", "twitter.com"],
+    hosts: ["x.com/", "twitter.com/"],
     address: "x.com/",
     handle: /^[A-Za-z0-9_]{1,15}$/,
     link: (handle: string) => `https://x.com/${handle}`,
@@ -16,7 +16,7 @@ export const NETWORKS = [
   {
     id: "instagram",
     name: "Instagram",
-    hosts: ["instagram.com"],
+    hosts: ["instagram.com/"],
     address: "instagram.com/",
     // No dot at either end, and never two in a row.
     handle: /^(?!\.)(?!.*\.\.)(?!.*\.$)[A-Za-z0-9._]{1,30}$/,
@@ -26,7 +26,7 @@ export const NETWORKS = [
   {
     id: "twitch",
     name: "Twitch",
-    hosts: ["twitch.tv"],
+    hosts: ["twitch.tv/"],
     address: "twitch.tv/",
     handle: /^[A-Za-z0-9][A-Za-z0-9_]{3,24}$/,
     link: (handle: string) => `https://www.twitch.tv/${handle}`,
@@ -35,7 +35,9 @@ export const NETWORKS = [
   {
     id: "youtube",
     name: "YouTube",
-    hosts: ["youtube.com"],
+    // Only an address with the @ names a handle: one without is a video's
+    // or an old kind of channel address.
+    hosts: ["youtube.com/@"],
     address: "youtube.com/@",
     // shortcut: Latin letters only, though YouTube allows handles in other
     // scripts too; widen the rule when a player asks for one.
@@ -71,10 +73,7 @@ export function handleIn(id: NetworkId, typed: string): string {
 
   return typed
     .trim()
-    .replace(
-      new RegExp(`^(?:https?://)?(?:www\\.|m\\.)?(?:${hosts})/`, "i"),
-      "",
-    )
+    .replace(new RegExp(`^(?:https?://)?(?:www\\.|m\\.)?(?:${hosts})`, "i"), "")
     .replace(/[?#].*$/, "")
     .replace(/\/+$/, "")
     .replace(/^@/, "");
