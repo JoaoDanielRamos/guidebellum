@@ -6,7 +6,12 @@ import {
   SignInLinks,
 } from "@/components/accounts/account-corner";
 import { ConfirmStrip } from "@/components/accounts/confirm-strip";
-import { SiteNav, SiteNavFallback } from "@/components/site/site-nav";
+import {
+  SiteMenu,
+  SiteMenuFallback,
+  SiteNav,
+  SiteNavFallback,
+} from "@/components/site/site-nav";
 import { SoundToggle } from "@/components/site/sound-toggle";
 import { UnitStrip, UnitStrips } from "@/components/units/unit-strips";
 import { units } from "@/lib/game/units";
@@ -26,7 +31,8 @@ const ROSTER = [
 /**
  * The top of every page: the wordmark over a battlefield, with the site's
  * sections as tabs along its bottom edge. The tab that is current stands in
- * for the page's own heading.
+ * for the page's own heading. On a phone it is one slim bar that stays at the
+ * top, with the sections in a menu.
  */
 export function SiteHeader() {
   const roster = ROSTER.flatMap(({ slug, show }) => {
@@ -36,7 +42,7 @@ export function SiteHeader() {
 
   return (
     <>
-      <header className="relative isolate overflow-hidden border-b border-edge-bright/70 bg-void">
+      <header className="relative isolate overflow-hidden border-b border-edge-bright/70 bg-void max-sm:sticky max-sm:top-0 max-sm:z-45">
         <Image
           src="/site/battlefield.png"
           alt=""
@@ -74,18 +80,19 @@ export function SiteHeader() {
           <div className="absolute -inset-x-[50vw] bottom-0 -z-10 h-16 bg-linear-to-t from-void/90 to-transparent" />
 
           {/*
-           * On a phone the tagline shares its row with the account, and
-           * folds when the account needs the room. From `sm` up the account
-           * leaves the row and joins the sound button in the corner.
+           * On a phone one row: the wordmark, the account and the menu,
+           * which holds the sections and the sound. From `sm` up the tagline
+           * and the tabs come back, and the account joins the sound button in
+           * the corner.
            */}
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 gap-y-1 pt-5 sm:block sm:pb-4 md:pt-8 md:pb-6 lg:pt-10 lg:pb-8">
+          <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-1.5 py-2.5 sm:block sm:pt-5 sm:pb-4 md:pt-8 md:pb-6 lg:pt-10 lg:pb-8">
             <Link
               href="/"
-              className="col-start-1 row-start-1 justify-self-start bg-linear-to-b from-white to-sky bg-clip-text font-display text-2xl font-bold tracking-wide whitespace-nowrap text-transparent uppercase drop-shadow-[0_0_1.5rem_rgb(56_105_177/0.75)] sm:text-4xl lg:text-5xl"
+              className="justify-self-start bg-linear-to-b from-white to-sky bg-clip-text font-display text-lg font-bold tracking-wide whitespace-nowrap text-transparent uppercase drop-shadow-[0_0_1.5rem_rgb(56_105_177/0.75)] sm:text-4xl lg:text-5xl"
             >
               {NAME}
             </Link>
-            <p className="col-start-1 row-start-2 pb-5 text-base text-sky sm:mt-1 sm:pb-0 sm:text-xl lg:mt-2 lg:text-2xl">
+            <p className="text-xl text-sky max-sm:hidden sm:mt-1 lg:mt-2 lg:text-2xl">
               {TAGLINE}
             </p>
 
@@ -96,14 +103,21 @@ export function SiteHeader() {
              * clear of the tagline.
              */}
             <div className="contents sm:absolute sm:top-3 sm:right-6 sm:flex sm:flex-col-reverse sm:items-end sm:gap-1 md:top-4 lg:flex-row lg:items-start lg:gap-2">
-              <SoundToggle className="max-sm:absolute! max-sm:top-3 max-sm:right-4" />
-              <div className="col-start-2 row-start-2 justify-self-end">
+              {/* Out of sight on a phone, where the menu has the switch, but still the one that plays the sounds. */}
+              <SoundToggle className="max-sm:hidden" />
+              {/* On a phone it gives way before the wordmark does. */}
+              <div className="flex min-w-0 justify-end">
                 {/* The way back it offers depends on the path, as the tabs do. */}
                 <Suspense fallback={<SignInLinks />}>
                   <AccountCorner />
                 </Suspense>
               </div>
             </div>
+
+            {/* It lights the section the visitor is in, as the tabs do. */}
+            <Suspense fallback={<SiteMenuFallback />}>
+              <SiteMenu />
+            </Suspense>
           </div>
 
           {/* Which tab is current depends on the path, and a unit page is

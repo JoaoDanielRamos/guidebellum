@@ -110,7 +110,7 @@ function AccountMenu({ name, verified }: AccountMenuProps) {
       <button
         {...button}
         type="button"
-        className={`${UNCOUNTED} ${frameStyles({ shape: "button", tone: open ? "picked" : "lit" })} flex ${HEIGHT} items-center gap-2 pr-3 pl-4 text-lg whitespace-nowrap text-white ${open ? "" : "hover:after:bg-panel"}`}
+        className={`${UNCOUNTED} ${frameStyles({ shape: "button", tone: open ? "picked" : "lit" })} flex ${HEIGHT} min-w-0 items-center gap-2 pr-3 pl-4 text-lg whitespace-nowrap text-white ${open ? "" : "hover:after:bg-panel"}`}
       >
         <span className="max-w-24 truncate sm:max-w-40 lg:max-w-none">
           {name}
@@ -190,8 +190,10 @@ function SignedIn() {
   // Someone who came in through another service and has yet to pick a name.
   if (!user.username) {
     return (
-      <Link href={WELCOME} prefetch={false} className={PLATE}>
-        Pick a Username
+      <Link href={WELCOME} prefetch={false} className={`${PLATE} min-w-0`}>
+        {/* A phone's bar has room for the short one, cut short on the narrowest. */}
+        <span className="truncate sm:hidden">Pick a Name</span>
+        <span className="max-sm:hidden">Pick a Username</span>
       </Link>
     );
   }
