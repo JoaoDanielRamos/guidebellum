@@ -173,6 +173,11 @@ export function CloseIcon(props: IconProps) {
   return <LineIcon {...props} strokeWidth={3} d="m5 5 14 14m0-14L5 19" />;
 }
 
+/** Three lines: a menu to open. */
+export function MenuIcon(props: IconProps) {
+  return <LineIcon {...props} d="M3 6h18M3 12h18M3 18h18" />;
+}
+
 /** A full arrowhead pointing up, or down: a vote for, or against. */
 export function VoteIcon({
   className,

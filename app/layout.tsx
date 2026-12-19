@@ -52,8 +52,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       // Below `lg` a tooltip and the lab's totals are pinned to the bottom of
-      // the screen. The padding keeps what the keyboard moves to clear of them.
-      className={`${xolonium.variable} ${barlowCondensed.variable} h-full scroll-pb-24 scheme-dark bg-hull antialiased lg:scroll-pb-0`}
+      // the screen, and on a phone the header's bar to the top. The padding
+      // keeps what the keyboard moves to clear of them.
+      className={`${xolonium.variable} ${barlowCondensed.variable} h-full scroll-pb-24 scheme-dark bg-hull antialiased max-sm:scroll-pt-16 lg:scroll-pb-0`}
       // `SignedInMark` writes on this tag before the page is live.
       suppressHydrationWarning
     >

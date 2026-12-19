@@ -11,15 +11,12 @@ import {
 } from "@/lib/site/button-sounds";
 
 /**
- * Turns the game's button sounds on and off, and is what plays them: while it
- * is on the page, every control sounds as the game's own buttons do. They are
- * off until asked for, so the button says so in words: a crossed speaker
- * alone could pass for a site that has no sound to turn on.
+ * The switch itself, in the look of the place it stands in. The sounds are
+ * off until asked for, so it says so in words: a crossed speaker alone could
+ * pass for a site that has no sound to turn on.
  */
-export function SoundToggle({ className = "" }: { className?: string }) {
+function SoundSwitch({ className }: { className: string }) {
   const muted = useMuted();
-
-  useEffect(listenForControls, []);
 
   return (
     <button
@@ -29,9 +26,7 @@ export function SoundToggle({ className = "" }: { className?: string }) {
         setMuted(!muted);
         track("sound_toggled", { muted: !muted });
       }}
-      className={`${frameStyles({ shape: "button", tone: "raised" })} flex h-10 items-center gap-2 pr-3.5 pl-3 text-base whitespace-nowrap transition-colors hover:text-white hover:before:bg-edge-bright ${
-        muted ? "text-text" : "text-sky"
-      } ${className}`}
+      className={`${className} ${muted ? "text-text" : "text-sky"}`}
     >
       {muted ? (
         <SoundOffIcon className="size-5" />
@@ -43,5 +38,30 @@ export function SoundToggle({ className = "" }: { className?: string }) {
         Sound<span aria-hidden="true"> {muted ? "Off" : "On"}</span>
       </span>
     </button>
+  );
+}
+
+/**
+ * Turns the game's button sounds on and off, and is what plays them: while it
+ * is on the page, every control sounds as the game's own buttons do.
+ */
+export function SoundToggle({ className = "" }: { className?: string }) {
+  useEffect(listenForControls, []);
+
+  return (
+    <SoundSwitch
+      className={`${frameStyles({ shape: "button", tone: "raised" })} flex h-10 items-center gap-2 pr-3.5 pl-3 text-base whitespace-nowrap transition-colors hover:text-white hover:before:bg-edge-bright ${className}`}
+    />
+  );
+}
+
+/**
+ * The same switch as a row of the menu a phone has. The header's own switch
+ * is still on the page there, out of sight, and plays the sounds, so this one
+ * only turns them on and off.
+ */
+export function SoundMenuItem() {
+  return (
+    <SoundSwitch className="flex h-12 w-full items-center gap-3 px-4 text-left text-lg hover:bg-panel hover:text-white" />
   );
 }

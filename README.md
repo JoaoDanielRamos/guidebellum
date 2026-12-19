@@ -154,7 +154,7 @@ The site has an Admin page for its owner alone. It has the messages and the repl
 
 ### On every page
 
-Buttons, tabs and links can make the sounds the game's own menus make, one when the pointer comes onto them and one when they are pressed. The sounds are off until a visitor asks for them: the button in the top right corner of the header reads "Sound Off", turns them on and off, and the choice is remembered. Pressing something from the keyboard makes no sound, so nothing talks over a screen reader.
+Buttons, tabs and links can make the sounds the game's own menus make, one when the pointer comes onto them and one when they are pressed. The sounds are off until a visitor asks for them: the button in the top right corner of the header, or in its menu on a phone, reads "Sound Off", turns them on and off, and the choice is remembered. Pressing something from the keyboard makes no sound, so nothing talks over a screen reader.
 
 Every page ends with an invitation to play. Mechabellum has a Free Edition on Steam, and the full game is sold there and on the Epic Games Store. The two buttons are plain links with no referral in them.
 

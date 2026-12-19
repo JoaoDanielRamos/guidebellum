@@ -50,9 +50,10 @@ export function BoardPill({ subject }: { subject?: PillSubject }) {
   const look = PLATES[said?.side ?? "yours"];
 
   // The pill is on the page from the start, out of sight, so that the first
-  // time it has something to say it slides in like every other time.
+  // time it has something to say it slides in like every other time. On a
+  // phone it hangs under the header's bar, which stays on screen there.
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-10 z-50 flex justify-center px-4">
+    <div className="pointer-events-none fixed inset-x-0 top-10 z-50 flex justify-center px-4 max-sm:top-16">
       <div
         // Out of sight, its buttons are out of reach too.
         inert={!subject}
@@ -60,7 +61,7 @@ export function BoardPill({ subject }: { subject?: PillSubject }) {
           subject
             ? "translate-y-0 opacity-100 ease-out"
             : // Its own height and the gap above it: out past the top of the screen.
-              "-translate-y-[calc(100%+2.5rem)] opacity-0 ease-in"
+              "-translate-y-[calc(100%+2.5rem)] opacity-0 ease-in max-sm:-translate-y-[calc(100%+4rem)]"
         }`}
       >
         {/* The line above the board already tells a screen reader the same thing. */}
