@@ -11,9 +11,13 @@ import {
 export const MENU_ITEM =
   "block w-full px-4 py-2 text-left text-lg hover:bg-panel hover:text-white";
 
-/** The box of a menu, which is pinned to the screen. It takes a width. */
+/**
+ * The box of a menu, which is pinned to the screen. It takes a width. A
+ * browser without popovers, such as Safari before 17, keeps it out of sight,
+ * where it would otherwise lie open over the page for good.
+ */
 export const MENU_PANEL =
-  "fixed inset-auto m-0 overflow-visible border-0 bg-transparent p-0 text-text drop-shadow-[0_0.75rem_1.5rem_rgb(0_0_0/0.6)]";
+  "fixed inset-auto m-0 overflow-visible border-0 bg-transparent p-0 text-text drop-shadow-[0_0.75rem_1.5rem_rgb(0_0_0/0.6)] not-open:hidden";
 
 /**
  * A menu under its button and against its right edge, in the browser's own
