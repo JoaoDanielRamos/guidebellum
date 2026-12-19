@@ -6,7 +6,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
-The site is deployed whenever a change is merged, so what is merged after a release is live before it is written up here. Until the next release, it is in [the comparison with 1.7.0][unreleased].
+The site is deployed whenever a change is merged, so what is merged after a release is live before it is written up here. Until the next release, it is in [the comparison with 1.7.1][unreleased].
+
+## [1.7.1] - 2026-12-19
+
+Sign In and Sign Up stand out in the header, and on a phone the header is one slim bar with a menu.
+
+### Changed
+
+- **Accounts.** The header has Sign Up beside Sign In, Sign In in black with a bright edge and Sign Up in blue, so both stand out from the art behind them. Once you are signed in, your name sits on the black plate.
+- **Site.** On a phone the header is one slim bar that stays at the top, with Sign In and a menu that holds the sections and the sound switch.
+
+### Fixed
+
+- **Site.** In a browser that cannot open the site's menus, such as Safari 16, a menu no longer lies open over the top of the page.
 
 ## [1.7.0] - 2026-12-17
 
@@ -202,7 +215,8 @@ The first release. The data is from version 2.1.0.3 of the game.
 - **Sounds.** The game's own two button sounds, with a switch that is remembered.
 - **Accessibility.** Every page is built to level AA of WCAG 2.2 and can be used from the keyboard.
 
-[unreleased]: https://github.com/JoaoDanielRamos/guidebellum/compare/v1.7.0...HEAD
+[unreleased]: https://github.com/JoaoDanielRamos/guidebellum/compare/v1.7.1...HEAD
+[1.7.1]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.7.1
 [1.7.0]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.7.0
 [1.6.2]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.6.2
 [1.6.1]: https://github.com/JoaoDanielRamos/guidebellum/releases/tag/v1.6.1
