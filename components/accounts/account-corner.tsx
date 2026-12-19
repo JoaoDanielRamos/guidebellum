@@ -18,7 +18,11 @@ import { forgetHint, useSignedInHint } from "@/lib/accounts/signed-in-hint";
 import { useIsLive } from "@/lib/site/use-is-live";
 
 const HEIGHT = "h-9 sm:h-10";
-const PLATE = `${frameStyles({ shape: "button", tone: "raised" })} flex ${HEIGHT} items-center px-3 font-display text-sm whitespace-nowrap text-sky transition-colors hover:text-white hover:before:bg-edge-bright sm:px-4`;
+// The links stand side by side, so they share a size. Black with a bright
+// edge, or the main blue: the header's art behind them is busy.
+const LINK = `flex ${HEIGHT} items-center px-3 font-display text-sm whitespace-nowrap text-white sm:px-4`;
+const PLATE = `${frameStyles({ shape: "button", tone: "lit" })} ${LINK} after:transition-colors hover:after:bg-panel`;
+const MAIN_PLATE = `${frameStyles({ shape: "button", tone: "active" })} ${LINK} transition duration-150 hover:brightness-125 active:brightness-95`;
 
 /**
  * Visits are counted without knowing who makes them, and a click is recorded
@@ -38,12 +42,26 @@ const ACCOUNT_PAGES = [
 ];
 
 /** What every visitor gets first, and keeps unless they prove to be signed in. */
-export function SignInLink({ next = "/" }: { next?: string }) {
+export function SignInLinks({ next = "/" }: { next?: string }) {
+  // Most visitors never sign in, so the pages are not fetched ahead.
   return (
-    // Most visitors never sign in, so the page is not fetched ahead.
-    <Link href={withNext("/sign-in", next)} prefetch={false} className={PLATE}>
-      Sign In
-    </Link>
+    <div className="flex gap-2">
+      <Link
+        href={withNext("/sign-in", next)}
+        prefetch={false}
+        className={PLATE}
+      >
+        Sign In
+      </Link>
+      {/* A phone has room for one. The sign-in page links on to it. */}
+      <Link
+        href={withNext("/sign-up", next)}
+        prefetch={false}
+        className={`${MAIN_PLATE} max-sm:hidden`}
+      >
+        Sign Up
+      </Link>
+    </div>
   );
 }
 
@@ -51,11 +69,11 @@ function SignedOut() {
   const pathname = usePathname();
   // The path is the browser's. A page built ahead of time can be served at
   // another address than it was built for, as the board is, so the way back
-  // joins the link only once the page is on screen.
+  // joins the links only once the page is on screen.
   const isLive = useIsLive();
 
   return (
-    <SignInLink
+    <SignInLinks
       next={isLive && !ACCOUNT_PAGES.includes(pathname) ? pathname : "/"}
     />
   );
@@ -92,7 +110,7 @@ function AccountMenu({ name, verified }: AccountMenuProps) {
       <button
         {...button}
         type="button"
-        className={`${UNCOUNTED} ${frameStyles({ shape: "button", tone: open ? "picked" : "raised" })} flex ${HEIGHT} items-center gap-2 pr-3 pl-4 text-lg whitespace-nowrap text-white hover:before:bg-edge-bright`}
+        className={`${UNCOUNTED} ${frameStyles({ shape: "button", tone: open ? "picked" : "lit" })} flex ${HEIGHT} items-center gap-2 pr-3 pl-4 text-lg whitespace-nowrap text-white ${open ? "" : "hover:after:bg-panel"}`}
       >
         <span className="max-w-24 truncate sm:max-w-40 lg:max-w-none">
           {name}
@@ -187,9 +205,10 @@ function SignedIn() {
 }
 
 /**
- * The header's corner for the account. It shows Sign In to everyone, and
- * asks who is signed in only where the browser carries the mark that someone
- * is: then the username, the Verified badge and a menu take its place.
+ * The header's corner for the account. It shows Sign In and Sign Up to
+ * everyone, and asks who is signed in only where the browser carries the mark
+ * that someone is: then the username, the Verified badge and a menu take
+ * their place.
  */
 export function AccountCorner() {
   return useSignedInHint() ? <SignedIn /> : <SignedOut />;

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import {
   AccountCorner,
-  SignInLink,
+  SignInLinks,
 } from "@/components/accounts/account-corner";
 import { ConfirmStrip } from "@/components/accounts/confirm-strip";
 import { SiteNav, SiteNavFallback } from "@/components/site/site-nav";
@@ -92,13 +92,14 @@ export function SiteHeader() {
             {/*
              * After the wordmark for the keyboard, in the corner for the
              * eye. Side by side where the wordmark leaves room, one under
-             * the other where it does not.
+             * the other where it does not, with the wider account on top,
+             * clear of the tagline.
              */}
-            <div className="contents sm:absolute sm:top-3 sm:right-6 sm:flex sm:flex-col sm:items-end sm:gap-1 md:top-4 lg:flex-row lg:items-start lg:gap-2">
+            <div className="contents sm:absolute sm:top-3 sm:right-6 sm:flex sm:flex-col-reverse sm:items-end sm:gap-1 md:top-4 lg:flex-row lg:items-start lg:gap-2">
               <SoundToggle className="max-sm:absolute! max-sm:top-3 max-sm:right-4" />
               <div className="col-start-2 row-start-2 justify-self-end">
                 {/* The way back it offers depends on the path, as the tabs do. */}
-                <Suspense fallback={<SignInLink />}>
+                <Suspense fallback={<SignInLinks />}>
                   <AccountCorner />
                 </Suspense>
               </div>
